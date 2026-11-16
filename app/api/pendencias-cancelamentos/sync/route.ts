@@ -50,6 +50,8 @@ export async function POST(req: NextRequest): Promise<Response> {
       limit,
       onlyPending: true,
       skipNotifications: true,
+      source: 'lote_pendencias',
+      triggeredBy: user.name || user.email,
     });
 
     return Response.json({

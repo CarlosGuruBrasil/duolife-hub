@@ -3,6 +3,8 @@ import { recordActionAudit } from './action-audit';
 import { logger } from './logger';
 import { sql } from './pg';
 import { deleteAsaasPayment, deleteAsaasInstallment } from './asaas-charges';
+import { archiveFinancialRecords } from './billing-v2/support';
+import { BILLING_MODELS } from './billing-v2/rules';
 
 /**
  * Regras de correção de contrato depois que o cliente já assinou.
@@ -151,14 +153,21 @@ export async function possuiPagamentoRecebido(cotacaoId: string): Promise<boolea
 export async function cancelarCobrancasPendentes(
   cotacaoId: string
 ): Promise<{ ok: boolean; error?: string; pedidosCancelados: string[] }> {
-  const pedidos = await sql<{ id: string; external_payment_id: string | null; external_installment_id: string | null }[]>`
-    SELECT id, external_payment_id, external_installment_id
+  const pedidos = await sql<{ id: string; external_payment_id: string | null; external_installment_id: string | null; billing_model: string | null }[]>`
+    SELECT id, external_payment_id, external_installment_id, billing_model
     FROM payment_orders
     WHERE cotacao_id = ${cotacaoId}
       AND LOWER(COALESCE(status, '')) NOT IN ${sql(STATUS_PEDIDO_ENCERRADO)}
   `;
 
   const pedidosCancelados: string[] = [];
+  if (pedidos.some((p) => p.billing_model === BILLING_MODELS.BOLETO_ENTRY_BALANCE_V2)) {
+    return {
+      ok: false,
+      error: 'Contrato no modelo entrada + saldo: a substituição de cobranças exige análise administrativa (histórico e cronograma preservados).',
+      pedidosCancelados,
+    };
+  }
   for (const pedido of pedidos) {
     const resultado = pedido.external_installment_id
       ? await deleteAsaasInstallment(pedido.external_installment_id)
@@ -176,6 +185,7 @@ export async function cancelarCobrancasPendentes(
     }
 
     await sql.begin(async (tx) => {
+      await archiveFinancialRecords(tx, { cotacaoId, orderId: pedido.id, reason: 'contrato_correcao_substituicao' });
       await tx`DELETE FROM delinquency_notifications WHERE payment_order_id = ${pedido.id}`;
       await tx`DELETE FROM payment_installments WHERE payment_order_id = ${pedido.id}`;
       await tx`DELETE FROM payment_orders WHERE id = ${pedido.id}`;

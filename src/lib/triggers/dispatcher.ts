@@ -15,6 +15,10 @@ export interface DispatchResult {
   eventType: string;
   evaluatedTriggersCount: number;
   actionsExecutedCount: number;
+  /** Quantidade de e-mails efetivamente aceitos pelo provedor (enviados ou simulados em dev). */
+  emailsSent: number;
+  /** IDs de email_dispatch_logs dos e-mails enviados com sucesso, na ordem de envio. */
+  emailLogIds: string[];
   errors: string[];
 }
 
@@ -29,6 +33,8 @@ export async function dispatchDomainEvent(
     eventType,
     evaluatedTriggersCount: 0,
     actionsExecutedCount: 0,
+    emailsSent: 0,
+    emailLogIds: [],
     errors: [],
   };
 
@@ -263,7 +269,10 @@ export async function dispatchDomainEvent(
                 },
               });
 
-              if (!emailResult.success) {
+              if (emailResult.success) {
+                result.emailsSent++;
+                if (emailResult.logId) result.emailLogIds.push(emailResult.logId);
+              } else {
                 hasActionError = true;
                 result.errors.push(`Falha no envio do e-mail (${templateCode}) para ${r.email}: ${emailResult.error}`);
               }
@@ -377,6 +386,54 @@ export async function dispatchDomainEvent(
   }
 
   return result;
+}
+
+function buildSingleEmailTrigger(opts: {
+  code: string;
+  name: string;
+  description: string;
+  eventType: string;
+  eventLabel: string;
+  actionTitle: string;
+  templateId: string;
+  recipient: DestinatarioConfig['destinatario_tipo'];
+}) {
+  const rootId = `root-${opts.code}`;
+  return {
+    code: opts.code,
+    name: opts.name,
+    description: opts.description,
+    event_type: opts.eventType,
+    tree_definition: {
+      nos: [
+        {
+          id: rootId,
+          tipo: 'GATILHO',
+          titulo: opts.eventLabel,
+          subtitulo: `Evento: ${opts.eventType}`,
+          parentId: null,
+          ativo: true,
+          posicaoX: 500,
+          posicaoY: 60,
+          configuracao: { gatilho_codigo: opts.eventType },
+        },
+        {
+          id: `action-email-${opts.code}`,
+          tipo: 'ACAO_EMAIL',
+          titulo: opts.actionTitle,
+          subtitulo: `Dispara o template ${opts.templateId}`,
+          parentId: rootId,
+          ativo: true,
+          posicaoX: 500,
+          posicaoY: 220,
+          configuracao: {
+            template_id: opts.templateId,
+            destinatarios: [{ destinatario_tipo: opts.recipient, destinatario_email: '', destinatario_nome: '' }],
+          },
+        },
+      ],
+    },
+  };
 }
 
 /**
@@ -623,6 +680,58 @@ export async function ensureDefaultTriggers(): Promise<void> {
         ],
       },
     },
+    // E-mails que antes eram disparados direto no código (fora de Gatilhos & Fluxos).
+    // Agora nascem como árvores padrão: desativar o gatilho interrompe o envio.
+    buildSingleEmailTrigger({
+      code: 'trigger_apolice_a_expirar',
+      name: 'Fluxo Padrão — Renovação de Apólice (Corretor)',
+      description: 'Avisa o corretor responsável nas janelas D-N antes do vencimento da apólice, com link de renovação',
+      eventType: 'APOLICE_A_EXPIRAR',
+      eventLabel: 'Apólice a Expirar',
+      actionTitle: 'Avisar Corretor da Renovação',
+      templateId: 'alerta_renovacao_corretor',
+      recipient: 'PARCEIRO',
+    }),
+    buildSingleEmailTrigger({
+      code: 'trigger_fatura_a_vencer',
+      name: 'Fluxo Padrão — Parcela a Vencer (Corretor)',
+      description: 'Avisa o corretor responsável que uma parcela do cliente está para vencer',
+      eventType: 'FATURA_A_VENCER',
+      eventLabel: 'Parcela a Vencer',
+      actionTitle: 'Avisar Corretor da Parcela a Vencer',
+      templateId: 'alerta_fatura_a_vencer_corretor',
+      recipient: 'PARCEIRO',
+    }),
+    buildSingleEmailTrigger({
+      code: 'trigger_fatura_vencida_alerta',
+      name: 'Fluxo Padrão — Inadimplência (Corretor)',
+      description: 'Avisa o corretor responsável que uma parcela do cliente está em atraso',
+      eventType: 'FATURA_VENCIDA_ALERTA',
+      eventLabel: 'Parcela em Atraso',
+      actionTitle: 'Avisar Corretor da Inadimplência',
+      templateId: 'alerta_inadimplencia_corretor',
+      recipient: 'PARCEIRO',
+    }),
+    buildSingleEmailTrigger({
+      code: 'trigger_conflito_cadastral',
+      name: 'Fluxo Padrão — Conflito Cadastral (Vendedor)',
+      description: 'Avisa o vendedor quando uma proposta é pausada por divergência com um cadastro existente',
+      eventType: 'CONFLITO_CADASTRAL_DETECTADO',
+      eventLabel: 'Conflito Cadastral Detectado',
+      actionTitle: 'Avisar Vendedor do Conflito',
+      templateId: 'alerta_conflito_cadastral_vendedor',
+      recipient: 'VENDEDOR',
+    }),
+    buildSingleEmailTrigger({
+      code: 'trigger_convite_acesso',
+      name: 'Fluxo Padrão — Convite de Acesso',
+      description: 'Envia o link para o novo usuário (vendedor, parceiro ou corretora) criar a própria senha',
+      eventType: 'CONVITE_ACESSO',
+      eventLabel: 'Convite de Acesso',
+      actionTitle: 'Enviar Link de Criação de Senha',
+      templateId: 'convite_acesso',
+      recipient: 'CLIENTE',
+    }),
   ];
 
   for (const trig of defaultTriggers) {

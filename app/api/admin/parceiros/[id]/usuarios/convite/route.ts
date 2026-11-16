@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { verifyAdminAuth, unauthorized } from '@/lib/auth';
 import { logger } from '@/lib/logger';
-import { issuePasswordResetEmail } from '@/lib/password-reset';
+import { issuePasswordResetEmail, PasswordEmailNotSentError } from '@/lib/password-reset';
 import { sql } from '@/lib/pg';
 import { ensureSchema } from '@/lib/schema';
 
@@ -42,11 +42,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       userType: 'partner',
       email: user.email,
       userName: user.name,
+      partnerId,
       purpose: 'invite',
     });
 
     return Response.json({ ok: true });
   } catch (err) {
+    if (err instanceof PasswordEmailNotSentError) {
+      logger.error({ err }, 'admin.partner_users.invite.not_sent');
+      return Response.json({ error: err.message }, { status: 422 });
+    }
     logger.error({ err }, 'admin.partner_users.invite.failed');
     return Response.json({ error: 'Erro interno ao enviar convite' }, { status: 500 });
   }

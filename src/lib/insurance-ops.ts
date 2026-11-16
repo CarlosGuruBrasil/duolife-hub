@@ -2,7 +2,9 @@ import { sql } from './pg';
 import { isHealthQuote } from './product-schemas';
 import { logger } from './logger';
 import { generateClientSessionToken } from './client-draft-storage';
-import { deleteAsaasPayment } from './asaas-charges';
+import { decideDelinquencyOutcome } from './billing-v2/rules';
+import { getAsaasPayment } from './asaas-charges';
+import { recordFinancialOccurrence } from './billing-v2/support';
 
 function normalizeDocument(value: string) {
   return value.replace(/\D/g, '');
@@ -639,10 +641,15 @@ export interface CancelDelinquencyParams {
 }
 
 /**
- * Cancela atomicamente APENAS a cobrança/parcela atrasada por inadimplência.
- * - Cancela no Asaas apenas a cobrança vencida que extrapolou a tolerância.
- * - JAMAIS cancela parcelas futuras não vencidas.
- * - JAMAIS cancela a apólice (sales) ou comissões caso o cliente tenha parcelas pagas ou em dia.
+ * Aplica a regra de inadimplência (BR-031) a uma parcela que ultrapassou o prazo de tolerância
+ * (prazo verificado pelo chamador conforme o billing_model persistido).
+ * - NUNCA remove cobranças no Asaas (sem DELETE) nem registros locais.
+ * - Cancela o contrato AUTOMATICAMENTE na DuoLife: entrada não paga (sem pagamentos/apólice) ou
+ *   parcela recorrente vencida (cancela apólice e estorna comissões internamente).
+ * - O contrato cancelado é marcado com cancel_reason = 'delinquency' (relatório de cancelamentos
+ *   usado para solicitar o cancelamento às seguradoras) e insurer_cancellation_status = 'pending_manual'.
+ * - Nunca cancela nada junto à seguradora.
+ * - Análise antifraude pendente ou pagamento confirmado no Asaas: nenhuma ação.
  */
 export async function cancelSaleAndQuoteForDelinquency(
   params: CancelDelinquencyParams
@@ -685,20 +692,20 @@ export async function cancelSaleAndQuoteForDelinquency(
     }
 
     // 1. Busca APENAS a cobrança específica ou cobranças estritamente vencidas
-    let targetInstallments: Array<{ id: string; external_payment_id: string | null; installment_number: number }>;
+    type TargetRow = { id: string; external_payment_id: string | null; installment_number: number; status: string | null };
+    let targetInstallments: TargetRow[];
 
     if (params.installmentId) {
-      targetInstallments = await sql<Array<{ id: string; external_payment_id: string | null; installment_number: number }>>`
-        SELECT id, external_payment_id, installment_number
+      targetInstallments = await sql<TargetRow[]>`
+        SELECT id, external_payment_id, installment_number, status
         FROM payment_installments
         WHERE id = ${params.installmentId}
           AND cotacao_id = ${cleanId}
           AND status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled')
       `;
     } else {
-      // Se não especificou ID, busca estritamente parcelas cujo vencimento já expirou (passado)
-      targetInstallments = await sql<Array<{ id: string; external_payment_id: string | null; installment_number: number }>>`
-        SELECT id, external_payment_id, installment_number
+      targetInstallments = await sql<TargetRow[]>`
+        SELECT id, external_payment_id, installment_number, status
         FROM payment_installments
         WHERE cotacao_id = ${cleanId}
           AND status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled')
@@ -710,80 +717,152 @@ export async function cancelSaleAndQuoteForDelinquency(
       return { success: true, canceled: false };
     }
 
-    // Cancela no Asaas APENAS a(s) cobrança(s) atrasada(s) localizada(s)
-    for (const inst of targetInstallments) {
-      if (inst.external_payment_id) {
-        try {
-          await deleteAsaasPayment(inst.external_payment_id);
-        } catch (asaasErr) {
-          logger.warn(
-            { asaasErr, externalPaymentId: inst.external_payment_id, cotacaoId: cleanId },
-            'insurance-ops: aviso ao cancelar parcela atrasada no Asaas'
-          );
-        }
-      }
-    }
+    // IMPORTANTE: nenhuma cobrança é removida no Asaas (DELETE) por inadimplência. O cancelamento
+    // é ADMINISTRATIVO na DuoLife; a cobrança e seu histórico permanecem intactos no Asaas e no banco.
+    // Um eventual pagamento posterior é registrado pelo webhook e encaminhado para análise.
+
+    const [healthCheck] = await sql<Array<{
+      paid_count: number;
+      has_active_sale: boolean;
+      has_risk_analysis: boolean;
+      billing_model: string | null;
+      order_id: string | null;
+    }>>`
+      SELECT
+        (SELECT COUNT(*) FROM payment_installments pi
+          WHERE pi.cotacao_id = ${cleanId}
+            AND LOWER(COALESCE(pi.status, '')) IN ('paid', 'received', 'confirmed', 'received_in_cash'))::int AS paid_count,
+        EXISTS(SELECT 1 FROM sales s WHERE s.cotacao_id = ${cleanId} AND s.status = 'ativa') AS has_active_sale,
+        EXISTS(SELECT 1 FROM payment_installments pi
+          WHERE pi.cotacao_id = ${cleanId}
+            AND LOWER(COALESCE(pi.status, '')) IN ('awaiting_risk_analysis', 'authorized')) AS has_risk_analysis,
+        (SELECT po.billing_model FROM payment_orders po WHERE po.cotacao_id = ${cleanId} LIMIT 1) AS billing_model,
+        (SELECT po.id FROM payment_orders po WHERE po.cotacao_id = ${cleanId} LIMIT 1) AS order_id
+    `;
+
+    const hasPaid = (healthCheck?.paid_count || 0) > 0;
+    const hasSale = healthCheck?.has_active_sale === true;
+    const contractSequence = Math.min(...targetInstallments.map((i) => Number(i.installment_number) || 1));
+
+    const decision = decideDelinquencyOutcome({
+      contractSequence,
+      hasAnyPaid: hasPaid,
+      hasActiveSale: hasSale,
+      hasPendingRiskAnalysis: healthCheck?.has_risk_analysis === true,
+    });
 
     const targetIds = targetInstallments.map((i) => i.id);
+    const reasonText = params.reason || 'Decurso de prazo';
 
-    // 2. Transação atômica no PostgreSQL
-    return await sql.begin(async (tx) => {
-      // a) Atualiza APENAS a(s) parcela(s) atrasada(s) para 'cancelled'
-      await tx`
+    if (decision.action === 'skip') {
+      return { success: true, canceled: false };
+    }
+
+    if (decision.action === 'cancel_installment_only') {
+      // Cobrança inicial substituída (já existe outro pagamento): marca apenas administrativamente,
+      // preservando o registro e sem qualquer exclusão no Asaas.
+      await sql`
         UPDATE payment_installments
         SET status = 'cancelled',
-            notes = COALESCE(notes || ' | ', '') || ${'Cancelada por Inadimplência (' + (params.reason || 'Decurso de prazo') + ')'},
+            admin_cancelled_at = NOW(),
+            admin_cancel_reason = ${'Cobrança inicial substituída/sem efeito (' + reasonText + ')'},
+            notes = COALESCE(notes || ' | ', '') || ${'Cancelamento administrativo DuoLife (cobrança NÃO removida do Asaas): ' + reasonText},
             updated_at = NOW()
         WHERE id IN ${sql(targetIds)}
       `;
+      return { success: true, canceled: true };
+    }
 
-      // b) Verifica a saúde geral do contrato:
-      // - Quantas parcelas estão pagas?
-      // - Quantas parcelas futuras ainda existem (a vencer)?
-      const [healthCheck] = await tx<Array<{
-        paid_count: number;
-        future_pending_count: number;
-        has_active_sale: boolean;
-      }>>`
-        SELECT
-          COUNT(*) FILTER (WHERE LOWER(pi.status) IN ('paid', 'received', 'confirmed', 'received_in_cash'))::int AS paid_count,
-          COUNT(*) FILTER (WHERE pi.status NOT IN ('cancelled', 'paid', 'received', 'confirmed', 'received_in_cash') AND pi.due_date >= CURRENT_DATE)::int AS future_pending_count,
-          EXISTS(SELECT 1 FROM sales s WHERE s.cotacao_id = ${cleanId} AND s.status = 'ativa') AS has_active_sale
-        FROM payment_installments pi
-        WHERE pi.cotacao_id = ${cleanId}
-      `;
-
-      const hasPaid = (healthCheck?.paid_count || 0) > 0;
-      const hasFuture = (healthCheck?.future_pending_count || 0) > 0;
-      const hasSale = healthCheck?.has_active_sale === true;
-
-      // REGRA DE OURO: O cancelamento deve ser feito APENAS na cobrança atrasada.
-      // Se o cliente tem parcelas pagas, parcelas futuras ou uma apólice emitida ativa,
-      // A APÓLICE NÃO É CANCELADA, A COTAÇÃO NÃO É CANCELADA E AS COMISSÕES NÃO SÃO ESTORNADAS!
-      if (hasPaid || hasFuture || hasSale) {
-        logger.info(
-          {
-            cotacaoId: cleanId,
-            canceledInstallments: targetIds,
-            hasPaid,
-            hasFuture,
-            hasSale,
-          },
-          'insurance-ops: parcela atrasada cancelada pontualmente; apolice e contrato mantidos ativos'
-        );
-
-        return { success: true, canceled: true };
+    // Salvaguarda "sem pagamento válido": confere no Asaas o estado atual das parcelas vencidas antes
+    // de cancelar (um webhook perdido não pode causar cancelamento indevido). Na dúvida, não cancela.
+    for (const inst of targetInstallments) {
+      if (!inst.external_payment_id) continue;
+      const remote = await getAsaasPayment(inst.external_payment_id).catch(() => null);
+      if (!remote || !remote.ok || !remote.charge) {
+        logger.warn({ cotacaoId: cleanId, externalPaymentId: inst.external_payment_id }, 'insurance-ops: cancelamento adiado (Asaas indisponivel para conferencia)');
+        return { success: true, canceled: false };
       }
+      const remoteStatus = String(remote.charge.status || '').toUpperCase();
+      if (['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'AWAITING_RISK_ANALYSIS', 'AUTHORIZED'].includes(remoteStatus)) {
+        logger.warn({ cotacaoId: cleanId, externalPaymentId: inst.external_payment_id, remoteStatus }, 'insurance-ops: cancelamento abortado (pagamento confirmado/em analise no Asaas)');
+        return { success: true, canceled: false };
+      }
+    }
 
-      // Se e somente se NÃO houver apólice ativa, NÃO houver nenhuma parcela paga e NÃO houver parcelas futuras
-      // (exemplo: proposta em rascunho/aberta cuja 1ª parcela de entrada foi abandonada):
+    const isRecurring = decision.reason === 'parcela_recorrente_apos_prazo_br031';
+    const cancelMeta = {
+      cancel_reason: 'delinquency',
+      cancel_rule: 'BR-031',
+      cancel_detail: decision.reason,
+      cancelled_at: new Date().toISOString(),
+      cancellation_origin: 'duolife_automatic_br031',
+      // O cancelamento é interno. A apólice junto à seguradora é cancelada manualmente pela equipe
+      // a partir do relatório de cancelamentos; não presumir cancelamento externo.
+      insurer_cancellation_status: 'pending_manual',
+    };
+
+    // Contrato cancelado AUTOMATICAMENTE na DuoLife (BR-031). Nada é removido: parcelas vencidas
+    // mantêm seu estado real (histórico e valores em atraso no relatório); parcelas ainda não vencidas
+    // são encerradas administrativamente. Nenhuma cobrança é excluída no Asaas.
+    return await sql.begin(async (tx) => {
       await tx`
-        UPDATE cotacoes
-        SET status = 'cancelada',
+        UPDATE payment_installments
+        SET admin_cancelled_at = NOW(),
+            admin_cancel_reason = ${'Inadimplência (BR-031): ' + reasonText},
+            notes = COALESCE(notes || ' | ', '') || ${'Contrato cancelado por inadimplência (' + reasonText + ') — cancelamento interno DuoLife; cobrança NÃO removida do Asaas'},
             updated_at = NOW()
-        WHERE id = ${cleanId}
-          AND status NOT IN ('aprovada', 'emitida', 'ativa')
+        WHERE cotacao_id = ${cleanId}
+          AND due_date < CURRENT_DATE
+          AND LOWER(COALESCE(status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'cancelled', 'refunded')
       `;
+      await tx`
+        UPDATE payment_installments
+        SET status = 'cancelled',
+            admin_cancelled_at = NOW(),
+            admin_cancel_reason = ${'Parcela futura encerrada: contrato cancelado por inadimplência (BR-031)'},
+            notes = COALESCE(notes || ' | ', '') || ${'Parcela não vencida encerrada administrativamente (contrato cancelado); cobrança NÃO removida do Asaas'},
+            updated_at = NOW()
+        WHERE cotacao_id = ${cleanId}
+          AND (due_date IS NULL OR due_date >= CURRENT_DATE)
+          AND LOWER(COALESCE(status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'cancelled', 'refunded')
+      `;
+
+      if (isRecurring) {
+        // BR-031 (demais parcelas): cancela a apólice e estorna as comissões — internamente.
+        await tx`
+          UPDATE commissions
+          SET status = 'estornada',
+              notes = COALESCE(notes || ' | ', '') || ${'Estornado por inadimplência (BR-031): ' + reasonText},
+              updated_at = NOW()
+          WHERE sale_id IN (SELECT id FROM sales WHERE cotacao_id = ${cleanId})
+            AND status != 'estornada'
+        `;
+        await tx`
+          UPDATE sales
+          SET status = 'cancelada',
+              metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify(cancelMeta)}::jsonb,
+              updated_at = NOW()
+          WHERE cotacao_id = ${cleanId}
+            AND status != 'cancelada'
+        `;
+        await tx`
+          UPDATE cotacoes
+          SET status = 'cancelada',
+              metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify(cancelMeta)}::jsonb,
+              updated_at = NOW()
+          WHERE id = ${cleanId}
+            AND status NOT IN ('cancelada', 'recusada')
+        `;
+      } else {
+        await tx`
+          UPDATE cotacoes
+          SET status = 'cancelada',
+              metadata = COALESCE(metadata, '{}'::jsonb) || ${JSON.stringify(cancelMeta)}::jsonb,
+              updated_at = NOW()
+          WHERE id = ${cleanId}
+            AND status NOT IN ('aprovada', 'emitida', 'ativa')
+        `;
+      }
 
       await tx`
         UPDATE payment_orders
@@ -792,9 +871,40 @@ export async function cancelSaleAndQuoteForDelinquency(
         WHERE cotacao_id = ${cleanId}
       `;
 
+      // Modelo entrada + saldo: as parcelas previstas nunca chegam a ser emitidas.
+      await tx`
+        UPDATE payment_schedule_items
+        SET status = 'not_issued_cancelled', notes = ${'Contrato cancelado: ' + reasonText}, updated_at = NOW()
+        WHERE cotacao_id = ${cleanId} AND status = 'scheduled'
+      `;
+      await tx`
+        UPDATE billing_balance_issuances
+        SET status = 'not_issued_cancelled', last_error = ${isRecurring ? 'recurring_delinquency' : 'entry_delinquency'}, updated_at = NOW()
+        WHERE cotacao_id = ${cleanId} AND status IN ('awaiting_entry', 'failed', 'unknown')
+      `;
+
+      // Trilha de auditoria (não substitui o cancelamento: apenas o documenta)
+      await recordFinancialOccurrence(
+        {
+          type: isRecurring ? 'contrato_cancelado_inadimplencia_recorrente' : 'contrato_cancelado_inadimplencia_entrada',
+          dedupKey: `delinquency_cancel:${cleanId}`,
+          cotacaoId: cleanId,
+          paymentOrderId: healthCheck?.order_id || null,
+          severity: 'info',
+          details: {
+            reason: reasonText,
+            installmentNumber: params.installmentNumber,
+            dueDate: params.dueDate,
+            billingModel: healthCheck?.billing_model || 'legacy',
+            insurerCancellation: 'pending_manual',
+          },
+        },
+        tx
+      );
+
       logger.warn(
-        { cotacaoId: cleanId, reason: params.reason, installmentNumber: params.installmentNumber },
-        'insurance-ops: proposta sem entrada/pagamento cancelada por decurso de prazo'
+        { cotacaoId: cleanId, reason: params.reason, installmentNumber: params.installmentNumber, recurring: isRecurring },
+        'insurance-ops: contrato cancelado internamente por inadimplencia (BR-031), sem exclusao no Asaas'
       );
 
       return { success: true, canceled: true };

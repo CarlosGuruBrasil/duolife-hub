@@ -2,7 +2,7 @@ import { sql } from '@/lib/pg';
 import type { PartnerAccessContext } from '@/lib/auth';
 import { roleIsInternal, roleIsCorretora } from '@/lib/roles';
 import {
-  calculateCancellationDeadline,
+  calculateCancellationDeadlineForModel,
   isInstallmentPastCancellationDeadline,
   getTodayISODate,
 } from '@/lib/business-days';
@@ -38,11 +38,14 @@ export function enrichItemWithBR031Rules(
     const amount = Number(p.amount ?? 0);
     const daysOverdue = Number(p.daysOverdue ?? p.days_overdue ?? 0);
 
-    const deadlineResult = calculateCancellationDeadline(dueDate, installmentNumber);
+    // Prazo pelo modelo de cobrança persistido (saldo v2 = 20 dias úteis; legado inalterado)
+    const billingModel = (p.billingModel ?? p.billing_model ?? null) as string | null;
+    const deadlineResult = calculateCancellationDeadlineForModel(dueDate, installmentNumber, billingModel);
     const pastDeadline = isInstallmentPastCancellationDeadline(
       dueDate,
       installmentNumber,
-      referenceDate
+      referenceDate,
+      billingModel
     );
 
     const isPaid = Boolean(
@@ -450,6 +453,7 @@ export async function getPendenciasCancelamentosList(
               json_build_object(
                 'id', pi.id,
                 'installmentNumber', pi.installment_number,
+                'billingModel', (SELECT po_bm.billing_model FROM payment_orders po_bm WHERE po_bm.id = pi.payment_order_id),
                 'amount', pi.amount,
                 'dueDate', pi.due_date::text,
                 'paidAt', pi.paid_at::text,

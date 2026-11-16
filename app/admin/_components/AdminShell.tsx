@@ -24,6 +24,7 @@ import {
   Sparkles,
   Key,
   ArrowRightLeft,
+  GitCompareArrows,
   Trophy,
   Mail,
   GitFork,
@@ -147,6 +148,12 @@ export default function AdminShell({ children, user }: AdminShellProps) {
                 label: 'Configurações',
                 icon: Key,
                 description: 'Integrações, chaves e sandbox.',
+              },
+              {
+                href: '/admin/revisao-sync-asaas',
+                label: 'Revisão Sync Asaas',
+                icon: GitCompareArrows,
+                description: 'Antes/depois de cada cotação alterada pela sincronização.',
               },
               {
                 href: '/admin/comparativo-wix',

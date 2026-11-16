@@ -1,7 +1,5 @@
 import { sql } from './pg';
 import { logger } from './logger';
-import { sendTemplatedEmail } from './email-service';
-import { resolveWhiteLabelForPartnerId, buildEmailWhiteLabelVariables } from './email-whitelabel';
 import { dispatchDomainEvent } from './triggers/dispatcher';
 
 export interface NotificarConflitoCadastralParams {
@@ -113,72 +111,15 @@ export async function notificarVendedorConflitoCadastral(
     };
   }
 
-  // 3. Resolve variáveis White-Label do parceiro
-  let wlVars: Record<string, any> = {};
-  let fromName: string | undefined = undefined;
-  let replyTo: string | undefined = undefined;
-
-  if (params.targetPartnerId) {
-    try {
-      const wlConfig = await resolveWhiteLabelForPartnerId(params.targetPartnerId);
-      const built = buildEmailWhiteLabelVariables(wlConfig);
-      wlVars = built;
-      fromName = built.from_name;
-      replyTo = built.reply_to;
-    } catch (e) {
-      logger.warn({ err: e }, 'cadastral_alerts.resolve_whitelabel_failed');
-    }
-  }
-
-  // 4. Dispara e-mail transacional prioritário para o vendedor
+  // 3. Dispara o evento de domínio. O e-mail ao vendedor é enviado exclusivamente pelo
+  //    gatilho CONFLITO_CADASTRAL_DETECTADO (árvore padrão: trigger_conflito_cadastral →
+  //    template alerta_conflito_cadastral_vendedor). O White-Label do parceiro é aplicado
+  //    pelo dispatcher a partir de parceiro.id.
   let emailSuccess = false;
   let emailError: string | undefined = undefined;
 
   try {
-    const emailRes = await sendTemplatedEmail({
-      templateCode: 'alerta_conflito_cadastral_vendedor',
-      to: sellerEmail,
-      toName: sellerName,
-      fromName,
-      replyTo,
-      variables: {
-        ...wlVars,
-        nome: sellerName,
-        cliente_nome: clienteNome,
-        cliente_documento: clienteDocumento,
-        cliente_telefone: params.clienteTelefone || 'Não informado',
-        cliente_email: params.clienteEmail || 'Não informado',
-        cotacao_id: cotacaoId,
-        produto_nome: params.produtoNome || 'Seguro RC Profissional',
-        link_resolucao: linkResolucao,
-      },
-      metadata: {
-        cotacao_id: cotacaoId,
-        motivo: 'conflito_cadastral_duplicidade',
-        target_partner_id: params.targetPartnerId,
-        seller_user_id: params.userId,
-      },
-    });
-
-    emailSuccess = emailRes.success;
-    emailError = emailRes.error;
-
-    logger.info(
-      {
-        cotacaoId,
-        sellerEmail,
-        success: emailSuccess,
-      },
-      'cadastral_alerts.seller_notified'
-    );
-  } catch (err: any) {
-    emailError = err?.message || 'Falha ao enviar e-mail de alerta';
-    logger.error({ err, cotacaoId, sellerEmail }, 'cadastral_alerts.email_send_failed');
-  }
-
-  // 5. Dispara evento de domínio para o motor de gatilhos
-  try {
-    await dispatchDomainEvent('CONFLITO_CADASTRAL_DETECTADO', {
+    const dispatchRes = await dispatchDomainEvent('CONFLITO_CADASTRAL_DETECTADO', {
       eventType: 'CONFLITO_CADASTRAL_DETECTADO',
       contextId: cotacaoId,
       cotacao: {
@@ -199,12 +140,28 @@ export async function notificarVendedorConflitoCadastral(
         telefone: params.clienteTelefone || undefined,
       },
       dados: {
-        linkResolucao,
-        produtoNome: params.produtoNome,
+        cliente_nome: clienteNome,
+        cliente_documento: clienteDocumento,
+        cliente_telefone: params.clienteTelefone || 'Não informado',
+        cliente_email: params.clienteEmail || 'Não informado',
+        cotacao_id: cotacaoId,
+        produto_nome: params.produtoNome || 'Seguro RC Profissional',
+        link_resolucao: linkResolucao,
+        motivo: 'conflito_cadastral_duplicidade',
       },
     });
-  } catch (eventErr) {
-    logger.warn({ eventErr, cotacaoId }, 'cadastral_alerts.dispatch_event_failed');
+
+    emailSuccess = dispatchRes.emailsSent > 0;
+    if (!emailSuccess) {
+      emailError =
+        dispatchRes.errors.join('; ') ||
+        'Nenhum gatilho ativo enviou e-mail para CONFLITO_CADASTRAL_DETECTADO';
+    }
+
+    logger.info({ cotacaoId, sellerEmail, success: emailSuccess }, 'cadastral_alerts.seller_notified');
+  } catch (err: any) {
+    emailError = err?.message || 'Falha ao disparar alerta de conflito cadastral';
+    logger.error({ err, cotacaoId, sellerEmail }, 'cadastral_alerts.dispatch_event_failed');
   }
 
   return {

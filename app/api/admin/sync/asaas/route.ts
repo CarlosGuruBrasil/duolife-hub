@@ -26,11 +26,27 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const limit = typeof body.limit === 'number' ? Math.max(1, Math.min(body.limit, 500)) : 100;
     const onlyPending = body.onlyPending !== false;
-    // Por padrão estrito de segurança, a sincronização manual não dispara notificações externas/e-mails
-    const skipNotifications = body.skipNotifications !== false;
 
-    const result = await reconcileAsaasBatch({ limit, onlyPending, skipNotifications });
-    return Response.json({ ok: true, ...result });
+    // O botão "Sincronizar Asaas" NUNCA dispara e-mails, avisos ou cobranças: só lê o Asaas e
+    // atualiza cobranças/status locais. O valor vindo do cliente é ignorado de propósito.
+    const result = await reconcileAsaasBatch({
+      limit,
+      onlyPending,
+      skipNotifications: true,
+      source: 'lote',
+      triggeredBy: admin.name || admin.email,
+    });
+
+    // `details` completo é pesado; devolve só o necessário para o modal.
+    const { details, ...summary } = result;
+    const failures = details
+      .filter((d) => d.error)
+      .map((d) => ({ cotacaoId: d.cotacaoId, clientName: d.clientName ?? null, error: d.error }));
+    const changedItems = details
+      .filter((d) => d.changed)
+      .map((d) => ({ cotacaoId: d.cotacaoId, clientName: d.clientName ?? null, statusBefore: d.statusBefore, statusAfter: d.statusAfter }));
+
+    return Response.json({ ok: true, ...summary, failures, changedItems });
   } catch (err) {
     logger.error({ err }, 'api.admin.sync.asaas.batch_failed');
     return Response.json({ ok: false, error: 'Erro ao processar reconciliação em lote com Asaas' }, { status: 500 });

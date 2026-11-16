@@ -1,4 +1,7 @@
 import { sql } from './pg';
+import { BILLING_MODELS } from './billing-v2/rules';
+import { reconcileBillingV2Order } from './billing-v2/reconcile';
+import { archiveFinancialRecords } from './billing-v2/support';
 import { logger } from './logger';
 import { parseJsonbField } from './json-safe';
 import {
@@ -6,7 +9,14 @@ import {
   getAsaasPayment,
   listAsaasInstallmentPayments,
   AsaasCharge,
+  AsaasUnavailableError,
 } from './asaas-charges';
+import crypto from 'node:crypto';
+import {
+  takeAsaasSyncSnapshot,
+  recordAsaasSyncReviewIfChanged,
+  type AsaasSyncSource,
+} from './asaas-sync-review';
 import { ensureSaleForPaidQuote } from './insurance-ops';
 import { dispatchDomainEvent } from './triggers/dispatcher';
 import { generateAsaasPaymentForQuote } from './asaas-service';
@@ -34,17 +44,30 @@ export interface AsaasReconcileQuoteResult {
   anachronicPurged?: boolean;
   message?: string;
   error?: string;
+  /** true quando o Asaas não respondeu de forma confiável — nada foi gravado para esta cotação. */
+  asaasUnavailable?: boolean;
+  /** true quando houve alteração real nos dados locais (registrada para revisão). */
+  changed?: boolean;
+  reviewId?: string | null;
 }
 
 export interface AsaasBatchReconcileOptions {
   limit?: number;
   onlyPending?: boolean;
   partnerId?: string;
+  /** Ignorado: o lote nunca dispara notificações. Mantido por compatibilidade. */
   skipNotifications?: boolean;
+  source?: AsaasSyncSource;
+  triggeredBy?: string | null;
 }
 
 export interface AsaasBatchReconcileResult {
+  runId: string;
+  totalSelected: number;
   totalProcessed: number;
+  changed: number;
+  aborted: boolean;
+  abortReason?: string;
   updatedToPaid: number;
   alreadyPaid: number;
   stillPending: number;
@@ -119,9 +142,53 @@ function isChargeAnachronic(
  * ou RECEIVED, atualiza payment_orders, payment_installments, emite a venda e
  * promove o status da cotação para 'aprovada'.
  */
+export interface AsaasReconcileQuoteOptions {
+  skipNotifications?: boolean;
+  source?: AsaasSyncSource;
+  runId?: string | null;
+  triggeredBy?: string | null;
+}
+
+/**
+ * Reconcilia uma cotação com o Asaas e, se algo mudou nos dados locais (cotação, ordem,
+ * parcelas ou venda), registra o antes/depois em `asaas_sync_reviews` para revisão manual.
+ */
 export async function reconcileAsaasForQuote(
   cotacaoId: string,
-  options: { skipNotifications?: boolean } = {}
+  options: AsaasReconcileQuoteOptions = {}
+): Promise<AsaasReconcileQuoteResult> {
+  const before = await takeAsaasSyncSnapshot(cotacaoId).catch((err) => {
+    logger.warn({ err, cotacaoId }, 'asaas.sync.review.snapshot_before_failed');
+    return null;
+  });
+
+  const result = await reconcileAsaasForQuoteCore(cotacaoId, options);
+
+  if (before) {
+    try {
+      const after = await takeAsaasSyncSnapshot(cotacaoId);
+      const review = await recordAsaasSyncReviewIfChanged({
+        cotacaoId,
+        before,
+        after,
+        source: options.source ?? 'manual_admin',
+        runId: options.runId ?? null,
+        triggeredBy: options.triggeredBy ?? null,
+        result,
+      });
+      result.changed = review.changed;
+      result.reviewId = review.reviewId;
+    } catch (err) {
+      logger.warn({ err, cotacaoId }, 'asaas.sync.review.record_failed');
+    }
+  }
+
+  return result;
+}
+
+async function reconcileAsaasForQuoteCore(
+  cotacaoId: string,
+  options: AsaasReconcileQuoteOptions = {}
 ): Promise<AsaasReconcileQuoteResult> {
   const startTime = Date.now();
 
@@ -181,17 +248,38 @@ export async function reconcileAsaasForQuote(
       installment_count: number;
       paid_installments: number;
       due_date: string | null;
+      billing_model: string | null;
     }>>`
       SELECT
         id, status, provider_customer_id, external_payment_id,
         external_installment_id, billing_type,
         amount_total, installment_count, paid_installments,
-        due_date::text AS due_date
+        due_date::text AS due_date, billing_model
       FROM payment_orders
       WHERE cotacao_id = ${cotacaoId}
       ORDER BY created_at DESC
       LIMIT 1
     `;
+
+    // Modelo entrada + saldo (v2): a lógica abaixo assume um único carnê por cotação e removeria a
+    // entrada avulsa. Essas ordens usam conciliação própria, que nunca remove registros.
+    if (order && order.billing_model === BILLING_MODELS.BOLETO_ENTRY_BALANCE_V2) {
+      const v2 = await reconcileBillingV2Order(order.id);
+      const [after] = await sql<{ status: string }[]>`SELECT status FROM cotacoes WHERE id = ${cotacaoId}`;
+      return {
+        ok: v2.ok,
+        cotacaoId,
+        clientName: cotacao.client_name || undefined,
+        statusBefore: cotacao.status,
+        statusAfter: after?.status || cotacao.status,
+        updated: v2.updatedCharges > 0,
+        paid: v2.entryPaid,
+        chargesFound: v2.chargesFound,
+        asaasUnavailable: v2.asaasUnavailable,
+        error: v2.error,
+        message: `Modelo entrada + saldo conciliado (saldo: ${v2.balanceStatus || 'aguardando entrada'}).`,
+      };
+    }
 
     // Buscar parcelas já gravadas no banco para esta cotação
     const existingInstallments = await sql<Array<{
@@ -289,7 +377,11 @@ export async function reconcileAsaasForQuote(
           // Se a cobrança for parcelada, busca todas as parcelas do carnê
           if (ch.installment) {
             const instResult = await listAsaasInstallmentPayments(ch.installment);
-            if (instResult.ok && instResult.charges.length > 0) {
+            if (!instResult.ok) {
+              // Sem a lista completa do carnê, gravar só esta parcela apagaria as demais do banco.
+              throw new Error(instResult.error || `Falha ao listar parcelas do carnê ${ch.installment}`);
+            }
+            if (instResult.charges.length > 0) {
               const firstInst = instResult.charges[0];
               if (firstInst && !isChargeAnachronic(firstInst, minValidChargeMs, cotacao.id)) {
                 resolvedCharges = instResult.charges;
@@ -321,6 +413,7 @@ export async function reconcileAsaasForQuote(
       );
 
       await sql.begin(async (tx) => {
+        await archiveFinancialRecords(tx, { cotacaoId: cotacao.id, reason: 'sync_purge_anachronic_linkage' });
         await tx`DELETE FROM delinquency_notifications WHERE payment_order_id = ${order!.id}`;
         await tx`DELETE FROM payment_installments WHERE cotacao_id = ${cotacao.id}`;
         await tx`DELETE FROM payment_orders WHERE id = ${order!.id}`;
@@ -364,6 +457,9 @@ export async function reconcileAsaasForQuote(
         ],
         cpfCnpj: clientDoc,
       });
+      if (!lookup.ok) {
+        throw new Error(lookup.error || 'Falha ao consultar cobranças do cliente no Asaas');
+      }
 
       // Filtra estritamente cobranças candidatas:
       // - Não deletadas
@@ -409,7 +505,10 @@ export async function reconcileAsaasForQuote(
         if (matchedCharge) {
           if (matchedCharge.installment) {
             const instResult = await listAsaasInstallmentPayments(matchedCharge.installment);
-            if (instResult.ok && instResult.charges.length > 0) {
+            if (!instResult.ok) {
+              throw new Error(instResult.error || `Falha ao listar parcelas do carnê ${matchedCharge.installment}`);
+            }
+            if (instResult.charges.length > 0) {
               resolvedCharges = instResult.charges;
             } else {
               resolvedCharges = [matchedCharge];
@@ -443,6 +542,13 @@ export async function reconcileAsaasForQuote(
     const validExternalPaymentIds = resolvedCharges.map((c) => c.id).filter(Boolean);
     if (validExternalPaymentIds.length > 0) {
       await sql`
+        INSERT INTO financial_record_archive (source_table, source_id, cotacao_id, reason, payload)
+        SELECT 'payment_installments', pi.id, pi.cotacao_id, 'sync_purge_not_in_resolved_set', to_jsonb(pi)
+        FROM payment_installments pi
+        WHERE pi.cotacao_id = ${cotacao.id}
+          AND pi.external_payment_id != ALL(${validExternalPaymentIds})
+      `;
+      await sql`
         DELETE FROM payment_installments
         WHERE cotacao_id = ${cotacao.id}
           AND external_payment_id != ALL(${validExternalPaymentIds})
@@ -452,6 +558,13 @@ export async function reconcileAsaasForQuote(
     const carnetCharge = resolvedCharges.find((c) => Boolean(c.installment));
     if (carnetCharge?.installment) {
       directInstallmentId = carnetCharge.installment;
+      await sql`
+        INSERT INTO financial_record_archive (source_table, source_id, cotacao_id, reason, payload)
+        SELECT 'payment_installments', pi.id, pi.cotacao_id, 'sync_purge_other_carnet', to_jsonb(pi)
+        FROM payment_installments pi
+        WHERE pi.cotacao_id = ${cotacao.id}
+          AND (pi.external_installment_id IS NULL OR pi.external_installment_id != ${directInstallmentId})
+      `;
       await sql`
         DELETE FROM payment_installments
         WHERE cotacao_id = ${cotacao.id}
@@ -765,6 +878,7 @@ export async function reconcileAsaasForQuote(
       paid: false,
       chargesFound: 0,
       error: err instanceof Error ? err.message : 'Erro ao reconciliar cobrança com o Asaas',
+      asaasUnavailable: err instanceof AsaasUnavailableError,
     };
   }
 }
@@ -776,6 +890,7 @@ export async function reconcileAsaasBatch(
   options: AsaasBatchReconcileOptions = {}
 ): Promise<AsaasBatchReconcileResult> {
   const startTime = Date.now();
+  const runId = crypto.randomUUID();
   const limit = Math.max(1, Math.min(options.limit || 50, 500));
 
   // Seleciona cotações pendentes que possuem checkoutId ou que estejam em status elegíveis,
@@ -784,10 +899,10 @@ export async function reconcileAsaasBatch(
     SELECT c.id
     FROM cotacoes c
     WHERE ${options.onlyPending !== false ? sql`(
-      c.status IN ('enviada', 'rascunho', 'pagamento_gerado', 'contrato_gerado', 'assinado')
-      OR (c.client_data->>'checkoutId' IS NOT NULL AND c.status NOT IN ('aprovada', 'emitida'))
+      c.status IN ('enviada', 'rascunho', 'draft', 'pagamento_gerado', 'contrato_gerado', 'assinado', 'signed')
+      OR (c.client_data->>'checkoutId' IS NOT NULL AND c.status NOT IN ('aprovada', 'approved', 'emitida'))
       OR (
-        c.status IN ('aprovada', 'emitida')
+        c.status IN ('aprovada', 'approved', 'emitida')
         AND EXISTS (
           SELECT 1 FROM payment_installments pi
           WHERE pi.cotacao_id = c.id
@@ -839,28 +954,55 @@ export async function reconcileAsaasBatch(
   let alreadyPaid = 0;
   let stillPending = 0;
   let errors = 0;
+  let changed = 0;
+  let processed = 0;
+  let consecutiveUnavailable = 0;
+  let aborted = false;
+  let abortReason: string | undefined;
   const details: AsaasReconcileQuoteResult[] = [];
 
   for (const q of quotes) {
-    const res = await reconcileAsaasForQuote(q.id, { skipNotifications: options.skipNotifications });
+    // Lote é SEMPRE silencioso: nenhum e-mail, aviso ou cobrança nova é disparado daqui.
+    const res = await reconcileAsaasForQuote(q.id, {
+      skipNotifications: true,
+      source: options.source ?? 'lote',
+      runId,
+      triggeredBy: options.triggeredBy ?? null,
+    });
     details.push(res);
+    processed++;
+    if (res.changed) changed++;
 
-    if (res.updated && res.paid) {
+    if (res.error) {
+      errors++;
+    } else if (res.updated && res.paid) {
       updatedToPaid++;
     } else if (res.paid) {
       alreadyPaid++;
-    } else if (res.error) {
-      errors++;
     } else {
       stillPending++;
     }
 
-    // Pequeno throttle de 150ms para respeitar limites de taxa da API Asaas
-    await new Promise((r) => setTimeout(r, 150));
+    // Disjuntor: se o Asaas seguir indisponível, interrompe o lote em vez de continuar errando.
+    consecutiveUnavailable = res.asaasUnavailable ? consecutiveUnavailable + 1 : 0;
+    if (consecutiveUnavailable >= 3) {
+      aborted = true;
+      abortReason = 'Asaas indisponível ou limitando requisições (3 falhas seguidas). Lote interrompido sem alterar as cotações restantes.';
+      logger.warn({ runId, processed, total: quotes.length }, 'asaas.sync.batch_aborted_unavailable');
+      break;
+    }
+
+    // Throttle entre cotações para respeitar os limites de taxa da API Asaas
+    await new Promise((r) => setTimeout(r, 300));
   }
 
   return {
-    totalProcessed: quotes.length,
+    runId,
+    totalSelected: quotes.length,
+    totalProcessed: processed,
+    changed,
+    aborted,
+    abortReason,
     updatedToPaid,
     alreadyPaid,
     stillPending,
@@ -1105,6 +1247,13 @@ export async function purgeAndReconcileAnachronicBatch(options: {
     try {
       // 1. Limpeza Atômica no Banco
       await sql.begin(async (tx) => {
+        const [modelRow] = await tx<{ billing_model: string | null }[]>`
+          SELECT billing_model FROM payment_orders WHERE cotacao_id = ${item.cotacaoId} LIMIT 1
+        `;
+        if (modelRow?.billing_model === BILLING_MODELS.BOLETO_ENTRY_BALANCE_V2) {
+          throw new Error('Ordem no modelo entrada + saldo não pode ser expurgada automaticamente.');
+        }
+        await archiveFinancialRecords(tx, { cotacaoId: item.cotacaoId, reason: 'anachronic_batch_purge' });
         await tx`DELETE FROM delinquency_notifications WHERE cotacao_id = ${item.cotacaoId}`;
         if (item.orderId) {
           await tx`DELETE FROM delinquency_notifications WHERE payment_order_id = ${item.orderId}`;
@@ -1453,6 +1602,8 @@ export async function sanitizeAllOrphanInstallments(
     JOIN payment_installments pi ON pi.cotacao_id = c.id AND pi.provider = 'asaas'
     LEFT JOIN payment_orders po ON po.cotacao_id = c.id
     WHERE 1=1
+      -- Modelo entrada + saldo tem, por definição, entrada avulsa + carnê: não é "órfã".
+      AND COALESCE(po.billing_model, 'legacy') <> 'boleto_entry_balance_v2'
       ${options.cotacaoId ? sql`AND c.id = ${options.cotacaoId}` : sql``}
     GROUP BY c.id, c.client_name, po.amount_total, c.premio_final, c.premio_calculado, po.installment_count
     HAVING

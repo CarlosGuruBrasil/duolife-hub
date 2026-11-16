@@ -24,6 +24,7 @@ export type EventoDominio =
   | 'FATURA_VENCIDA_ALERTA'
   | 'LEAD_CRIADO'
   | 'RECUPERAR_SENHA'
+  | 'CONVITE_ACESSO'
   | 'CONFLITO_CADASTRAL_DETECTADO';
 
 export interface DestinatarioConfig {

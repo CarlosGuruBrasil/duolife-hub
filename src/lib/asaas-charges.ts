@@ -81,18 +81,78 @@ function normalizeCharge(raw: Record<string, unknown>): AsaasCharge {
   };
 }
 
+/**
+ * Erro lançado quando o Asaas não respondeu de forma confiável (429, 5xx, 401/403, falha de rede)
+ * mesmo após as tentativas. Quem sincroniza deve ABORTAR a cotação ao receber este erro, nunca
+ * interpretar a falha como "cobrança inexistente" (isso causava expurgo indevido de parcelas).
+ */
+export class AsaasUnavailableError extends Error {
+  readonly status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'AsaasUnavailableError';
+    this.status = status;
+  }
+}
+
+const ASAAS_GET_MAX_ATTEMPTS = 4;
+
+function isRetryableStatus(status: number): boolean {
+  return status === 429 || status >= 500;
+}
+
+function retryDelayMs(attempt: number, retryAfterHeader: string | null): number {
+  const retryAfter = retryAfterHeader ? Number(retryAfterHeader) : NaN;
+  if (Number.isFinite(retryAfter) && retryAfter > 0) return Math.min(retryAfter * 1000, 30_000);
+  return Math.min(1000 * 2 ** (attempt - 1), 8000);
+}
+
 async function asaasGet(
   baseUrl: string,
   apiKey: string,
   path: string
 ): Promise<{ ok: boolean; status: number; body: Record<string, unknown> }> {
-  const res = await fetch(`${baseUrl}${path}`, {
-    method: 'GET',
-    headers: { access_token: apiKey, 'Content-Type': 'application/json' },
-    cache: 'no-store',
-  });
-  const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  return { ok: res.ok, status: res.status, body };
+  let lastStatus = 0;
+  let lastError = '';
+
+  for (let attempt = 1; attempt <= ASAAS_GET_MAX_ATTEMPTS; attempt++) {
+    let retryAfter: string | null = null;
+    try {
+      const res = await fetch(`${baseUrl}${path}`, {
+        method: 'GET',
+        headers: { access_token: apiKey, 'Content-Type': 'application/json' },
+        cache: 'no-store',
+      });
+      lastStatus = res.status;
+
+      if (res.status === 401 || res.status === 403) {
+        throw new AsaasUnavailableError(`Asaas recusou a autenticação (HTTP ${res.status})`, res.status);
+      }
+
+      if (!isRetryableStatus(res.status)) {
+        const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+        return { ok: res.ok, status: res.status, body };
+      }
+
+      retryAfter = res.headers.get('retry-after');
+      lastError = `HTTP ${res.status}`;
+    } catch (err) {
+      if (err instanceof AsaasUnavailableError) throw err;
+      lastStatus = 0;
+      lastError = err instanceof Error ? err.message : 'falha de rede';
+    }
+
+    if (attempt < ASAAS_GET_MAX_ATTEMPTS) {
+      const delay = retryDelayMs(attempt, retryAfter);
+      logger.warn({ path, attempt, status: lastStatus, delay }, 'asaas.get.retrying');
+      await new Promise((r) => setTimeout(r, delay));
+    }
+  }
+
+  throw new AsaasUnavailableError(
+    `Asaas indisponível após ${ASAAS_GET_MAX_ATTEMPTS} tentativas (${lastError || 'sem resposta'})`,
+    lastStatus
+  );
 }
 
 /**
@@ -131,6 +191,7 @@ export async function getAsaasPayment(
 
     return { ok: true, charge: normalizeCharge(body) };
   } catch (err) {
+    if (err instanceof AsaasUnavailableError) throw err;
     logger.error({ err, paymentId: cleanId }, 'asaas.payment.get_failed');
     return {
       ok: false,
@@ -179,6 +240,7 @@ export async function listAsaasInstallmentPayments(
 
     return { ok: true, charges };
   } catch (err) {
+    if (err instanceof AsaasUnavailableError) throw err;
     logger.error({ err, installmentId: cleanId }, 'asaas.installment.list_failed');
     return {
       ok: false,
@@ -266,6 +328,7 @@ export async function listAsaasChargesForClient(params: {
         ids.add(id);
       }
     } catch (err) {
+      if (err instanceof AsaasUnavailableError) throw err;
       logger.warn({ err }, 'asaas.charges.customer_lookup_failed');
     }
   }
@@ -291,6 +354,7 @@ export async function listAsaasChargesForClient(params: {
         if (charge.id) byId.set(charge.id, charge);
       }
     } catch (err) {
+      if (err instanceof AsaasUnavailableError) throw err;
       logger.error({ err, customerId }, 'asaas.charges.list_failed');
     }
   }
@@ -484,4 +548,38 @@ export async function updateAsaasPayment(
       error: err instanceof Error ? err.message : 'Falha de comunicação com o Asaas ao atualizar cobrança',
     };
   }
+}
+
+/**
+ * Lista cobranças pelo campo `externalReference` (filtro documentado de GET /v3/payments).
+ * Inclui cobranças removidas quando o Asaas as retornar (campo `deleted`), para que a conciliação
+ * enxergue o histórico completo. Lança AsaasUnavailableError se o Asaas não responder de forma confiável.
+ */
+export async function listAsaasPaymentsByExternalReference(
+  externalReference: string
+): Promise<{ ok: boolean; charges: AsaasCharge[]; truncated: boolean; error?: string }> {
+  if (!externalReference || !externalReference.trim()) {
+    return { ok: false, charges: [], truncated: false, error: 'externalReference inválida' };
+  }
+  const { apiKey, baseUrl } = await getAsaasConfig();
+  if (!apiKey) {
+    return { ok: false, charges: [], truncated: false, error: 'Chave de API do Asaas não configurada' };
+  }
+
+  const charges: AsaasCharge[] = [];
+  let offset = 0;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const { ok, status, body } = await asaasGet(
+      baseUrl,
+      apiKey,
+      `/payments?externalReference=${encodeURIComponent(externalReference.trim())}&limit=${PAGE_SIZE}&offset=${offset}`
+    );
+    if (!ok || !Array.isArray(body?.data)) {
+      return { ok: false, charges, truncated: false, error: `Falha ao listar cobranças por referência (HTTP ${status})` };
+    }
+    for (const item of body.data as Array<Record<string, unknown>>) charges.push(normalizeCharge(item));
+    if (body.hasMore !== true) return { ok: true, charges, truncated: false };
+    offset += PAGE_SIZE;
+  }
+  return { ok: true, charges, truncated: true };
 }

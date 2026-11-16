@@ -391,6 +391,35 @@ export function calculateCancellationDeadline(
   };
 }
 
+/** Modelo de cobrança cujo saldo usa a tolerância contratual de 20 dias úteis. */
+const ENTRY_BALANCE_V2_MODEL = 'boleto_entry_balance_v2';
+/** Tolerância contratual das parcelas do saldo no modelo entrada + saldo (definida pelo responsável). */
+export const ENTRY_BALANCE_V2_TOLERANCE_BUSINESS_DAYS = 20;
+
+/**
+ * Prazo limite de cancelamento considerando o modelo de cobrança PERSISTIDO na ordem:
+ * - Entrada / parcela 1 (qualquer modelo): 2 dias úteis.
+ * - Saldo do modelo entrada + saldo (v2): 20 dias úteis após o vencimento — mesmo prazo do
+ *   cancelamento automático do registro bancário configurado no Asaas.
+ * - Demais parcelas de contratos legados: regra original (30 dias corridos, prorrogados para o
+ *   próximo dia útil) — contratos antigos mantêm os prazos com que foram contratados.
+ */
+export function calculateCancellationDeadlineForModel(
+  dueDate: Date | string,
+  installmentNumber: number = 1,
+  billingModel?: string | null
+): CancellationDeadlineResult {
+  if (installmentNumber > 1 && billingModel === ENTRY_BALANCE_V2_MODEL) {
+    const parsedDue = parseDateSafe(dueDate) || parseDateSafe(getTodayISODate())!;
+    return {
+      deadlineDate: addBusinessDays(parsedDue, ENTRY_BALANCE_V2_TOLERANCE_BUSINESS_DAYS),
+      installmentNumber,
+      dueDateIso: formatToISODate(parsedDue),
+    };
+  }
+  return calculateCancellationDeadline(dueDate, installmentNumber);
+}
+
 /**
  * Verifica se uma parcela já ultrapassou o prazo limite de cancelamento.
  * Retorna true apenas se a data de verificação (currentDate) for ESTRITAMENTE POSTERIOR
@@ -399,9 +428,10 @@ export function calculateCancellationDeadline(
 export function isInstallmentPastCancellationDeadline(
   dueDate: Date | string,
   installmentNumber: number,
-  currentDate?: Date | string
+  currentDate?: Date | string,
+  billingModel?: string | null
 ): boolean {
-  const { deadlineDate } = calculateCancellationDeadline(dueDate, installmentNumber);
+  const { deadlineDate } = calculateCancellationDeadlineForModel(dueDate, installmentNumber, billingModel);
   const nowSafe = currentDate ? parseDateSafe(currentDate) : parseDateSafe(getTodayISODate());
   if (!nowSafe) return false;
   const nowStr = formatToISODate(nowSafe);
