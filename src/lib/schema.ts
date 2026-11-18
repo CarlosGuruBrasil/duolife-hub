@@ -352,6 +352,9 @@ async function runRuntimeSchemaSetup(): Promise<void> {
   `;
   await sql`ALTER TABLE partner_users ADD COLUMN IF NOT EXISTS manager_user_id TEXT REFERENCES partner_users(id)`;
   await sql`ALTER TABLE partner_users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`;
+  // Preferências de avisos de fatura por vendedor (migração 037)
+  await sql`ALTER TABLE partner_users ADD COLUMN IF NOT EXISTS notify_invoice_due_soon BOOLEAN NOT NULL DEFAULT true`;
+  await sql`ALTER TABLE partner_users ADD COLUMN IF NOT EXISTS notify_invoice_overdue BOOLEAN NOT NULL DEFAULT true`;
   await sql`CREATE INDEX IF NOT EXISTS partner_users_partner_id ON partner_users (partner_id)`;
   await sql`CREATE INDEX IF NOT EXISTS partner_users_manager_user_id ON partner_users (manager_user_id)`;
   await sql`UPDATE partner_users SET role = 'director' WHERE role = 'admin'`;

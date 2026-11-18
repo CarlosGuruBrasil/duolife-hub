@@ -449,6 +449,8 @@ export async function runDelinquencyScan(options?: {
         partner_user_name: string | null;
         partner_user_email: string | null;
         policy_number: string | null;
+        broker_notify_due_soon: boolean;
+        broker_notify_overdue: boolean;
       }[]
     >`
       SELECT
@@ -474,12 +476,24 @@ export async function runDelinquencyScan(options?: {
         p.email AS partner_email,
         pu.name AS partner_user_name,
         pu.email AS partner_user_email,
-        s.policy_number
+        s.policy_number,
+        -- Preferência do vendedor que recebe o aviso: o vendedor da proposta ou, sem ele,
+        -- a conta cujo e-mail é o e-mail principal do parceiro (destinatário de fallback).
+        COALESCE(pu.notify_invoice_due_soon, ppu.notify_invoice_due_soon, true) AS broker_notify_due_soon,
+        COALESCE(pu.notify_invoice_overdue, ppu.notify_invoice_overdue, true) AS broker_notify_overdue
       FROM payment_installments pi
       JOIN payment_orders po ON po.id = pi.payment_order_id
       JOIN cotacoes c ON c.id = pi.cotacao_id
       JOIN partners p ON p.id = po.partner_id
       LEFT JOIN partner_users pu ON pu.id = c.partner_user_id
+      LEFT JOIN LATERAL (
+        SELECT fpu.notify_invoice_due_soon, fpu.notify_invoice_overdue
+        FROM partner_users fpu
+        WHERE pu.id IS NULL
+          AND fpu.partner_id = p.id
+          AND LOWER(fpu.email) = LOWER(p.email)
+        LIMIT 1
+      ) ppu ON true
       LEFT JOIN sales s ON s.cotacao_id = c.id
       WHERE pi.status IN ('pending', 'overdue')
         AND pi.due_date IS NOT NULL
@@ -550,6 +564,13 @@ export async function runDelinquencyScan(options?: {
           'Corretor'
         ).trim();
 
+        // Preferência individual do vendedor (Minha Equipe). Desabilitado → ninguém da equipe
+        // (vendedor ou e-mail da corretora) recebe o aviso desta parcela; o cliente continua.
+        const brokerOptedOut =
+          notificationType === 'a_vencer'
+            ? inst.broker_notify_due_soon === false
+            : inst.broker_notify_overdue === false;
+
         // 3. Link da Fatura Asaas
         const faturaUrl =
           inst.invoice_url ||
@@ -582,21 +603,23 @@ export async function runDelinquencyScan(options?: {
         let emailLogId: string | undefined = undefined;
 
         if (!dryRun) {
-          // Dispara e-mail para o corretor responsável
-          const dispatchRes = await sendTemplatedEmail({
-            templateCode,
-            to: brokerEmail,
-            toName: brokerName,
-            variables: templateVariables,
-            metadata: {
-              installmentId: inst.installment_id,
-              paymentOrderId: inst.payment_order_id,
-              cotacaoId: inst.cotacao_id,
-              partnerId: inst.partner_id,
-              notificationType,
-              triggerDay,
-            },
-          });
+          // Dispara e-mail para o corretor responsável (exceto se ele desabilitou este aviso)
+          const dispatchRes: { success: boolean; logId?: string; error?: string } = brokerOptedOut
+            ? { success: true }
+            : await sendTemplatedEmail({
+                templateCode,
+                to: brokerEmail,
+                toName: brokerName,
+                variables: templateVariables,
+                metadata: {
+                  installmentId: inst.installment_id,
+                  paymentOrderId: inst.payment_order_id,
+                  cotacaoId: inst.cotacao_id,
+                  partnerId: inst.partner_id,
+                  notificationType,
+                  triggerDay,
+                },
+              });
 
           if (!dispatchRes.success) {
             result.errors.push(
@@ -630,6 +653,8 @@ export async function runDelinquencyScan(options?: {
               status: inst.installment_status,
             },
             dados: templateVariables,
+            // Gatilhos não enviam para VENDEDOR/PARCEIRO quando o vendedor desabilitou o aviso
+            ...(brokerOptedOut ? { suprimirDestinatarios: ['VENDEDOR', 'PARCEIRO'] as const } : {}),
           });
 
           // Registra notificação no banco
@@ -649,13 +674,14 @@ export async function runDelinquencyScan(options?: {
               ${inst.due_date}::date,
               ${brokerEmail},
               'broker',
-              ${dispatchRes.success ? 'sent' : 'failed'},
+              ${brokerOptedOut ? 'opted_out' : dispatchRes.success ? 'sent' : 'failed'},
               ${emailLogId || null},
               ${sql.json({
                 diffDays,
                 parcelaInfo,
                 policyNumber: inst.policy_number,
                 dispatchError: dispatchRes.error || null,
+                brokerOptedOut,
               })}
             )
             ON CONFLICT (installment_id, notification_type, trigger_day) DO NOTHING
@@ -669,6 +695,7 @@ export async function runDelinquencyScan(options?: {
             type: notificationType,
             triggerDay,
             recipient: brokerEmail,
+            brokerOptedOut,
             dryRun,
           },
           'Alerta de inadimplência processado'

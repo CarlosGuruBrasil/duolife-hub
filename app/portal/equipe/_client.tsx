@@ -50,6 +50,8 @@ interface Vendedor {
   last_login_at: string | null;
   manager_user_id: string | null;
   manager_name: string | null;
+  notify_invoice_due_soon: boolean | null;
+  notify_invoice_overdue: boolean | null;
   total_vendas: number;
   volume_vendas: number;
   total_cotacoes: number;
@@ -166,6 +168,38 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
         loadData();
       } else {
         toast.error(data.error || 'Erro ao atualizar status');
+      }
+    } catch {
+      toast.error('Falha de comunicação');
+    } finally {
+      setActionLoadingId(null);
+    }
+  }
+
+  // Habilitar/desabilitar avisos de fatura (a vencer / vencida) para o vendedor
+  async function handleToggleInvoiceAlert(vendedor: Vendedor, kind: 'dueSoon' | 'overdue') {
+    if (!vendedor.user_id) {
+      toast.error('Este vendedor ainda não possui usuário de acesso.');
+      return;
+    }
+    const current = kind === 'dueSoon' ? vendedor.notify_invoice_due_soon : vendedor.notify_invoice_overdue;
+    const novoValor = current === false;
+    const field = kind === 'dueSoon' ? 'notifyInvoiceDueSoon' : 'notifyInvoiceOverdue';
+    const label = kind === 'dueSoon' ? 'fatura a vencer' : 'fatura vencida';
+
+    setActionLoadingId(vendedor.partner_id);
+    try {
+      const res = await fetch(`/api/portal/equipe/${vendedor.partner_id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: vendedor.user_id, [field]: novoValor }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast.success(`Aviso de ${label} ${novoValor ? 'habilitado' : 'desabilitado'} para ${vendedor.razao_social}.`);
+        loadData();
+      } else {
+        toast.error(data.error || 'Erro ao atualizar avisos');
       }
     } catch {
       toast.error('Falha de comunicação');
@@ -423,6 +457,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                   <th className="py-3.5 px-4">Papel & Gestor</th>
                   <th className="py-3.5 px-4 text-center">Produção</th>
                   <th className="py-3.5 px-4 text-center">Status</th>
+                  <th className="py-3.5 px-4 text-center">Avisos de Fatura</th>
                   <th className="py-3.5 px-4 text-right">Ações</th>
                 </tr>
               </thead>
@@ -512,6 +547,44 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                             </>
                           )}
                         </button>
+                      </td>
+
+                      {/* Avisos de Fatura (por vendedor) */}
+                      <td className="py-4 px-4 text-center">
+                        <div className="inline-flex flex-col items-stretch gap-1">
+                          {([
+                            { kind: 'dueSoon', label: 'A vencer', enabled: v.notify_invoice_due_soon !== false },
+                            { kind: 'overdue', label: 'Vencida', enabled: v.notify_invoice_overdue !== false },
+                          ] as const).map((opt) => (
+                            <button
+                              key={opt.kind}
+                              type="button"
+                              role="switch"
+                              aria-checked={opt.enabled}
+                              onClick={() => handleToggleInvoiceAlert(v, opt.kind)}
+                              disabled={isActionLoading || !v.user_id}
+                              title={
+                                !v.user_id
+                                  ? 'Vendedor sem usuário de acesso'
+                                  : opt.enabled
+                                    ? `Clique para parar de enviar o aviso de fatura ${opt.label.toLowerCase()} a este vendedor`
+                                    : `Clique para voltar a enviar o aviso de fatura ${opt.label.toLowerCase()} a este vendedor`
+                              }
+                              className={`inline-flex items-center justify-between gap-2 whitespace-nowrap text-[11px] font-bold px-2.5 py-1 rounded-full border transition-all disabled:opacity-50 ${
+                                opt.enabled
+                                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                                  : 'bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100'
+                              }`}
+                            >
+                              <span>{opt.label}</span>
+                              {opt.enabled ? (
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                              ) : (
+                                <XCircle className="h-3.5 w-3.5 text-gray-400" />
+                              )}
+                            </button>
+                          ))}
+                        </div>
                       </td>
 
                       {/* Ações Rápidas */}
