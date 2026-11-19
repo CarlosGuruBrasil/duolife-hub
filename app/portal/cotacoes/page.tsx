@@ -231,6 +231,7 @@ export default async function CotacoesPage({
     sql<{ count: string }[]>`
       SELECT COUNT(*)::text as count
       FROM cotacoes c
+      LEFT JOIN sales s ON s.cotacao_id = c.id
       WHERE ${where}
     `,
     sql<{ id: string; name: string }[]>`

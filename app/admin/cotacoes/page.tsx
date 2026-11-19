@@ -261,6 +261,7 @@ export default async function AdminCotacoesPage({
       FROM cotacoes c
       JOIN products p ON p.id = c.product_id
       JOIN partners part ON part.id = c.partner_id
+      LEFT JOIN sales s ON s.cotacao_id = c.id
       WHERE ${where}
     `,
     sql<{ id: string; name: string }[]>`
