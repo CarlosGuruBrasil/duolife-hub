@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { DELETED_INSTALLMENT_STATUS, isInactiveInstallmentStatus } from '@/lib/installment-status';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, ExternalLink, FileText, UserCheck, CreditCard, ShieldCheck, FileCheck, Play, CheckCircle2, Clock, Download, Eye, AlertTriangle, AlertCircle, Building2 } from 'lucide-react';
 import { verifyAuth, isInternalUser, isDevUser } from '@/lib/auth';
@@ -168,14 +169,17 @@ export default async function AdminCotacaoDetailPage({
 
   // Saneamento e filtragem de parcelas ativas legítimas (expurgo de cobranças fantasmas/substituídas)
   const paidStatuses = ['paid', 'confirmed', 'received', 'received_in_cash'];
-  let installments: InstallmentItem[] = Array.from(rawInstallments);
+  // Parcelas canceladas/removidas no Asaas ficam no banco como histórico (painel de parcelas),
+  // mas não entram em contagem, atraso ou quitação exibidos no card de cobrança.
+  const activeInstallments = rawInstallments.filter((i) => !isInactiveInstallmentStatus(i.status));
+  let installments: InstallmentItem[] = Array.from(activeInstallments);
 
-  if (rawInstallments.some((i) => i.installment_number > 1)) {
-    const hasPaidInst1 = rawInstallments.some(
+  if (activeInstallments.some((i) => i.installment_number > 1)) {
+    const hasPaidInst1 = activeInstallments.some(
       (i) => i.installment_number === 1 && paidStatuses.includes(String(i.status || '').toLowerCase())
     );
 
-    const carnetInstallments = rawInstallments.filter((i) => i.installment_number > 1);
+    const carnetInstallments = activeInstallments.filter((i) => i.installment_number > 1);
     const avgCarnetAmount = carnetInstallments.length > 0
       ? carnetInstallments.reduce((sum, i) => sum + Number(i.amount || 0), 0) / carnetInstallments.length
       : 0;
@@ -186,7 +190,7 @@ export default async function AdminCotacaoDetailPage({
 
     const orphanIds: string[] = [];
 
-    installments = rawInstallments.filter((inst) => {
+    installments = activeInstallments.filter((inst) => {
       const statusLower = String(inst.status || '').toLowerCase();
       const isPaid = paidStatuses.includes(statusLower);
       const instAmount = Number(inst.amount || 0);
@@ -212,8 +216,13 @@ export default async function AdminCotacaoDetailPage({
       return true;
     });
 
+    // Cobrança substituída: marcada como removida (histórico), nunca excluída
     if (orphanIds.length > 0) {
-      sql`DELETE FROM payment_installments WHERE id = ANY(${orphanIds})`.catch(() => {});
+      sql`
+        UPDATE payment_installments
+        SET status = ${DELETED_INSTALLMENT_STATUS}, updated_at = NOW()
+        WHERE id = ANY(${orphanIds}) AND paid_at IS NULL
+      `.catch(() => {});
     }
   }
 

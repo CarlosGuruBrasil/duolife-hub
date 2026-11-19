@@ -685,6 +685,7 @@ export function buildExcludeOrphanInstallmentSql(installmentAlias: string = 'pi'
       SELECT 1 FROM payment_installments pi_sub
       WHERE pi_sub.cotacao_id = ${a}.cotacao_id
         AND pi_sub.installment_number > 1
+        AND LOWER(COALESCE(pi_sub.status, '')) NOT IN ('cancelled', 'canceled', 'deleted')
     )
     AND EXISTS (
       SELECT 1 FROM payment_installments pi_paid
@@ -727,6 +728,8 @@ export function buildMaxOverdueSql(cotacaoIdExpr: string, saleAlias: string = 's
       END
       FROM payment_installments pi_o
       WHERE pi_o.cotacao_id = ${cotacaoIdExpr}
+        -- Parcelas canceladas/removidas no Asaas ficam como histórico e não geram atraso
+        AND LOWER(COALESCE(pi_o.status, '')) NOT IN ('cancelled', 'canceled', 'deleted')
         -- Ignora cobrança avulsa inicial substituída por carnê (quando já existe parcela 1 paga e parcelas subsequentes)
         AND NOT (
           pi_o.installment_number = 1
@@ -736,6 +739,7 @@ export function buildMaxOverdueSql(cotacaoIdExpr: string, saleAlias: string = 's
             SELECT 1 FROM payment_installments pi_sub
             WHERE pi_sub.cotacao_id = pi_o.cotacao_id
               AND pi_sub.installment_number > 1
+              AND LOWER(COALESCE(pi_sub.status, '')) NOT IN ('cancelled', 'canceled', 'deleted')
           )
           AND EXISTS (
             SELECT 1 FROM payment_installments pi_paid
@@ -894,6 +898,7 @@ LEFT JOIN LATERAL (
     ) AS max_overdue_days
   FROM payment_installments pi
   WHERE pi.cotacao_id = c.id
+    AND LOWER(COALESCE(pi.status, '')) NOT IN ('cancelled', 'canceled', 'deleted')
     -- Ignora cobrança avulsa inicial substituída por carnê (quando já existe parcela 1 paga e parcelas subsequentes)
     AND NOT (
       pi.installment_number = 1
@@ -932,7 +937,7 @@ export function getSaleMatrixFilterSql(
 
   // Subexpressão determinística de quitação em vendas
   const isPaidSql = `(
-    (SELECT COUNT(*) > 0 AND COUNT(*) = COUNT(*) FILTER (WHERE LOWER(COALESCE(pi_f.status, '')) IN ('paid', 'received', 'confirmed', 'received_in_cash') OR pi_f.paid_at IS NOT NULL) FROM payment_installments pi_f WHERE pi_f.cotacao_id = ${s}.cotacao_id AND ${excludeOrphanSql})
+    (SELECT COUNT(*) > 0 AND COUNT(*) = COUNT(*) FILTER (WHERE LOWER(COALESCE(pi_f.status, '')) IN ('paid', 'received', 'confirmed', 'received_in_cash') OR pi_f.paid_at IS NOT NULL) FROM payment_installments pi_f WHERE pi_f.cotacao_id = ${s}.cotacao_id AND LOWER(COALESCE(pi_f.status, '')) NOT IN ('cancelled', 'canceled', 'deleted') AND ${excludeOrphanSql})
     OR
     (SELECT LOWER(COALESCE(po_f.status, '')) IN ('paid', 'received', 'confirmed', 'received_in_cash') FROM payment_orders po_f WHERE po_f.cotacao_id = ${s}.cotacao_id ORDER BY po_f.created_at DESC LIMIT 1)
   )`;
@@ -986,7 +991,7 @@ export function getCotacaoMatrixFilterSql(
   const excludeOrphanSql = buildExcludeOrphanInstallmentSql('pi_f');
 
   const isPaidSql = `(
-    (SELECT COUNT(*) > 0 AND COUNT(*) = COUNT(*) FILTER (WHERE LOWER(COALESCE(pi_f.status, '')) IN ('paid', 'received', 'confirmed', 'received_in_cash') OR pi_f.paid_at IS NOT NULL) FROM payment_installments pi_f WHERE pi_f.cotacao_id = ${c}.id AND ${excludeOrphanSql})
+    (SELECT COUNT(*) > 0 AND COUNT(*) = COUNT(*) FILTER (WHERE LOWER(COALESCE(pi_f.status, '')) IN ('paid', 'received', 'confirmed', 'received_in_cash') OR pi_f.paid_at IS NOT NULL) FROM payment_installments pi_f WHERE pi_f.cotacao_id = ${c}.id AND LOWER(COALESCE(pi_f.status, '')) NOT IN ('cancelled', 'canceled', 'deleted') AND ${excludeOrphanSql})
     OR
     (SELECT LOWER(COALESCE(po_f.status, '')) IN ('paid', 'received', 'confirmed', 'received_in_cash') FROM payment_orders po_f WHERE po_f.cotacao_id = ${c}.id ORDER BY po_f.created_at DESC LIMIT 1)
     OR

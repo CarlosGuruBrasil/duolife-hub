@@ -42,6 +42,8 @@ const statusLabel: Record<string, string> = {
   confirmed: 'Confirmado',
   received: 'Recebido',
   cancelled: 'Cancelado',
+  canceled: 'Cancelado',
+  deleted: 'Removida',
 };
 
 export default async function AdminClienteDetalhePage({ params }: { params: Promise<{ id: string }> }) {

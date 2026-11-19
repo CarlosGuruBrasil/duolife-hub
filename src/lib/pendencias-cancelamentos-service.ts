@@ -1,4 +1,5 @@
 import { sql } from '@/lib/pg';
+import { isInactiveInstallmentStatus } from '@/lib/installment-status';
 import type { PartnerAccessContext } from '@/lib/auth';
 import { roleIsInternal, roleIsCorretora } from '@/lib/roles';
 import {
@@ -52,6 +53,9 @@ export function enrichItemWithBR031Rules(
       )
     );
 
+    // Parcela cancelada/removida no Asaas: apenas histórico, sem atraso nem prazo de cancelamento
+    const isInactive = isInactiveInstallmentStatus(status);
+
     return {
       id: String(p.id ?? ''),
       installmentNumber,
@@ -59,9 +63,9 @@ export function enrichItemWithBR031Rules(
       dueDate,
       paidAt,
       status,
-      daysOverdue: isPaid ? 0 : daysOverdue,
+      daysOverdue: isPaid || isInactive ? 0 : daysOverdue,
       cancellationDeadline: deadlineResult.deadlineDate,
-      isPastDeadline: isPaid ? false : pastDeadline,
+      isPastDeadline: isPaid || isInactive ? false : pastDeadline,
       externalPaymentId: p.externalPaymentId ?? p.external_payment_id ?? null,
       bankSlipUrl: p.bankSlipUrl ?? p.bank_slip_url ?? null,
       pixQrCodeUrl: p.pixQrCodeUrl ?? p.pix_qr_code_url ?? null,
@@ -79,7 +83,7 @@ export function enrichItemWithBR031Rules(
       (p) =>
         !Boolean(
           p.paidAt ||
-          ['paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled'].includes(
+          ['paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled', 'canceled', 'deleted'].includes(
             p.status?.toLowerCase() || ''
           )
         ) && p.daysOverdue > 0
@@ -270,26 +274,26 @@ export async function getPendenciasCancelamentosList(
           COUNT(CASE
             WHEN pi.due_date < CURRENT_DATE
               AND pi.paid_at IS NULL
-              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled')
+              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled', 'canceled', 'deleted')
             THEN 1
           END)::int AS qtd_parcelas_vencidas,
           COALESCE(SUM(CASE
             WHEN pi.due_date < CURRENT_DATE
               AND pi.paid_at IS NULL
-              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled')
+              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled', 'canceled', 'deleted')
             THEN pi.amount
             ELSE 0
           END), 0)::numeric AS valor_total_atraso,
           MIN(CASE
             WHEN pi.due_date < CURRENT_DATE
               AND pi.paid_at IS NULL
-              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled')
+              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled', 'canceled', 'deleted')
             THEN pi.due_date
           END)::text AS data_vencimento_mais_antiga,
           COALESCE(MAX(CASE
             WHEN pi.due_date < CURRENT_DATE
               AND pi.paid_at IS NULL
-              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled')
+              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled', 'canceled', 'deleted')
             THEN GREATEST(0, (CURRENT_DATE - pi.due_date)::int)
             ELSE 0
           END), 0)::int AS maior_dias_atraso,
@@ -416,26 +420,26 @@ export async function getPendenciasCancelamentosList(
           COUNT(CASE
             WHEN pi.due_date < CURRENT_DATE
               AND pi.paid_at IS NULL
-              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled')
+              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled', 'canceled', 'deleted')
             THEN 1
           END)::int AS qtd_parcelas_vencidas,
           COALESCE(SUM(CASE
             WHEN pi.due_date < CURRENT_DATE
               AND pi.paid_at IS NULL
-              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled')
+              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled', 'canceled', 'deleted')
             THEN pi.amount
             ELSE 0
           END), 0)::numeric AS valor_total_atraso,
           MIN(CASE
             WHEN pi.due_date < CURRENT_DATE
               AND pi.paid_at IS NULL
-              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled')
+              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled', 'canceled', 'deleted')
             THEN pi.due_date
           END)::text AS data_vencimento_mais_antiga,
           COALESCE(MAX(CASE
             WHEN pi.due_date < CURRENT_DATE
               AND pi.paid_at IS NULL
-              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled')
+              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled', 'canceled', 'deleted')
             THEN GREATEST(0, (CURRENT_DATE - pi.due_date)::int)
             ELSE 0
           END), 0)::int AS maior_dias_atraso,
@@ -457,7 +461,7 @@ export async function getPendenciasCancelamentosList(
                 'daysOverdue', CASE
                   WHEN pi.due_date < CURRENT_DATE
                     AND pi.paid_at IS NULL
-                    AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled')
+                    AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'refunded', 'cancelled', 'canceled', 'deleted')
                   THEN GREATEST(0, (CURRENT_DATE - pi.due_date)::int)
                   ELSE 0
                 END,

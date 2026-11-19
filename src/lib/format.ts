@@ -119,6 +119,8 @@ export const GLOBAL_STATUS_LABELS: Record<string, string> = {
   dunning_requested: 'Em negativação',
   dunning_received: 'Negativação recebida',
   payment_deleted: 'Removida',
+  deleted: 'Removida',
+  canceled: 'Cancelado',
 
   // Vendas / Apólices
   ativa: 'Ativa',

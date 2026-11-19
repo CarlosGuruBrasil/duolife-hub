@@ -62,10 +62,17 @@ export function ParcelasAcordeao({
           </span>
         );
       case 'cancelled':
+      case 'canceled':
       case 'cancelada':
         return (
           <span className="inline-flex items-center rounded-full text-xs font-semibold px-2.5 py-0.5 border bg-gray-100 border-gray-200 text-gray-700">
             Cancelada
+          </span>
+        );
+      case 'deleted':
+        return (
+          <span className="inline-flex items-center rounded-full text-xs font-semibold px-2.5 py-0.5 border bg-gray-100 border-gray-200 text-gray-700">
+            Removida
           </span>
         );
       case 'pending':
