@@ -25,6 +25,8 @@ export interface RenewalData {
   previousSaleId?: string | null;
 }
 
+import type { ClientePerfil } from '@/lib/client-perfil';
+
 export interface ClienteBuscaResult {
   id: string;
   fullName: string;
@@ -52,6 +54,7 @@ export interface ClienteBuscaResult {
     cidade: string;
     uf: string;
   };
+  perfil?: ClientePerfil;
   renewalData: RenewalData;
 }
 

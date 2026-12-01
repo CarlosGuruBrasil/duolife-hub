@@ -3,6 +3,7 @@ import { verifyAuth, isInternalUser, unauthorized, getPartnerAccessContext } fro
 import { sql } from '@/lib/pg';
 import { parseJsonbField } from '@/lib/json-safe';
 import { parseAtuacaoList } from '@/lib/atuacao';
+import { buildClientePerfil } from '@/lib/client-perfil';
 import { parseCurrencyToNumber, resolvePolicyExpiryDate } from '@/lib/format';
 import { getRamoConfig } from '@/lib/product-schemas';
 
@@ -486,6 +487,12 @@ export async function GET(req: NextRequest) {
           ppeCargoSelect = latestClientData.ppeCargoSelect.split(',').filter(Boolean);
         }
 
+        // Perfil: a melhor cotação do mesmo ramo (áreas de atuação mudam por ramo); sem ela, o perfil gravado no cadastro.
+        const perfilDoRamo = buildClientePerfil(latestClientData);
+        const perfil = Object.keys(perfilDoRamo).length
+          ? perfilDoRamo
+          : buildClientePerfil(metadata.perfil as Record<string, unknown> | undefined);
+
         const renewalData = {
           hasPreviousPolicy,
           ramoId: policyRamoId,
@@ -527,6 +534,7 @@ export async function GET(req: NextRequest) {
           crcUf,
           dataAtividade,
           address,
+          perfil,
           renewalData,
         };
       })

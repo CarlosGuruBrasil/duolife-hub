@@ -6,6 +6,7 @@ import { parseJsonbField } from '@/lib/json-safe';
 import { calcularPrecoServidor } from '@/lib/pricing';
 import { parseCurrencyToNumber, sanitizePlanFinancials, calculatePolicyExpiryDate } from '@/lib/format';
 import { parseAtuacaoList } from '@/lib/atuacao';
+import { buildClientePerfil } from '@/lib/client-perfil';
 import { sql } from '@/lib/pg';
 import { logger } from '@/lib/logger';
 import { isHealthQuote } from '@/lib/product-schemas';
@@ -947,6 +948,8 @@ export async function PATCH(
       metadata: {
         address: updatedAddress,
         partnerId: cotacao.partner_id,
+        // Perfil profissional fica no cadastro: a próxima cotação já abre preenchida.
+        perfil: buildClientePerfil(mergedClientData as Record<string, unknown>),
       },
     });
 

@@ -564,6 +564,8 @@ export default function DynamicCotacaoForm({
 
   // Cliente pesquisado e renovação
   const [selectedCliente, setSelectedCliente] = useState<ClienteBuscaResult | null>(null);
+  const [perfilDoCadastro, setPerfilDoCadastro] = useState(false);
+  const cpfBuscadoRef = useRef('');
   const [isRenovacaoAtiva, setIsRenovacaoAtiva] = useState(false);
 
   // Helper para headers públicos
@@ -997,6 +999,74 @@ export default function DynamicCotacaoForm({
       lastSearchedCepRef.current = cliente.address.cep.replace(/\D/g, '');
       setCepStatus('success');
     }
+    applyClientePerfil(cliente.perfil);
+  }
+
+  // Perfil profissional vindo do cadastro (qualquer cotação, nova ou renovação). Só preenche o que o cadastro tem.
+  function applyClientePerfil(perfil: ClienteBuscaResult['perfil']) {
+    if (!perfil || Object.keys(perfil).length === 0) {
+      setPerfilDoCadastro(false);
+      return;
+    }
+    const titulos = ['Graduação', 'Especialização', 'Mestrado', 'Doutorado', 'Pós-Doutorado'];
+    setForm((prev) => {
+      const next: any = { ...prev };
+      if (perfil.associadoEscritorio) {
+        next.associadoEscritorio = perfil.associadoEscritorio;
+        if (perfil.associadoEscritorio === 'Sim' && perfil.nomeEscritorio) {
+          next.nomeEscritorio = perfil.nomeEscritorio;
+          next.escritorioAssociado = perfil.nomeEscritorio;
+        } else if (perfil.associadoEscritorio === 'Não') {
+          next.nomeEscritorio = '';
+          next.escritorioAssociado = 'Não associado';
+        }
+      }
+      const titulo = perfil.titularidadeTipo || perfil.titularidade;
+      if (titulo) {
+        if (titulos.includes(titulo)) {
+          next.titularidadeTipo = titulo;
+          next.titularidade = titulo;
+        } else {
+          next.titularidadeTipo = 'Outro';
+          next.titularidadeOutro = perfil.titularidadeOutro || titulo;
+          next.titularidade = next.titularidadeOutro;
+        }
+      }
+      if (perfil.faturamentoAntes) next.faturamentoAntes = formatMoneyInput(perfil.faturamentoAntes);
+      if (perfil.faturamentoDepois) next.faturamentoDepois = formatMoneyInput(perfil.faturamentoDepois);
+      if (perfil.atuacao?.length) {
+        next.especialidades = perfil.atuacao;
+        next.atuacao = perfil.atuacao;
+      }
+      if (perfil.ppeCargos) next.ppeCargos = perfil.ppeCargos;
+      if (perfil.ppeRepresenta) next.ppeRepresenta = perfil.ppeRepresenta;
+      if (perfil.ppeCargoSelect?.length) next.ppeCargoSelect = perfil.ppeCargoSelect;
+      return next;
+    });
+    setPerfilDoCadastro(true);
+  }
+
+  // Documento completo e válido digitado direto no campo: consulta o cadastro e preenche, sem depender da caixa de busca.
+  async function buscarClientePorDocumento(masked: string) {
+    if (isClientRegistration || selectedCliente) return;
+    const digits = somenteDigitos(masked);
+    const valido = digits.length === 11 ? validarCpf(digits) : digits.length === 14 ? validarCnpj(digits) : false;
+    if (!valido || cpfBuscadoRef.current === digits) return;
+    cpfBuscadoRef.current = digits;
+    try {
+      const url = new URL('/api/clientes/busca', window.location.origin);
+      url.searchParams.set('q', digits);
+      if (adminSelectedPartnerId) url.searchParams.set('partnerId', adminSelectedPartnerId);
+      if (productId) url.searchParams.set('productId', productId);
+      if (resolvedRamoConfig.ramoId) url.searchParams.set('ramoId', resolvedRamoConfig.ramoId);
+      const res = await fetch(url.toString());
+      if (!res.ok) return;
+      const data = (await res.json()) as { clients?: ClienteBuscaResult[] };
+      const cliente = data.clients?.find((c) => somenteDigitos(c.documentNumber) === digits);
+      if (cliente) handleSelectCliente(cliente);
+    } catch (err) {
+      console.warn('Consulta ao cadastro pelo documento falhou:', err);
+    }
   }
 
   function handleApplyRenewal(renewal: RenewalData) {
@@ -1030,6 +1100,8 @@ export default function DynamicCotacaoForm({
   function handleClearClienteSelection() {
     setSelectedCliente(null);
     setIsRenovacaoAtiva(false);
+    setPerfilDoCadastro(false);
+    cpfBuscadoRef.current = '';
     lastSearchedCepRef.current = '';
     setCepStatus('idle');
   }
@@ -2239,7 +2311,11 @@ export default function DynamicCotacaoForm({
                 required
                 inputMode="numeric"
                 value={form.cpfCnpj}
-                onChange={(e) => updateField('cpfCnpj', maskCpfCnpj(e.target.value))}
+                onChange={(e) => {
+                  const masked = maskCpfCnpj(e.target.value);
+                  updateField('cpfCnpj', masked);
+                  void buscarClientePorDocumento(masked);
+                }}
                 className="form-input"
                 placeholder="000.000.000-00"
               />
@@ -2540,6 +2616,11 @@ export default function DynamicCotacaoForm({
       {step === 3 && (
         <div className="card space-y-6">
           <h3 className="text-lg font-bold text-primary">3. Renovação & Perfil de Atuação</h3>
+          {perfilDoCadastro && (
+            <p className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-sm text-emerald-900" role="status">
+              Perfil preenchido com os dados já cadastrados deste cliente. Confira antes de continuar.
+            </p>
+          )}
 
           {/* Vigência e Renovação */}
           <div className="bg-gray-50 border border-gray-200 p-5 rounded-xl mb-4 grid gap-5 md:grid-cols-2">
