@@ -167,6 +167,7 @@ export async function POST(
       valorTotal: Number(cotacao.premio_final || clientData.valor || 0),
       qtdParcelas: Math.max(1, Number(clientData.parcela || clientData.parcelas || 1)),
       valorParcela: Number(clientData.valorParcela || cotacao.premio_final || 0),
+      templateId: templateResolution.templateId,
     });
 
     const deadlineZapSign = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)

@@ -2911,7 +2911,7 @@ export default function DynamicCotacaoForm({
                 </label>
 
                 <label className="block">
-                  <span className="field-label">Vigência Anterior *</span>
+                  <span className="field-label">Término da Vigência Anterior *</span>
                   <input
                     type="date"
                     required

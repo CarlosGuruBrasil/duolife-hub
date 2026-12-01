@@ -135,10 +135,55 @@ export function formatarDataBr(val: unknown): string {
 }
 
 /**
- * Determina qual dos 3 modelos de minuta da ZapSign (Template IDs) deve ser utilizado:
- * 1. Template Renovação (3718fe53-33f1-47c6-80c3-d7adccc09db7) -> para qualquer renovação
- * 2. Template Plano 100k (22efcc24-aa53-4c84-9946-e81ef2e0c197) -> para o plano 100k novo
- * 3. Template Oficial Padrão (0ba7013e-3550-4f1d-92d8-2582810a3a9e) -> para 300k, 500k, etc.
+ * Formata telefone para o padrão (DD) 99999-9999 / (DD) 9999-9999.
+ * Sem DDD reconhecível o valor original é mantido.
+ */
+export function formatarTelefone(raw?: string | null): string {
+  if (!raw) return '';
+  const digits = String(raw).replace(/\D/g, '');
+  if (digits.length === 11) {
+    return digits.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
+  }
+  if (digits.length === 10) {
+    return digits.replace(/^(\d{2})(\d{4})(\d{4})$/, '($1) $2-$3');
+  }
+  return String(raw);
+}
+
+/**
+ * Minutas que imprimem a linha órfã "{{franquia}} {{premio}}" no corpo, fora de qualquer rótulo.
+ * Nelas esses dois tokens vão em branco (a franquia real continua em planoFranquia).
+ * Obs.: nessas mesmas minutas {{vigencia}} está sob o rótulo "Vigência apólice atual", mas como é
+ * o único ponto do documento com as datas do contrato, segue recebendo o período novo.
+ * A ZapSign não permite substituir o .docx de um modelo — corrigir o texto exige criar um modelo novo.
+ */
+const MINUTAS_COM_LINHA_ORFA = new Set<string>([
+  '3718fe53-33f1-47c6-80c3-d7adccc09db7',
+  '0ba7013e-3550-4f1d-92d8-2582810a3a9e',
+]);
+
+/**
+ * Normaliza texto vindo do formulário/Wix. Registros antigos gravaram a string "null"/"undefined"
+ * no lugar de deixar o campo vazio, e isso aparecia impresso no contrato.
+ */
+export function textoSeguro(raw: unknown): string {
+  if (raw === null || raw === undefined) return '';
+  const texto = String(raw).trim();
+  if (!texto) return '';
+  const minusculo = texto.toLowerCase();
+  if (minusculo === 'null' || minusculo === 'undefined' || minusculo === 'nan') return '';
+  return texto;
+}
+
+/**
+ * Determina qual dos 3 modelos de minuta da ZapSign (Template IDs) deve ser utilizado
+ * no RC Advogados / Net4Life:
+ * 1. Template Renovação (3718fe53-33f1-47c6-80c3-d7adccc09db7) -> exclusivamente plano 100k em renovação
+ * 2. Template Plano 100k (22efcc24-aa53-4c84-9946-e81ef2e0c197) -> plano 100k em nova ativação
+ * 3. Template Oficial Padrão (0ba7013e-3550-4f1d-92d8-2582810a3a9e) -> qualquer plano acima de 100k
+ *    (300k, 500k, 1mi, 1,5mi, 2mi, 3mi), tanto nova ativação quanto renovação. Essa minuta já contém
+ *    o bloco "Sobre Responsabilidade Civil nos últimos 2 anos" (seguradora, vigência, limite e
+ *    data de retroatividade) e o formulário completo preenchido pelo cliente.
  */
 export function determinarTemplateZapSignNet4Life(
   clientData: Record<string, any>,
@@ -186,16 +231,16 @@ export function determinarTemplateZapSignNet4Life(
   const tpl100k = zapConfig?.template100k || DEFAULT_ZAPSIGN_TEMPLATES.PLANO_100K;
   const tplOficial = zapConfig?.templateOficial || DEFAULT_ZAPSIGN_TEMPLATES.OFICIAL;
 
-  if (isRenovacao) {
-    return {
-      templateId: tplRenovacao,
-      tipoContrato: is100k ? '100k_renovacao' : 'renovacao',
-      isRenovacao: true,
-      is100k,
-    };
-  }
-
   if (is100k) {
+    if (isRenovacao) {
+      return {
+        templateId: tplRenovacao,
+        tipoContrato: '100k_renovacao',
+        isRenovacao: true,
+        is100k: true,
+      };
+    }
+
     return {
       templateId: tpl100k,
       tipoContrato: '100k',
@@ -204,10 +249,13 @@ export function determinarTemplateZapSignNet4Life(
     };
   }
 
+  // Acima de 100k a minuta é a mesma para nova ativação e renovação (300k até 3mm).
+  // A minuta de renovação é simplificada (não possui as tags de questionário, áreas de
+  // atuação, PPE, faturamento e titularidade) e por isso não pode ser usada nesses planos.
   return {
     templateId: tplOficial,
     tipoContrato: 'oficial',
-    isRenovacao: false,
+    isRenovacao,
     is100k: false,
   };
 }
@@ -233,6 +281,8 @@ export function montarVariaveisTemplateZapSign(
     valorTotal?: number;
     qtdParcelas?: number;
     valorParcela?: number;
+    /** Minuta que receberá os dados — usada apenas para ajustar diferenças conhecidas do .docx. */
+    templateId?: string;
   } = {}
 ): { variaveis: Record<string, string>; dataArray: Array<{ de: string; para: string }> } {
   const hoje = new Date();
@@ -251,13 +301,13 @@ export function montarVariaveisTemplateZapSign(
   const valorParcela = options.valorParcela ?? (qtdParcelas > 1 ? Number((valorTotal / qtdParcelas).toFixed(2)) : valorTotal);
 
   // Endereço completo formatado
-  const enderecoFormatadoProponente = clientData.endereco || [
-    clientData.logradouro,
-    clientData.numero ? `nº ${clientData.numero}` : null,
-    clientData.complemento ? `(${clientData.complemento})` : null,
-    clientData.bairro ? `Bairro ${clientData.bairro}` : null,
-    clientData.cidade && clientData.uf ? `${clientData.cidade}/${clientData.uf}` : (clientData.cidade || clientData.uf),
-    clientData.cep ? `CEP: ${clientData.cep}` : null,
+  const enderecoFormatadoProponente = textoSeguro(clientData.endereco) || [
+    textoSeguro(clientData.logradouro),
+    textoSeguro(clientData.numero) ? `nº ${textoSeguro(clientData.numero)}` : null,
+    textoSeguro(clientData.complemento) ? `(${textoSeguro(clientData.complemento)})` : null,
+    textoSeguro(clientData.bairro) ? `Bairro ${textoSeguro(clientData.bairro)}` : null,
+    textoSeguro(clientData.cidade) && textoSeguro(clientData.uf) ? `${textoSeguro(clientData.cidade)}/${textoSeguro(clientData.uf)}` : (textoSeguro(clientData.cidade) || textoSeguro(clientData.uf) || null),
+    textoSeguro(clientData.cep) ? `CEP: ${textoSeguro(clientData.cep)}` : null,
   ].filter(Boolean).join(', ') || 'Não informado';
 
   // Áreas de atuação
@@ -291,6 +341,28 @@ export function montarVariaveisTemplateZapSign(
     resolveSimNao(clientData.isRenewal) === 'Sim' ||
     Boolean(cotacao.is_renewal);
 
+  // Período da apólice atual (bloco "Sobre Responsabilidade Civil nos últimos 2 anos").
+  // O formulário coleta o TÉRMINO da apólice anterior (o seletor de cliente o exibe como
+  // "vigência anterior até"), então o início é o mesmo dia do ano anterior + 1 dia.
+  // Quando o término informado coincide com (ou passa) o início da nova apólice, ele é
+  // ajustado para o dia anterior — renovação não pode sobrepor a apólice nova.
+  const vigenciaApoliceAtualTexto = (() => {
+    if (!isRenovacaoBool) return 'Não se aplica';
+    const fimInformado = parseVigenciaDate(clientData.vigenciaAnterior) || parseVigenciaDate(clientData.vigencia);
+    if (!fimInformado) return 'Não informada';
+    const inicioNovo = parseVigenciaDate(inicioVigenciaIso);
+    let fim = fimInformado;
+    if (inicioNovo && fim >= inicioNovo) {
+      const [anoNovo, mesNovo, diaNovo] = inicioNovo.split('-').map(Number);
+      const vespera = new Date(Date.UTC(anoNovo, mesNovo - 1, diaNovo - 1));
+      if (!isNaN(vespera.getTime())) fim = vespera.toISOString().slice(0, 10);
+    }
+    const [anoFim, mesFim, diaFim] = fim.split('-').map(Number);
+    const inicio = new Date(Date.UTC(anoFim - 1, mesFim - 1, diaFim + 1));
+    if (isNaN(inicio.getTime())) return formatarDataBr(fim);
+    return `${formatarDataBr(inicio.toISOString().slice(0, 10))} a ${formatarDataBr(fim)}`;
+  })();
+
   const valorFranquiaPlano = clientData.planoFranquia || clientData.franquia || 'R$ 1.000,00';
 
   // Montagem do dicionário de variáveis
@@ -299,7 +371,7 @@ export function montarVariaveisTemplateZapSign(
     nome: cotacao.client_name,
     nome_cliente: cotacao.client_name,
     email: cotacao.client_email || '',
-    celular: cotacao.client_phone || '',
+    celular: formatarTelefone(cotacao.client_phone),
     cpf: formatarCpfCnpj(cotacao.client_cpf_cnpj),
     oab: clientData.oab || clientData.registroProfissionalNumero || clientData.registroProfissional || '',
     dataNascto: formatarDataBr(clientData.dataNascto || clientData.nascimento || clientData.dataNascimento),
@@ -308,13 +380,13 @@ export function montarVariaveisTemplateZapSign(
     // Endereço
     endereco: enderecoFormatadoProponente,
     endereco_completo: enderecoFormatadoProponente,
-    logradouro: clientData.logradouro || '',
-    numero: String(clientData.numero ?? ''),
-    complemento: clientData.complemento || '',
-    cep: clientData.cep || '',
-    bairro: clientData.bairro || '',
-    cidade: clientData.cidade || '',
-    uf: clientData.uf || '',
+    logradouro: textoSeguro(clientData.logradouro),
+    numero: textoSeguro(clientData.numero),
+    complemento: textoSeguro(clientData.complemento),
+    cep: textoSeguro(clientData.cep),
+    bairro: textoSeguro(clientData.bairro),
+    cidade: textoSeguro(clientData.cidade),
+    uf: textoSeguro(clientData.uf),
     lgpd: 'X',
 
     // Dados Profissionais
@@ -374,8 +446,8 @@ export function montarVariaveisTemplateZapSign(
     // Seguro Anterior (Renovação)
     seguradora: isRenovacaoBool ? (clientData.seguradora || 'Não informada') : 'Não se aplica',
     limite: isRenovacaoBool ? (clientData.limite || clientData.lmiAnterior || 'Não informado') : 'Não se aplica',
-    vigencia_anterior: isRenovacaoBool ? (formatarDataBr(clientData.vigenciaAnterior || clientData.vigencia) || 'Não informada') : 'Não se aplica',
-    vigencia_apolice_atual: isRenovacaoBool ? (formatarDataBr(clientData.vigenciaAnterior || clientData.vigencia) || 'Não informada') : 'Não se aplica',
+    vigencia_anterior: vigenciaApoliceAtualTexto,
+    vigencia_apolice_atual: vigenciaApoliceAtualTexto,
     premio: isRenovacaoBool ? (clientData.premio || 'Não informado') : 'Não se aplica',
     dataRetroativa: isRenovacaoBool ? (clientData.dataRetroativa ? formatarDataBr(clientData.dataRetroativa) : formatarDataBr(hoje)) : 'Início de Vigência',
     franquiaAnterior: isRenovacaoBool ? (clientData.franquiaAnterior || 'Não informada') : 'Não se aplica',
@@ -417,6 +489,27 @@ export function montarVariaveisTemplateZapSign(
   };
 
   // Higienização completa de valores (converte nulo/undefined/vazio para ' ')
+  // e ajuste das diferenças conhecidas das minutas atualmente publicadas na ZapSign.
+  const templateId = options.templateId || determinarTemplateZapSignNet4Life(clientData, cotacao).templateId;
+
+  if (MINUTAS_COM_LINHA_ORFA.has(templateId)) {
+    // Nessas duas minutas {{franquia}} e {{premio}} só existem na linha órfã do rodapé, que não tem
+    // rótulo e imprimia "R$ 3.000,00 Não informado" no meio do contrato. A franquia já aparece em
+    // planoFranquia; a linha fica em branco. A tag {{vigencia}} continua recebendo o período novo.
+    variaveis.franquia = ' ';
+    variaveis.premio = ' ';
+  }
+
+  for (const chave of Object.keys(variaveis)) {
+    const valor = variaveis[chave];
+    if (typeof valor === 'string') {
+      const minusculo = valor.trim().toLowerCase();
+      if (minusculo === 'null' || minusculo === 'undefined' || minusculo === 'nan') {
+        variaveis[chave] = '';
+      }
+    }
+  }
+
   const dataArray: Array<{ de: string; para: string }> = Object.entries(variaveis).map(([de, rawValor]) => {
     let valor = rawValor;
     if (valor === undefined || valor === null || valor === '' || valor === 'undefined' || valor === 'null') {

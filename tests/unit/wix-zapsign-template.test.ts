@@ -80,15 +80,30 @@ describe('Resolução de Modelos e Variáveis ZapSign Net4Life', () => {
     expect(res.isRenovacao).toBe(true);
   });
 
-  it('deve selecionar o Template Renovação para proposta 300k com renovação ativa', () => {
+  it('deve selecionar o Template Oficial (300k até 3mm) para proposta 300k com renovação ativa', () => {
     const res = determinarTemplateZapSignNet4Life({
       tipo: '300k',
       isRenovacao: 'Sim',
     });
-    expect(res.templateId).toBe(DEFAULT_ZAPSIGN_TEMPLATES.RENOVACAO);
-    expect(res.tipoContrato).toBe('renovacao');
+    expect(res.templateId).toBe(DEFAULT_ZAPSIGN_TEMPLATES.OFICIAL);
+    expect(res.tipoContrato).toBe('oficial');
     expect(res.isRenovacao).toBe(true);
+    expect(res.is100k).toBe(false);
   });
+
+  it.each(['300k', '500k', '1mi', '1.5mi', '2mi', '3mi'])(
+    'deve selecionar o Template Oficial para o plano %s em renovação (nunca o de renovação)',
+    (tipo) => {
+      const res = determinarTemplateZapSignNet4Life({
+        tipo,
+        valorCobertura: tipo === '300k' ? 'R$ 300.000,00' : undefined,
+        renovacao: true,
+      });
+      expect(res.templateId).toBe(DEFAULT_ZAPSIGN_TEMPLATES.OFICIAL);
+      expect(res.tipoContrato).toBe('oficial');
+      expect(res.isRenovacao).toBe(true);
+    }
+  );
 
   it('deve selecionar o Template Oficial Padrão para 300k/500k/1mi novo', () => {
     const res = determinarTemplateZapSignNet4Life({
@@ -147,6 +162,86 @@ describe('Resolução de Modelos e Variáveis ZapSign Net4Life', () => {
       expect(item.para).not.toBe('null');
       expect(item.para).not.toBe('undefined');
     }
+  });
+
+  it('deve formatar CPF e celular do proponente na minuta', () => {
+    const { variaveis } = montarVariaveisTemplateZapSign(
+      { tipo: '300k', isRenovacao: 'Não' },
+      {
+        id: 'cot_fmt',
+        client_name: 'Kirk Lauschner',
+        client_cpf_cnpj: '98192450953',
+        client_phone: '4984142529',
+        premio_final: 720,
+      }
+    );
+
+    expect(variaveis.cpf).toBe('981.924.509-53');
+    expect(variaveis.celular).toBe('(49) 8414-2529');
+  });
+
+  it('deve exibir o período da apólice anterior (término coletado no formulário)', () => {
+    const { variaveis } = montarVariaveisTemplateZapSign(
+      {
+        tipo: '300k',
+        isRenovacao: 'Sim',
+        dataInicioVigencia: '2026-11-18T15:00:00.000Z',
+        vigencia: '2026-11-17T15:00:00.000Z',
+        vigenciaAnterior: '2026-11-17T15:00:00.000Z',
+        dataRetroativa: '2025-11-18T15:00:00.000Z',
+      },
+      {
+        id: 'cot_ren',
+        client_name: 'Kirk Lauschner',
+        client_cpf_cnpj: '98192450953',
+        premio_final: 720,
+      }
+    );
+
+    // {{vigencia}} segue com o período novo (é o único ponto do contrato com as datas);
+    // o período anterior fica em vigencia_apolice_atual para as minutas corrigidas.
+    expect(variaveis.vigencia).toBe('18/11/2026 a 17/11/2027 (1 ano)');
+    expect(variaveis.vigencia_apolice_atual).toBe('18/11/2025 a 17/11/2026');
+    expect(variaveis.vigencia_anterior).toBe('18/11/2025 a 17/11/2026');
+    expect(variaveis.inicio_vigencia).toBe('18/11/2026');
+    expect(variaveis.fim_vigencia).toBe('17/11/2027');
+  });
+
+  it('não deve sobrepor a apólice anterior ao início da nova vigência', () => {
+    const { variaveis } = montarVariaveisTemplateZapSign(
+      {
+        tipo: '1mi',
+        isRenovacao: 'Sim',
+        dataInicioVigencia: '2026-12-12T15:00:00.000Z',
+        // cliente informou o próprio início da nova apólice como término da anterior
+        vigenciaAnterior: '2026-12-12T15:00:00.000Z',
+      },
+      {
+        id: 'cot_ren2',
+        client_name: 'Maycky Fernando Zeni',
+        client_cpf_cnpj: '92363296915',
+        premio_final: 1220,
+      }
+    );
+
+    expect(variaveis.vigencia_apolice_atual).toBe('12/12/2025 a 11/12/2026');
+  });
+
+  it('deve marcar a vigência anterior como não informada quando não houver data', () => {
+    const { variaveis } = montarVariaveisTemplateZapSign(
+      { tipo: '100k', isRenovacao: 'Sim' },
+      {
+        id: 'cot_ren3',
+        client_name: 'Sem Data',
+        client_cpf_cnpj: '03545174905',
+        premio_final: 310,
+      }
+    );
+
+    expect(variaveis.vigencia_apolice_atual).toBe('Não informada');
+    // Minuta de renovação: a linha órfã "{{franquia}} {{premio}}" fica em branco.
+    expect(variaveis.premio.trim()).toBe('');
+    expect(variaveis.franquia.trim()).toBe('');
   });
 });
 
@@ -245,5 +340,71 @@ describe('POST /api/v1/integracao/wix/cotacoes/[id]/gerar-contrato', () => {
     expect(capturedPayload.base64_pdf).toBeUndefined();
 
     globalFetchSpy.mockRestore();
+  });
+
+  it('deixa em branco a linha órfã "{{franquia}} {{premio}}" das minutas publicadas', () => {
+    const dadosRenovacao = {
+      tipo: '300k',
+      isRenovacao: 'Sim',
+      dataInicioVigencia: '2026-11-18T15:00:00.000Z',
+      vigenciaAnterior: '2026-11-17T15:00:00.000Z',
+      seguradora: 'KOVR',
+      limite: 'R$ 100.000,00',
+    };
+    const cotacao = {
+      id: 'cot_compat',
+      client_name: 'Kirk Lauschner',
+      client_cpf_cnpj: '98192450953',
+      premio_final: 720,
+    };
+
+    const oficial = montarVariaveisTemplateZapSign(dadosRenovacao, cotacao, {
+      templateId: '0ba7013e-3550-4f1d-92d8-2582810a3a9e',
+    }).variaveis;
+    expect(oficial.vigencia).toBe('18/11/2026 a 17/11/2027 (1 ano)');
+    expect(oficial.vigencia_apolice_atual).toBe('18/11/2025 a 17/11/2026');
+    expect(oficial.franquia.trim()).toBe('');
+    expect(oficial.premio.trim()).toBe('');
+    // a franquia real do plano continua disponível
+    expect(oficial.planoFranquia).not.toBe('');
+
+    const renovacao = montarVariaveisTemplateZapSign(dadosRenovacao, cotacao, {
+      templateId: '3718fe53-33f1-47c6-80c3-d7adccc09db7',
+    }).variaveis;
+    expect(renovacao.franquia.trim()).toBe('');
+    expect(renovacao.premio.trim()).toBe('');
+
+    // Minuta de 100k não tem a linha órfã: a franquia continua no corpo do contrato.
+    const plano100k = montarVariaveisTemplateZapSign(
+      { ...dadosRenovacao, tipo: '100k' },
+      cotacao,
+      { templateId: '22efcc24-aa53-4c84-9946-e81ef2e0c197' }
+    ).variaveis;
+    expect(plano100k.franquia).not.toBe('');
+  });
+
+  it('não imprime a string "null" gravada em campos antigos do cadastro', () => {
+    const { variaveis } = montarVariaveisTemplateZapSign(
+      {
+        tipo: '100k',
+        logradouro: 'Rua das Palmeiras',
+        numero: '110',
+        complemento: 'null',
+        bairro: 'Centro',
+        cidade: 'Florianópolis',
+        uf: 'SC',
+        cep: '88010-000',
+      },
+      {
+        id: 'cot_null',
+        client_name: 'Cliente Legado',
+        client_cpf_cnpj: '03545174905',
+        premio_final: 310,
+      }
+    );
+
+    expect(variaveis.complemento).toBe('');
+    expect(variaveis.endereco).not.toContain('null');
+    expect(variaveis.endereco).toContain('Rua das Palmeiras');
   });
 });
