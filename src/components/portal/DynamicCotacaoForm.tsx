@@ -174,6 +174,14 @@ function getTodayIsoDate(): string {
   return `${year}-${month}-${day}`;
 }
 
+// Data de input type=date só vale completa (AAAA-MM-DD) e em faixa realista: durante a digitação o
+// navegador emite vazio/ano parcial, e isso nunca pode virar "hoje" por baixo do usuário.
+function isVigenciaValida(value: string | undefined): boolean {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const year = Number(value.slice(0, 4));
+  return year >= 2000 && year <= 2100 && !Number.isNaN(new Date(`${value}T12:00:00`).getTime());
+}
+
 const initialFormState: DynamicFormState = {
   nome: '',
   cpfCnpj: '',
@@ -1257,8 +1265,9 @@ export default function DynamicCotacaoForm({
 
     // Passo 3: Perfil e Atuação
     if (step === 3) {
-      if (!form.dataInicioVigencia) {
-        updateField('dataInicioVigencia', getTodayIsoDate());
+      if (!isVigenciaValida(form.dataInicioVigencia)) {
+        setError('Informe a data de início da vigência completa (dia, mês e ano).');
+        return;
       }
 
       if (!isPlano100k) {
@@ -2559,20 +2568,23 @@ export default function DynamicCotacaoForm({
               <input
                 type="date"
                 required
-                value={form.dataInicioVigencia || getTodayIsoDate()}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  updateField('dataInicioVigencia', val);
-                }}
+                min="2000-01-01"
+                max="2100-12-31"
+                value={form.dataInicioVigencia}
+                onChange={(e) => updateField('dataInicioVigencia', e.target.value)}
                 className="form-input mt-2"
               />
-              <span className="text-[11px] text-gray-500 mt-1 block font-normal">
-                Vigência anual: a partir de {formatDate(form.dataInicioVigencia || getTodayIsoDate())} até{' '}
-                <strong className="text-gray-700 font-semibold">
-                  {formatDate(calculatePolicyExpiryDate(form.dataInicioVigencia || getTodayIsoDate()))}
-                </strong>{' '}
-                (dia anterior do próximo ano).
-              </span>
+              {isVigenciaValida(form.dataInicioVigencia) ? (
+                <span className="text-[11px] text-gray-500 mt-1 block font-normal">
+                  Vigência anual: a partir de {formatDate(form.dataInicioVigencia)} até{' '}
+                  <strong className="text-gray-700 font-semibold">
+                    {formatDate(calculatePolicyExpiryDate(form.dataInicioVigencia))}
+                  </strong>{' '}
+                  (dia anterior do próximo ano).
+                </span>
+              ) : (
+                <span className="text-[11px] text-red-600 mt-1 block font-normal">Informe a data completa (dia, mês e ano).</span>
+              )}
             </label>
           </div>
 
