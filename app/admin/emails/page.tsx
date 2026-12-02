@@ -425,7 +425,7 @@ export default function AdminEmailsPage() {
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Modelos de E-mail</h1>
-              <span className="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold">
+              <span className="selo selo-sucesso">
                 Net4Life Info / SMTP
               </span>
             </div>
@@ -538,7 +538,7 @@ export default function AdminEmailsPage() {
                       <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
                         {tpl.external_id ? (
                           <span
-                            className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1"
+                            className="selo selo-sucesso inline-flex items-center gap-1"
                             title={`Sincronizado na API Net4Life Info: ${tpl.external_id}`}
                           >
                             <CheckCircle2 className="size-3 text-emerald-600" />
@@ -546,14 +546,14 @@ export default function AdminEmailsPage() {
                           </span>
                         ) : (
                           <span
-                            className="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200"
+                            className="selo selo-atencao"
                             title="Pendente de sincronização com o Net4Life Info"
                           >
                             Pendente Sync
                           </span>
                         )}
                         {tpl.design_json && (
-                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-200">
+                          <span className="selo selo-info">
                             Visual
                           </span>
                         )}
@@ -609,7 +609,7 @@ export default function AdminEmailsPage() {
                           </span>
                         ))}
                         {tpl.variables.length > 4 && (
-                          <span className="text-xs font-mono bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">
+                          <span className="selo selo-neutro font-mono">
                             +{tpl.variables.length - 4}
                           </span>
                         )}
@@ -680,7 +680,7 @@ export default function AdminEmailsPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-gray-700">
+              <table className="table-cards w-full text-left text-xs text-gray-700">
                 <thead className="bg-gray-50 text-gray-500 font-bold border-b border-gray-200">
                   <tr>
                     <th className="p-3.5">Data / Hora</th>
@@ -693,18 +693,18 @@ export default function AdminEmailsPage() {
                 <tbody className="divide-y divide-gray-100">
                   {logs.map((log) => (
                     <tr key={log.id} className="hover:bg-gray-50/80 transition">
-                      <td className="p-3.5 whitespace-nowrap text-gray-500 font-mono">
+                      <td data-label="Data / Hora" className="p-3.5 whitespace-nowrap text-gray-500 font-mono">
                         {new Date(log.created_at).toLocaleString('pt-BR')}
                       </td>
-                      <td className="p-3.5 font-mono text-primary font-semibold">
+                      <td data-label="Template" className="p-3.5 font-mono text-primary font-semibold">
                         {log.template_code || '—'}
                       </td>
-                      <td className="p-3.5">
+                      <td data-label="Destinatário" className="p-3.5">
                         <div className="font-semibold text-gray-900">{log.recipient_name || 'Sem nome'}</div>
                         <div className="text-gray-500 font-mono text-xs">{log.recipient_email}</div>
                       </td>
-                      <td className="p-3.5 text-gray-800 line-clamp-1 max-w-xs">{log.subject}</td>
-                      <td className="p-3.5 whitespace-nowrap">
+                      <td data-label="Assunto" className="p-3.5 text-gray-800 line-clamp-1 max-w-xs">{log.subject}</td>
+                      <td data-label="Status" className="p-3.5 whitespace-nowrap">
                         <span
                           className={`px-2.5 py-1 rounded-full font-bold text-xs ${
                             log.status === 'sent'

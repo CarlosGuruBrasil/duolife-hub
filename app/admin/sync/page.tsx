@@ -111,7 +111,7 @@ export default async function AdminSyncPage() {
           <div className="p-8 text-center text-gray-400">Nenhum evento de sincronização registrado ainda.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1050px] text-left text-sm">
+            <table className="table-cards w-full text-left text-sm">
               <thead className="table-head">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Data</th>
@@ -125,16 +125,16 @@ export default async function AdminSyncPage() {
               <tbody className="divide-y divide-gray-100">
                 {logs.map((log) => (
                   <tr key={log.id} className="table-row">
-                    <td className="px-5 py-4 text-gray-500">{formatDateTime(log.created_at)}</td>
-                    <td className="px-5 py-4 text-gray-600">{log.source_system}</td>
-                    <td className="px-5 py-4 text-gray-600">{log.event_type}</td>
-                    <td className="px-5 py-4 text-gray-600">
+                    <td data-label="Data" className="px-5 py-4 text-gray-500">{formatDateTime(log.created_at)}</td>
+                    <td data-label="Origem" className="px-5 py-4 text-gray-600">{log.source_system}</td>
+                    <td data-label="Tipo" className="px-5 py-4 text-gray-600">{log.event_type}</td>
+                    <td data-label="Entidade" className="px-5 py-4 text-gray-600">
                       {log.entity_type} · {log.entity_id}
                     </td>
-                    <td className="px-5 py-4">
+                    <td data-label="Status" className="px-5 py-4">
                       <span className="status-pill">{log.status}</span>
                     </td>
-                    <td className="px-5 py-4 text-gray-600">
+                    <td data-label="Erro" className="px-5 py-4 text-gray-600">
                       {log.error_message ? (
                         <span className="inline-flex items-center gap-2 text-red-600">
                           <TriangleAlert size={14} />

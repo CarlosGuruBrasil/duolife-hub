@@ -449,7 +449,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-700">
+            <table className="table-cards w-full text-left text-sm text-gray-700">
               <thead className="bg-gray-50/80 border-b border-gray-200 text-xs font-bold text-gray-600 uppercase tracking-wider">
                 <tr>
                   <th className="py-3.5 px-4">Corretor / Vendedor</th>
@@ -468,7 +468,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                   return (
                     <tr key={v.partner_id} className="hover:bg-gray-50/60 transition-colors">
                       {/* Corretor / Vendedor */}
-                      <td className="py-4 px-4">
+                      <td data-label="Corretor / Vendedor" className="py-4 px-4">
                         <div className="flex items-center gap-3">
                           <div className="w-9 h-9 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center font-bold text-xs text-[#003848] shrink-0">
                             {v.razao_social.slice(0, 2).toUpperCase()}
@@ -485,7 +485,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                       </td>
 
                       {/* Contato & Documento */}
-                      <td className="py-4 px-4 text-xs">
+                      <td data-label="Contato & Documento" className="py-4 px-4 text-xs">
                         <div className="flex items-center gap-1.5 text-gray-900 font-medium">
                           <Mail className="h-3.5 w-3.5 text-gray-400" />
                           <span>{v.email}</span>
@@ -504,8 +504,8 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                       </td>
 
                       {/* Papel & Gestor */}
-                      <td className="py-4 px-4 text-xs">
-                        <span className="inline-block px-2 py-0.5 rounded-full font-bold bg-gray-100 text-gray-700 text-xs">
+                      <td data-label="Papel & Gestor" className="py-4 px-4 text-xs">
+                        <span className="selo selo-neutro">
                           {v.user_role === 'manager' ? 'Gestor Comercial' : 'Vendedor'}
                         </span>
                         {v.manager_name && (
@@ -516,7 +516,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                       </td>
 
                       {/* Produção */}
-                      <td className="py-4 px-4 text-center">
+                      <td data-label="Produção" className="py-4 px-4 text-center">
                         <div className="text-xs font-bold text-gray-900">
                           {v.total_vendas} apólices
                         </div>
@@ -526,7 +526,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                       </td>
 
                       {/* Status */}
-                      <td className="py-4 px-4 text-center">
+                      <td data-label="Status" className="py-4 px-4 text-center">
                         <button
                           onClick={() => handleToggleStatus(v)}
                           disabled={isActionLoading}
@@ -550,7 +550,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                       </td>
 
                       {/* Avisos de Fatura (por vendedor) */}
-                      <td className="py-4 px-4 text-center">
+                      <td data-label="Avisos de Fatura" className="py-4 px-4 text-center">
                         <div className="inline-flex flex-col items-stretch gap-1">
                           {([
                             { kind: 'dueSoon', label: 'A vencer', enabled: v.notify_invoice_due_soon !== false },
@@ -588,7 +588,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                       </td>
 
                       {/* Ações Rápidas */}
-                      <td className="py-4 px-4 text-right">
+                      <td data-label="Ações" className="py-4 px-4 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => handleResendInvite(v)}

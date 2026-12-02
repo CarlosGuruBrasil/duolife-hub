@@ -154,7 +154,7 @@ export function PendenciasKpiCards({
           <span className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
             {kpis.totalContratacoesCanceladas}
           </span>
-          <span className="inline-flex items-center rounded-full text-xs font-semibold px-2.5 py-0.5 border bg-red-50 border-red-200 text-red-800">
+          <span className="selo selo-perigo">
             Cancelados
           </span>
         </div>

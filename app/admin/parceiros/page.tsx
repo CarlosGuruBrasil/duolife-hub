@@ -342,7 +342,7 @@ function AdminParceirosInner() {
           <div className="p-8 text-center text-gray-400">Nenhum parceiro encontrado.</div>
         ) : (
           <TableScrollContainer minWidth="920px">
-            <table className="w-full min-w-[920px] text-sm border-separate border-spacing-0">
+            <table className="table-cards w-full text-sm border-separate border-spacing-0">
             <thead className="table-sticky-head bg-gray-50/95 text-xs font-semibold uppercase tracking-wider text-gray-600">
               <tr>
                 <th className="text-left px-6 py-3.5 table-sticky-col-head rounded-tl-2xl">Empresa</th>
@@ -360,13 +360,13 @@ function AdminParceirosInner() {
                 const Icon = s.icon;
                 return (
                   <tr key={p.id} className="group hover:bg-gray-50/75 transition-colors">
-                    <td className="px-6 py-4 table-sticky-col-cell">
+                    <td data-label="Empresa" className="px-6 py-4 table-sticky-col-cell">
                       <div className="font-semibold text-gray-900">{p.razao_social}</div>
                       {p.nome_fantasia && p.nome_fantasia !== p.razao_social && (
                         <div className="text-xs text-gray-500 mt-0.5">{p.nome_fantasia}</div>
                       )}
                     </td>
-                    <td className="px-6 py-4 border-b border-gray-100">
+                    <td data-label="Corretora" className="px-6 py-4 border-b border-gray-100">
                       {p.corretora_id ? (
                         <Link
                           href={`/admin/corretoras/${p.corretora_id}`}
@@ -377,24 +377,24 @@ function AdminParceirosInner() {
                           {p.corretora_nome || 'NET4Life'}
                         </Link>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-50 border border-gray-200 text-gray-600">
+                        <span className="selo selo-neutro inline-flex items-center gap-1.5">
                           <Building2 size={12} className="text-gray-400" />
                           NET4Life
                         </span>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-gray-600 border-b border-gray-100">{formatarDocumento(p)}</td>
-                    <td className="px-6 py-4 text-gray-600 border-b border-gray-100">{p.email}</td>
-                    <td className="px-6 py-4 border-b border-gray-100">
+                    <td data-label="CNPJ / CPF" className="px-6 py-4 text-gray-600 border-b border-gray-100">{formatarDocumento(p)}</td>
+                    <td data-label="E-mail" className="px-6 py-4 text-gray-600 border-b border-gray-100">{p.email}</td>
+                    <td data-label="Status" className="px-6 py-4 border-b border-gray-100">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
                         style={{ background: `${s.color}18`, color: s.color }}>
                         <Icon size={12} /> {s.label}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-gray-500 text-xs border-b border-gray-100">
+                    <td data-label="Cadastro" className="px-6 py-4 text-gray-500 text-xs border-b border-gray-100">
                       {formatDate(p.created_at)}
                     </td>
-                    <td className="px-6 py-4 border-b border-gray-100 text-right">
+                    <td data-label="Ações" className="px-6 py-4 border-b border-gray-100 text-right">
                       <div className="flex gap-2 justify-end">
                         <Link
                           href={`/admin/parceiros/${p.id}`}

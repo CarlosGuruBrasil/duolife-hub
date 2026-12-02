@@ -1616,7 +1616,7 @@ tr:hover .table-sticky-col-cell {
 @media (pointer: coarse) { .act { min-height: 44px; } }
 
 /* Selo de status (um por registro) */
-.selo { border-radius: 9999px; display: inline-block; font-size: 0.75rem; font-weight: 500; line-height: 1rem; padding: 4px 10px; white-space: nowrap; }
+.selo { align-items: center; border-radius: 9999px; display: inline-flex; gap: 4px; font-size: 0.75rem; font-weight: 500; line-height: 1rem; padding: 4px 10px; white-space: nowrap; }
 .selo-sucesso { background: #e6f4ec; color: #14603a; }
 .selo-atencao { background: #fdf1d8; color: #7a4a00; }
 .selo-perigo { background: #fdeaea; color: #9b1c1c; }
@@ -1677,3 +1677,20 @@ tr:hover .table-sticky-col-cell {
 .console .font-extrabold { font-weight: 700; }
 .console .rounded-3xl,
 .console .rounded-2xl { border-radius: 0.875rem; }
+
+/* Celular: nada empurra a página para o lado */
+@media (max-width: 640px) {
+  .console main .flex > * { min-width: 0; }
+  .console main select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+  .console main .act { max-width: 100%; text-align: center; white-space: normal; }
+  .console main .btn-primary, .console main .btn-outline { max-width: 100%; white-space: normal; }
+  .console main .flex.justify-between:has(> div > .act, > .act, > button, > select, > div > select) { flex-wrap: wrap; gap: 0.5rem; }
+  .console main .flex:has(> .act ~ .act, > button ~ button, > select ~ select) { flex-wrap: wrap; }
+  .console main h1, .console main h2, .console main h3, .console main p { overflow-wrap: anywhere; }
+}
+
+/* Botão em linha de tabela usa o tamanho pequeno (DESIGN_SYSTEM.md §5) */
+.console table .act:not(.act-lg),
+.console table .btn-outline,
+.console table .btn-primary { font-size: 0.75rem; font-weight: 500; min-height: 32px; padding: 0 10px; }
+@media (pointer: coarse) { .console table .act:not(.act-lg), .console table .btn-outline, .console table .btn-primary { min-height: 44px; } }

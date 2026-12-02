@@ -219,7 +219,7 @@ export default function McpKeysTab() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
+                <span className="selo selo-info">
                   Model Context Protocol
                 </span>
                 <span className="text-xs text-gray-500 font-medium">Protocol Version: 2024-11-05</span>
@@ -344,7 +344,7 @@ export default function McpKeysTab() {
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold text-gray-900">{stats?.totalKeys ?? keys.length}</span>
-            <span className="text-xs text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+            <span className="selo selo-sucesso">
               {stats?.activeKeys ?? keys.filter((k) => k.is_active).length} ativas
             </span>
           </div>
@@ -368,7 +368,7 @@ export default function McpKeysTab() {
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold text-gray-900">5 Ramos</span>
-            <span className="text-xs text-teal-700 font-bold bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">
+            <span className="selo selo-info">
               Catálogo RC
             </span>
           </div>
@@ -381,7 +381,7 @@ export default function McpKeysTab() {
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold text-gray-900">100%</span>
-            <span className="text-xs text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+            <span className="selo selo-atencao">
               A IA não precifica
             </span>
           </div>
@@ -419,7 +419,7 @@ export default function McpKeysTab() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="table-cards w-full text-left text-xs">
               <thead className="bg-gray-50 border-b border-gray-200 text-gray-600 font-bold">
                 <tr>
                   <th className="py-3 px-4">Nome do Cliente / Agente</th>
@@ -434,16 +434,16 @@ export default function McpKeysTab() {
               <tbody className="divide-y divide-gray-100">
                 {keys.map((k) => (
                   <tr key={k.id} className="hover:bg-gray-50/70 transition-colors">
-                    <td className="py-3.5 px-4">
+                    <td data-label="Nome do Cliente / Agente" className="py-3.5 px-4">
                       <div className="font-bold text-gray-900">{k.name}</div>
                       <div className="text-xs text-gray-500">
                         Criada em {new Date(k.created_at).toLocaleDateString('pt-BR')}
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-semibold text-gray-700">
+                    <td data-label="Prefixo Público" className="py-3.5 px-4 font-mono font-semibold text-gray-700">
                       <code>{k.key_prefix}...</code>
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td data-label="Escopos Ativos" className="py-3.5 px-4">
                       <div className="flex flex-wrap gap-1 max-w-xs">
                         {k.scopes.map((scope) => (
                           <span
@@ -456,28 +456,28 @@ export default function McpKeysTab() {
                         ))}
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-gray-700 font-medium">
+                    <td data-label="Rate Limit" className="py-3.5 px-4 text-gray-700 font-medium">
                       {k.rate_limit_per_minute} req/min
                     </td>
-                    <td className="py-3.5 px-4 text-gray-500">
+                    <td data-label="Último Uso" className="py-3.5 px-4 text-gray-500">
                       {k.last_used_at
                         ? new Date(k.last_used_at).toLocaleString('pt-BR')
                         : 'Nunca utilizada'}
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td data-label="Status" className="py-3.5 px-4">
                       {k.is_active ? (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="selo selo-sucesso inline-flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                           Ativa
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-600 border border-gray-200">
+                        <span className="selo selo-neutro inline-flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
                           Revogada
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-right">
+                    <td data-label="Ações" className="py-3.5 px-4 text-right">
                       <button
                         onClick={() => handleToggleStatus(k)}
                         className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all border ${

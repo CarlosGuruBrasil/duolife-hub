@@ -210,7 +210,7 @@ export default function ProdutosCatalogPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="table-cards w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50/70 text-xs font-black uppercase tracking-wider text-[#003848]">
                   <th className="px-5 py-3.5">Oferta / Produto</th>
@@ -241,13 +241,13 @@ export default function ProdutosCatalogPage() {
                       onClick={() => router.push(`/admin/produtos/${p.id}`)}
                       className="hover:bg-gray-50/80 transition-colors cursor-pointer group"
                     >
-                      <td className="px-5 py-4">
+                      <td data-label="Oferta / Produto" className="px-5 py-4">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-extrabold text-gray-900 group-hover:text-[#003848] transition-colors">
                             {p.name}
                           </span>
                           {isMedDev && (
-                            <span className="inline-flex items-center rounded-full bg-amber-50 border border-amber-300 px-2 py-0.5 text-xs font-bold text-amber-800">
+                            <span className="selo selo-atencao">
                               Em Desenvolvimento
                             </span>
                           )}
@@ -260,12 +260,12 @@ export default function ProdutosCatalogPage() {
                         </div>
                       </td>
 
-                      <td className="px-5 py-4">
+                      <td data-label="Seguradora / Prestador" className="px-5 py-4">
                         <div className="font-semibold text-gray-800">{p.insurer_name || 'KEV Seguros'}</div>
                         {p.insurer_cnpj && <div className="text-xs text-gray-400 font-mono">{p.insurer_cnpj}</div>}
                       </td>
 
-                      <td className="px-5 py-4">
+                      <td data-label="Modalidade & Fluxo" className="px-5 py-4">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-extrabold uppercase ${
                             isFullJourney
@@ -282,7 +282,7 @@ export default function ProdutosCatalogPage() {
                         </span>
                       </td>
 
-                      <td className="px-5 py-4">
+                      <td data-label="Comissão Base" className="px-5 py-4">
                         <div className="font-bold text-gray-900">
                           {p.base_commission_rate ? `${p.base_commission_rate}%` : 'Sob consulta'}
                         </div>
@@ -293,14 +293,14 @@ export default function ProdutosCatalogPage() {
                         )}
                       </td>
 
-                      <td className="px-5 py-4">
+                      <td data-label="Parceiros Habilitados" className="px-5 py-4">
                         <div className="flex items-center gap-1.5 text-gray-700 font-semibold">
                           <Users className="h-3.5 w-3.5 text-gray-400" />
                           <span>{p.partners_count} Parceiros</span>
                         </div>
                       </td>
 
-                      <td className="px-5 py-4">
+                      <td data-label="Status" className="px-5 py-4">
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-extrabold uppercase ${
                             p.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'
@@ -311,7 +311,7 @@ export default function ProdutosCatalogPage() {
                         </span>
                       </td>
 
-                      <td className="px-5 py-4 text-right">
+                      <td data-label="Ação" className="px-5 py-4 text-right">
                         <Link
                           href={`/admin/produtos/${p.id}`}
                           onClick={(e) => e.stopPropagation()}

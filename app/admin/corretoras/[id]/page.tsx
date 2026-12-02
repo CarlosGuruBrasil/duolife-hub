@@ -343,7 +343,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
           <label className="block text-xs font-semibold text-gray-700 uppercase flex items-center gap-1.5">
             <FileText size={13} className="text-primary" /> {label}
           </label>
-          <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">
+          <span className="selo selo-sucesso">
             Máx 10MB
           </span>
         </div>
@@ -492,7 +492,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   </span>
                 )}
                 {corretora.pix_chave && (
-                  <span className="font-mono text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded text-xs">
+                  <span className="selo selo-neutro font-mono">
                     PIX ({corretora.pix_tipo_chave}): {
                       corretora.pix_tipo_chave === 'cnpj' || corretora.pix_tipo_chave === 'cpf'
                         ? formatarDocumento(corretora.pix_chave)
@@ -516,7 +516,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                     <FileCheck size={12} /> Contrato Social
                   </a>
                 ) : (
-                  <span className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+                  <span className="selo selo-atencao">
                     Sem Contrato Social
                   </span>
                 )}
@@ -633,7 +633,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
           </div>
 
           <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
-            <table className="w-full text-left text-sm text-gray-700">
+            <table className="table-cards w-full text-left text-sm text-gray-700">
               <thead className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase sticky top-0">
                 <tr>
                   <th className="py-3 px-4">Nome / Razão Social</th>
@@ -646,29 +646,29 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
               <tbody className="divide-y divide-gray-100">
                 {parceiros.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-xs text-gray-500">
+                    <td data-label="Nome / Razão Social" colSpan={5} className="py-8 text-center text-xs text-gray-500">
                       Nenhum parceiro credenciado diretamente nesta corretora.
                     </td>
                   </tr>
                 ) : (
                   parceiros.map((p) => (
                     <tr key={p.id} className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-3 px-4">
+                      <td data-label="Nome / Razão Social" className="py-3 px-4">
                         <div className="font-semibold text-gray-900">{p.nome_fantasia || p.razao_social}</div>
                         {p.nome_fantasia && p.nome_fantasia !== p.razao_social && (
                           <div className="text-xs text-gray-500">{p.razao_social}</div>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-xs font-medium text-gray-500">
+                      <td data-label="Tipo" className="py-3 px-4 text-xs font-medium text-gray-500">
                         {p.person_type === 'pf' ? 'Corretor PF' : 'Corretora PJ'}
                       </td>
-                      <td className="py-3 px-4 text-xs text-gray-600">{p.email}</td>
-                      <td className="py-3 px-4 text-center">
-                        <span className="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">
+                      <td data-label="E-mail" className="py-3 px-4 text-xs text-gray-600">{p.email}</td>
+                      <td data-label="Status" className="py-3 px-4 text-center">
+                        <span className="selo selo-sucesso">
                           Ativo
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td data-label="Ação" className="py-3 px-4 text-right">
                         <Link
                           href={`/admin/parceiros/${p.id}`}
                           className="text-xs font-semibold text-primary hover:underline"
@@ -985,7 +985,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                 <label className="block text-xs font-semibold text-gray-700 uppercase">
                   Logotipo da Corretora
                 </label>
-                <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">
+                <span className="selo selo-sucesso">
                   Máx 2MB
                 </span>
               </div>

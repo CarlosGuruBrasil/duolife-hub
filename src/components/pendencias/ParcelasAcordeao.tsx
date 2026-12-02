@@ -48,7 +48,7 @@ export function ParcelasAcordeao({
       case 'paid':
       case 'paga':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full text-xs font-semibold px-2.5 py-0.5 border bg-emerald-50 border-emerald-200 text-emerald-800">
+          <span className="selo selo-sucesso inline-flex items-center gap-1">
             <CheckCircle2 className="w-3 h-3" />
             Paga
           </span>
@@ -56,7 +56,7 @@ export function ParcelasAcordeao({
       case 'overdue':
       case 'vencida':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full text-xs font-semibold px-2.5 py-0.5 border bg-amber-50 border-amber-200 text-amber-800">
+          <span className="selo selo-atencao inline-flex items-center gap-1">
             <ClockAlert className="w-3 h-3" />
             Vencida
           </span>
@@ -64,14 +64,14 @@ export function ParcelasAcordeao({
       case 'cancelled':
       case 'cancelada':
         return (
-          <span className="inline-flex items-center rounded-full text-xs font-semibold px-2.5 py-0.5 border bg-gray-100 border-gray-200 text-gray-700">
+          <span className="selo selo-neutro">
             Cancelada
           </span>
         );
       case 'pending':
       default:
         return (
-          <span className="inline-flex items-center rounded-full text-xs font-semibold px-2.5 py-0.5 border bg-sky-50 border-sky-200 text-sky-800">
+          <span className="selo selo-info">
             Pendente
           </span>
         );
@@ -101,7 +101,7 @@ export function ParcelasAcordeao({
       </div>
 
       <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-        <table className="w-full text-left text-sm text-gray-700">
+        <table className="table-cards w-full text-left text-sm text-gray-700">
           <thead className="bg-gray-100/75 border-b border-gray-200 text-xs font-semibold uppercase tracking-wider text-gray-600">
             <tr>
               <th scope="col" className="px-4 py-3">Parcela</th>
@@ -126,17 +126,17 @@ export function ParcelasAcordeao({
                   data-testid={`parcela-row-${parcela.installmentNumber}`}
                 >
                   {/* Parcela */}
-                  <td className="px-4 py-3.5 whitespace-nowrap font-medium text-gray-900">
+                  <td data-label="Parcela" className="px-4 py-3.5 whitespace-nowrap font-medium text-gray-900">
                     #{parcela.installmentNumber}
                   </td>
 
                   {/* Valor */}
-                  <td className="px-4 py-3.5 whitespace-nowrap font-semibold text-gray-900">
+                  <td data-label="Valor" className="px-4 py-3.5 whitespace-nowrap font-semibold text-gray-900">
                     {formatCurrency(parcela.amount)}
                   </td>
 
                   {/* Vencimento */}
-                  <td className="px-4 py-3.5 whitespace-nowrap text-gray-600">
+                  <td data-label="Vencimento" className="px-4 py-3.5 whitespace-nowrap text-gray-600">
                     <div className="flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5 text-gray-400" />
                       <span>{formatDate(parcela.dueDate)}</span>
@@ -149,14 +149,14 @@ export function ParcelasAcordeao({
                   </td>
 
                   {/* Situação */}
-                  <td className="px-4 py-3.5 whitespace-nowrap">
+                  <td data-label="Situação" className="px-4 py-3.5 whitespace-nowrap">
                     {getStatusBadge(parcela)}
                   </td>
 
                   {/* Atraso */}
-                  <td className="px-4 py-3.5 whitespace-nowrap">
+                  <td data-label="Atraso" className="px-4 py-3.5 whitespace-nowrap">
                     {parcela.daysOverdue > 0 ? (
-                      <span className="text-rose-700 font-semibold text-xs inline-flex items-center gap-1 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">
+                      <span className="selo selo-perigo inline-flex items-center gap-1">
                         <ClockAlert className="w-3 h-3 text-rose-600" />
                         {parcela.daysOverdue} {parcela.daysOverdue === 1 ? 'dia' : 'dias'}
                       </span>
@@ -166,7 +166,7 @@ export function ParcelasAcordeao({
                   </td>
 
                   {/* Limite Cancelamento BR-031 */}
-                  <td className="px-4 py-3.5 whitespace-nowrap">
+                  <td data-label="Limite Cancelamento (BR-031)" className="px-4 py-3.5 whitespace-nowrap">
                     {parcela.cancellationDeadline ? (
                       <div className="flex flex-col">
                         <span className="text-xs text-gray-800 font-medium">
@@ -188,7 +188,7 @@ export function ParcelasAcordeao({
                   </td>
 
                   {/* Ações / Gateway Asaas */}
-                  <td className="px-4 py-3.5 whitespace-nowrap text-right">
+                  <td data-label="Ações / Asaas" className="px-4 py-3.5 whitespace-nowrap text-right">
                     {hasActions ? (
                       <div className="inline-flex items-center gap-1.5 justify-end flex-wrap">
                         {parcela.bankSlipUrl && (

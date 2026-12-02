@@ -211,28 +211,28 @@ function getStatusBadge(status: string) {
   switch (status) {
     case 'success':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <span className="selo selo-sucesso inline-flex items-center gap-1.5">
           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
           Sucesso
         </span>
       );
     case 'failure':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+        <span className="selo selo-perigo inline-flex items-center gap-1.5">
           <XCircle className="h-3.5 w-3.5 text-rose-600" />
           Falha
         </span>
       );
     case 'warning':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+        <span className="selo selo-atencao inline-flex items-center gap-1.5">
           <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
           Alerta
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200">
+        <span className="selo selo-neutro inline-flex items-center gap-1.5">
           {status}
         </span>
       );
@@ -416,7 +416,7 @@ export default function AuditoriaAcoesPage() {
             <h1 className="admin-page-title">
               Auditoria de Ações
             </h1>
-            <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <span className="selo selo-sucesso inline-flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
               LGPD & Sanitização Ativa
             </span>
@@ -645,7 +645,7 @@ export default function AuditoriaAcoesPage() {
       {/* 4. Tabela de Registros com TableScrollContainer */}
       <div className="rounded-2xl border border-gray-200 bg-white shadow-xs overflow-hidden">
         <TableScrollContainer maxHeight="max-h-[calc(100vh-360px)] min-h-[380px]">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="table-cards w-full text-left border-collapse text-xs">
             <thead className="sticky top-0 z-10 bg-gray-50/95 backdrop-blur-xs border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4 w-[160px]">Data / Hora</th>
@@ -659,7 +659,7 @@ export default function AuditoriaAcoesPage() {
             <tbody className="divide-y divide-gray-100 font-medium text-gray-700">
               {loading && logs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-16 text-center text-gray-400">
+                  <td data-label="Data / Hora" colSpan={6} className="py-16 text-center text-gray-400">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <RefreshCw className="h-6 w-6 animate-spin text-[#003848]" />
                       <span className="text-xs font-semibold text-gray-600">
@@ -670,7 +670,7 @@ export default function AuditoriaAcoesPage() {
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-16 text-center text-gray-400">
+                  <td data-label="Data / Hora" colSpan={6} className="py-16 text-center text-gray-400">
                     <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
                       <Activity className="h-8 w-8 text-gray-500" />
                       <span className="text-sm font-bold text-gray-800">
@@ -712,7 +712,7 @@ export default function AuditoriaAcoesPage() {
                       className="hover:bg-teal-50/30 transition-colors"
                     >
                       {/* Data / Hora */}
-                      <td className="py-3 px-4 align-top">
+                      <td data-label="Data / Hora" className="py-3 px-4 align-top">
                         <div className="font-bold text-gray-900 leading-tight">
                           {formatRelativeTime(log.created_at)}
                         </div>
@@ -722,7 +722,7 @@ export default function AuditoriaAcoesPage() {
                       </td>
 
                       {/* Usuário / Autor */}
-                      <td className="py-3 px-4 align-top">
+                      <td data-label="Usuário / Autor" className="py-3 px-4 align-top">
                         <div className="flex items-start gap-2.5">
                           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#003848] text-xs font-extrabold text-[#78a8a8] shadow-xs">
                             {initials}
@@ -746,7 +746,7 @@ export default function AuditoriaAcoesPage() {
                       </td>
 
                       {/* Módulo & Ação */}
-                      <td className="py-3 px-4 align-top">
+                      <td data-label="Módulo & Ação" className="py-3 px-4 align-top">
                         <div className="flex flex-wrap items-center gap-1.5 mb-1">
                           <span
                             className={`inline-block rounded-md px-2 py-0.5 text-xs font-bold border ${moduleInfo.color}`}
@@ -763,10 +763,10 @@ export default function AuditoriaAcoesPage() {
                       </td>
 
                       {/* Alvo da Ação */}
-                      <td className="py-3 px-4 align-top">
+                      <td data-label="Alvo da Ação" className="py-3 px-4 align-top">
                         {log.target_type ? (
                           <div>
-                            <span className="inline-block rounded bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-700 uppercase">
+                            <span className="selo selo-neutro">
                               {log.target_type}
                             </span>
                             <div className="mt-1 font-semibold text-gray-900 truncate max-w-[180px]" title={log.target_name || log.target_id || ''}>
@@ -784,7 +784,7 @@ export default function AuditoriaAcoesPage() {
                       </td>
 
                       {/* Status */}
-                      <td className="py-3 px-4 align-top text-center">
+                      <td data-label="Status" className="py-3 px-4 align-top text-center">
                         {getStatusBadge(log.status)}
                         {log.status === 'failure' && log.error_message && (
                           <div className="text-xs text-red-600 font-mono mt-1 truncate max-w-[100px]" title={log.error_message}>
@@ -794,7 +794,7 @@ export default function AuditoriaAcoesPage() {
                       </td>
 
                       {/* Ações (Inspecionar/Diff) */}
-                      <td className="py-3 px-4 align-top text-right">
+                      <td data-label="Ações" className="py-3 px-4 align-top text-right">
                         <div className="flex flex-col items-end gap-1">
                           <button
                             type="button"
@@ -809,7 +809,7 @@ export default function AuditoriaAcoesPage() {
                             <span>Inspecionar</span>
                           </button>
                           {diffCount > 0 && (
-                            <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                            <span className="selo selo-sucesso">
                               {diffCount} {diffCount === 1 ? 'campo alterado' : 'campos alterados'}
                             </span>
                           )}
@@ -1012,7 +1012,7 @@ export default function AuditoriaAcoesPage() {
                 <Layers className="h-3.5 w-3.5" />
                 <span>Comparativo (Diff)</span>
                 {Array.isArray(selectedLog.diff) && selectedLog.diff.length > 0 && (
-                  <span className="rounded-full bg-emerald-100 text-emerald-800 px-1.5 py-0.5 text-xs">
+                  <span className="selo selo-sucesso">
                     {selectedLog.diff.length}
                   </span>
                 )}
@@ -1073,7 +1073,7 @@ export default function AuditoriaAcoesPage() {
                         {selectedLog.diff.map((item, idx) => (
                           <div key={idx} className="p-4 hover:bg-gray-50/50 transition-colors">
                             <div className="flex items-center justify-between mb-2">
-                              <span className="font-mono text-xs font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded">
+                              <span className="selo selo-neutro font-mono">
                                 {item.field}
                               </span>
                               <span

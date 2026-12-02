@@ -83,28 +83,28 @@ function getProviderBadge(provider: string) {
   switch (p) {
     case 'asaas':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200">
+        <span className="selo selo-info inline-flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-sky-600" />
           Asaas
         </span>
       );
     case 'zapsign':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200">
+        <span className="selo selo-info inline-flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-purple-600" />
           ZapSign
         </span>
       );
     case 'wix':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+        <span className="selo selo-atencao inline-flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-amber-600" />
           Wix
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold bg-gray-100 text-gray-800 border border-gray-200">
+        <span className="selo selo-neutro inline-flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-gray-500" />
           {provider || 'Indefinido'}
         </span>
@@ -417,13 +417,13 @@ export default function AuditoriaWebhooksPage() {
             </div>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200">
+            <span className="selo selo-info inline-flex items-center gap-1">
               Asaas: {stats?.byProvider.asaas ?? 0}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold bg-purple-50 text-purple-800 border border-purple-200">
+            <span className="selo selo-info inline-flex items-center gap-1">
               ZapSign: {stats?.byProvider.zapsign ?? 0}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+            <span className="selo selo-atencao inline-flex items-center gap-1">
               Wix: {stats?.byProvider.wix ?? 0}
             </span>
           </div>
@@ -522,7 +522,7 @@ export default function AuditoriaWebhooksPage() {
       {/* 4. Tabela de Webhooks com Scroll Seguro */}
       <div className="rounded-xl border border-gray-200 bg-white shadow-xs overflow-hidden">
         <TableScrollContainer minWidth="950px" maxHeight="max-h-[calc(100vh-340px)] min-h-[380px]">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="table-cards w-full text-left text-xs border-collapse">
             <thead className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 text-gray-600 font-semibold uppercase tracking-wider text-xs">
               <tr>
                 <th className="py-3 px-4">Data & Hora</th>
@@ -537,14 +537,14 @@ export default function AuditoriaWebhooksPage() {
             <tbody className="divide-y divide-gray-200 text-gray-700">
               {loading && logs.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-gray-500">
+                  <td data-label="Data & Hora" colSpan={7} className="py-12 text-center text-gray-500">
                     <RefreshCw className="h-6 w-6 animate-spin mx-auto text-primary mb-2" />
                     Carregando registros de webhooks...
                   </td>
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-gray-500">
+                  <td data-label="Data & Hora" colSpan={7} className="py-12 text-center text-gray-500">
                     <Webhook className="h-8 w-8 mx-auto text-gray-400 mb-2" />
                     <p className="font-semibold text-gray-700">Nenhum webhook localizado.</p>
                     <p className="text-xs text-gray-400 mt-1">
@@ -571,7 +571,7 @@ export default function AuditoriaWebhooksPage() {
                   return (
                     <tr key={log.id} className="hover:bg-gray-50/80 transition-colors">
                       {/* Data & Hora */}
-                      <td className="py-3 px-4 whitespace-nowrap font-mono text-xs text-gray-600">
+                      <td data-label="Data & Hora" className="py-3 px-4 whitespace-nowrap font-mono text-xs text-gray-600">
                         <div className="font-semibold text-gray-900">
                           {dataFormatada} {horaFormatada}
                         </div>
@@ -579,26 +579,26 @@ export default function AuditoriaWebhooksPage() {
                       </td>
 
                       {/* Provedor */}
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td data-label="Provedor" className="py-3 px-4 whitespace-nowrap">
                         {getProviderBadge(log.provider)}
                       </td>
 
                       {/* Evento */}
-                      <td className="py-3 px-4">
+                      <td data-label="Evento" className="py-3 px-4">
                         <div className="font-bold text-gray-900 font-mono text-xs">
                           {log.event_type}
                         </div>
                         {log.signature_valid === false && (
-                          <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 text-xs font-semibold text-rose-700 mt-0.5 border border-rose-200">
+                          <span className="selo selo-perigo inline-flex items-center gap-1 mt-0.5">
                             Assinatura Inválida
                           </span>
                         )}
                       </td>
 
                       {/* Identificador / ID Externo */}
-                      <td className="py-3 px-4 font-mono text-xs text-gray-600 max-w-[200px] truncate">
+                      <td data-label="Identificador / ID Externo" className="py-3 px-4 font-mono text-xs text-gray-600 max-w-[200px] truncate">
                         {log.external_id ? (
-                          <span className="bg-gray-100 text-gray-800 px-2 py-0.5 rounded font-mono text-xs" title={log.external_id}>
+                          <span className="selo selo-neutro font-mono" title={log.external_id}>
                             {log.external_id}
                           </span>
                         ) : (
@@ -607,16 +607,16 @@ export default function AuditoriaWebhooksPage() {
                       </td>
 
                       {/* Status */}
-                      <td className="py-3 px-4 text-center whitespace-nowrap">
+                      <td data-label="Status" className="py-3 px-4 text-center whitespace-nowrap">
                         {isSuccess && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 border border-emerald-200">
+                          <span className="selo selo-sucesso inline-flex items-center gap-1.5">
                             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                             Sucesso
                           </span>
                         )}
                         {isFailed && (
                           <span
-                            className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-800 border border-rose-200 cursor-pointer"
+                            className="selo selo-perigo inline-flex items-center gap-1.5"
                             title={log.error_message || 'Falha de processamento'}
                             onClick={() => setSelectedLog(log)}
                           >
@@ -625,7 +625,7 @@ export default function AuditoriaWebhooksPage() {
                           </span>
                         )}
                         {!isSuccess && !isFailed && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 border border-amber-200">
+                          <span className="selo selo-atencao inline-flex items-center gap-1.5">
                             <Clock className="h-3.5 w-3.5 text-amber-600" />
                             Pendente
                           </span>
@@ -633,10 +633,10 @@ export default function AuditoriaWebhooksPage() {
                       </td>
 
                       {/* Retentativas */}
-                      <td className="py-3 px-4 text-center whitespace-nowrap">
+                      <td data-label="Retentativas" className="py-3 px-4 text-center whitespace-nowrap">
                         {log.retry_count > 0 ? (
                           <div>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-xs font-bold text-purple-700 border border-purple-200">
+                            <span className="selo selo-info inline-flex items-center gap-1">
                               {log.retry_count} {log.retry_count === 1 ? 'tentativa' : 'tentativas'}
                             </span>
                             {log.last_retried_at && (
@@ -651,7 +651,7 @@ export default function AuditoriaWebhooksPage() {
                       </td>
 
                       {/* Ações */}
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <td data-label="Ações" className="py-3 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"

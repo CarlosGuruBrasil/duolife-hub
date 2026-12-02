@@ -92,28 +92,28 @@ export function PendenciasTabela({
     switch (situacao) {
       case 'em_atraso_tolerancia':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full text-xs font-semibold px-2.5 py-0.5 border bg-amber-50 border-amber-200 text-amber-800 shadow-2xs">
+          <span className="selo selo-atencao inline-flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
             Atraso (Tolerância)
           </span>
         );
       case 'em_atraso_critico':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full text-xs font-semibold px-2.5 py-0.5 border bg-rose-50 border-rose-200 text-rose-800 shadow-2xs">
+          <span className="selo selo-perigo inline-flex items-center gap-1">
             <AlertTriangle className="w-3 h-3 text-rose-600" />
             Atraso Crítico (BR-031)
           </span>
         );
       case 'cancelada':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full text-xs font-semibold px-2.5 py-0.5 border bg-rose-50 border-rose-200 text-rose-800 shadow-2xs">
+          <span className="selo selo-perigo inline-flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-600" />
             Cancelada
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center rounded-full text-xs font-semibold px-2.5 py-0.5 border bg-slate-100 border-slate-200 text-slate-700 shadow-2xs">
+          <span className="selo selo-neutro">
             {situacao}
           </span>
         );
@@ -322,7 +322,7 @@ export function PendenciasTabela({
                           <ExternalLink className="w-3 h-3 text-[#003848]/70" />
                         </Link>
                         {item.policyNumber ? (
-                          <span className="inline-flex items-center font-mono text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded-full">
+                          <span className="selo selo-sucesso font-mono">
                             Apólice: {item.policyNumber}
                           </span>
                         ) : (
@@ -340,7 +340,7 @@ export function PendenciasTabela({
 
                         {item.situacaoContrato === 'cancelada' ? (
                           <span
-                            className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 max-w-[190px] truncate"
+                            className="selo selo-neutro"
                             title={`Motivo: ${item.motivoCancelamento || 'Inadimplência'}`}
                           >
                             Motivo: {item.motivoCancelamento || 'Inadimplência'}

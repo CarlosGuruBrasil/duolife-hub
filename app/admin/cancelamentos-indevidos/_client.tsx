@@ -378,7 +378,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="table-cards w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-gray-50/80 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider text-xs">
                   <th className="p-3 w-10 text-center">
@@ -406,7 +406,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
 
                   return (
                     <tr key={item.cotacaoId} className="hover:bg-gray-50/60 transition-colors">
-                      <td colSpan={7} className="p-0">
+                      <td data-label="" colSpan={7} className="p-0">
                         {/* Linha Principal */}
                         <div className="p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                           {/* Checkbox e Segurado */}
@@ -423,12 +423,12 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                                   {item.clienteNome}
                                 </span>
                                 {item.policyNumber && (
-                                  <span className="text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 px-1.5 py-0.5 rounded-md">
+                                  <span className="selo selo-info">
                                     {item.policyNumber}
                                   </span>
                                 )}
                                 {item.isDaListaOficial && (
-                                  <span className="text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded-md">
+                                  <span className="selo selo-atencao">
                                     Lista Oficial
                                   </span>
                                 )}
@@ -466,7 +466,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                               <span className="font-bold text-emerald-700 text-sm">
                                 {formatCurrency(item.totalPago)}
                               </span>
-                              <span className="text-xs font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded-md border border-emerald-300">
+                              <span className="selo selo-sucesso">
                                 {item.parcelasPagasCount} de {item.totalParcelasContratadas}
                               </span>
                             </div>
@@ -484,7 +484,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                               <span className="font-black text-amber-800 text-sm">
                                 {formatCurrency(item.saldoFaltante)}
                               </span>
-                              <span className="text-xs font-bold bg-amber-100 text-amber-900 px-1.5 py-0.2 rounded-md border border-amber-300">
+                              <span className="selo selo-atencao">
                                 {item.qtdParcelasRestantes} restante(s)
                               </span>
                             </div>
@@ -498,11 +498,11 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                           {/* Status */}
                           <div className="min-w-[110px] text-center">
                             {item.statusReativacao === 'reativado' ? (
-                              <span className="inline-flex items-center gap-1 text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full">
+                              <span className="selo selo-sucesso inline-flex items-center gap-1">
                                 <CheckCircle2 size={12} className="text-emerald-700" /> Reativado
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full">
+                              <span className="selo selo-atencao inline-flex items-center gap-1">
                                 <Clock size={12} className="text-amber-700" /> Pendente
                               </span>
                             )}

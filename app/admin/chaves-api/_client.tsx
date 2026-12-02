@@ -803,7 +803,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                       <p className="text-xs text-gray-500">Vendas assistidas no WhatsApp com 12 MCP Tools.</p>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full text-xs font-black uppercase tracking-wider shrink-0 bg-teal-50 text-teal-800 border border-teal-200">
+                  <span className="selo selo-info shrink-0">
                     Ativo & Seguro
                   </span>
                 </div>
@@ -1215,7 +1215,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     Escolha se o contrato da <strong>Net4Life</strong> será enviado pelo PDF oficial gerado pela plataforma ou por modelos pré-cadastrados na ZapSign. Outras corretoras parceiras usam sempre a Proposta em PDF.
                   </p>
                 </div>
-                <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 shrink-0 self-start sm:self-auto">
+                <span className="selo selo-sucesso shrink-0 self-start sm:self-auto">
                   {isZapSignDynamicPdf ? '✓ PDF Dinâmico Ativo (Padrão)' : '• Envio por Modelo (Net4Life)'}
                 </span>
               </div>
@@ -1239,7 +1239,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                       </div>
                       <div>
                         <h4 className="text-xs font-bold text-gray-900">Proposta em PDF Dinâmico</h4>
-                        <span className="inline-block mt-0.5 text-xs font-black uppercase tracking-wider text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded">
+                        <span className="selo selo-sucesso mt-0.5">
                           Padrão do Sistema • Todas as Corretoras
                         </span>
                       </div>
@@ -1287,7 +1287,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                       </div>
                       <div>
                         <h4 className="text-xs font-bold text-gray-900">Envio por Modelo (Template ZapSign)</h4>
-                        <span className="inline-block mt-0.5 text-xs font-black uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
+                        <span className="selo selo-atencao mt-0.5">
                           Exclusivo Net4Life
                         </span>
                       </div>
@@ -2109,7 +2109,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold px-3 py-1.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200">
+                  <span className="selo selo-sucesso">
                     ● Ativo: {settings.REFERRAL_TOKEN_EXPIRATION_VALUE || '24'} {settings.REFERRAL_TOKEN_EXPIRATION_UNIT === 'days' ? 'Dias' : 'Horas'}
                   </span>
                 </div>

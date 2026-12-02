@@ -368,7 +368,7 @@ export default function AuditoriaEmailsPage() {
             </div>
           </div>
           <div className="mt-3 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold capitalize bg-purple-100 text-purple-800">
+            <span className="selo selo-info inline-flex items-center gap-1.5">
               {systemStatus?.activeProvider === 'net4life_api' && 'Net4Life Info (API)'}
               {systemStatus?.activeProvider === 'nodemailer_smtp' && 'Nodemailer (SMTP)'}
               {systemStatus?.activeProvider === 'mock' && 'Simulação (Dev Mock)'}
@@ -462,7 +462,7 @@ export default function AuditoriaEmailsPage() {
       {/* Tabela de Auditoria (Enterprise Bounded Viewport) */}
       <div className="rounded-xl border border-gray-200 bg-white shadow-xs overflow-hidden">
         <TableScrollContainer minWidth="980px" maxHeight="max-h-[calc(100vh-340px)] min-h-[380px]">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="table-cards w-full text-left text-xs border-collapse">
             <thead className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 text-gray-600 font-semibold uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4">Data & Hora</th>
@@ -476,14 +476,14 @@ export default function AuditoriaEmailsPage() {
             <tbody className="divide-y divide-gray-200 text-gray-700">
               {loading && logs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-gray-500">
+                  <td data-label="Data & Hora" colSpan={6} className="py-12 text-center text-gray-500">
                     <RefreshCw className="h-6 w-6 animate-spin mx-auto text-primary mb-2" />
                     Carregando registros de auditoria de e-mails...
                   </td>
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-gray-500">
+                  <td data-label="Data & Hora" colSpan={6} className="py-12 text-center text-gray-500">
                     <MailCheck className="h-8 w-8 mx-auto text-gray-400 mb-2" />
                     Nenhum disparo de e-mail localizado para os filtros informados.
                   </td>
@@ -504,12 +504,12 @@ export default function AuditoriaEmailsPage() {
                   return (
                     <tr key={log.id} className="hover:bg-gray-50 transition-colors">
                       {/* Data & Hora */}
-                      <td className="py-3 px-4 whitespace-nowrap font-mono text-xs text-gray-500">
+                      <td data-label="Data & Hora" className="py-3 px-4 whitespace-nowrap font-mono text-xs text-gray-500">
                         {dataFormatada}
                       </td>
 
                       {/* Destinatário */}
-                      <td className="py-3 px-4">
+                      <td data-label="Destinatário" className="py-3 px-4">
                         <div className="font-semibold text-gray-900">
                           {log.recipient_name || 'Sem nome registrado'}
                         </div>
@@ -522,16 +522,16 @@ export default function AuditoriaEmailsPage() {
                       </td>
 
                       {/* Assunto & Template */}
-                      <td className="py-3 px-4 max-w-xs">
+                      <td data-label="Assunto & Template" className="py-3 px-4 max-w-xs">
                         <div className="font-medium text-gray-900 truncate" title={log.subject}>
                           {log.subject}
                         </div>
                         <div className="mt-0.5">
-                          <span className="inline-flex items-center rounded-md bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700 font-mono">
+                          <span className="selo selo-neutro font-mono">
                             {log.template_code || 'personalizado'}
                           </span>
                           {log.metadata?.eventType && (
-                            <span className="ml-1.5 inline-flex items-center rounded-md bg-blue-50 px-1.5 py-0.5 text-xs font-semibold text-blue-700">
+                            <span className="selo selo-info ml-1.5">
                               {log.metadata.eventType}
                             </span>
                           )}
@@ -539,8 +539,8 @@ export default function AuditoriaEmailsPage() {
                       </td>
 
                       {/* Provedor */}
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-800">
+                      <td data-label="Provedor" className="py-3 px-4 whitespace-nowrap">
+                        <span className="selo selo-neutro inline-flex items-center gap-1">
                           <Server className="h-3 w-3 text-gray-500" />
                           {log.provider === 'net4life_api' && 'Net4Life API'}
                           {log.provider === 'nodemailer_smtp' && 'Nodemailer SMTP'}
@@ -550,21 +550,21 @@ export default function AuditoriaEmailsPage() {
                       </td>
 
                       {/* Status */}
-                      <td className="py-3 px-4 text-center whitespace-nowrap">
+                      <td data-label="Status" className="py-3 px-4 text-center whitespace-nowrap">
                         {log.status === 'sent' && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                          <span className="selo selo-sucesso inline-flex items-center gap-1">
                             <CheckCircle2 className="h-3 w-3" />
                             Enviado
                           </span>
                         )}
                         {log.status === 'failed' && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 border border-rose-200" title={log.error_message || ''}>
+                          <span className="selo selo-perigo inline-flex items-center gap-1" title={log.error_message || ''}>
                             <XCircle className="h-3 w-3" />
                             Falha
                           </span>
                         )}
                         {log.status === 'mocked' && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 border border-blue-200">
+                          <span className="selo selo-info inline-flex items-center gap-1">
                             <Clock className="h-3 w-3" />
                             Simulado
                           </span>
@@ -572,7 +572,7 @@ export default function AuditoriaEmailsPage() {
                       </td>
 
                       {/* Ações */}
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <td data-label="Inspeção" className="py-3 px-4 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => setSelectedLog(log)}

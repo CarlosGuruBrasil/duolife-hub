@@ -578,7 +578,7 @@ export default function AdminCorretorasPage() {
           <span className="text-xs font-bold text-gray-800 uppercase flex items-center gap-1.5">
             <FileText size={14} className="text-primary" /> {label}
           </span>
-          <span className="text-xs font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+          <span className="selo selo-perigo">
             Obrigatório *
           </span>
         </div>
@@ -681,7 +681,7 @@ export default function AdminCorretorasPage() {
                 Preencha os dados institucionais, societários, bancários e anexe os documentos obrigatórios.
               </p>
             </div>
-            <span className="text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded border border-rose-200">
+            <span className="selo selo-perigo">
               * Campos Obrigatórios
             </span>
           </div>
@@ -820,7 +820,7 @@ export default function AdminCorretorasPage() {
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5">
                 <UserCheck size={16} className="text-primary" /> 2. Quadro Societário & Sócio Administrador
               </h3>
-              <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+              <span className="selo selo-sucesso">
                 Identificação & Documento Obrigatórios
               </span>
             </div>
@@ -909,7 +909,7 @@ export default function AdminCorretorasPage() {
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5">
                 <Landmark size={16} className="text-primary" /> 3. Informações Bancárias, Chave PIX & Comprovante
               </h3>
-              <span className="text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+              <span className="selo selo-perigo">
                 Obrigatório *
               </span>
             </div>
@@ -1105,7 +1105,7 @@ export default function AdminCorretorasPage() {
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5">
                 <FileText size={16} className="text-primary" /> 4. Documentos da Empresa (Pessoa Jurídica)
               </h3>
-              <span className="text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+              <span className="selo selo-perigo">
                 Obrigatório *
               </span>
             </div>
@@ -1138,7 +1138,7 @@ export default function AdminCorretorasPage() {
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5">
                 <ImageIcon size={16} className="text-primary" /> 5. Logotipo da Corretora (PDF e Proposta)
               </h3>
-              <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+              <span className="selo selo-sucesso">
                 Máximo 2MB • PNG ou JPEG
               </span>
             </div>
@@ -1285,7 +1285,7 @@ export default function AdminCorretorasPage() {
           <div className="p-12 text-center text-sm text-gray-500">Nenhuma corretora cadastrada.</div>
         ) : (
           <TableScrollContainer minWidth="1080px">
-            <table className="w-full min-w-[1080px] text-left text-sm text-gray-700 border-separate border-spacing-0">
+            <table className="table-cards w-full text-left text-sm text-gray-700 border-separate border-spacing-0">
               <thead className="table-sticky-head bg-gray-50/95 text-xs font-semibold text-gray-600 uppercase tracking-wider">
                 <tr>
                   <th className="py-3.5 px-4 table-sticky-col-head rounded-tl-xl">Corretora</th>
@@ -1310,7 +1310,7 @@ export default function AdminCorretorasPage() {
 
                   return (
                     <tr key={c.id} className="group hover:bg-gray-50/75 transition-colors">
-                      <td className="py-4 px-4 table-sticky-col-cell">
+                      <td data-label="Corretora" className="py-4 px-4 table-sticky-col-cell">
                         <div className="flex items-center gap-3">
                           {iconSrc ? (
                             <div className="w-10 h-10 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-center p-1 overflow-hidden shrink-0">
@@ -1335,7 +1335,7 @@ export default function AdminCorretorasPage() {
                         </div>
                       </td>
 
-                      <td className="py-4 px-4 font-mono text-xs text-gray-600 border-b border-gray-100">
+                      <td data-label="CNPJ & SUSEP" className="py-4 px-4 font-mono text-xs text-gray-600 border-b border-gray-100">
                         <div>{formatarCnpj(c.cnpj)}</div>
                         {c.susep && (
                           <div className="text-xs text-gray-500 mt-0.5">SUSEP: <span className="font-medium text-gray-700">{c.susep}</span></div>
@@ -1343,7 +1343,7 @@ export default function AdminCorretorasPage() {
                       </td>
 
                       {/* Sócio & Contatos */}
-                      <td className="py-4 px-4 text-xs text-gray-600 border-b border-gray-100">
+                      <td data-label="Sócio & Contatos" className="py-4 px-4 text-xs text-gray-600 border-b border-gray-100">
                         {c.socio_nome ? (
                           <div className="font-medium text-gray-900 flex items-center gap-1">
                             <UserCheck size={12} className="text-primary shrink-0" />
@@ -1371,7 +1371,7 @@ export default function AdminCorretorasPage() {
                       </td>
 
                       {/* Bancário & PIX */}
-                      <td className="py-4 px-4 text-xs border-b border-gray-100">
+                      <td data-label="Bancário & PIX" className="py-4 px-4 text-xs border-b border-gray-100">
                         {c.banco ? (
                           <div className="font-medium text-gray-900 flex items-center gap-1">
                             <Landmark size={12} className="text-primary shrink-0" />
@@ -1387,7 +1387,7 @@ export default function AdminCorretorasPage() {
                         )}
                         {c.pix_tipo_chave && (
                           <div className="mt-1 flex items-center gap-1">
-                            <span className="text-xs uppercase font-mono px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 truncate max-w-[160px]" title={`Chave: ${c.pix_chave || '-'}`}>
+                            <span className="selo selo-neutro font-mono" title={`Chave: ${c.pix_chave || '-'}`}>
                               PIX ({c.pix_tipo_chave}): {c.pix_chave}
                             </span>
                           </div>
@@ -1395,7 +1395,7 @@ export default function AdminCorretorasPage() {
                       </td>
 
                       {/* Documentos Anexados (Contrato Social, Cartão CNPJ, Sócio, Comprovante) */}
-                      <td className="py-4 px-4 text-xs border-b border-gray-100">
+                      <td data-label="Documentos Anexados" className="py-4 px-4 text-xs border-b border-gray-100">
                         <div className="flex flex-col gap-1">
                           {/* Contrato Social */}
                           {c.has_contrato_social ? (
@@ -1409,7 +1409,7 @@ export default function AdminCorretorasPage() {
                               <FileCheck size={11} /> Contrato Social
                             </a>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                            <span className="selo selo-atencao inline-flex items-center gap-1">
                               Sem Contrato
                             </span>
                           )}
@@ -1467,21 +1467,21 @@ export default function AdminCorretorasPage() {
                         </div>
                       </td>
 
-                      <td className="py-4 px-4 text-center border-b border-gray-100">
-                        <span className="inline-flex items-center gap-1 font-semibold text-gray-900 bg-gray-100 px-2.5 py-1 rounded-full text-xs">
+                      <td data-label="Parceiros" className="py-4 px-4 text-center border-b border-gray-100">
+                        <span className="selo selo-neutro inline-flex items-center gap-1">
                           <Users size={12} className="text-gray-500" />
                           {c.partners_count}
                         </span>
                       </td>
 
-                      <td className="py-4 px-4 text-center border-b border-gray-100">
-                        <span className="inline-flex items-center gap-1 font-semibold text-gray-900 bg-gray-100 px-2.5 py-1 rounded-full text-xs">
+                      <td data-label="Cotações" className="py-4 px-4 text-center border-b border-gray-100">
+                        <span className="selo selo-neutro inline-flex items-center gap-1">
                           <Briefcase size={12} className="text-gray-500" />
                           {c.cotacoes_count}
                         </span>
                       </td>
 
-                      <td className="py-4 px-4 text-center border-b border-gray-100">
+                      <td data-label="Status" className="py-4 px-4 text-center border-b border-gray-100">
                         <span
                           className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full"
                           style={{
@@ -1494,7 +1494,7 @@ export default function AdminCorretorasPage() {
                         </span>
                       </td>
 
-                      <td className="py-4 px-4 text-right border-b border-gray-100">
+                      <td data-label="Ações" className="py-4 px-4 text-right border-b border-gray-100">
                         <Link
                           href={`/admin/corretoras/${c.id}`}
                           className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary/80 bg-primary/10 hover:bg-primary/20 px-3 py-1.5 rounded-lg transition-colors"

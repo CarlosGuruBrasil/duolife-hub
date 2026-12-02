@@ -506,7 +506,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
             <Shield className="h-3.5 w-3.5 text-[#78a8a8]" />
             {product.code}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800 uppercase">
+          <span className="selo selo-sucesso inline-flex items-center gap-1.5">
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
             {product.integration_type === 'full_journey' ? 'Jornada Completa' : 'Link Direto'}
           </span>
@@ -578,7 +578,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
 
         {/* Tabela de Planos no Padrão do Sistema */}
         <div className="overflow-x-auto rounded-xl border border-gray-200/80">
-          <table className="w-full text-left border-collapse">
+          <table className="table-cards w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50/70 text-xs font-black uppercase tracking-wider text-[#003848]">
                 <th className="px-5 py-3.5">Faixa de Plano</th>
@@ -597,7 +597,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                 if (isEditing && editForm) {
                   return (
                     <tr key={plan.id} className="bg-[#eaf0f0]/50 border-2 border-[#78a8a8]">
-                      <td className="px-5 py-5" colSpan={7}>
+                      <td data-label="Faixa de Plano" className="px-5 py-5" colSpan={7}>
                         <form onSubmit={handleSavePlan} className="space-y-4">
                           <div className="flex items-center justify-between border-b border-[#dde7e7]/60 pb-2">
                             <span className="text-xs font-black uppercase text-[#003848]">
@@ -717,28 +717,28 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
 
                 return (
                   <tr key={plan.id} className="hover:bg-gray-50/80 transition-colors group">
-                    <td className="px-5 py-4">
+                    <td data-label="Faixa de Plano" className="px-5 py-4">
                       <div className="font-extrabold text-gray-900 group-hover:text-[#003848] transition-colors">
                         {plan.nomeExibido}
                       </div>
                       <div className="text-xs font-mono text-gray-400">Tipo: {plan.tipoDePlano}</div>
                     </td>
 
-                    <td className="px-5 py-4">
+                    <td data-label="Limite de Cobertura" className="px-5 py-4">
                       <span className="inline-block rounded-md bg-[#eaf0f0] border border-[#eaf0f0] px-2 py-0.5 text-xs font-black text-[#003848] uppercase">
                         {plan.cobertura}
                       </span>
                     </td>
 
-                    <td className="px-5 py-4 font-semibold text-gray-700">{plan.franquia}</td>
+                    <td data-label="Franquia" className="px-5 py-4 font-semibold text-gray-700">{plan.franquia}</td>
 
-                    <td className="px-5 py-4 font-extrabold text-gray-900">{plan.parcela}</td>
+                    <td data-label="Valor À Vista (1x)" className="px-5 py-4 font-extrabold text-gray-900">{plan.parcela}</td>
 
-                    <td className="px-5 py-4 font-extrabold text-emerald-800">
+                    <td data-label="Prêmio Net ()" className="px-5 py-4 font-extrabold text-emerald-800">
                       {plan.premioNet ? (plan.premioNet.includes('R$') ? plan.premioNet : `R$ ${plan.premioNet}`) : (plan.valorPagoKovr ? `R$ ${plan.valorPagoKovr.toFixed(2).replace('.', ',')}` : '-')}
                     </td>
 
-                    <td className="px-5 py-4 text-gray-600 font-medium space-y-0.5">
+                    <td data-label="Parcelamento (2x a 6x)" className="px-5 py-4 text-gray-600 font-medium space-y-0.5">
                       {plan.parcela2X && <div>2x de {plan.parcela2X}</div>}
                       {plan.parcela3X && <div>3x de {plan.parcela3X}</div>}
                       {plan.parcela4X && <div>4x de {plan.parcela4X}</div>}
@@ -746,7 +746,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                     </td>
 
                     {!isHealth && (
-                      <td className="px-5 py-4 text-right">
+                      <td data-label="Ação" className="px-5 py-4 text-right">
                         <button
                           type="button"
                           onClick={() => startEditPlan(plan)}
@@ -818,7 +818,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
         </div>
 
         <div className="overflow-x-auto rounded-xl border border-slate-200/80">
-          <table className="w-full text-left border-collapse">
+          <table className="table-cards w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <th className="px-5 py-3.5">Plano / Cobertura</th>
@@ -885,14 +885,14 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
 
                 return (
                   <tr key={plan.id} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="px-5 py-4">
+                    <td data-label="Plano / Cobertura" className="px-5 py-4">
                       <span className="text-sm font-semibold text-slate-900 block">{plan.nomeExibido}</span>
                       <span className="text-xs text-slate-500 font-normal block">{plan.cobertura}</span>
                     </td>
 
-                    <td className="px-5 py-4 text-xs font-normal text-slate-400 line-through">{plan.parcela}</td>
+                    <td data-label="Prêmio Tabela" className="px-5 py-4 text-xs font-normal text-slate-400 line-through">{plan.parcela}</td>
 
-                    <td className="px-5 py-4">
+                    <td data-label="Valor Total Cobrado" className="px-5 py-4">
                       <span className="text-sm font-semibold text-slate-900 block">{formatCurrency(clientPaidVal)}</span>
                       <span className="text-xs text-slate-500 font-medium block">{installmentText}</span>
                       {selectedDiscount > 0 && (
@@ -900,27 +900,27 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                       )}
                     </td>
 
-                    <td className="px-5 py-4">
+                    <td data-label="(Fixo)" className="px-5 py-4">
                       <span className="text-sm font-semibold text-slate-900 block">{formatCurrency(kevCostFixed)}</span>
                       <span className="text-xs text-slate-500 font-normal block">{kevEffPct.toFixed(2)}% efetivo</span>
                     </td>
 
-                    <td className="px-5 py-4">
+                    <td data-label="Comissão Corretor" className="px-5 py-4">
                       <span className="text-sm font-semibold text-emerald-700 block">{formatCurrency(corrVal)}</span>
                       <span className="text-xs text-emerald-600 font-medium block">{corrEffPct.toFixed(2)}% efetivo</span>
                     </td>
 
-                    <td className="px-5 py-4">
+                    <td data-label="Estipulante" className="px-5 py-4">
                       <span className="text-sm font-semibold text-slate-900 block">{formatCurrency(estVal)}</span>
                       <span className="text-xs text-slate-500 font-normal block">{estEffPct.toFixed(2)}% efetivo</span>
                     </td>
 
-                    <td className="px-5 py-4">
+                    <td data-label="ADM DuoLife" className="px-5 py-4">
                       <span className="text-sm font-semibold text-slate-900 block">{formatCurrency(admVal)}</span>
                       <span className="text-xs text-slate-500 font-normal block">{admEffPct.toFixed(2)}% efetivo</span>
                     </td>
 
-                    <td className="px-5 py-4 text-right">
+                    <td data-label="Total Repassado" className="px-5 py-4 text-right">
                       <span className="text-sm font-semibold text-slate-900 block">{formatCurrency(clientPaidVal)}</span>
                       <span className="text-xs text-slate-500 font-medium block">100.00%</span>
                     </td>
@@ -964,7 +964,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                 <span className="text-sm font-bold text-gray-900 uppercase">
                   {coupon.codigo}
                 </span>
-                <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60">
+                <span className="selo selo-sucesso">
                   {coupon.desconto}% OFF
                 </span>
               </div>

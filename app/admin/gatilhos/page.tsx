@@ -733,7 +733,7 @@ export default function AdminGatilhosPage() {
       </div>
 
       {activeViewTab === 'canvas' && (
-        <div className="grid gap-6 lg:grid-cols-[18rem_1fr] items-start">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] items-start">
           {/* Sidebar: Lista de Árvores */}
           <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs flex flex-col gap-3">
             <div className="flex items-center justify-between pb-2 border-b border-gray-100">
@@ -1099,7 +1099,7 @@ export default function AdminGatilhosPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-gray-700">
+              <table className="table-cards w-full text-left text-xs text-gray-700">
                 <thead className="bg-gray-50 text-gray-500 font-bold border-b border-gray-200">
                   <tr>
                     <th className="p-3.5">Data / Hora</th>
@@ -1112,19 +1112,19 @@ export default function AdminGatilhosPage() {
                 <tbody className="divide-y divide-gray-100">
                   {logs.map((log) => (
                     <tr key={log.id} className="hover:bg-gray-50/80 transition">
-                      <td className="p-3.5 whitespace-nowrap text-gray-500 font-mono">
+                      <td data-label="Data / Hora" className="p-3.5 whitespace-nowrap text-gray-500 font-mono">
                         {new Date(log.created_at).toLocaleString('pt-BR')}
                       </td>
-                      <td className="p-3.5 font-bold font-mono text-primary">
+                      <td data-label="Evento Disparador" className="p-3.5 font-bold font-mono text-primary">
                         {log.event_type}
                       </td>
-                      <td className="p-3.5 font-mono text-gray-600">
+                      <td data-label="Contexto ID" className="p-3.5 font-mono text-gray-600">
                         {log.context_id || '—'}
                       </td>
-                      <td className="p-3.5">
+                      <td data-label="Ações Executadas" className="p-3.5">
                         <span className="font-semibold text-gray-900">{log.actions_executed?.length || 0} ação(ões)</span>
                       </td>
-                      <td className="p-3.5 whitespace-nowrap">
+                      <td data-label="Status" className="p-3.5 whitespace-nowrap">
                         <span
                           className={`px-2.5 py-1 rounded-full font-bold text-xs ${
                             log.status === 'success'
@@ -1508,7 +1508,7 @@ export default function AdminGatilhosPage() {
                     <h3 className="font-bold text-base text-gray-900">
                       {previewEmailModal.template.name || 'Visualização do E-mail'}
                     </h3>
-                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">
+                    <span className="selo selo-sucesso font-mono">
                       {previewEmailModal.template.code}
                     </span>
                   </div>

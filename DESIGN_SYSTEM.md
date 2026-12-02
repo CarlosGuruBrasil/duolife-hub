@@ -178,9 +178,10 @@ Assinatura parcial com dois signatários vira a linha de apoio: "1 de 2 assinou"
 | Pesos de fonte | 600, 800 e 900 em uso |
 | Botões | `act` com três tamanhos criado; `btn-primary`/`btn-outline` ainda em uso fora das telas modelo |
 | Título de página | Convivem `.page-title` e `.admin-page-title` |
-| Status | Status único nas listas e no detalhe do admin; telas de corretoras, parceiros, produtos e auditorias ainda usam selos próprios |
+| Status | Status único nas listas e no detalhe do admin; selos da rede e das auditorias convertidos para `selo`; restam variações com fundo cheio |
 | Menu lateral e topo | Feito no admin e no portal |
 | Cantos | `rounded-lg`, `2xl` e `3xl` misturados |
+| Tabelas da rede | Viram cartões no celular (24 tabelas); estrutura de colunas ainda a antiga |
 | Modais | 34 em uso; ação com mais de um campo deve migrar para página própria quando a tela for revisada |
 | Tema escuro | Inexistente |
 

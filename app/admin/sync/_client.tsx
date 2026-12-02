@@ -502,7 +502,7 @@ export default function WixPullClient({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200 pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="selo selo-sucesso inline-flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 Wix Data v2
               </span>
@@ -1389,7 +1389,7 @@ export default function WixPullClient({
             </div>
 
             <div className="overflow-x-auto rounded-xl border border-amber-200 bg-white">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="table-cards w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-amber-50/80 border-b border-amber-200 text-amber-950 font-bold">
                     <th className="py-2.5 px-3">Cotação ID</th>
@@ -1404,20 +1404,20 @@ export default function WixPullClient({
                 <tbody className="divide-y divide-gray-100 text-gray-700 font-medium">
                   {anachronicAuditResult.items.map((it) => (
                     <tr key={it.cotacaoId} className="hover:bg-amber-50/30 transition-colors">
-                      <td className="py-2.5 px-3 font-mono text-gray-900 font-bold">
+                      <td data-label="Cotação ID" className="py-2.5 px-3 font-mono text-gray-900 font-bold">
                         {it.cotacaoId.slice(0, 8)}...
                       </td>
-                      <td className="py-2.5 px-3">
+                      <td data-label="Cliente / CPF" className="py-2.5 px-3">
                         <span className="block font-bold text-gray-900">{it.clientName}</span>
                         <span className="block text-xs text-gray-500 font-mono">{it.clientCpfCnpj}</span>
                       </td>
-                      <td className="py-2.5 px-3 text-gray-600">
+                      <td data-label="Criação Proposta" className="py-2.5 px-3 text-gray-600">
                         {it.cotacaoCriadaEm ? formatDateTime(it.cotacaoCriadaEm) : 'N/A'}
                       </td>
-                      <td className="py-2.5 px-3 font-bold text-gray-900">
+                      <td data-label="Valor Cotação" className="py-2.5 px-3 font-bold text-gray-900">
                         {formatCurrency(it.cotacaoValor)}
                       </td>
-                      <td className="py-2.5 px-3">
+                      <td data-label="Fatura Antiga Vinculada" className="py-2.5 px-3">
                         <span className="block text-rose-700 font-bold">
                           {it.orderAmount ? formatCurrency(it.orderAmount) : 'Valor desconhecido'}
                         </span>
@@ -1425,10 +1425,10 @@ export default function WixPullClient({
                           Venc: {it.orderDueDate || 'N/A'} · ID: {it.orderId ? it.orderId.slice(0, 8) : it.externalPaymentId || 'N/A'}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-xs text-amber-800">
+                      <td data-label="Motivo da Inconsistência" className="py-2.5 px-3 text-xs text-amber-800">
                         {it.motivoAnacronismo.join('; ')}
                       </td>
-                      <td className="py-2.5 px-3 text-right">
+                      <td data-label="Ação" className="py-2.5 px-3 text-right">
                         <a
                           href={`/admin/cotacoes/${it.cotacaoId}`}
                           target="_blank"
@@ -1559,7 +1559,7 @@ export default function WixPullClient({
             </div>
 
             <div className="overflow-x-auto rounded-xl border border-purple-200 bg-white">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="table-cards w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-purple-50/80 border-b border-purple-200 text-purple-950 font-bold">
                     <th className="py-2.5 px-3">Cotação ID</th>
@@ -1573,25 +1573,25 @@ export default function WixPullClient({
                 <tbody className="divide-y divide-gray-100 text-gray-700 font-medium">
                   {signedAuditResult.items.map((it) => (
                     <tr key={it.cotacaoId} className="hover:bg-purple-50/30 transition-colors">
-                      <td className="py-2.5 px-3 font-mono text-gray-900 font-bold">
+                      <td data-label="Cotação ID" className="py-2.5 px-3 font-mono text-gray-900 font-bold">
                         {it.cotacaoId.slice(0, 8)}...
                       </td>
-                      <td className="py-2.5 px-3">
+                      <td data-label="Cliente / Contato" className="py-2.5 px-3">
                         <span className="block font-bold text-gray-900">{it.clientName}</span>
                         <span className="block text-xs text-gray-500 font-mono">
                           CPF: {it.clientCpfCnpj} {it.clientPhone ? `· ${it.clientPhone}` : ''}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-gray-700">
+                      <td data-label="Assinado Em" className="py-2.5 px-3 text-gray-700">
                         {it.assinadoEm ? formatDateTime(it.assinadoEm) : 'Assinado'}
                       </td>
-                      <td className="py-2.5 px-3 text-gray-600">
+                      <td data-label="Parceiro / Corretora" className="py-2.5 px-3 text-gray-600">
                         {it.partnerName || 'DUOLife'}
                       </td>
-                      <td className="py-2.5 px-3 font-bold text-gray-900">
+                      <td data-label="Valor do Seguro" className="py-2.5 px-3 font-bold text-gray-900">
                         {formatCurrency(it.valor)}
                       </td>
-                      <td className="py-2.5 px-3 text-right space-x-1.5">
+                      <td data-label="Ações" className="py-2.5 px-3 text-right space-x-1.5">
                         <a
                           href={`/admin/cotacoes/${it.cotacaoId}`}
                           target="_blank"

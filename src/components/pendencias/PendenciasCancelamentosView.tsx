@@ -359,7 +359,7 @@ export function PendenciasCancelamentosView({
         >
           <Layers className="w-4 h-4" />
           <span>Visão Geral</span>
-          <span className="rounded-full text-xs font-bold px-2 py-0.5 border bg-gray-100 border-gray-200 text-gray-700">
+          <span className="selo selo-neutro">
             {data.kpis.totalContratacoesEmAtraso + data.kpis.totalContratacoesCanceladas}
           </span>
         </button>
