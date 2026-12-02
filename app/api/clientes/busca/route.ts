@@ -4,6 +4,7 @@ import { sql } from '@/lib/pg';
 import { parseJsonbField } from '@/lib/json-safe';
 import { parseAtuacaoList } from '@/lib/atuacao';
 import { parseCurrencyToNumber, resolvePolicyExpiryDate } from '@/lib/format';
+import { buildClienteProfile, resolveRegistroUf } from '@/lib/cliente-busca-profile';
 import { getRamoConfig } from '@/lib/product-schemas';
 
 function escapeLike(value: string): string {
@@ -433,15 +434,17 @@ export async function GET(req: NextRequest) {
         };
 
         // Dados profissionais consolidados por especialidade / ramo
+        const ramoClientData = targetRamoId ? latestClientData : null;
         const oab = String(metadata.oab || (targetRamoId === 'rc-advogados' ? latestClientData.oab : '') || '');
+        const oabUf = resolveRegistroUf(metadata, targetRamoId === 'rc-advogados' ? latestClientData : null, 'oabUf');
         const crm = String(metadata.crm || (targetRamoId === 'rc-medicos' ? latestClientData.crm : '') || '');
-        const crmUf = String(metadata.crmUf || (targetRamoId === 'rc-medicos' ? latestClientData.crmUf : '') || '');
+        const crmUf = resolveRegistroUf(metadata, targetRamoId === 'rc-medicos' ? latestClientData : null, 'crmUf');
         const cro = String(metadata.cro || (targetRamoId === 'rc-odonto' ? latestClientData.cro : '') || '');
-        const croUf = String(metadata.croUf || (targetRamoId === 'rc-odonto' ? latestClientData.croUf : '') || '');
+        const croUf = resolveRegistroUf(metadata, targetRamoId === 'rc-odonto' ? latestClientData : null, 'croUf');
         const crea = String(metadata.crea || (targetRamoId === 'rc-engenheiros' ? latestClientData.crea : '') || '');
-        const creaUf = String(metadata.creaUf || (targetRamoId === 'rc-engenheiros' ? latestClientData.creaUf : '') || '');
+        const creaUf = resolveRegistroUf(metadata, targetRamoId === 'rc-engenheiros' ? latestClientData : null, 'creaUf');
         const crc = String(metadata.crc || (targetRamoId === 'rc-contadores' ? latestClientData.crc : '') || '');
-        const crcUf = String(metadata.crcUf || (targetRamoId === 'rc-contadores' ? latestClientData.crcUf : '') || '');
+        const crcUf = resolveRegistroUf(metadata, targetRamoId === 'rc-contadores' ? latestClientData : null, 'crcUf');
 
         const dataAtividade = formatDateToIso(metadata.dataAtividade || latestClientData.dataAtividade || generalLatestClientData.dataAtividade);
         const birthDate = formatDateToIso(client.birth_date || latestClientData.dataNascto || generalLatestClientData.dataNascto);
@@ -517,6 +520,7 @@ export async function GET(req: NextRequest) {
           phone: client.phone || '',
           birthDate,
           oab,
+          oabUf,
           crm,
           crmUf,
           cro,
@@ -528,6 +532,7 @@ export async function GET(req: NextRequest) {
           dataAtividade,
           address,
           renewalData,
+          profile: buildClienteProfile(ramoClientData),
         };
       })
     );

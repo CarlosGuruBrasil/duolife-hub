@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import type { ClienteProfile } from '@/lib/cliente-busca-profile';
 import { Search, User, X, Loader2, CheckCircle, RefreshCw, ShieldCheck, Phone, Mail, MapPin } from 'lucide-react';
 
 export interface RenewalData {
@@ -34,6 +35,7 @@ export interface ClienteBuscaResult {
   phone: string;
   birthDate: string;
   oab?: string;
+  oabUf?: string;
   crm?: string;
   crmUf?: string;
   cro?: string;
@@ -53,6 +55,7 @@ export interface ClienteBuscaResult {
     uf: string;
   };
   renewalData: RenewalData;
+  profile?: ClienteProfile;
 }
 
 interface ClienteSearchSelectorProps {
@@ -277,7 +280,7 @@ export default function ClienteSearchSelector({
                   )}
                   {selectedCliente.oab && (!ramoId || ramoId === 'rc-advogados') && (
                     <span className="font-medium text-emerald-800">
-                      OAB: {selectedCliente.oab}
+                      OAB: {selectedCliente.oab}{selectedCliente.oabUf ? `/${selectedCliente.oabUf}` : ''}
                     </span>
                   )}
                   {selectedCliente.address?.cidade && (
@@ -431,7 +434,7 @@ export default function ClienteSearchSelector({
                         {cliente.cro && ramoId === 'rc-odonto' && <span>• CRO: {cliente.cro}{cliente.croUf ? `/${cliente.croUf}` : ''}</span>}
                         {cliente.crea && ramoId === 'rc-engenheiros' && <span>• CREA: {cliente.crea}{cliente.creaUf ? `/${cliente.creaUf}` : ''}</span>}
                         {cliente.crc && ramoId === 'rc-contadores' && <span>• CRC: {cliente.crc}{cliente.crcUf ? `/${cliente.crcUf}` : ''}</span>}
-                        {cliente.oab && (!ramoId || ramoId === 'rc-advogados') && <span>• OAB: {cliente.oab}</span>}
+                        {cliente.oab && (!ramoId || ramoId === 'rc-advogados') && <span>• OAB: {cliente.oab}{cliente.oabUf ? `/${cliente.oabUf}` : ''}</span>}
                         {cliente.address?.cidade && (
                           <span>• {cliente.address.cidade}/{cliente.address.uf}</span>
                         )}
