@@ -52,11 +52,33 @@ describe('buildClienteProfile', () => {
   });
 
   it('le titularidade, website e rqe', () => {
-    const p = buildClienteProfile({ titularidade: 'Mestrado', titularidadeOutro: 'o', website: 'w.com', rqe: '123' });
+    const p = buildClienteProfile({ titularidade: 'Mestrado', website: 'w.com', rqe: '123' });
     expect(p.titularidadeTipo).toBe('Mestrado');
-    expect(p.titularidadeOutro).toBe('o');
     expect(p.website).toBe('w.com');
     expect(p.rqe).toBe('123');
+  });
+  it('titularidade livre fora das opcoes vira Outro + texto', () => {
+    const p = buildClienteProfile({ titularidade: 'Pós-graduação' });
+    expect(p.titularidadeTipo).toBe('Outro');
+    expect(p.titularidadeOutro).toBe('Pós-graduação');
+  });
+
+  it('titularidade igual a uma opcao vira tipo, outro vazio', () => {
+    const p = buildClienteProfile({ titularidade: 'Doutorado' });
+    expect(p.titularidadeTipo).toBe('Doutorado');
+    expect(p.titularidadeOutro).toBe('');
+  });
+
+  it('titularidadeTipo presente vence titularidade', () => {
+    const p = buildClienteProfile({ titularidadeTipo: 'Mestrado', titularidadeOutro: 'x', titularidade: 'Doutorado' });
+    expect(p.titularidadeTipo).toBe('Mestrado');
+    expect(p.titularidadeOutro).toBe('x');
+  });
+
+  it('rqe e website numericos viram string', () => {
+    const p = buildClienteProfile({ rqe: 12345, website: 99 });
+    expect(p.rqe).toBe('12345');
+    expect(p.website).toBe('99');
   });
 });
 

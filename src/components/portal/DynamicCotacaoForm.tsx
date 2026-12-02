@@ -1031,7 +1031,19 @@ export default function DynamicCotacaoForm({
   function handleClearClienteSelection() {
     setSelectedCliente(null);
     setIsRenovacaoAtiva(false);
-    setForm((prev) => ({ ...prev, ...PROFILE_PREFILL_DEFAULTS }));
+    setForm((prev) => ({
+      ...prev,
+      ...PROFILE_PREFILL_DEFAULTS,
+      isRenovacao: 'Não',
+      seguradora: '',
+      vigencia: '',
+      limite: '',
+      franquiaAnterior: '',
+      premio: '',
+      dataRetroativa: '',
+      dataInicioVigencia: getTodayIsoDate(),
+      registroProfissionalUf: 'SP',
+    }));
     lastSearchedCepRef.current = '';
     setCepStatus('idle');
   }
@@ -1770,6 +1782,8 @@ export default function DynamicCotacaoForm({
   // ------------------------------------------------------------------
   // RENDERIZAÇÃO PRINCIPAL DO COMPONENTE
   // ------------------------------------------------------------------
+  const inicioVigenciaEfetivo = resolveDataInicioVigencia(form, getTodayIsoDate());
+
   return (
     <div ref={formTopRef} className="w-full scroll-mt-24">
       {duplicatePendingAlert ? (
@@ -2545,7 +2559,7 @@ export default function DynamicCotacaoForm({
           <h3 className="text-lg font-bold text-primary">3. Renovação & Perfil de Atuação</h3>
 
           {/* Vigência e Renovação */}
-          <div className="bg-gray-50 border border-gray-200 p-5 rounded-xl mb-4 grid gap-5 md:grid-cols-2">
+          <div className={`bg-gray-50 border border-gray-200 p-5 rounded-xl mb-4 grid gap-5 ${form.isRenovacao === 'Sim' ? 'md:grid-cols-1' : 'md:grid-cols-2'}`}>
             <label className="block">
               <span className="field-label text-gray-900">É uma renovação de apólice anterior?</span>
               <select
@@ -2558,9 +2572,7 @@ export default function DynamicCotacaoForm({
                     dataInicioVigencia:
                       val === 'Sim'
                         ? resolveDataInicioVigencia({ ...prev, isRenovacao: 'Sim' }, getTodayIsoDate())
-                        : val === 'Não'
-                          ? getTodayIsoDate()
-                          : prev.dataInicioVigencia,
+                        : getTodayIsoDate(),
                   }));
                   if (val === 'Não') {
                     setIsRenovacaoAtiva(false);
@@ -2576,26 +2588,26 @@ export default function DynamicCotacaoForm({
             </label>
 
             {form.isRenovacao !== 'Sim' && (
-            <label className="block">
-              <span className="field-label text-gray-900">Data de Início da Vigência</span>
-              <input
-                type="date"
-                required
-                value={form.dataInicioVigencia || getTodayIsoDate()}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  updateField('dataInicioVigencia', val);
-                }}
-                className="form-input mt-2"
-              />
-              <span className="text-[11px] text-gray-500 mt-1 block font-normal">
-                Vigência anual: a partir de {formatDate(form.dataInicioVigencia || getTodayIsoDate())} até{' '}
-                <strong className="text-gray-700 font-semibold">
-                  {formatDate(calculatePolicyExpiryDate(form.dataInicioVigencia || getTodayIsoDate()))}
-                </strong>{' '}
-                (dia anterior do próximo ano).
-              </span>
-            </label>
+              <label className="block">
+                <span className="field-label text-gray-900">Data de Início da Vigência</span>
+                <input
+                  type="date"
+                  required
+                  value={form.dataInicioVigencia || getTodayIsoDate()}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    updateField('dataInicioVigencia', val);
+                  }}
+                  className="form-input mt-2"
+                />
+                <span className="text-[11px] text-gray-500 mt-1 block font-normal">
+                  Vigência anual: a partir de {formatDate(form.dataInicioVigencia || getTodayIsoDate())} até{' '}
+                  <strong className="text-gray-700 font-semibold">
+                    {formatDate(calculatePolicyExpiryDate(form.dataInicioVigencia || getTodayIsoDate()))}
+                  </strong>{' '}
+                  (dia anterior do próximo ano).
+                </span>
+              </label>
             )}
           </div>
 
@@ -2632,14 +2644,11 @@ export default function DynamicCotacaoForm({
                     }}
                     className="form-input"
                   />
-                  {form.vigencia && (() => {
-                    const inicioNovaVigencia = resolveDataInicioVigencia(form, getTodayIsoDate());
-                    return (
-                      <span className="text-[11px] text-gray-500 mt-1 block font-normal">
-                        Nova vigência: de {formatDate(inicioNovaVigencia)} até {formatDate(calculatePolicyExpiryDate(inicioNovaVigencia))}.
-                      </span>
-                    );
-                  })()}
+                  {form.vigencia && (
+                    <span className="text-[11px] text-gray-500 mt-1 block font-normal">
+                      Nova vigência: de {formatDate(inicioVigenciaEfetivo)} até {formatDate(calculatePolicyExpiryDate(inicioVigenciaEfetivo))}.
+                    </span>
+                  )}
                 </label>
 
                 <label className="block">

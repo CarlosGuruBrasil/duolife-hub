@@ -42,6 +42,8 @@ export interface ClienteBuscaResult {
   croUf?: string;
   crea?: string;
   creaUf?: string;
+  creaCau?: string;
+  creaCauUf?: string;
   crc?: string;
   crcUf?: string;
   dataAtividade: string;

@@ -4,7 +4,7 @@ import { sql } from '@/lib/pg';
 import { parseJsonbField } from '@/lib/json-safe';
 import { parseAtuacaoList } from '@/lib/atuacao';
 import { parseCurrencyToNumber, resolvePolicyExpiryDate } from '@/lib/format';
-import { buildClienteProfile, resolveRegistroUf } from '@/lib/cliente-busca-profile';
+import { buildClienteProfile, normalizeUf, resolveRegistroUf } from '@/lib/cliente-busca-profile';
 import { getRamoConfig } from '@/lib/product-schemas';
 
 function escapeLike(value: string): string {
@@ -441,8 +441,12 @@ export async function GET(req: NextRequest) {
         const crmUf = resolveRegistroUf(metadata, targetRamoId === 'rc-medicos' ? latestClientData : null, 'crmUf');
         const cro = String(metadata.cro || (targetRamoId === 'rc-odonto' ? latestClientData.cro : '') || '');
         const croUf = resolveRegistroUf(metadata, targetRamoId === 'rc-odonto' ? latestClientData : null, 'croUf');
-        const crea = String(metadata.crea || (targetRamoId === 'rc-engenheiros' ? latestClientData.crea : '') || '');
-        const creaUf = resolveRegistroUf(metadata, targetRamoId === 'rc-engenheiros' ? latestClientData : null, 'creaUf');
+        const crea = String(metadata.crea || (targetRamoId === 'rc-engenheiros' ? (latestClientData.crea || latestClientData.creaCau) : '') || '');
+        const engenheiroData = targetRamoId === 'rc-engenheiros' ? latestClientData : null;
+        const creaUf =
+          normalizeUf(metadata.creaCauUf) ||
+          resolveRegistroUf(metadata, engenheiroData, 'creaUf') ||
+          normalizeUf(engenheiroData?.creaCauUf);
         const crc = String(metadata.crc || (targetRamoId === 'rc-contadores' ? latestClientData.crc : '') || '');
         const crcUf = resolveRegistroUf(metadata, targetRamoId === 'rc-contadores' ? latestClientData : null, 'crcUf');
 
@@ -527,6 +531,9 @@ export async function GET(req: NextRequest) {
           croUf,
           crea,
           creaUf,
+          // Chaves do registro de rc-engenheiros no formulário (creaCau / creaCauUf)
+          creaCau: crea,
+          creaCauUf: creaUf,
           crc,
           crcUf,
           dataAtividade,

@@ -44,7 +44,19 @@ function toSimNao(value: unknown): '' | 'Sim' | 'Não' {
 }
 
 function toStr(value: unknown): string {
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   return typeof value === 'string' ? value.trim() : '';
+}
+
+const TITULARIDADE_OPCOES = ['Graduação', 'Especialização', 'Mestrado', 'Doutorado', 'Pós-Doutorado'];
+
+function resolveTitularidade(cd: Record<string, unknown>): { tipo: string; outro: string } {
+  const tipo = toStr(cd.titularidadeTipo);
+  if (tipo) return { tipo, outro: toStr(cd.titularidadeOutro) };
+  const livre = toStr(cd.titularidade);
+  if (!livre) return { tipo: '', outro: toStr(cd.titularidadeOutro) };
+  if (TITULARIDADE_OPCOES.includes(livre)) return { tipo: livre, outro: '' };
+  return { tipo: 'Outro', outro: livre };
 }
 
 function toStringList(value: unknown): string[] {
@@ -58,6 +70,7 @@ function toStringList(value: unknown): string[] {
 export function buildClienteProfile(clientData: Record<string, unknown> | null | undefined): ClienteProfile {
   if (!clientData) return { ...EMPTY_CLIENTE_PROFILE, atuacao: [], ppeCargoSelect: [] };
   const cd = clientData;
+  const titularidade = resolveTitularidade(cd);
 
   let atuacao = parseAtuacaoList(cd.atuacao);
   if (atuacao.length === 0 && Array.isArray(cd.especialidades)) {
@@ -73,8 +86,8 @@ export function buildClienteProfile(clientData: Record<string, unknown> | null |
     ppeCargoSelect: toStringList(cd.ppeCargoSelect),
     associadoEscritorio: toSimNao(cd.associadoEscritorio ?? cd.associadoClinica),
     nomeEscritorio: toStr(cd.nomeEscritorio) || toStr(cd.nomeClinica),
-    titularidadeTipo: toStr(cd.titularidadeTipo) || toStr(cd.titularidade),
-    titularidadeOutro: toStr(cd.titularidadeOutro),
+    titularidadeTipo: titularidade.tipo,
+    titularidadeOutro: titularidade.outro,
     website: toStr(cd.website),
     rqe: toStr(cd.rqe),
   };
