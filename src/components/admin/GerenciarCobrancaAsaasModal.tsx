@@ -337,7 +337,7 @@ export function GerenciarCobrancaAsaasModal({
                   type="button"
                   onClick={() => setImpedimentReason(null)}
                   disabled={loading}
-                  className="px-3.5 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-100 text-xs font-semibold text-gray-700 transition-colors cursor-pointer min-h-[44px]"
+                  className="act act-secondary"
                 >
                   Voltar e Revisar
                 </button>
@@ -345,7 +345,7 @@ export function GerenciarCobrancaAsaasModal({
                   type="button"
                   onClick={() => handleSubmit(undefined, true)}
                   disabled={loading}
-                  className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-xs font-bold text-white transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs disabled:opacity-50 min-h-[44px]"
+                  className="act act-secondary"
                 >
                   {loading ? (
                     <>
@@ -524,7 +524,7 @@ export function GerenciarCobrancaAsaasModal({
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-100 text-xs font-semibold text-gray-700 transition-colors cursor-pointer min-h-[44px] disabled:opacity-50"
+              className="act act-secondary"
             >
               Cancelar
             </button>
@@ -532,7 +532,7 @@ export function GerenciarCobrancaAsaasModal({
               type="submit"
               form="cobranca-form"
               disabled={loading}
-              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white transition-colors cursor-pointer flex items-center gap-2 shadow-xs disabled:opacity-50 min-h-[44px]"
+              className="act act-secondary"
             >
               {loading ? (
                 <>

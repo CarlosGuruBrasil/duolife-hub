@@ -469,7 +469,7 @@ export function ModalAssinaturasContrato({
                           href={signUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 bg-[#0e4a5a] hover:bg-[#0b3c49] text-white shadow-2xs transition-colors cursor-pointer"
+                          className="act act-primary"
                           title="Abrir página de assinatura ZapSign em nova aba"
                         >
                           <span>Abrir Assinatura</span>
@@ -498,7 +498,7 @@ export function ModalAssinaturasContrato({
               href={resolvedPdfUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-2 bg-white hover:bg-gray-100 text-gray-800 border border-gray-300 transition-colors cursor-pointer shadow-2xs"
+              className="act act-secondary"
             >
               {isContratoAssinado ? (
                 <>

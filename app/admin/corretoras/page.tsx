@@ -649,10 +649,10 @@ export default function AdminCorretorasPage() {
   return (
     <div className="space-y-6">
       {/* Topo / Hero */}
-      <div className="admin-hero-card flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="admin-hero-card md:flex-row md:items-center md:justify-between">
         <div>
           <span className="admin-eyebrow">REDE & CORRETORAS MASTER</span>
-          <h1 className="page-title text-2xl font-bold text-gray-900 mt-1">Corretoras da Plataforma</h1>
+          <h1 className="admin-page-title">Corretoras da Plataforma</h1>
           <p className="admin-hero-copy text-sm text-gray-600 mt-1">
             Gestão de empresas corretoras que utilizam o DuoLife Hub para distribuir seguros e gerenciar seus parceiros.
           </p>
@@ -660,7 +660,7 @@ export default function AdminCorretorasPage() {
         {canManage && (
           <button
             onClick={() => setShowForm(!showForm)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0e4a5a] hover:bg-[#072a33] text-white font-semibold text-sm shadow-sm hover:shadow-md transition-all cursor-pointer"
+            className="act act-primary"
           >
             <Plus size={16} strokeWidth={2.5} />
             {showForm ? 'Fechar Cadastro' : 'Nova Corretora'}
@@ -1269,7 +1269,7 @@ export default function AdminCorretorasPage() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#0e4a5a] hover:bg-[#072a33] text-white font-bold text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 cursor-pointer"
+              className="act act-primary"
             >
               {saving ? 'Cadastrando e Validando...' : 'Confirmar Cadastro'}
             </button>

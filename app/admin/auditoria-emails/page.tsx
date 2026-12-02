@@ -280,7 +280,7 @@ export default function AuditoriaEmailsPage() {
               setTestResult(null);
               setTestModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition-colors"
+            className="act act-secondary"
           >
             <Send className="h-4 w-4 text-primary" />
             Disparo de Diagnóstico
@@ -290,7 +290,7 @@ export default function AuditoriaEmailsPage() {
             type="button"
             onClick={loadAuditoriaData}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="act act-primary"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Atualizar Auditoria
@@ -576,7 +576,7 @@ export default function AuditoriaEmailsPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedLog(log)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-primary transition-colors"
+                          className="act act-secondary"
                         >
                           <Eye className="h-3.5 w-3.5" />
                           Inspecionar
@@ -600,7 +600,7 @@ export default function AuditoriaEmailsPage() {
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || loading}
-              className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="act act-secondary"
             >
               <ChevronLeft className="h-4 w-4" />
               Anterior
@@ -609,7 +609,7 @@ export default function AuditoriaEmailsPage() {
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages || loading}
-              className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="act act-secondary"
             >
               Próxima
               <ChevronRight className="h-4 w-4" />
@@ -738,7 +738,7 @@ export default function AuditoriaEmailsPage() {
                         type="button"
                         onClick={handleOpenInNewWindow}
                         disabled={!previewHtml || previewLoading}
-                        className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors disabled:opacity-50"
+                        className="act act-secondary"
                         title="Abrir e-mail em tela inteira"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -896,7 +896,7 @@ export default function AuditoriaEmailsPage() {
                       type="button"
                       onClick={handleCopyHtml}
                       disabled={!previewHtml || previewLoading}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-primary transition-colors disabled:opacity-50"
+                      className="act act-secondary"
                     >
                       {copiedHtml ? (
                         <>
@@ -991,7 +991,7 @@ export default function AuditoriaEmailsPage() {
               <button
                 type="button"
                 onClick={() => setTestModalOpen(false)}
-                className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
+                className="act act-secondary"
               >
                 Fechar
               </button>
@@ -999,7 +999,7 @@ export default function AuditoriaEmailsPage() {
                 type="button"
                 onClick={handleSendDiagnostics}
                 disabled={testSending}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:bg-primary/90 text-xs disabled:opacity-50"
+                className="act act-primary"
               >
                 {testSending ? (
                   <>

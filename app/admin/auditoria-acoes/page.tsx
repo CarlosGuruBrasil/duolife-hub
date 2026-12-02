@@ -413,7 +413,7 @@ export default function AuditoriaAcoesPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-black text-gray-900 tracking-tight">
+            <h1 className="admin-page-title">
               Auditoria de Ações
             </h1>
             <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -436,7 +436,7 @@ export default function AuditoriaAcoesPage() {
             type="button"
             onClick={() => loadLogs(true)}
             disabled={refreshing || loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-bold text-gray-700 shadow-xs transition-all hover:bg-gray-50 hover:text-gray-900 disabled:opacity-60"
+            className="act act-secondary"
             title="Atualizar lista de ações"
           >
             <RefreshCw className={`h-4 w-4 text-[#0e4a5a] ${refreshing ? 'animate-spin' : ''}`} />
@@ -632,7 +632,7 @@ export default function AuditoriaAcoesPage() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 py-2 px-3 text-xs font-bold text-gray-600 transition-all hover:bg-gray-100 hover:text-gray-900"
+              className="act act-secondary w-full"
               title="Redefinir filtros para o padrão"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -802,7 +802,7 @@ export default function AuditoriaAcoesPage() {
                               setSelectedLog(log);
                               setActiveTab('diff');
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-bold text-[#0e4a5a] shadow-xs transition-all hover:bg-teal-50 hover:border-teal-300"
+                            className="act act-secondary"
                             title="Ver detalhes da mutação e diff comparativo"
                           >
                             <Eye className="h-3.5 w-3.5 text-[#00d4e0]" />
@@ -1172,7 +1172,7 @@ export default function AuditoriaAcoesPage() {
                           'old'
                         )
                       }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-bold text-gray-700 hover:bg-gray-50"
+                      className="act act-secondary"
                     >
                       {copiedOldState ? (
                         <>
@@ -1213,7 +1213,7 @@ export default function AuditoriaAcoesPage() {
                           'new'
                         )
                       }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-bold text-gray-700 hover:bg-gray-50"
+                      className="act act-secondary"
                     >
                       {copiedNewState ? (
                         <>
@@ -1254,7 +1254,7 @@ export default function AuditoriaAcoesPage() {
                           'meta'
                         )
                       }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-bold text-gray-700 hover:bg-gray-50"
+                      className="act act-secondary"
                     >
                       {copiedMetadata ? (
                         <>
@@ -1288,7 +1288,7 @@ export default function AuditoriaAcoesPage() {
                 onClick={() =>
                   copyToClipboard(JSON.stringify(selectedLog, null, 2), 'all')
                 }
-                className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-bold text-gray-700 shadow-xs hover:bg-gray-50"
+                className="act act-secondary"
               >
                 {copiedFullJson ? (
                   <>
@@ -1306,7 +1306,7 @@ export default function AuditoriaAcoesPage() {
               <button
                 type="button"
                 onClick={() => setSelectedLog(null)}
-                className="rounded-xl bg-[#0e4a5a] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#093540] transition-colors"
+                className="act act-primary"
               >
                 Fechar
               </button>

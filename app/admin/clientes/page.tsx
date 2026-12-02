@@ -180,7 +180,7 @@ export default async function AdminClientesPage({
             {hasActiveFilters && (
               <Link
                 href="/admin/clientes"
-                className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0e4a5a] text-white text-xs font-bold hover:bg-[#072a33] transition-colors shadow-xs"
+                className="act act-primary mt-2"
               >
                 Limpar todos os filtros
               </Link>

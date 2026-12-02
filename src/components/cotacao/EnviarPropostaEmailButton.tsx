@@ -217,7 +217,7 @@ export function EnviarPropostaEmailButton({
               <button
                 type="button"
                 onClick={handleConfirmarEnvio}
-                className="px-4 py-2 text-xs font-bold text-white bg-primary hover:bg-[#0b3b47] rounded-xl transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+                className="act act-primary"
               >
                 <Mail size={13} />
                 <span>Confirmar Envio</span>

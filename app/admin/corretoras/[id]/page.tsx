@@ -432,7 +432,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
       <div>
         <Link
           href="/admin/corretoras"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 px-3 py-1.5 rounded-lg transition-colors shadow-sm"
+          className="act act-secondary"
         >
           <ArrowLeft size={14} /> Voltar para Corretoras
         </Link>
@@ -1065,7 +1065,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0e4a5a] hover:bg-[#072a33] text-white font-bold text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 cursor-pointer"
+                className="act act-primary w-full"
               >
                 <Save size={16} />
                 {saving ? 'Gravando Alterações...' : 'Salvar Alterações'}

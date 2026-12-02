@@ -120,7 +120,7 @@ describe('ModalAssinaturasContrato Component', () => {
 });
 
 describe('ContratoActionButton Component', () => {
-  it('deve renderizar botão 📄 Contrato quando isContratoAssinado for true', () => {
+  it('deve renderizar botão Contrato quando isContratoAssinado for true', () => {
     const html = renderToString(
       <ContratoActionButton
         cotacaoId="cot-100"
@@ -129,12 +129,12 @@ describe('ContratoActionButton Component', () => {
       />
     );
 
-    expect(html).toContain('📄 Contrato');
+    expect(html).toContain('Contrato');
     expect(html).toContain('/api/cotacoes/cot-100/contrato-pdf?download=true');
     expect(html).toContain('text-emerald-700 bg-emerald-50');
   });
 
-  it('deve renderizar botão ✍️ Contrato com badge de múltiplas assinaturas quando pendente', () => {
+  it('deve renderizar botão Contrato com badge de múltiplas assinaturas quando pendente', () => {
     const html = renderToString(
       <ContratoActionButton
         cotacaoId="cot-200"
@@ -147,7 +147,7 @@ describe('ContratoActionButton Component', () => {
       />
     );
 
-    expect(html).toContain('✍️ Contrato');
+    expect(html).toContain('Contrato');
     expect(html).toContain('0/2');
     expect(html).toContain('text-purple-700 bg-purple-50');
   });

@@ -272,7 +272,7 @@ export function PagamentosPanel({
                 type="button"
                 onClick={loadAsaas}
                 disabled={asaasLoading}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-50 transition-colors min-h-[36px]"
+                className="act act-secondary"
               >
                 <RefreshCw size={13} className={asaasLoading ? 'animate-spin' : ''} />
                 Atualizar

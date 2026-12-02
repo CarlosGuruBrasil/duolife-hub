@@ -438,7 +438,7 @@ export default async function AdminCotacoesPage({
           <SincronizarAsaasButton />
           <Link
             href="/admin/cotacoes/nova"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#00d4e0] text-[#072a33] font-black rounded-xl shadow-xs hover:bg-[#00b8c4] transition-all text-xs uppercase tracking-wider shrink-0 min-h-[44px]"
+            className="act act-primary"
           >
             <Plus size={16} strokeWidth={2.5} /> Nova Cotação
           </Link>
@@ -474,7 +474,7 @@ export default async function AdminCotacoesPage({
             {hasFilters && (
               <Link
                 href="/admin/cotacoes"
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0e4a5a] text-white text-xs font-bold hover:bg-[#072a33] transition-colors shadow-xs"
+                className="act act-primary mt-4"
               >
                 Limpar todos os filtros
               </Link>
@@ -560,7 +560,6 @@ export default async function AdminCotacoesPage({
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border shadow-2xs ${assinaturaInfo.badgeClass}`}
                               title={`Status de Assinatura: ${assinaturaInfo.label}`}
                             >
-                              <span>✍️</span>
                               <span>{assinaturaInfo.label}</span>
                             </span>
                           )}
@@ -612,7 +611,7 @@ export default async function AdminCotacoesPage({
                               className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 px-2.5 py-1 rounded-lg transition-colors"
                               title="Abrir Boleto / Pix do Asaas"
                             >
-                              📄 Fatura Asaas <ExternalLink size={10} />
+                              Fatura Asaas <ExternalLink size={10} />
                             </a>
                           ) : (
                             <span className="text-xs text-slate-400 font-normal">—</span>
@@ -652,7 +651,7 @@ export default async function AdminCotacoesPage({
                           {cotacao.status === 'rascunho' && (
                             <Link
                               href={`/admin/cotacoes/nova?cotacaoId=${cotacao.id}`}
-                              className="inline-flex items-center gap-1 text-xs font-bold text-[#072a33] bg-[#00d4e0] hover:bg-[#00b8c4] px-3 py-1.5 rounded-lg transition-colors shadow-xs"
+                              className="act act-primary"
                               title="Continuar preenchimento desta cotação rascunho"
                             >
                               <Play size={11} className="fill-current" /> Continuar

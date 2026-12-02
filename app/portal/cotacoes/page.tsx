@@ -440,7 +440,7 @@ export default async function CotacoesPage({
             {hasActiveFilters ? (
               <Link
                 href="/portal/cotacoes"
-                className="mt-5 gap-2 rounded-xl bg-primary px-4 py-2.5 min-h-[44px] sm:min-h-0 inline-flex items-center justify-center text-xs font-semibold text-white transition hover:bg-primary/90"
+                className="act act-primary mt-5"
               >
                 Limpar todos os filtros
               </Link>
@@ -523,7 +523,6 @@ export default async function CotacoesPage({
                                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border shadow-2xs ${assinaturaInfo.badgeClass}`}
                                 title={`Status de Assinatura: ${assinaturaInfo.label}`}
                               >
-                                <span>✍️</span>
                                 <span>{assinaturaInfo.label}</span>
                               </span>
                             )}

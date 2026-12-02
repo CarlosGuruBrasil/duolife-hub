@@ -278,7 +278,7 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
           </p>
           {clientAddress.logradouro && (
             <p className="text-xs text-slate-500 mt-1">
-              📍 {clientAddress.logradouro}, {clientAddress.numero || 'S/N'} {clientAddress.bairro ? `· ${clientAddress.bairro}` : ''} {clientAddress.cidade ? `· ${clientAddress.cidade}/${clientAddress.uf}` : ''} {clientAddress.cep ? `· CEP: ${clientAddress.cep}` : ''}
+              {clientAddress.logradouro}, {clientAddress.numero || 'S/N'} {clientAddress.bairro ? `· ${clientAddress.bairro}` : ''} {clientAddress.cidade ? `· ${clientAddress.cidade}/${clientAddress.uf}` : ''} {clientAddress.cep ? `· CEP: ${clientAddress.cep}` : ''}
             </p>
           )}
         </div>
@@ -361,7 +361,7 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
                         variant="ghost"
                         size="sm"
                       >
-                        <span className="text-xs text-[#0e4a5a] font-semibold hover:underline">✏️ Editar</span>
+                        <span className="text-xs text-[#0e4a5a] font-semibold hover:underline">Editar</span>
                       </EditarPropostaButton>
                       <Link
                         href={`/portal/cotacoes/${quote.id}`}

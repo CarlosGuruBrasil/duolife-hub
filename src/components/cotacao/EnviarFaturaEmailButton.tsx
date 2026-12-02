@@ -186,7 +186,7 @@ export function EnviarFaturaEmailButton({
               </div>
 
               <p className="text-amber-800 bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-xs">
-                ℹ️ Após a confirmação, o botão ficará temporariamente desativado por <strong>20 segundos</strong> para evitar disparos duplicados acidentais.
+                Após a confirmação, o botão ficará temporariamente desativado por <strong>20 segundos</strong> para evitar disparos duplicados acidentais.
               </p>
             </div>
 
@@ -195,14 +195,14 @@ export function EnviarFaturaEmailButton({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="bg-white hover:bg-gray-50 text-gray-700 font-medium px-4 py-2 rounded-xl text-xs border border-gray-300 transition-colors cursor-pointer"
+                className="act act-secondary"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={handleConfirmarEnvio}
-                className="bg-primary hover:bg-[#0b3b47] text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-xs"
+                className="act act-primary"
               >
                 <Mail size={13} />
                 <span>Sim, Enviar Agora</span>

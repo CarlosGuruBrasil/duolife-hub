@@ -220,7 +220,7 @@ export function ContratoActionButton({
           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors shadow-2xs ${className}`}
           title="Baixar Contrato Assinado (PDF)"
         >
-          <span>📄 Contrato</span>
+          <span>Contrato</span>
           <ExternalLink size={11} className="opacity-75" />
         </a>
       );
@@ -253,7 +253,7 @@ export function ContratoActionButton({
         className={`inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/90 px-2.5 py-1 rounded-lg transition-colors shadow-2xs ${className}`}
         title="Baixar Contrato Assinado (PDF)"
       >
-        <span>📄 Contrato</span>
+        <span>Contrato</span>
         <ExternalLink size={10} className="opacity-75" />
       </a>
     );
@@ -284,7 +284,7 @@ export function ContratoActionButton({
           title="Assinar Contrato no ZapSign"
         >
           {variant === 'card' ? <FileSignature size={16} /> : null}
-          <span>✍️ Contrato</span>
+          <span>Contrato</span>
           <ExternalLink size={variant === 'card' ? 14 : 10} className="opacity-75" />
         </a>
       ) : (
@@ -305,7 +305,7 @@ export function ContratoActionButton({
           }
         >
           {variant === 'card' ? <FileSignature size={16} /> : null}
-          <span>✍️ Contrato</span>
+          <span>Contrato</span>
           {badgeCount && (
             <span className="inline-flex items-center justify-center px-1.5 py-0.2 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200">
               {badgeCount}

@@ -307,7 +307,7 @@ export default function AuditoriaWebhooksPage() {
             type="button"
             onClick={() => loadData()}
             disabled={loading}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="act act-primary"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Atualizar
@@ -656,7 +656,7 @@ export default function AuditoriaWebhooksPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedLog(log)}
-                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-primary transition-colors"
+                            className="act act-secondary"
                             title="Inspecionar Payload e Headers"
                           >
                             <Eye className="h-3.5 w-3.5" />
@@ -667,7 +667,7 @@ export default function AuditoriaWebhooksPage() {
                             type="button"
                             onClick={() => openReprocessConfirm(log)}
                             disabled={isReprocessing}
-                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-primary transition-colors disabled:opacity-50"
+                            className="act act-secondary"
                             title="Executar manualmente (somente administrador)"
                           >
                             <RotateCw
@@ -695,7 +695,7 @@ export default function AuditoriaWebhooksPage() {
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || loading}
-              className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="act act-secondary"
             >
               <ChevronLeft className="h-4 w-4" />
               Anterior
@@ -704,7 +704,7 @@ export default function AuditoriaWebhooksPage() {
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages || loading}
-              className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="act act-secondary"
             >
               Próxima
               <ChevronRight className="h-4 w-4" />
@@ -822,7 +822,7 @@ export default function AuditoriaWebhooksPage() {
                     <button
                       type="button"
                       onClick={handleCopyPayload}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-primary transition-colors"
+                      className="act act-secondary"
                     >
                       {copiedPayload ? (
                         <>
@@ -859,7 +859,7 @@ export default function AuditoriaWebhooksPage() {
                       <button
                         type="button"
                         onClick={handleCopyHeaders}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-primary transition-colors"
+                        className="act act-secondary"
                       >
                         {copiedHeaders ? (
                           <>
@@ -973,7 +973,7 @@ export default function AuditoriaWebhooksPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedLog(null)}
-                  className="min-h-[44px] rounded-xl border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
+                  className="act act-secondary"
                 >
                   Fechar
                 </button>
@@ -981,7 +981,7 @@ export default function AuditoriaWebhooksPage() {
                   type="button"
                   onClick={() => openReprocessConfirm(selectedLog)}
                   disabled={reprocessingId === selectedLog.id}
-                  className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90 transition-colors disabled:opacity-50"
+                  className="act act-primary"
                 >
                   <RotateCw
                     className={`h-4 w-4 ${reprocessingId === selectedLog.id ? 'animate-spin' : ''}`}
@@ -1057,7 +1057,7 @@ export default function AuditoriaWebhooksPage() {
                 type="button"
                 onClick={() => setConfirmTarget(null)}
                 disabled={!!reprocessingId}
-                className="min-h-[44px] rounded-xl border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
+                className="act act-secondary"
               >
                 Cancelar
               </button>
@@ -1069,7 +1069,7 @@ export default function AuditoriaWebhooksPage() {
                   confirmReason.trim().length < 10 ||
                   (confirmTarget.processed && !confirmAlreadyProcessed)
                 }
-                className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 font-bold text-white hover:bg-rose-700 text-xs disabled:opacity-50"
+                className="act act-danger"
               >
                 {reprocessingId === confirmTarget.id ? (
                   <>

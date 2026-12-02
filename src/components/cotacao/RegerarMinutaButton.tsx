@@ -243,7 +243,7 @@ export default function RegerarMinutaButton({
                 type="button"
                 onClick={() => setIsOpen(false)}
                 disabled={loading}
-                className="px-4 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl transition-colors cursor-pointer"
+                className="act act-secondary"
               >
                 Voltar / Cancelar
               </button>
@@ -251,7 +251,7 @@ export default function RegerarMinutaButton({
                 type="button"
                 onClick={handleRegerarMinuta}
                 disabled={loading || (isContratoAssinado && !motivoValido)}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                className="act act-secondary"
               >
                 {loading ? (
                   <>

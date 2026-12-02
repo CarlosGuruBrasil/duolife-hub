@@ -304,7 +304,7 @@ export function ModalSincronizarAsaas({
                 type="button"
                 onClick={onClose}
                 disabled={isLoading}
-                className="px-4 py-2.5 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer min-h-[44px]"
+                className="act act-secondary"
               >
                 Cancelar
               </button>
@@ -312,7 +312,7 @@ export function ModalSincronizarAsaas({
                 type="button"
                 onClick={handleStartSync}
                 disabled={isLoading}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-[#0e4a5a] rounded-xl hover:bg-[#072a33] transition-colors shadow-xs disabled:opacity-50 cursor-pointer min-h-[44px]"
+                className="act act-primary"
               >
                 <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
                 {isLoading ? 'Sincronizando...' : 'Iniciar Sincronização'}
@@ -322,7 +322,7 @@ export function ModalSincronizarAsaas({
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2.5 text-xs font-bold text-white bg-[#0e4a5a] rounded-xl hover:bg-[#072a33] transition-colors shadow-xs cursor-pointer min-h-[44px]"
+              className="act act-primary"
             >
               Concluir
             </button>

@@ -160,7 +160,7 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
             </p>
             {clientAddress.logradouro && (
               <p className="text-xs text-gray-500 mt-1">
-                📍 {clientAddress.logradouro}, {clientAddress.numero || 'S/N'} {clientAddress.bairro ? `· ${clientAddress.bairro}` : ''} {clientAddress.cidade ? `· ${clientAddress.cidade}/${clientAddress.uf}` : ''} {clientAddress.cep ? `· CEP: ${clientAddress.cep}` : ''}
+                {clientAddress.logradouro}, {clientAddress.numero || 'S/N'} {clientAddress.bairro ? `· ${clientAddress.bairro}` : ''} {clientAddress.cidade ? `· ${clientAddress.cidade}/${clientAddress.uf}` : ''} {clientAddress.cep ? `· CEP: ${clientAddress.cep}` : ''}
               </p>
             )}
 
@@ -169,7 +169,7 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
               <div className="flex flex-wrap items-center gap-2 mt-3 pt-2">
                 {dataAtividade && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
-                    📅 Início Profissional: {new Date(dataAtividade).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
+                    Início Profissional: {new Date(dataAtividade).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
                   </span>
                 )}
                 {oab && (
@@ -179,17 +179,17 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
                 )}
                 {escritorio && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 max-w-md truncate" title={escritorio}>
-                    🏢 {escritorio}
+                    {escritorio}
                   </span>
                 )}
                 {asaasCustomer && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                    💳 Asaas: {asaasCustomer}
+                    Asaas: {asaasCustomer}
                   </span>
                 )}
                 {zapsignToken && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200">
-                    ✍️ ZapSign: {zapsignToken}
+                    ZapSign: {zapsignToken}
                   </span>
                 )}
               </div>
@@ -303,7 +303,7 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
                           variant="ghost"
                           size="sm"
                         >
-                          <span className="text-xs text-[#0e4a5a] font-semibold hover:underline">✏️ Editar</span>
+                          <span className="text-xs text-[#0e4a5a] font-semibold hover:underline">Editar</span>
                         </EditarPropostaButton>
                         <Link
                           href={`/admin/cotacoes/${quote.id}`}
