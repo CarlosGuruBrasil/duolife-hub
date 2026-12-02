@@ -314,8 +314,12 @@ export async function POST(req: NextRequest) {
           ORDER BY created_at ASC
           LIMIT 1
         `;
-        userId = pu?.id || user.userId;
+        // partner_user_id referencia partner_users(id): o id do admin (admin_users) não é válido
+        // ali. Parceiro sem usuários → cotação sem vendedor vinculado (NULL), nunca o admin.
+        userId = pu?.id ?? null;
       } else if (roleIsCorretora(user.role)) {
+        // Mesmo motivo: o id do usuário da corretora (corretora_users) não pode ir para partner_user_id.
+        userId = null;
         canBypassProductAvailability = true;
         if (data.adminSelectedPartnerId) {
           const [partnerCheck] = await sql`
@@ -335,7 +339,7 @@ export async function POST(req: NextRequest) {
           const [pu] = await sql`
             SELECT id FROM partner_users WHERE partner_id = ${targetPartnerId} ORDER BY created_at ASC LIMIT 1
           `;
-          userId = pu?.id || user.userId;
+          userId = pu?.id ?? null;
         }
       } else if (!targetPartnerId) {
         return unauthorized();

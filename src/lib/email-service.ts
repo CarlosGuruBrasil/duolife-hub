@@ -843,6 +843,57 @@ export const DEFAULT_TEMPLATES = [
       variables: ['nome', 'link_reset', 'tempo_expiracao', 'empresa_nome', 'cor_primaria', 'cor_destaque', 'whitelabel_header_html', 'whitelabel_footer_html'],
     },
     {
+      code: 'convite_acesso',
+      name: 'Convite de Acesso — Criação de Senha',
+      subject: 'Seu acesso ao {{empresa_nome|DuoLife Hub}} está pronto',
+      body_html: `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f7faf9; color: #1e293b; margin: 0; padding: 24px; }
+    .container { max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .header { background: {{cor_primaria|#0e4a5a}}; color: #ffffff; padding: 28px 24px; text-align: center; }
+    .content { padding: 32px 24px; line-height: 1.6; }
+    .btn-container { text-align: center; margin: 32px 0; }
+    .btn { display: inline-block; background-color: {{cor_destaque|#00d4e0}}; color: {{cor_primaria|#072a33}}; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 15px; min-height: 44px; box-sizing: border-box; }
+    .notice { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 24px 0; font-size: 13px; color: #64748b; }
+    .footer { font-size: 12px; color: #64748b; text-align: center; padding: 20px; border-top: 1px solid #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      {{whitelabel_header_html}}
+    </div>
+    <div class="content">
+      <h3 style="color: {{cor_primaria|#0e4a5a}}; margin-top: 0;">Olá, {{nome|Usuário}}!</h3>
+      <p>Seu acesso ao <strong>{{empresa_nome|DuoLife Hub}}</strong> foi criado com o e-mail <strong>{{email}}</strong>.</p>
+      <p>Para entrar pela primeira vez, crie sua senha no botão abaixo:</p>
+
+      <div class="btn-container">
+        <a href="{{link_reset|https://duolife.com.br}}" class="btn" target="_blank">Criar Minha Senha</a>
+      </div>
+
+      <div class="notice">
+        <p style="margin: 0 0 6px 0;"><strong>Atenção:</strong> Este link é pessoal e expira em <strong>{{tempo_expiracao|1 hora}}</strong>. Depois disso, peça um novo convite ou use "Esqueci minha senha" na tela de login.</p>
+        <p style="margin: 0;">Se você não esperava este acesso, fale com quem cadastrou você antes de prosseguir.</p>
+      </div>
+
+      <p style="font-size: 12px; color: #94a3b8; word-break: break-all;">
+        Se o botão acima não funcionar, copie e cole este link diretamente no seu navegador:<br>
+        <a href="{{link_reset|https://duolife.com.br}}" style="color: {{cor_primaria|#0e4a5a}};">{{link_reset}}</a>
+      </p>
+    </div>
+    <div class="footer">
+      {{whitelabel_footer_html}}
+    </div>
+  </div>
+</body>
+</html>`,
+      variables: ['nome', 'email', 'link_reset', 'tempo_expiracao', 'empresa_nome', 'cor_primaria', 'cor_destaque', 'whitelabel_header_html', 'whitelabel_footer_html'],
+    },
+    {
       code: 'alerta_renovacao_corretor',
       name: 'Alerta de Renovação — Corretor Responsável',
       subject: '[Renovação {{janela_label}}] Apólice de {{cliente_nome}} vence em {{dias_restantes}} dias',

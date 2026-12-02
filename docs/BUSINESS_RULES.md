@@ -349,6 +349,12 @@ As regras de negócio do DuoLife Hub governam a precificação atuarial, travas 
   - **Demais Parcelas (Recorrentes > 1):** Tolerância máxima de **30 dias corridos** contados a partir do vencimento. Se o 30º dia recair em sábado, domingo ou feriado nacional, o prazo limite é prorrogado para o 1º dia útil subsequente. Vencido o prazo prorrogado sem pagamento, cancela as cobranças pendentes no Asaas, cancela a apólice e estorna as comissões.
 - **Origem no Código:** `src/lib/business-days.ts` (`calculateCancellationDeadline`, `ensureNextBusinessDay`), `src/lib/lifecycle-service.ts` (`runDelinquencyCancellationScan`), `src/lib/insurance-ops.ts` (`cancelSaleAndQuoteForDelinquency`) e `src/lib/status-matrix.ts`.
 - **Status:** `CONFIRMADO`
+- **Divergências e ajustes (branch `feature/asaas-billing-v2`, definidos pelo responsável técnico):**
+  - O cancelamento é **interno e automático** na DuoLife; não remove cobranças no Asaas (sem `DELETE`) e preserva o histórico. A apólice é cancelada na seguradora manualmente pela equipe, a partir do relatório de cancelamentos (`cancel_reason = 'delinquency'`, `insurer_cancellation_status = 'pending_manual'`).
+  - Entrada não paga cancela o contrato mesmo havendo parcelas futuras (antes, parcelas futuras impediam o cancelamento).
+  - Parcela recorrente vencida cancela o contrato/apólice e estorna comissões internamente, mesmo com parcelas anteriores pagas (antes, o código apenas marcava a parcela como `cancelled` e a removia do Asaas).
+  - **Nova regra para o saldo do modelo entrada + saldo (v2):** tolerância de **20 dias úteis** após o vencimento, igual ao cancelamento do registro bancário. Contratos legados mantêm os 30 dias corridos.
+  - Antes de cancelar, o estado da cobrança é conferido no Asaas (pago/em análise/indisponível → não cancela).
 
 ---
 
@@ -364,4 +370,12 @@ As regras de negócio do DuoLife Hub governam a precificação atuarial, travas 
 - **Origem no Código:** `src/lib/pendencias-cancelamentos-service.ts`, `app/api/pendencias-cancelamentos/route.ts`, `app/portal/pendencias-cancelamentos/page.tsx`, `app/admin/pendencias-cancelamentos/page.tsx` e `src/components/pendencias/`.
 - **Status:** `CONFIRMADO`
 
+---
+
+### BR-033 — Arquitetura de Cobranças v2 (Entrada + Saldo, Pix à vista, Cartão nativo)
+- **Descrição:** Novas contratações por boleto parcelado geram somente a entrada no Asaas; o saldo é parcelado apenas após a confirmação efetiva da entrada. Pix é exclusivamente à vista. Cartão mantém o parcelamento nativo.
+- **Condição:** `system_settings.billing_v2_enabled = 'true'` e modalidade explícita (`BOLETO`, `PIX`, `CREDIT_CARD`). Contratos existentes permanecem `legacy` permanentemente.
+- **Comportamento:** ver `docs/BILLING_V2.md`.
+- **Origem no Código:** `src/lib/billing-v2/*`, `src/lib/asaas-service.ts`, `src/lib/webhook-processor.ts`, `db/migrations/033-billing-v2-architecture.sql`.
+- **Status:** `IMPLEMENTADO — PENDENTE DE HOMOLOGAÇÃO`
 

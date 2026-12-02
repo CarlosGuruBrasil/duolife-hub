@@ -8,7 +8,7 @@ import { sql } from '@/lib/pg';
 import { ensureSchema } from '@/lib/schema';
 import { logger } from '@/lib/logger';
 import { getWhiteLabelConfig } from '@/lib/white-label';
-import { sendEmail } from '@/lib/mailer';
+import { issuePasswordResetEmail } from '@/lib/password-reset';
 
 export async function GET(req: NextRequest) {
   const admin = await verifyAdminAuth();
@@ -503,39 +503,22 @@ export async function POST(req: NextRequest) {
       RETURNING id, name, email, role, is_active, created_at
     `;
 
-    // Dispara e-mail de convite se solicitado
+    // Convite pelo gatilho CONVITE_ACESSO: o gestor recebe um link para criar a própria senha.
+    // A senha provisória não vai por e-mail (fica só na resposta para o admin da plataforma).
     let emailEnviado = false;
+    let emailError: string | undefined;
     if (data.send_invite_email) {
       try {
-        const portalUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://duolife.com.br';
-        const loginUrl = `${portalUrl}/login`;
-        const emailSubject = `Acesso de Gestão — DuoLife Hub (${data.nome_fantasia})`;
-        const emailHtml = `
-          <div style="font-family: Arial, sans-serif; color: #1e293b; max-width: 580px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-            <h2 style="color: #0e4a5a; margin-top: 0;">Bem-vindo ao DuoLife Hub!</h2>
-            <p>Olá, <strong>${adminName}</strong>,</p>
-            <p>A sua corretora <strong>${data.nome_fantasia}</strong> foi cadastrada na plataforma DuoLife Hub como Corretora Master.</p>
-            <p>A partir do portal você poderá administrar sua equipe comercial de corretores e acompanhar toda a produção.</p>
-            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 20px 0;">
-              <p style="margin: 0 0 8px 0;"><strong>Suas credenciais de acesso:</strong></p>
-              <p style="margin: 0 0 4px 0;"><strong>Link do Portal:</strong> <a href="${loginUrl}" style="color: #0e4a5a;">${loginUrl}</a></p>
-              <p style="margin: 0 0 4px 0;"><strong>E-mail:</strong> ${adminEmail}</p>
-              <p style="margin: 0;"><strong>Senha Provisória:</strong> <code style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-weight: bold;">${plainPassword}</code></p>
-            </div>
-            <p style="font-size: 13px; color: #64748b;">Recomendamos alterar sua senha após o primeiro acesso no menu "Meu Perfil".</p>
-            <div style="text-align: center; margin-top: 24px;">
-              <a href="${loginUrl}" style="background: #00d4e0; color: #072a33; padding: 12px 24px; font-weight: bold; text-decoration: none; border-radius: 8px; display: inline-block;">Acessar o Portal</a>
-            </div>
-          </div>
-        `;
-
-        await sendEmail({
-          to: adminEmail,
-          subject: emailSubject,
-          html: emailHtml,
+        await issuePasswordResetEmail({
+          userId: corretoraUser.id,
+          userType: 'corretora',
+          email: adminEmail,
+          userName: adminName,
+          purpose: 'invite',
         });
         emailEnviado = true;
       } catch (mailErr) {
+        emailError = mailErr instanceof Error ? mailErr.message : 'Falha ao enviar convite';
         logger.warn({ err: mailErr }, 'admin.corretoras.invite_email_failed');
       }
     }
@@ -547,6 +530,7 @@ export async function POST(req: NextRequest) {
       adminUser: corretoraUser,
       temporaryPassword: plainPassword,
       emailSent: emailEnviado,
+      emailError,
     }, { status: 201 });
   } catch (err) {
     logger.error({ err }, 'admin.corretoras.create.failed');

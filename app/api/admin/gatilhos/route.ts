@@ -72,6 +72,31 @@ export const EVENTOS_DISPONIVEIS: Array<{ codigo: EventoDominio; nome: string; d
     nome: 'Recuperação de Senha',
     descricao: 'Disparado quando um usuário (parceiro ou admin) solicita a redefinição de sua senha de acesso.',
   },
+  {
+    codigo: 'CONVITE_ACESSO',
+    nome: 'Convite de Acesso (Novo Usuário)',
+    descricao: 'Disparado quando um vendedor, parceiro ou corretora recebe acesso e precisa criar a própria senha.',
+  },
+  {
+    codigo: 'APOLICE_A_EXPIRAR',
+    nome: 'Apólice a Expirar (Renovação)',
+    descricao: 'Disparado pela rotina de ciclo de vida nas janelas D-N antes do vencimento da apólice.',
+  },
+  {
+    codigo: 'FATURA_A_VENCER',
+    nome: 'Parcela a Vencer (Aviso ao Corretor)',
+    descricao: 'Disparado pela rotina de ciclo de vida alguns dias antes do vencimento de uma parcela.',
+  },
+  {
+    codigo: 'FATURA_VENCIDA_ALERTA',
+    nome: 'Parcela em Atraso (Aviso ao Corretor)',
+    descricao: 'Disparado pela rotina de ciclo de vida nos dias de régua após o vencimento sem pagamento.',
+  },
+  {
+    codigo: 'CONFLITO_CADASTRAL_DETECTADO',
+    nome: 'Conflito Cadastral Detectado',
+    descricao: 'Disparado quando uma proposta é pausada por divergência com um cadastro existente do mesmo CPF/CNPJ.',
+  },
 ];
 
 export async function GET() {

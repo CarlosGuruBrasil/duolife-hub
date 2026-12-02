@@ -5,8 +5,6 @@ import { sql } from '@/lib/pg';
 import { getAccessibleQuoteById } from '@/lib/access';
 import { generateAsaasPaymentForQuote } from '@/lib/asaas-service';
 import { dispatchDomainEvent } from '@/lib/triggers/dispatcher';
-import { sendTemplatedEmail } from '@/lib/email-service';
-import { resolveWhiteLabelForContext, buildEmailWhiteLabelVariables } from '@/lib/email-whitelabel';
 
 export async function POST(
   req: NextRequest,
@@ -146,8 +144,6 @@ export async function POST(
       ? Math.round((valorTotal / qtdParcelas) * 100) / 100
       : valorTotal;
 
-    const partnerName = partnerRow?.nome || 'DuoLife';
-
     const rawBt = existingOrder?.billing_type || clientData.billingType || clientData.formaPagamento;
     const billingType = rawBt ? String(rawBt).toUpperCase() : 'UNDEFINED';
 
@@ -161,115 +157,74 @@ export async function POST(
         : 'Fatura (Cartão de Crédito, Boleto ou PIX)';
 
     // 6. Dispara evento de domínio oficial FATURA_GERADA
-    let actionsExecuted = 0;
-    try {
-      const dispatchResult = await dispatchDomainEvent('FATURA_GERADA', {
-        eventType: 'FATURA_GERADA',
-        contextId: cotacao.id,
-        cliente: {
-          nome: clientName,
-          email: clientEmail,
-          documento: clientDoc,
-          telefone: clientPhone,
-        },
-        cotacao: {
-          id: cotacao.id,
-          status: 'pagamento_gerado',
-          premio_final: valorTotal,
-          cobertura: Number(cotacao.importancia_segurada) || 0,
-          produto_nome: 'Seguro RC Profissional',
-        },
-        transacao: {
-          id: checkoutId,
-          link_fatura: linkBoleto,
-          vencimento: formattedDueDate,
-          valor: valorTotal,
-          forma_pagamento: billingType,
-          status: 'PENDING',
-        },
-        parceiro: cotacao.partner_id ? {
-          id: cotacao.partner_id,
-          nome: partnerRow?.nome,
-          email: partnerRow?.email,
-          codigoVenda: partnerRow?.codigo_venda,
-        } : undefined,
-        vendedor: vendedorRow ? {
-          id: vendedorRow.id,
-          nome: vendedorRow.nome,
-          email: vendedorRow.email,
-        } : (partnerRow ? {
-          id: cotacao.partner_user_id || cotacao.partner_id,
-          nome: partnerRow.nome,
-          email: partnerRow.email,
-        } : undefined),
-        dados: {
-          checkoutId,
-          link_fatura: linkBoleto,
-          vencimento: formattedDueDate,
-          valor: valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
-          qtdParcelas,
-          valorParcela: valorParcela.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
-          forma_pagamento: billingType,
-          forma_pagamento_texto: formaPagamentoNome,
-        },
-      });
+    // O e-mail sai exclusivamente pelo gatilho FATURA_GERADA (Gatilhos & Fluxos).
+    // Sem envio direto: se o gatilho estiver desativado, nada é enviado e a API informa.
+    const dispatchResult = await dispatchDomainEvent('FATURA_GERADA', {
+      eventType: 'FATURA_GERADA',
+      contextId: cotacao.id,
+      cliente: {
+        nome: clientName,
+        email: clientEmail,
+        documento: clientDoc,
+        telefone: clientPhone,
+      },
+      cotacao: {
+        id: cotacao.id,
+        status: 'pagamento_gerado',
+        premio_final: valorTotal,
+        cobertura: Number(cotacao.importancia_segurada) || 0,
+        produto_nome: 'Seguro RC Profissional',
+      },
+      transacao: {
+        id: checkoutId,
+        link_fatura: linkBoleto,
+        vencimento: formattedDueDate,
+        valor: valorTotal,
+        forma_pagamento: billingType,
+        status: 'PENDING',
+      },
+      parceiro: cotacao.partner_id ? {
+        id: cotacao.partner_id,
+        nome: partnerRow?.nome,
+        email: partnerRow?.email,
+        codigoVenda: partnerRow?.codigo_venda,
+      } : undefined,
+      vendedor: vendedorRow ? {
+        id: vendedorRow.id,
+        nome: vendedorRow.nome,
+        email: vendedorRow.email,
+      } : (partnerRow ? {
+        id: cotacao.partner_user_id || cotacao.partner_id,
+        nome: partnerRow.nome,
+        email: partnerRow.email,
+      } : undefined),
+      dados: {
+        checkoutId,
+        link_fatura: linkBoleto,
+        vencimento: formattedDueDate,
+        valor: valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
+        qtdParcelas,
+        valorParcela: valorParcela.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
+        forma_pagamento: billingType,
+        forma_pagamento_texto: formaPagamentoNome,
+      },
+    });
 
-      actionsExecuted = dispatchResult.actionsExecutedCount;
-    } catch (dispatchErr) {
-      logger.error({ dispatchErr, cotacaoId: cotacao.id }, 'cotacoes.enviar_fatura_email.dispatch_error');
-    }
-
-    // 7. Fallback defensivo: se nenhum gatilho executou (ex: gatilho inativo ou não cadastrado), envia o template diretamente
-    if (actionsExecuted === 0) {
-      logger.info({ cotacaoId: cotacao.id, clientEmail }, 'cotacoes.enviar_fatura_email.running_direct_fallback');
-
-      let wlVars: Record<string, any> = {};
-      let fromName: string | undefined = undefined;
-      let replyTo: string | undefined = undefined;
-      try {
-        const { whiteLabel, partnerEmail } = await resolveWhiteLabelForContext({
-          parceiro: cotacao.partner_id ? { id: cotacao.partner_id, email: partnerRow?.email } : undefined,
-          cotacao: { id: cotacao.id },
-        });
-        const built = buildEmailWhiteLabelVariables(whiteLabel, partnerEmail);
-        wlVars = built;
-        fromName = built.from_name;
-        replyTo = built.reply_to;
-      } catch (wlErr) {
-        logger.warn({ wlErr, cotacaoId: cotacao.id }, 'Falha ao resolver White-Label para direct fallback de fatura');
-      }
-
-      const directResult = await sendTemplatedEmail({
-        templateCode: 'fatura_gerada',
-        to: clientEmail,
-        toName: clientName,
-        fromName,
-        replyTo,
-        variables: {
-          ...wlVars,
-          nome: clientName,
-          cotacao_id: cotacao.id,
-          valor: valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
-          vencimento: formattedDueDate || 'À vista',
-          link_fatura: linkBoleto,
-          parceiro_nome: partnerRow?.nome || wlVars.empresa_nome || partnerName,
-          forma_pagamento: billingType,
-          forma_pagamento_texto: formaPagamentoNome,
+    if (dispatchResult.emailsSent === 0) {
+      logger.warn(
+        { cotacaoId: cotacao.id, clientEmail, errors: dispatchResult.errors },
+        'cotacoes.enviar_fatura_email.no_email_sent'
+      );
+      const hasErrors = dispatchResult.errors.length > 0;
+      return Response.json(
+        {
+          error: hasErrors
+            ? `Falha ao enviar o e-mail pelo gatilho FATURA_GERADA: ${dispatchResult.errors.join('; ')}`
+            : 'Nenhum e-mail foi enviado: não há gatilho ativo com ação de e-mail para o evento FATURA_GERADA em Gatilhos & Fluxos.',
+          code: hasErrors ? 'TRIGGER_EMAIL_FAILED' : 'NO_ACTIVE_TRIGGER',
         },
-        metadata: {
-          eventType: 'FATURA_GERADA',
-          contextId: cotacao.id,
-          manualTrigger: true,
-          triggeredBy: user.email,
-        },
-      });
-
-      if (!directResult.success) {
-        return Response.json(
-          { error: `Falha ao enviar e-mail: ${directResult.error || 'Erro desconhecido'}` },
-          { status: 500 }
-        );
-      }
+        { status: 422 }
+      );
     }
 
     logger.info(

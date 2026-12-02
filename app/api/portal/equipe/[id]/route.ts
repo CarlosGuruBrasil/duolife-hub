@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { sql } from '@/lib/pg';
@@ -14,7 +13,7 @@ import {
 } from '@/lib/auth';
 import { ensureSchema } from '@/lib/schema';
 import { logger } from '@/lib/logger';
-import { sendEmail } from '@/lib/mailer';
+import { issuePasswordResetEmail, PasswordEmailNotSentError } from '@/lib/password-reset';
 
 const updateVendedorSchema = z.object({
   type: z.enum(['partner', 'member']).optional(),
@@ -325,13 +324,11 @@ export async function POST(
       }
     }
 
-    // Gera nova senha provisória e atualiza
-    const novaSenhaProvisoria = crypto.randomBytes(6).toString('hex');
-    const passwordHash = await bcrypt.hash(novaSenhaProvisoria, 10);
-
+    // Reativa o acesso. A senha atual não é trocada nem enviada por e-mail: o usuário
+    // recebe um link (gatilho CONVITE_ACESSO) para criar a própria senha.
     await sql`
       UPDATE partner_users
-      SET password_hash = ${passwordHash}, is_active = true, updated_at = NOW()
+      SET is_active = true, updated_at = NOW()
       WHERE id = ${target.user_id}
         AND partner_id = ${target.partner_id}
     `;
@@ -339,37 +336,26 @@ export async function POST(
     const recipientEmail = target.user_email || target.partner_email;
     const recipientName = target.user_name || target.razao_social;
 
-    // Dispara e-mail
-    const portalUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://duolife.com.br';
-    const loginUrl = `${portalUrl}/login`;
-    const emailSubject = `Dados de Acesso ao Portal DuoLife Hub`;
-    const emailHtml = `
-      <div style="font-family: Arial, sans-serif; color: #1e293b; max-width: 580px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-        <h2 style="color: #0e4a5a; margin-top: 0;">Seu Acesso ao Portal do Parceiro</h2>
-        <p>Olá, <strong>${recipientName}</strong>,</p>
-        <p>Seus dados de acesso ao <strong>DuoLife Hub</strong> foram atualizados pela gestão da sua corretora.</p>
-        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 20px 0;">
-          <p style="margin: 0 0 8px 0;"><strong>Suas credenciais de login:</strong></p>
-          <p style="margin: 0 0 4px 0;"><strong>Link de Acesso:</strong> <a href="${loginUrl}" style="color: #0e4a5a;">${loginUrl}</a></p>
-          <p style="margin: 0 0 4px 0;"><strong>E-mail:</strong> ${recipientEmail}</p>
-          <p style="margin: 0;"><strong>Nova Senha Provisória:</strong> <code style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-weight: bold;">${novaSenhaProvisoria}</code></p>
-        </div>
-        <p style="font-size: 13px; color: #64748b;">Recomendamos alterar sua senha após o login no menu "Meu Perfil".</p>
-        <div style="text-align: center; margin-top: 24px;">
-          <a href="${loginUrl}" style="background: #00d4e0; color: #072a33; padding: 12px 24px; font-weight: bold; text-decoration: none; border-radius: 8px; display: inline-block;">Fazer Login Agora</a>
-        </div>
-      </div>
-    `;
-
-    await sendEmail({
-      to: recipientEmail,
-      subject: emailSubject,
-      html: emailHtml,
-    });
+    try {
+      await issuePasswordResetEmail({
+        userId: target.user_id,
+        userType: 'partner',
+        email: recipientEmail,
+        userName: recipientName,
+        partnerId: target.partner_id,
+        purpose: 'invite',
+      });
+    } catch (inviteErr) {
+      if (inviteErr instanceof PasswordEmailNotSentError) {
+        logger.error({ err: inviteErr, userId: target.user_id }, 'portal.equipe.resend_invite.not_sent');
+        return NextResponse.json({ error: inviteErr.message }, { status: 422 });
+      }
+      throw inviteErr;
+    }
 
     return NextResponse.json({
       ok: true,
-      message: `Convite e nova senha enviados com sucesso para ${recipientEmail}`,
+      message: `Convite com link de criação de senha enviado para ${recipientEmail}`,
     });
   } catch (err) {
     logger.error({ err }, 'portal.equipe.resend_invite.error');

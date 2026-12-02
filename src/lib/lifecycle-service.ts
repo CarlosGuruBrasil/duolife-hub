@@ -1,7 +1,7 @@
 import { sql } from './pg';
+import { runBalanceIssuanceRecovery } from './billing-v2/entry-balance';
 import { logger } from './logger';
 import { getSystemSetting } from './system-settings';
-import { sendTemplatedEmail } from './email-service';
 import { dispatchDomainEvent } from './triggers/dispatcher';
 import { parseCurrencyToNumber } from './format';
 import { isInstallmentPastCancellationDeadline } from './business-days';
@@ -306,31 +306,9 @@ export async function runRenewalScan(options?: {
         let emailLogId: string | undefined = undefined;
 
         if (!dryRun) {
-          // Disparo oficial do e-mail
-          const dispatchRes = await sendTemplatedEmail({
-            templateCode: 'alerta_renovacao_corretor',
-            to: recipientEmail,
-            toName: brokerName,
-            variables: templateVariables,
-            metadata: {
-              saleId: policy.sale_id,
-              cotacaoId: policy.cotacao_id,
-              partnerId: policy.partner_id,
-              windowDays: matchedWindow,
-              type: 'renewal_cadence',
-            },
-          });
-
-          if (!dispatchRes.success) {
-            result.errors.push(
-              `Erro no envio de renovação da apólice ${policy.policy_number}: ${dispatchRes.error}`
-            );
-          } else {
-            emailLogId = dispatchRes.logId;
-          }
-
-          // Dispara evento de domínio para possíveis gatilhos adicionais
-          await dispatchDomainEvent('APOLICE_A_EXPIRAR', {
+          // E-mail ao corretor é enviado exclusivamente pelo gatilho APOLICE_A_EXPIRAR
+          // (árvore padrão: trigger_apolice_a_expirar → template alerta_renovacao_corretor)
+          const dispatchRes = await dispatchDomainEvent('APOLICE_A_EXPIRAR', {
             eventType: 'APOLICE_A_EXPIRAR',
             contextId: policy.cotacao_id,
             cliente: {
@@ -353,6 +331,17 @@ export async function runRenewalScan(options?: {
             dados: templateVariables,
           });
 
+          const emailSent = dispatchRes.emailsSent > 0;
+          emailLogId = dispatchRes.emailLogIds[0];
+          const dispatchError = emailSent
+            ? null
+            : dispatchRes.errors.join('; ') || 'Nenhum gatilho ativo enviou e-mail para APOLICE_A_EXPIRAR';
+          if (!emailSent) {
+            result.errors.push(
+              `Renovação da apólice ${policy.policy_number} não enviada: ${dispatchError}`
+            );
+          }
+
           // Grava idempotência no banco de dados
           await sql`
             INSERT INTO policy_renewal_notifications (
@@ -367,13 +356,13 @@ export async function runRenewalScan(options?: {
               ${matchedWindow},
               ${policy.expiry_date}::date,
               ${recipientEmail},
-              ${dispatchRes.success ? 'sent' : 'failed'},
+              ${emailSent ? 'sent' : 'failed'},
               ${emailLogId || null},
               ${sql.json({
                 diffDays,
                 windowLabel,
                 policyNumber: policy.policy_number,
-                dispatchError: dispatchRes.error || null,
+                dispatchError,
               })}
             )
             ON CONFLICT (sale_id, window_days, target_date) DO NOTHING
@@ -497,6 +486,11 @@ export async function runDelinquencyScan(options?: {
       LEFT JOIN sales s ON s.cotacao_id = c.id
       WHERE pi.status IN ('pending', 'overdue')
         AND pi.due_date IS NOT NULL
+        -- Contratos cancelados internamente (BR-031) não recebem régua de cobrança: as parcelas
+        -- vencidas permanecem com seu estado real apenas para histórico e relatórios.
+        AND pi.admin_cancelled_at IS NULL
+        AND c.status NOT IN ('cancelada', 'recusada')
+        AND COALESCE(s.status, '') <> 'cancelada'
       ORDER BY pi.due_date ASC
     `;
 
@@ -579,11 +573,6 @@ export async function runDelinquencyScan(options?: {
 
         const parcelaInfo = `${inst.installment_number} de ${inst.installment_count || 1}`;
 
-        const templateCode =
-          notificationType === 'a_vencer'
-            ? 'alerta_fatura_a_vencer_corretor'
-            : 'alerta_inadimplencia_corretor';
-
         const templateVariables: Record<string, any> = {
           nome: brokerName,
           cliente_nome: inst.client_name,
@@ -603,35 +592,10 @@ export async function runDelinquencyScan(options?: {
         let emailLogId: string | undefined = undefined;
 
         if (!dryRun) {
-          // Dispara e-mail para o corretor responsável (exceto se ele desabilitou este aviso)
-          const dispatchRes: { success: boolean; logId?: string; error?: string } = brokerOptedOut
-            ? { success: true }
-            : await sendTemplatedEmail({
-                templateCode,
-                to: brokerEmail,
-                toName: brokerName,
-                variables: templateVariables,
-                metadata: {
-                  installmentId: inst.installment_id,
-                  paymentOrderId: inst.payment_order_id,
-                  cotacaoId: inst.cotacao_id,
-                  partnerId: inst.partner_id,
-                  notificationType,
-                  triggerDay,
-                },
-              });
-
-          if (!dispatchRes.success) {
-            result.errors.push(
-              `Erro no alerta de inadimplência da parcela ${inst.installment_id}: ${dispatchRes.error}`
-            );
-          } else {
-            emailLogId = dispatchRes.logId;
-          }
-
-          // Dispara evento de domínio
+          // E-mail ao corretor é enviado exclusivamente pelo gatilho do evento
+          // (árvores padrão: trigger_fatura_a_vencer / trigger_fatura_vencida_alerta)
           const domainEvent = notificationType === 'a_vencer' ? 'FATURA_A_VENCER' : 'FATURA_VENCIDA_ALERTA';
-          await dispatchDomainEvent(domainEvent, {
+          const dispatchRes = await dispatchDomainEvent(domainEvent, {
             eventType: domainEvent,
             contextId: inst.cotacao_id,
             cliente: {
@@ -657,6 +621,18 @@ export async function runDelinquencyScan(options?: {
             ...(brokerOptedOut ? { suprimirDestinatarios: ['VENDEDOR', 'PARCEIRO'] as const } : {}),
           });
 
+          const emailSent = dispatchRes.emailsSent > 0;
+          emailLogId = dispatchRes.emailLogIds[0];
+          const dispatchError = emailSent
+            ? null
+            : dispatchRes.errors.join('; ') || `Nenhum gatilho ativo enviou e-mail para ${domainEvent}`;
+          // Vendedor que desabilitou o aviso: a equipe não receber e-mail é o esperado, não erro.
+          if (!emailSent && !brokerOptedOut) {
+            result.errors.push(
+              `Alerta da parcela ${inst.installment_id} não enviado: ${dispatchError}`
+            );
+          }
+
           // Registra notificação no banco
           await sql`
             INSERT INTO delinquency_notifications (
@@ -674,13 +650,13 @@ export async function runDelinquencyScan(options?: {
               ${inst.due_date}::date,
               ${brokerEmail},
               'broker',
-              ${brokerOptedOut ? 'opted_out' : dispatchRes.success ? 'sent' : 'failed'},
+              ${brokerOptedOut ? 'opted_out' : emailSent ? 'sent' : 'failed'},
               ${emailLogId || null},
               ${sql.json({
                 diffDays,
                 parcelaInfo,
                 policyNumber: inst.policy_number,
-                dispatchError: dispatchRes.error || null,
+                dispatchError,
                 brokerOptedOut,
               })}
             )
@@ -743,9 +719,11 @@ export async function runDelinquencyCancellationScan(options?: {
         amount: number | null;
         external_payment_id: string | null;
         policy_number: string | null;
+        billing_model: string | null;
       }[]
     >`
       SELECT
+        po.billing_model,
         pi.id AS installment_id,
         pi.cotacao_id,
         pi.installment_number,
@@ -756,7 +734,11 @@ export async function runDelinquencyCancellationScan(options?: {
       FROM payment_installments pi
       JOIN cotacoes c ON c.id = pi.cotacao_id
       LEFT JOIN sales s ON s.cotacao_id = c.id
+      LEFT JOIN payment_orders po ON po.id = pi.payment_order_id
       WHERE pi.status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled', 'canceled', 'deleted')
+        AND pi.admin_cancelled_at IS NULL
+        -- Estornos, chargebacks e análises antifraude não são inadimplência: seguem para análise.
+        AND LOWER(COALESCE(pi.status, '')) NOT IN ('refunded', 'awaiting_risk_analysis', 'authorized', 'chargeback_requested', 'chargeback_dispute', 'awaiting_chargeback_reversal')
         AND c.status NOT IN ('cancelada', 'recusada')
         AND (s.id IS NULL OR s.status = 'ativa')
         AND pi.due_date < ${targetDateStr}::date
@@ -777,10 +759,12 @@ export async function runDelinquencyCancellationScan(options?: {
         continue;
       }
 
+      // Prazo pelo modelo PERSISTIDO na ordem (independe do estado atual da feature flag)
       const isPastDeadline = isInstallmentPastCancellationDeadline(
         inst.due_date,
         inst.installment_number,
-        targetDateStr
+        targetDateStr,
+        inst.billing_model
       );
 
       if (!isPastDeadline) {
@@ -793,7 +777,9 @@ export async function runDelinquencyCancellationScan(options?: {
       const reason =
         inst.installment_number === 1
           ? `Inadimplência da 1ª parcela (atraso superior a 2 dias úteis da data de vencimento ${inst.due_date})`
-          : `Inadimplência da parcela ${inst.installment_number} (atraso superior a 30 dias corridos da data de vencimento ${inst.due_date})`;
+          : inst.billing_model === 'boleto_entry_balance_v2'
+            ? `Inadimplência da parcela ${inst.installment_number} (atraso superior a 20 dias úteis da data de vencimento ${inst.due_date})`
+            : `Inadimplência da parcela ${inst.installment_number} (atraso superior a 30 dias corridos da data de vencimento ${inst.due_date})`;
 
       if (dryRun) {
         logger.info(
@@ -810,8 +796,11 @@ export async function runDelinquencyCancellationScan(options?: {
           reason,
         });
 
-        if (cancelRes.success) {
+        if (cancelRes.success && cancelRes.canceled) {
           result.canceled++;
+        } else if (cancelRes.success) {
+          // Sem cancelamento (ocorrência registrada para análise ou nada a fazer)
+          result.skipped++;
         } else {
           result.errors.push(
             `Erro ao cancelar cotação ${inst.cotacao_id}: ${cancelRes.error || 'Erro desconhecido'}`
@@ -857,6 +846,17 @@ export async function runFullLifecycleScan(options?: {
 
   if (selectedModule === 'all' || selectedModule === 'delinquency' || selectedModule === 'cancellation') {
     cancellations = await runDelinquencyCancellationScan({ targetDate, dryRun });
+  }
+
+  // Recuperação de emissões de saldo (boleto entrada + saldo v2) cuja entrada já foi paga mas a
+  // criação do parcelamento falhou ou ficou inconclusiva. Best-effort, idempotente.
+  if (!dryRun && (selectedModule === 'all' || selectedModule === 'cancellation')) {
+    try {
+      const recovery = await runBalanceIssuanceRecovery();
+      if (recovery.candidates > 0) logger.info(recovery, 'lifecycle.billing_v2.balance_recovery');
+    } catch (recoveryErr) {
+      logger.error({ recoveryErr }, 'Falha na recuperação de emissões de saldo (billing v2)');
+    }
   }
 
   // Purga de rascunhos de cotação expirados (TD-009 / LGPD). Best-effort: não afeta o status do job.

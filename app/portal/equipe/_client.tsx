@@ -208,9 +208,9 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
     }
   }
 
-  // Reenviar convite por e-mail com senha provisória
+  // Reenviar convite por e-mail com link para criar a senha
   async function handleResendInvite(vendedor: Vendedor) {
-    if (!confirm(`Deseja reenviar os dados de acesso para ${vendedor.email}? Uma nova senha provisória será gerada e enviada.`)) {
+    if (!confirm(`Deseja reenviar o convite de acesso para ${vendedor.email}? Ele receberá um link para criar uma nova senha.`)) {
       return;
     }
 
@@ -246,9 +246,19 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
       const data = await res.json();
 
       if (res.ok) {
-        toast.success(`Vendedor "${formData.name}" cadastrado com sucesso! ${
-          data.emailSent ? 'Convite enviado por e-mail.' : `Senha gerada: ${data.passwordGenerated}`
-        }`);
+        if (data.emailSent) {
+          toast.success(`Vendedor "${formData.name}" cadastrado! Enviamos um link para ele criar a senha.`);
+        } else if (formData.sendInviteEmail) {
+          toast.error(
+            `Vendedor "${formData.name}" cadastrado, mas o convite não saiu: ${data.emailError || 'erro desconhecido'}. ${
+              data.passwordGenerated ? `Senha provisória: ${data.passwordGenerated}` : 'Use a senha definida no cadastro.'
+            }`
+          );
+        } else {
+          toast.success(`Vendedor "${formData.name}" cadastrado com sucesso! ${
+            data.passwordGenerated ? `Senha gerada: ${data.passwordGenerated}` : ''
+          }`);
+        }
         setShowModal(false);
         setFormData({
           name: '',

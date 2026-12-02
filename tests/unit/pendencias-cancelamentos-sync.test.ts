@@ -105,12 +105,15 @@ describe('POST /api/pendencias-cancelamentos/sync', () => {
     expect(data.ok).toBe(true);
     expect(data.totalProcessed).toBe(12);
     expect(data.updatedToPaid).toBe(3);
-    expect(mockReconcileAsaasBatch).toHaveBeenCalledWith({
-      partnerId: undefined,
-      limit: 50,
-      onlyPending: true,
-      skipNotifications: true,
-    });
+    expect(mockReconcileAsaasBatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        partnerId: undefined,
+        limit: 50,
+        onlyPending: true,
+        skipNotifications: true,
+        source: 'lote_pendencias',
+      })
+    );
   });
 
   it('deve executar sincronização com isolamento de partnerId para corretores/parceiros', async () => {
@@ -150,12 +153,15 @@ describe('POST /api/pendencias-cancelamentos/sync', () => {
     expect(data.ok).toBe(true);
     expect(data.totalProcessed).toBe(4);
     expect(data.updatedToPaid).toBe(1);
-    expect(mockReconcileAsaasBatch).toHaveBeenCalledWith({
-      partnerId: 'partner-abc-123',
-      limit: 25,
-      onlyPending: true,
-      skipNotifications: true,
-    });
+    expect(mockReconcileAsaasBatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        partnerId: 'partner-abc-123',
+        limit: 25,
+        onlyPending: true,
+        skipNotifications: true,
+        source: 'lote_pendencias',
+      })
+    );
   });
 
   it('deve retornar 500 caso ocorra falha inesperada na reconciliação do Asaas', async () => {

@@ -24,6 +24,8 @@ import { statusDaCotacao } from '@/lib/status-unico';
 import { calculateMatrixStatus } from '@/lib/status-matrix';
 import { identificarRequisitosAssinatura } from '@/lib/assinatura-status';
 import { isHealthQuote } from '@/lib/product-schemas';
+import { buildEntryBalanceSummary, type ScheduleItemLike } from '@/lib/billing-v2/entry-summary';
+import { BILLING_MODELS } from '@/lib/billing-v2/rules';
 
 const statusLabel: Record<string, string> = {
   rascunho: 'Rascunho',
@@ -169,13 +171,29 @@ export default async function PortalCotacaoDetailPage({
     status: string;
     due_date: string;
     created_at: string;
+    billing_model: string | null;
   }>>`
-    SELECT id, installment_count, billing_type, amount_total, status, due_date::text AS due_date, created_at::text AS created_at
+    SELECT id, installment_count, billing_type, amount_total, status, due_date::text AS due_date, created_at::text AS created_at, billing_model
     FROM payment_orders
     WHERE cotacao_id = ${id}
     ORDER BY created_at DESC
     LIMIT 1
   `;
+
+  // Modelo entrada + saldo (v2): o cronograma contratual mostra a entrada e o saldo previsto
+  // (o saldo só vira cobrança no Asaas depois que a entrada é paga).
+  const isEntryBalanceV2 = paymentOrder?.billing_model === BILLING_MODELS.BOLETO_ENTRY_BALANCE_V2;
+  const entryBalanceSummary = buildEntryBalanceSummary({
+    billingModel: paymentOrder?.billing_model,
+    scheduleItems: isEntryBalanceV2
+      ? await sql<ScheduleItemLike[]>`
+          SELECT sequence, role, amount, due_date::text AS due_date
+          FROM payment_schedule_items
+          WHERE payment_order_id = ${paymentOrder.id}
+          ORDER BY sequence ASC
+        `
+      : [],
+  });
 
   type InstallmentItem = {
     id: string;
@@ -208,7 +226,8 @@ export default async function PortalCotacaoDetailPage({
   const activeInstallments = rawInstallments.filter((i) => !isInactiveInstallmentStatus(i.status));
   let installments: InstallmentItem[] = Array.from(activeInstallments);
 
-  if (activeInstallments.some((i) => i.installment_number > 1)) {
+  // Ordens v2 nunca têm registros removidos (entrada avulsa + saldo não é um carnê substituído).
+  if (!isEntryBalanceV2 && activeInstallments.some((i) => i.installment_number > 1)) {
     const hasPaidInst1 = activeInstallments.some(
       (i) => i.installment_number === 1 && paidStatuses.includes(String(i.status || '').toLowerCase())
     );
@@ -1247,7 +1266,22 @@ export default async function PortalCotacaoDetailPage({
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-amber-200/80 text-xs">
                     <div>
                       <span className="text-amber-800 font-medium block text-xs">Valor</span>
-                      <strong className="text-amber-950 text-sm font-black block">{valorTotalCalculado}</strong>
+                      {entryBalanceSummary ? (
+                        <>
+                          <strong className="text-amber-950 text-sm font-black block">
+                            Entrada de {formatCurrency(entryBalanceSummary.entryAmount)}
+                          </strong>
+                          {entryBalanceSummary.balanceCount > 0 && (
+                            <span className="text-amber-800 text-xs block">
+                              + {entryBalanceSummary.balanceCount}x de {formatCurrency(entryBalanceSummary.balanceInstallmentValue)}
+                              {!entryBalanceSummary.balanceUniform && ' (valores variáveis)'} após a entrada &bull; total{' '}
+                              {formatCurrency(entryBalanceSummary.contractTotal)}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <strong className="text-amber-950 text-sm font-black block">{valorTotalCalculado}</strong>
+                      )}
                     </div>
                     <div>
                       <span className="text-amber-800 font-medium block text-xs">Forma de Pagamento</span>

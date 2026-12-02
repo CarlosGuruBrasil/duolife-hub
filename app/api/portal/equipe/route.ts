@@ -13,7 +13,7 @@ import {
 } from '@/lib/auth';
 import { ensureSchema } from '@/lib/schema';
 import { logger } from '@/lib/logger';
-import { sendEmail } from '@/lib/mailer';
+import { issuePasswordResetEmail } from '@/lib/password-reset';
 
 const createVendedorSchema = z.object({
   type: z.enum(['partner', 'member']).optional(),
@@ -444,38 +444,23 @@ export async function POST(req: NextRequest) {
       RETURNING id, partner_id, name, email, role, is_active, created_at
     `;
 
-    // Dispara e-mail de convite se solicitado
+    // Convite pelo gatilho CONVITE_ACESSO: o usuário recebe um link para criar a própria senha.
+    // A senha provisória nunca vai por e-mail; só é devolvida à tela se o convite não sair.
     let emailEnviado = false;
+    let emailError: string | undefined;
     if (sendInviteEmail) {
       try {
-        const portalUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://duolife.com.br';
-        const loginUrl = `${portalUrl}/login`;
-        const emailSubject = `Bem-vindo ao Portal de Vendas DuoLife Hub`;
-        const emailHtml = `
-          <div style="font-family: Arial, sans-serif; color: #1e293b; max-width: 580px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; rounded: 12px; background: #ffffff;">
-            <h2 style="color: #0e4a5a; margin-top: 0;">Bem-vindo à equipe comercial!</h2>
-            <p>Olá, <strong>${name}</strong>,</p>
-            <p>Você foi credenciado como corretor/vendedor parceiro no <strong>DuoLife Hub</strong>.</p>
-            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 20px 0;">
-              <p style="margin: 0 0 8px 0;"><strong>Seus dados de acesso:</strong></p>
-              <p style="margin: 0 0 4px 0;"><strong>Link do Portal:</strong> <a href="${loginUrl}" style="color: #0e4a5a;">${loginUrl}</a></p>
-              <p style="margin: 0 0 4px 0;"><strong>E-mail:</strong> ${cleanEmail}</p>
-              <p style="margin: 0;"><strong>Senha Provisória:</strong> <code style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-weight: bold;">${plainPassword}</code></p>
-            </div>
-            <p style="font-size: 13px; color: #64748b;">Recomendamos alterar sua senha após o primeiro acesso no menu "Meu Perfil".</p>
-            <div style="text-align: center; margin-top: 24px;">
-              <a href="${loginUrl}" style="background: #00d4e0; color: #072a33; padding: 12px 24px; font-weight: bold; text-decoration: none; border-radius: 8px; display: inline-block;">Acessar o Portal</a>
-            </div>
-          </div>
-        `;
-
-        await sendEmail({
-          to: cleanEmail,
-          subject: emailSubject,
-          html: emailHtml,
+        await issuePasswordResetEmail({
+          userId: newUser.id,
+          userType: 'partner',
+          email: cleanEmail,
+          userName: name,
+          partnerId: targetPartner.id,
+          purpose: 'invite',
         });
         emailEnviado = true;
       } catch (emailErr) {
+        emailError = emailErr instanceof Error ? emailErr.message : 'Falha ao enviar convite';
         logger.warn({ err: emailErr }, 'portal.equipe.invite_email_failed');
       }
     }
@@ -486,6 +471,7 @@ export async function POST(req: NextRequest) {
       user: newUser,
       passwordGenerated: !emailEnviado && !password ? plainPassword : undefined,
       emailSent: emailEnviado,
+      emailError,
     });
   } catch (err) {
     logger.error({ err }, 'portal.equipe.post.error');

@@ -21,7 +21,7 @@ export async function POST(
       return Response.json({ ok: false, error: 'Cotação não encontrada ou acesso negado' }, { status: 404 });
     }
 
-    const result = await reconcileAsaasForQuote(id);
+    const result = await reconcileAsaasForQuote(id, { source: 'manual_portal', triggeredBy: user.name || user.email });
     return Response.json(result);
   } catch (err) {
     logger.error({ err, cotacaoId: id }, 'api.portal.cotacoes.sincronizar-asaas.failed');

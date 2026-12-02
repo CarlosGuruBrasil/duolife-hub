@@ -1,6 +1,8 @@
 import { sql } from '@/lib/pg';
 import { logger } from '@/lib/logger';
 import { ensureSaleForPaidQuote, handleAsaasPaymentRefund } from '@/lib/insurance-ops';
+import { BILLING_MODELS, isV2Model, resolveEffectivePaymentDate, shouldKeepPaidStatus } from '@/lib/billing-v2/rules';
+import { handleV2PaidEventGuard, handleV2SideEvents, issueBalanceAfterEntryPaid } from '@/lib/billing-v2/webhook-v2';
 import { dispatchDomainEvent } from '@/lib/triggers/dispatcher';
 import { generateAsaasPaymentForQuote } from '@/lib/asaas-service';
 import { findPartnerByWixCode, logSyncEvent, normalizeWixRecord } from '@/lib/wix-sync';
@@ -222,21 +224,36 @@ export async function processAsaasPayload(rawPayload: any): Promise<{ success: b
       client_id: string | null;
       external_installment_id: string | null;
       installment_number: number;
+      status: string | null;
+      billing_role: string | null;
+      billing_model: string | null;
+      order_installment_count: number | null;
     }[]>`
       SELECT
-        id,
-        payment_order_id,
-        cotacao_id,
-        client_id,
-        external_installment_id,
-        installment_number
-      FROM payment_installments
-      WHERE provider = 'asaas'
-        AND external_payment_id = ${payment.id}
+        pi.id,
+        pi.payment_order_id,
+        pi.cotacao_id,
+        pi.client_id,
+        pi.external_installment_id,
+        pi.installment_number,
+        pi.status,
+        pi.billing_role,
+        po.billing_model,
+        po.installment_count AS order_installment_count
+      FROM payment_installments pi
+      LEFT JOIN payment_orders po ON po.id = pi.payment_order_id
+      WHERE pi.provider = 'asaas'
+        AND pi.external_payment_id = ${payment.id}
       LIMIT 1
     `;
 
     const installment = installments[0];
+    const billingModel = installment?.billing_model || BILLING_MODELS.LEGACY;
+    // Proteção contra eventos fora de ordem (todos os modelos): uma cobrança já paga só deixa de
+    // ser paga por evento de estorno/chargeback/desfazimento, nunca por um OVERDUE/UPDATED atrasado.
+    const keepPaidStatus = Boolean(installment && shouldKeepPaidStatus(installment.status, event));
+    const effectivePaymentDate = isPaidEvent(event) ? resolveEffectivePaymentDate(payment) : null;
+    const isBankSlipCancelled = event === 'PAYMENT_BANK_SLIP_CANCELLED';
 
     if (installment) {
       await sql`
@@ -245,8 +262,12 @@ export async function processAsaasPayload(rawPayload: any): Promise<{ success: b
           status = CASE
             WHEN ${isDeletedEvent(event)} AND LOWER(COALESCE(status, '')) IN ('received', 'confirmed', 'received_in_cash', 'paid') THEN status
             WHEN ${isDeletedEvent(event)} THEN 'cancelled'
+            WHEN ${keepPaidStatus} THEN status
+            WHEN ${isBankSlipCancelled} THEN status
             ELSE ${paymentStatus || normalizeAsaasStatus(event)}
           END,
+          effective_payment_date = COALESCE(${effectivePaymentDate}::date, effective_payment_date),
+          bank_slip_cancelled_at = CASE WHEN ${isBankSlipCancelled} THEN COALESCE(bank_slip_cancelled_at, NOW()) ELSE bank_slip_cancelled_at END,
           net_amount = COALESCE(${Number(payment.netValue) || null}, net_amount),
           due_date = COALESCE(${payment.dueDate || null}, due_date),
           paid_at = CASE
@@ -278,13 +299,20 @@ export async function processAsaasPayload(rawPayload: any): Promise<{ success: b
         WHERE payment_order_id = ${installment.payment_order_id}
       `;
 
+      // No modelo entrada + saldo, o total esperado é o cronograma contratual completo (o saldo só
+      // existe no Asaas após a entrada), evitando marcar a ordem como "paga" com apenas a entrada.
+      const expectedTotal =
+        billingModel === BILLING_MODELS.BOLETO_ENTRY_BALANCE_V2 && summary
+          ? Math.max(summary.total_count, Number(installment.order_installment_count) || 0)
+          : summary?.total_count ?? 0;
+
       const orderStatus: string | null = isDeletedEvent(event)
         ? resolveOrderStatusAfterDeletion(summary)
         : isRefundedEvent(event)
         ? 'refunded'
-        : isOverdueEvent(event)
+        : isOverdueEvent(event) && !keepPaidStatus
           ? 'overdue'
-          : summary && summary.paid_count >= summary.total_count
+          : summary && summary.paid_count >= expectedTotal
             ? 'paid'
             : summary && summary.paid_count > 0
               ? 'partially_paid'
@@ -306,6 +334,16 @@ export async function processAsaasPayload(rawPayload: any): Promise<{ success: b
           WHERE id = ${installment.payment_order_id}
         `;
       }
+    }
+
+    // Eventos complementares (todos os modelos): chargeback, estornos parciais, análise de risco,
+    // cancelamento do registro bancário. Apenas registram ocorrências — nunca cancelam contratos.
+    await handleV2SideEvents({ event, payment, installment: installment || null, billingModel });
+
+    // Modelos v2: estorno total NÃO cancela automaticamente o contrato; é registrado e encaminhado
+    // para análise. Contratos legados preservam o comportamento anterior.
+    if (isRefundedEvent(event) && isV2Model(billingModel)) {
+      return { success: true, message: 'Estorno registrado e encaminhado para análise administrativa' };
     }
 
     if (isRefundedEvent(event)) {
@@ -488,6 +526,20 @@ export async function processAsaasPayload(rawPayload: any): Promise<{ success: b
         return { success: false, message: 'Cotação não localizada para pagamento confirmado' };
       }
 
+      // Pagamento sobre contrato cancelado (todos os modelos) ou entrada v2 fora do prazo: registra,
+      // sinaliza e NÃO reativa automaticamente. Entrada v2 paga no prazo e confirmada depois é
+      // validada contra o Asaas e pode ter o estado administrativo corrigido.
+      const guard = await handleV2PaidEventGuard({
+        cotacao: { id: cotacao.id, status: cotacao.status },
+        installment: installment || null,
+        billingModel,
+        payment,
+        effectivePaymentDate,
+      });
+      if (!guard.proceed) {
+        return { success: true, message: guard.message };
+      }
+
       const [orderSummary] = await sql<{
         id: string;
         installment_count: number;
@@ -559,6 +611,12 @@ export async function processAsaasPayload(rawPayload: any): Promise<{ success: b
       });
 
       logger.info({ cotacaoId: cotacao.id, saleId: sale.saleId, created: sale.created }, 'processAsaasPayload: Venda processada');
+
+      // Modelo entrada + saldo: a confirmação da entrada aciona a emissão do saldo uma única vez.
+      // A emissão real da apólice (ação humana) não bloqueia esta etapa.
+      if (guard.issueBalance && installment) {
+        await issueBalanceAfterEntryPaid(installment.payment_order_id, effectivePaymentDate);
+      }
 
       if (sale.created) {
         try {

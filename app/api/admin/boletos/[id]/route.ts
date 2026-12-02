@@ -3,6 +3,8 @@ import { verifyAdminAuth, unauthorized, isDevUser } from '@/lib/auth';
 import { sql } from '@/lib/pg';
 import { logger } from '@/lib/logger';
 import { deleteAsaasPayment, getAsaasPayment } from '@/lib/asaas-charges';
+import { archiveFinancialRecords, getBillingModelForQuote } from '@/lib/billing-v2/support';
+import { BILLING_MODELS } from '@/lib/billing-v2/rules';
 
 const PAID_STATUSES = ['paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH'];
 
@@ -91,6 +93,13 @@ export async function DELETE(
         );
       }
 
+      if ((await getBillingModelForQuote(order.cotacao_id)) === BILLING_MODELS.BOLETO_ENTRY_BALANCE_V2) {
+        return Response.json(
+          { error: 'Cobranças do modelo entrada + saldo não podem ser excluídas: o cronograma e o histórico devem ser preservados.' },
+          { status: 400 }
+        );
+      }
+
       // Se possui ID no Asaas, cancela no Asaas
       if (order.external_payment_id) {
         const asaasRes = await deleteAsaasPayment(order.external_payment_id);
@@ -102,8 +111,9 @@ export async function DELETE(
         }
       }
 
-      // Remove ordem e parcelas no banco
+      // Remove ordem e parcelas no banco (cópia integral preservada em financial_record_archive)
       await sql.begin(async (tx) => {
+        await archiveFinancialRecords(tx, { cotacaoId: order.cotacao_id, orderId: order.id, reason: 'admin_boleto_order_delete' });
         await tx`DELETE FROM delinquency_notifications WHERE payment_order_id = ${order.id}`;
         await tx`DELETE FROM payment_installments WHERE payment_order_id = ${order.id}`;
         await tx`DELETE FROM payment_orders WHERE id = ${order.id}`;
@@ -141,6 +151,13 @@ export async function DELETE(
       );
     }
 
+    if ((await getBillingModelForQuote(installment.cotacao_id)) === BILLING_MODELS.BOLETO_ENTRY_BALANCE_V2) {
+      return Response.json(
+        { error: 'Parcelas do modelo entrada + saldo não podem ser excluídas: o cronograma e o histórico devem ser preservados.' },
+        { status: 400 }
+      );
+    }
+
     // 3. Cancela cobrança no Asaas
     if (installment.external_payment_id) {
       const asaasRes = await deleteAsaasPayment(installment.external_payment_id);
@@ -157,7 +174,12 @@ export async function DELETE(
       // Remove notificações associadas
       await tx`DELETE FROM delinquency_notifications WHERE installment_id = ${installment.id}`;
 
-      // Remove parcela
+      // Remove parcela (cópia integral preservada em financial_record_archive)
+      await tx`
+        INSERT INTO financial_record_archive (source_table, source_id, cotacao_id, reason, payload)
+        SELECT 'payment_installments', pi.id, pi.cotacao_id, 'admin_boleto_installment_delete', to_jsonb(pi)
+        FROM payment_installments pi WHERE pi.id = ${installment.id}
+      `;
       await tx`DELETE FROM payment_installments WHERE id = ${installment.id}`;
 
       // Verifica parcelas restantes na mesma ordem

@@ -16,6 +16,14 @@ import {
 } from './business-days';
 import { deleteAsaasPayment, deleteAsaasInstallment } from './asaas-charges';
 import { isHealthQuote } from './product-schemas';
+import { isBillingV2Enabled, archiveFinancialRecords } from './billing-v2/support';
+import {
+  BILLING_MODELS,
+  ENTRY_REGISTRATION_CANCELLATION_DAYS,
+  resolveCommercialTerms,
+  resolveV2Route,
+} from './billing-v2/rules';
+import { createBoletoEntryForQuote } from './billing-v2/entry-balance';
 
 export type BillingTypeOption = 'BOLETO' | 'PIX' | 'CREDIT_CARD' | 'UNDEFINED' | string;
 
@@ -142,11 +150,19 @@ async function executeGenerateAsaasPayment(
     // 2. Tratamento de recriação forçada (cancelando cobrança anterior no Asaas e banco)
     if (options?.forceRecreate) {
       const [existingOrderToCancel] = await sql<any[]>`
-        SELECT id, status, external_payment_id, external_installment_id
+        SELECT id, status, external_payment_id, external_installment_id, billing_model
         FROM payment_orders
         WHERE cotacao_id = ${cotacao.id}
         LIMIT 1
       `;
+      if (existingOrderToCancel && existingOrderToCancel.billing_model === BILLING_MODELS.BOLETO_ENTRY_BALANCE_V2) {
+        // Ordens entrada + saldo preservam cronograma e histórico: substituição deve ocorrer pelo
+        // fluxo de troca de modalidade/análise administrativa, nunca por exclusão e recriação.
+        return {
+          ok: false,
+          error: 'Cobrança no modelo entrada + saldo não pode ser regerada por substituição. Utilize o fluxo de análise administrativa.',
+        };
+      }
       if (existingOrderToCancel) {
         const isPaid = ['paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH'].includes(
           existingOrderToCancel.status
@@ -157,6 +173,7 @@ async function executeGenerateAsaasPayment(
             // Não tenta cancelar no Asaas (pois a cobrança histórica não pertence a esta cotação),
             // mas limpa registros locais espúrios vinculados a esta cotação!
             await sql.begin(async (tx) => {
+              await archiveFinancialRecords(tx, { cotacaoId: cotacao.id, orderId: existingOrderToCancel.id, reason: 'force_recreate_anachronic_unlink' });
               await tx`DELETE FROM delinquency_notifications WHERE payment_order_id = ${existingOrderToCancel.id}`;
               await tx`DELETE FROM payment_installments WHERE payment_order_id = ${existingOrderToCancel.id}`;
               await tx`DELETE FROM payment_orders WHERE id = ${existingOrderToCancel.id}`;
@@ -186,6 +203,7 @@ async function executeGenerateAsaasPayment(
 
           // Limpa registros locais vinculados
           await sql.begin(async (tx) => {
+            await archiveFinancialRecords(tx, { cotacaoId: cotacao.id, orderId: existingOrderToCancel.id, reason: 'force_recreate_replace_unpaid' });
             await tx`DELETE FROM delinquency_notifications WHERE payment_order_id = ${existingOrderToCancel.id}`;
             await tx`DELETE FROM payment_installments WHERE payment_order_id = ${existingOrderToCancel.id}`;
             await tx`DELETE FROM payment_orders WHERE id = ${existingOrderToCancel.id}`;
@@ -476,6 +494,168 @@ async function executeGenerateAsaasPayment(
       : `Seguro RC Advogado - Plano ${tipoDePlano || ''}`.trim();
     const descricao = options?.customValues?.description?.trim() || defaultDescricao;
 
+    // Disparo do evento FATURA_GERADA (e-mail ao cliente), compartilhado pelos fluxos legado e v2.
+    const dispatchFaturaGerada = async (checkoutId: string, linkBoleto: string) => {
+      try {
+        const [clientRow] = cotacao.client_id
+          ? await sql<{ full_name: string; email: string; document_number: string; phone: string }[]>`
+              SELECT full_name, email, document_number, phone FROM insurance_clients WHERE id = ${cotacao.client_id} LIMIT 1
+            `
+          : [];
+
+        const [partnerRow] = cotacao.partner_id
+          ? await sql<{ nome: string; email: string; codigo_venda?: string }[]>`
+              SELECT
+                COALESCE(p.nome_fantasia, p.razao_social) AS nome,
+                COALESCE(NULLIF(p.email, ''), pu.email) AS email,
+                p.metadata->'whiteLabel'->>'wixCode' AS codigo_venda
+              FROM partners p
+              LEFT JOIN partner_users pu ON pu.partner_id = p.id AND pu.is_active = true
+              WHERE p.id = ${cotacao.partner_id}
+              ORDER BY pu.created_at ASC
+              LIMIT 1
+            `
+          : [];
+
+        // Busca vendedor responsável pela proposta (partner_users)
+        const [vendedorRow] = cotacao.partner_user_id
+          ? await sql<{ id: string; nome: string; email: string }[]>`
+              SELECT id, name AS nome, email
+              FROM partner_users
+              WHERE id = ${cotacao.partner_user_id}
+              LIMIT 1
+            `
+          : [];
+
+        const formattedDueDate = dueDateStr.split('-').reverse().join('/');
+
+        const formaPagamentoNome =
+          billingType === 'BOLETO'
+            ? 'Boleto Bancário (com PIX)'
+            : billingType === 'PIX'
+            ? 'PIX Instantâneo'
+            : billingType === 'CREDIT_CARD'
+            ? 'Cartão de Crédito'
+            : 'Fatura (Cartão de Crédito, Boleto ou PIX)';
+
+        await dispatchDomainEvent('FATURA_GERADA', {
+          eventType: 'FATURA_GERADA',
+          contextId: cotacao.id,
+          cliente: {
+            nome: clientRow?.full_name || cotacao.client_name,
+            email: clientRow?.email || cotacao.client_email || clientData.email,
+            documento: clientRow?.document_number || cotacao.client_cpf_cnpj,
+            telefone: clientRow?.phone || clientData.celular || cotacao.client_phone,
+          },
+          cotacao: {
+            id: cotacao.id,
+            status: 'pagamento_gerado',
+            premio_final: Number(valorTotal) || 0,
+            cobertura: Number(cotacao.importancia_segurada) || 0,
+            produto_nome: 'Seguro RC Profissional',
+          },
+          transacao: {
+            id: checkoutId,
+            link_fatura: linkBoleto,
+            vencimento: formattedDueDate,
+            valor: valorTotal,
+            forma_pagamento: billingType,
+            status: 'PENDING',
+          },
+          vendedor: vendedorRow
+            ? {
+                id: vendedorRow.id,
+                nome: vendedorRow.nome,
+                email: vendedorRow.email,
+              }
+            : partnerRow
+            ? {
+                id: cotacao.partner_user_id || cotacao.partner_id,
+                nome: partnerRow.nome,
+                email: partnerRow.email,
+              }
+            : undefined,
+          parceiro: partnerRow ? {
+            id: cotacao.partner_id,
+            nome: partnerRow.nome,
+            email: partnerRow.email,
+            codigoVenda: partnerRow.codigo_venda,
+          } : undefined,
+          dados: {
+            checkoutId,
+            link_fatura: linkBoleto,
+            vencimento: formattedDueDate,
+            valor: valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
+            qtdParcelas,
+            valorParcela: valorParcela.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
+            forma_pagamento: billingType,
+            forma_pagamento_texto: formaPagamentoNome,
+          },
+        });
+      } catch (dispatchErr) {
+        logger.error({ dispatchErr, cotacaoId: cotacao.id }, 'asaas.payment.dispatch_event_failed');
+      }
+    };
+
+    // 5.1 Arquitetura v2 (somente novas contratações, quando habilitada). Ordens existentes e
+    // modalidade UNDEFINED seguem integralmente o fluxo legado abaixo.
+    let v2ModelTag: string = BILLING_MODELS.LEGACY;
+    const v2Route = resolveV2Route({
+      enabled: await isBillingV2Enabled(),
+      billingType,
+      totalPayments: qtdParcelas,
+      forceRecreate: options?.forceRecreate,
+    });
+
+    if (v2Route.route === 'reject') {
+      return { ok: false, error: v2Route.error };
+    }
+
+    // v2: não oferecer condição inexistente. O motor de preço reduz para 1x quando a quantidade
+    // pedida não está cadastrada; na v2 isso é recusado em vez de converter silenciosamente.
+    if (v2Route.route !== 'legacy' && !options?.customValues?.valorTotal) {
+      const requestedQtd =
+        Math.floor(Number(options?.customValues?.qtdParcelas || clientData.parcelasPreferidas || clientData.parcela) || 1);
+      if (requestedQtd !== qtdParcelas) {
+        return {
+          ok: false,
+          error: `Condição de pagamento em ${requestedQtd}x não está disponível para este plano (disponível: ${qtdParcelas}x).`,
+        };
+      }
+    }
+
+    if (v2Route.route === 'boleto_entry_balance') {
+      const terms = resolveCommercialTerms({ valorTotal, valorParcela, qtdParcelas });
+      const v2Result = await createBoletoEntryForQuote({
+        cotacao: {
+          id: cotacao.id,
+          client_id: cotacao.client_id || null,
+          partner_id: cotacao.partner_id,
+          product_id: cotacao.product_id,
+        },
+        clientData,
+        customerId: clienteId,
+        terms,
+        entryDueDate: dueDateStr,
+        description: descricao,
+        premioFinal: valorTotal,
+      });
+      if (v2Result.ok && !v2Result.alreadyExisted && v2Result.checkoutId) {
+        await dispatchFaturaGerada(v2Result.checkoutId, v2Result.linkBoleto || '');
+      }
+      return {
+        ok: v2Result.ok,
+        checkoutId: v2Result.checkoutId,
+        linkBoleto: v2Result.linkBoleto,
+        dueDate: v2Result.dueDate,
+        alreadyExisted: v2Result.alreadyExisted,
+        error: v2Result.error,
+      };
+    }
+
+    if (v2Route.route === 'single') v2ModelTag = BILLING_MODELS.SINGLE_V2;
+    if (v2Route.route === 'card_native') v2ModelTag = BILLING_MODELS.CARD_NATIVE_V2;
+
     // 6. Cria a cobrança ou parcelamento no Asaas
     let paymentPayload: Record<string, any> = {
       customer: clienteId,
@@ -497,6 +677,12 @@ async function executeGenerateAsaasPayment(
         ...paymentPayload,
         value: valorTotal,
       };
+    }
+
+    // v2: boleto à vista recebe a mesma tolerância bancária da entrada (D+2 após o vencimento).
+    // Cobranças legadas não recebem nenhuma configuração bancária nova.
+    if (v2ModelTag === BILLING_MODELS.SINGLE_V2 && billingType === 'BOLETO') {
+      paymentPayload.daysAfterDueDateToRegistrationCancellation = ENTRY_REGISTRATION_CANCELLATION_DAYS;
     }
 
     const paymentRes = await fetch(`${baseUrl}/payments`, {
@@ -589,6 +775,7 @@ async function executeGenerateAsaasPayment(
             external_payment_id,
             external_installment_id,
             billing_type,
+            billing_model,
             status,
             amount_total,
             installment_count,
@@ -609,6 +796,7 @@ async function executeGenerateAsaasPayment(
             ${paymentJson.id || null},
             ${externalInstallmentId},
             ${paymentJson.billingType || 'BOLETO'},
+            ${v2ModelTag},
             ${String(paymentJson.status || 'PENDING').toLowerCase()},
             ${valorCobradoTotal},
             ${qtdParcelas},
@@ -649,6 +837,7 @@ async function executeGenerateAsaasPayment(
             external_payment_id,
             external_installment_id,
             billing_type,
+            billing_model,
             status,
             amount_total,
             installment_count,
@@ -669,6 +858,7 @@ async function executeGenerateAsaasPayment(
             ${paymentJson.id || null},
             ${externalInstallmentId},
             ${paymentJson.billingType || 'BOLETO'},
+            ${v2ModelTag},
             ${String(paymentJson.status || 'PENDING').toLowerCase()},
             ${valorCobradoTotal},
             ${qtdParcelas},
@@ -713,6 +903,7 @@ async function executeGenerateAsaasPayment(
               invoice_url,
               bank_slip_url,
               pix_qr_code_url,
+              billing_role,
               raw_payload,
               updated_at
             )
@@ -732,6 +923,7 @@ async function executeGenerateAsaasPayment(
               ${installment.invoiceUrl || null},
               ${installment.bankSlipUrl || null},
               ${extractPixPayload(installment.pixTransaction) || installment.pixQrCodeUrl || null},
+              ${v2ModelTag === BILLING_MODELS.SINGLE_V2 ? 'single' : v2ModelTag === BILLING_MODELS.CARD_NATIVE_V2 ? 'card' : null},
               ${JSON.stringify(installment)}::jsonb,
               NOW()
             )
@@ -807,105 +999,7 @@ async function executeGenerateAsaasPayment(
     }
 
     // 9. Dispara evento de domínio FATURA_GERADA para envio de e-mail ao cliente
-    try {
-      const [clientRow] = cotacao.client_id
-        ? await sql<{ full_name: string; email: string; document_number: string; phone: string }[]>`
-            SELECT full_name, email, document_number, phone FROM insurance_clients WHERE id = ${cotacao.client_id} LIMIT 1
-          `
-        : [];
-
-      const [partnerRow] = cotacao.partner_id
-        ? await sql<{ nome: string; email: string; codigo_venda?: string }[]>`
-            SELECT
-              COALESCE(p.nome_fantasia, p.razao_social) AS nome,
-              COALESCE(NULLIF(p.email, ''), pu.email) AS email,
-              p.metadata->'whiteLabel'->>'wixCode' AS codigo_venda
-            FROM partners p
-            LEFT JOIN partner_users pu ON pu.partner_id = p.id AND pu.is_active = true
-            WHERE p.id = ${cotacao.partner_id}
-            ORDER BY pu.created_at ASC
-            LIMIT 1
-          `
-        : [];
-
-      // Busca vendedor responsável pela proposta (partner_users)
-      const [vendedorRow] = cotacao.partner_user_id
-        ? await sql<{ id: string; nome: string; email: string }[]>`
-            SELECT id, name AS nome, email
-            FROM partner_users
-            WHERE id = ${cotacao.partner_user_id}
-            LIMIT 1
-          `
-        : [];
-
-      const formattedDueDate = dueDateStr.split('-').reverse().join('/');
-
-      const formaPagamentoNome =
-        billingType === 'BOLETO'
-          ? 'Boleto Bancário (com PIX)'
-          : billingType === 'PIX'
-          ? 'PIX Instantâneo'
-          : billingType === 'CREDIT_CARD'
-          ? 'Cartão de Crédito'
-          : 'Fatura (Cartão de Crédito, Boleto ou PIX)';
-
-      await dispatchDomainEvent('FATURA_GERADA', {
-        eventType: 'FATURA_GERADA',
-        contextId: cotacao.id,
-        cliente: {
-          nome: clientRow?.full_name || cotacao.client_name,
-          email: clientRow?.email || cotacao.client_email || clientData.email,
-          documento: clientRow?.document_number || cotacao.client_cpf_cnpj,
-          telefone: clientRow?.phone || clientData.celular || cotacao.client_phone,
-        },
-        cotacao: {
-          id: cotacao.id,
-          status: 'pagamento_gerado',
-          premio_final: Number(valorTotal) || 0,
-          cobertura: Number(cotacao.importancia_segurada) || 0,
-          produto_nome: 'Seguro RC Profissional',
-        },
-        transacao: {
-          id: checkoutId,
-          link_fatura: linkBoleto,
-          vencimento: formattedDueDate,
-          valor: valorTotal,
-          forma_pagamento: billingType,
-          status: 'PENDING',
-        },
-        vendedor: vendedorRow
-          ? {
-              id: vendedorRow.id,
-              nome: vendedorRow.nome,
-              email: vendedorRow.email,
-            }
-          : partnerRow
-          ? {
-              id: cotacao.partner_user_id || cotacao.partner_id,
-              nome: partnerRow.nome,
-              email: partnerRow.email,
-            }
-          : undefined,
-        parceiro: partnerRow ? {
-          id: cotacao.partner_id,
-          nome: partnerRow.nome,
-          email: partnerRow.email,
-          codigoVenda: partnerRow.codigo_venda,
-        } : undefined,
-        dados: {
-          checkoutId,
-          link_fatura: linkBoleto,
-          vencimento: formattedDueDate,
-          valor: valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
-          qtdParcelas,
-          valorParcela: valorParcela.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
-          forma_pagamento: billingType,
-          forma_pagamento_texto: formaPagamentoNome,
-        },
-      });
-    } catch (dispatchErr) {
-      logger.error({ dispatchErr, cotacaoId: cotacao.id }, 'asaas.payment.dispatch_event_failed');
-    }
+    await dispatchFaturaGerada(checkoutId, linkBoleto);
 
     return {
       ok: true,

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   RefreshCw,
   CheckCircle2,
@@ -22,7 +23,19 @@ export interface ModalSincronizarAsaasProps {
   onSuccess?: () => void;
 }
 
+interface SyncFailure {
+  cotacaoId: string;
+  clientName: string | null;
+  error?: string;
+}
+
 interface SyncResult {
+  runId: string | null;
+  totalSelected: number;
+  changed: number;
+  aborted: boolean;
+  abortReason?: string;
+  failures: SyncFailure[];
   totalProcessed: number;
   updatedToPaid: number;
   alreadyPaid: number;
@@ -88,6 +101,12 @@ export function ModalSincronizarAsaas({
       }
 
       const syncResult: SyncResult = {
+        runId: data.runId || null,
+        totalSelected: data.totalSelected || 0,
+        changed: data.changed || 0,
+        aborted: Boolean(data.aborted),
+        abortReason: data.abortReason,
+        failures: Array.isArray(data.failures) ? data.failures : [],
         totalProcessed: data.totalProcessed || 0,
         updatedToPaid: data.updatedToPaid || 0,
         alreadyPaid: data.alreadyPaid || 0,
@@ -97,9 +116,17 @@ export function ModalSincronizarAsaas({
       };
 
       setResult(syncResult);
-      toast.success(
-        `Sincronização concluída! ${syncResult.updatedToPaid} cotação(ões) atualizada(s) para pago.`
-      );
+      if (syncResult.aborted) {
+        toast.warning(syncResult.abortReason || 'Sincronização interrompida: Asaas indisponível.');
+      } else if (syncResult.errors > 0) {
+        toast.warning(
+          `Sincronização concluída com ${syncResult.errors} erro(s). ${syncResult.changed} cotação(ões) alterada(s).`
+        );
+      } else {
+        toast.success(
+          `Sincronização concluída! ${syncResult.changed} cotação(ões) alterada(s), ${syncResult.updatedToPaid} para pago.`
+        );
+      }
       router.refresh();
       onSuccess?.();
     } catch (err) {
@@ -266,6 +293,11 @@ export function ModalSincronizarAsaas({
                   <span className="text-lg font-bold text-emerald-800">{result.updatedToPaid}</span>
                 </div>
 
+                <div className="p-3 bg-violet-50 border border-violet-200 rounded-xl text-center">
+                  <span className="block text-xs text-violet-800 font-medium">Com Alteração</span>
+                  <span className="text-lg font-bold text-violet-900">{result.changed}</span>
+                </div>
+
                 <div className="p-3 bg-sky-50 border border-sky-200 rounded-xl text-center">
                   <span className="block text-xs text-sky-700 font-medium">Já Quitadas</span>
                   <span className="text-lg font-bold text-sky-800">{result.alreadyPaid}</span>
@@ -289,8 +321,44 @@ export function ModalSincronizarAsaas({
                 </div>
               </div>
 
+              {result.aborted && (
+                <div className="flex gap-2 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800" role="alert">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>
+                    {result.abortReason} Processadas {result.totalProcessed} de {result.totalSelected}. Tente novamente em alguns minutos.
+                  </span>
+                </div>
+              )}
+
+              {result.failures.length > 0 && (
+                <div className="border border-red-200 rounded-xl overflow-hidden">
+                  <p className="px-3 py-2 bg-red-50 text-xs font-bold text-red-800">
+                    Cotações não sincronizadas (nada foi alterado nelas)
+                  </p>
+                  <ul className="max-h-40 overflow-y-auto divide-y divide-red-100">
+                    {result.failures.map((f) => (
+                      <li key={f.cotacaoId} className="px-3 py-2 text-xs">
+                        <Link href={`/admin/cotacoes/${f.cotacaoId}`} className="font-semibold text-[#0e4a5a] hover:underline">
+                          {f.clientName || f.cotacaoId.slice(0, 8)}
+                        </Link>
+                        <span className="block text-red-800 break-words">{f.error}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {result.changed > 0 && result.runId && (
+                <Link
+                  href={`/admin/revisao-sync-asaas?runId=${result.runId}`}
+                  className="block text-center text-xs font-semibold text-[#0e4a5a] hover:underline"
+                >
+                  Revisar as {result.changed} alteração(ões) desta sincronização →
+                </Link>
+              )}
+
               <p className="text-xs text-gray-500 text-center">
-                Os dados da tabela foram atualizados automaticamente.
+                Nenhum e-mail, aviso ou cobrança foi enviado. Os dados da tabela foram atualizados automaticamente.
               </p>
             </div>
           )}

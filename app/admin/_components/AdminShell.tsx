@@ -112,6 +112,7 @@ export const navSistema: NavItem = {
   children: [
     { href: '/admin/usuarios', label: 'Usuários' },
     { href: '/admin/chaves-api', label: 'Configurações' },
+    { href: '/admin/revisao-sync-asaas', label: 'Revisão Sync Asaas' },
     { href: AUDITORIA[0], label: 'Auditoria', match: AUDITORIA },
     { href: MIGRACAO[0], label: 'Migração', match: MIGRACAO },
   ],

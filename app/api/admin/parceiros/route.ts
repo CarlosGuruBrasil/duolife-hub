@@ -204,6 +204,7 @@ export async function POST(req: NextRequest) {
         userType: 'partner',
         email: criado.director.email,
         userName: criado.director.name,
+        partnerId: criado.partner.id,
         purpose: 'invite',
       });
     } catch (err) {

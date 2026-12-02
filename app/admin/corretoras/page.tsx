@@ -524,6 +524,13 @@ export default function AdminCorretorasPage() {
             <div className="mt-1 flex flex-col gap-1 text-xs">
               <div>Login Gestor: <strong>{emailLogin}</strong></div>
               <div>Senha provisória: <code className="rounded bg-emerald-100 px-1.5 py-0.5 font-mono font-bold text-emerald-900">{senhaProvisoria}</code></div>
+              {payload.send_invite_email && (
+                <div>
+                  {data.emailSent
+                    ? 'Convite enviado: o gestor recebeu um link para criar a própria senha.'
+                    : `Convite não enviado: ${data.emailError || 'erro desconhecido'}`}
+                </div>
+              )}
             </div>
           ),
           action: {
@@ -1236,7 +1243,7 @@ export default function AdminCorretorasPage() {
                 className="w-4 h-4 text-primary rounded border-gray-300 focus:ring-primary cursor-pointer"
               />
               <label htmlFor="send_invite_email" className="text-xs font-medium text-gray-700 cursor-pointer">
-                Enviar e-mail automático com dados de acesso e link do portal para o administrador
+                Enviar convite por e-mail com link para o administrador criar a própria senha
               </label>
             </div>
           </div>

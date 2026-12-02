@@ -15,7 +15,7 @@ export async function POST(
   const { id } = await params;
 
   try {
-    const result = await reconcileAsaasForQuote(id);
+    const result = await reconcileAsaasForQuote(id, { source: 'manual_admin', triggeredBy: admin.name || admin.email });
     return Response.json(result);
   } catch (err) {
     logger.error({ err, cotacaoId: id }, 'api.admin.cotacoes.sincronizar-asaas.failed');
