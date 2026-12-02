@@ -286,7 +286,7 @@ export default function TransferirParceiroModal({
           {/* Parceiro Atual */}
           <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-400 block">
                 Parceiro Atual
               </span>
               <span className="font-semibold text-gray-900">
@@ -300,7 +300,7 @@ export default function TransferirParceiroModal({
             </div>
             {currentPartner?.id && (
               <span
-                className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${
+                className={`text-xs font-bold px-2.5 py-1 rounded-full border ${
                   isOriginalPartnerInactive
                     ? 'bg-rose-50 text-rose-700 border-rose-200'
                     : 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -391,7 +391,7 @@ export default function TransferirParceiroModal({
                 <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold">Parceiro original desativado no sistema</p>
-                  <p className="text-amber-800 text-[11px] mt-0.5">
+                  <p className="text-amber-800 text-xs mt-0.5">
                     Como o parceiro/vendedor anterior não está mais ativo, as comissões das vendas serão migradas automaticamente para o novo parceiro selecionado.
                   </p>
                 </div>
@@ -411,7 +411,7 @@ export default function TransferirParceiroModal({
                   />
                   <span>
                     <strong>Migrar também as comissões para o novo parceiro</strong>
-                    <span className="block text-[11px] text-gray-500 font-normal">
+                    <span className="block text-xs text-gray-500 font-normal">
                       Marque apenas se você (admin/dev) desejar deliberadamente repassar os direitos de comissão desta venda para o novo parceiro.
                     </span>
                   </span>
@@ -432,7 +432,7 @@ export default function TransferirParceiroModal({
                 />
                 <span>
                   <strong>Transferir todas as cotações da carteira deste cliente ({totalQuotesCount} {totalQuotesCount === 1 ? 'cotação' : 'cotações'})</strong>
-                  <span className="block text-[11px] text-gray-500 font-normal">
+                  <span className="block text-xs text-gray-500 font-normal">
                     Atualiza a titularidade do cadastro do cliente, todas as suas propostas e leads vinculados.
                   </span>
                 </span>

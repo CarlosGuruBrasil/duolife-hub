@@ -36,7 +36,7 @@ export default function GerarLinkClienteButton({
             <div>
               <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
                 <span>Link de Autocadastro com Desconto Exclusivo</span>
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                <span className="text-xs font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
                   Novo
                 </span>
               </h4>

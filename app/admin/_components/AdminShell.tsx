@@ -290,7 +290,7 @@ export default function AdminShell({ children, user }: AdminShellProps) {
                 </div>
                 <div className="hidden text-left sm:block">
                   <div className="text-xs font-bold leading-tight text-gray-900">{user.name}</div>
-                  <div className="text-[10px] font-medium leading-none text-gray-500">{getRoleLabel(user.role)}</div>
+                  <div className="text-xs font-medium leading-none text-gray-500">{getRoleLabel(user.role)}</div>
                 </div>
                 <ChevronDown className={`h-3.5 w-3.5 text-gray-400 transition-transform duration-200 ${profileDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
@@ -305,8 +305,8 @@ export default function AdminShell({ children, user }: AdminShellProps) {
               <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-gray-200 bg-white p-2 shadow-xl ring-1 ring-black/5 animate-in fade-in zoom-in-95 duration-150 z-50">
                 <div className="border-b border-gray-100 p-3">
                   <p className="text-xs font-bold text-gray-900 truncate">{user.name}</p>
-                  <p className="text-[11px] text-gray-500 truncate">{user.email}</p>
-                  <span className="mt-1.5 inline-block rounded-full bg-cyan-50 px-2 py-0.5 text-[10px] font-bold text-[#0e4a5a] border border-cyan-200">
+                  <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                  <span className="mt-1.5 inline-block rounded-full bg-cyan-50 px-2 py-0.5 text-xs font-bold text-[#0e4a5a] border border-cyan-200">
                     {getRoleLabel(user.role)}
                   </span>
                 </div>

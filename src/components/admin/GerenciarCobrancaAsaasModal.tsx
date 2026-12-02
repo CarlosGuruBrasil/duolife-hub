@@ -298,7 +298,7 @@ export function GerenciarCobrancaAsaasModal({
             <div className="rounded-xl border border-gray-200 bg-gray-50 p-3.5 text-xs space-y-1">
               <div className="flex items-center justify-between text-gray-600 font-medium">
                 <span>Cobrança Atual Registrada:</span>
-                <span className="font-mono text-[11px] text-gray-700">
+                <span className="font-mono text-xs text-gray-700">
                   {initialData.existingPayment.id}
                 </span>
               </div>
@@ -463,7 +463,7 @@ export function GerenciarCobrancaAsaasModal({
                     className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent transition-all min-h-[44px] disabled:bg-gray-100"
                   />
                 </div>
-                <p className="text-[11px] text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Padrão do seguro: vigência + 2 dias úteis.
                 </p>
               </div>
@@ -487,7 +487,7 @@ export function GerenciarCobrancaAsaasModal({
                   <option value="PIX">PIX Direto (Instantâneo)</option>
                   <option value="CREDIT_CARD">Cartão de Crédito</option>
                 </select>
-                <p className="text-[11px] text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   {billingType === 'UNDEFINED' && 'O cliente recebe o link da fatura e escolhe pagar com Cartão de Crédito, Boleto ou Pix.'}
                   {billingType === 'BOLETO' && 'Gera boleto bancário registrado com código de barras e QR Code Pix incluso na fatura.'}
                   {billingType === 'PIX' && 'Gera QR Code Pix instantâneo e chave Copia e Cola para pagamento imediato.'}

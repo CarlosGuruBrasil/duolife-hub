@@ -150,7 +150,7 @@ export default function PortalShell({ children, user }: PortalShellProps) {
                 </div>
                 <div className="hidden text-left sm:block">
                   <div className="text-xs font-bold leading-tight text-gray-900">{user.name}</div>
-                  <div className="text-[10px] font-medium leading-none text-gray-500 truncate max-w-[140px]">
+                  <div className="text-xs font-medium leading-none text-gray-500 truncate max-w-[140px]">
                     {roleIsCorretora(user.role)
                       ? (user.corretoraNome || 'Gestão da Corretora')
                       : (user.corretoraNome || 'Parceiro DuoLife')}
@@ -169,8 +169,8 @@ export default function PortalShell({ children, user }: PortalShellProps) {
               <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-gray-200 bg-white p-2 shadow-xl ring-1 ring-black/5 animate-in fade-in zoom-in-95 duration-150 z-50">
                 <div className="border-b border-gray-100 p-3">
                   <p className="text-xs font-bold text-gray-900 truncate">{user.name}</p>
-                  <p className="text-[11px] text-gray-500 truncate">{user.email}</p>
-                  <span className="mt-1.5 inline-block rounded-full bg-cyan-50 px-2 py-0.5 text-[10px] font-bold text-[#0e4a5a] border border-cyan-200">
+                  <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                  <span className="mt-1.5 inline-block rounded-full bg-cyan-50 px-2 py-0.5 text-xs font-bold text-[#0e4a5a] border border-cyan-200">
                     {roleIsCorretora(user.role)
                       ? `Corretora: ${user.corretoraNome || 'Gestão'}`
                       : user.corretoraNome

@@ -81,7 +81,7 @@ export function ExcluirBoletoButton({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-gray-900">Excluir Boleto / Cobrança</h3>
-                <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-1.5 py-0.5 rounded border border-amber-200">
+                <span className="bg-amber-100 text-amber-800 text-xs font-extrabold px-1.5 py-0.5 rounded border border-amber-200">
                   DEV
                 </span>
               </div>
@@ -157,7 +157,7 @@ export function ExcluirBoletoButton({
         >
           <Trash2 size={13} />
           <span>Excluir Boleto</span>
-          <span className="text-[10px] font-extrabold bg-rose-200/60 text-rose-800 px-1 py-0.2 rounded">
+          <span className="text-xs font-extrabold bg-rose-200/60 text-rose-800 px-1 py-0.2 rounded">
             DEV
           </span>
         </button>

@@ -538,7 +538,7 @@ export default function AdminEmailsPage() {
                       <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
                         {tpl.external_id ? (
                           <span
-                            className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1"
+                            className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1"
                             title={`Sincronizado na API Net4Life Info: ${tpl.external_id}`}
                           >
                             <CheckCircle2 className="size-3 text-emerald-600" />
@@ -546,19 +546,19 @@ export default function AdminEmailsPage() {
                           </span>
                         ) : (
                           <span
-                            className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200"
+                            className="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200"
                             title="Pendente de sincronização com o Net4Life Info"
                           >
                             Pendente Sync
                           </span>
                         )}
                         {tpl.design_json && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-200">
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-200">
                             Visual
                           </span>
                         )}
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                          className={`text-xs font-bold px-2 py-0.5 rounded-full shrink-0 ${
                             tpl.is_active
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : 'bg-gray-100 text-gray-500'
@@ -570,7 +570,7 @@ export default function AdminEmailsPage() {
                     </div>
 
                     <div className="flex items-center gap-2 flex-wrap">
-                      <div className="flex items-center gap-1 font-mono text-[11px] bg-gray-50 border border-gray-200 text-gray-700 px-2 py-1 rounded-md w-fit max-w-full">
+                      <div className="flex items-center gap-1 font-mono text-xs bg-gray-50 border border-gray-200 text-gray-700 px-2 py-1 rounded-md w-fit max-w-full">
                         <span className="truncate">{tpl.code}</span>
                         <button
                           type="button"
@@ -586,7 +586,7 @@ export default function AdminEmailsPage() {
                         </button>
                       </div>
                       {tpl.external_id && (
-                        <span className="text-[10px] font-mono text-gray-500 bg-gray-50 border border-gray-200 px-1.5 py-0.5 rounded">
+                        <span className="text-xs font-mono text-gray-500 bg-gray-50 border border-gray-200 px-1.5 py-0.5 rounded">
                           Ext: {tpl.external_id}
                         </span>
                       )}
@@ -603,13 +603,13 @@ export default function AdminEmailsPage() {
                         {tpl.variables.slice(0, 4).map((v) => (
                           <span
                             key={v}
-                            className="text-[10px] font-mono bg-primary/5 text-primary border border-primary/15 px-1.5 py-0.5 rounded"
+                            className="text-xs font-mono bg-primary/5 text-primary border border-primary/15 px-1.5 py-0.5 rounded"
                           >
                             {'{{' + v + '}}'}
                           </span>
                         ))}
                         {tpl.variables.length > 4 && (
-                          <span className="text-[10px] font-mono bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">
+                          <span className="text-xs font-mono bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">
                             +{tpl.variables.length - 4}
                           </span>
                         )}
@@ -701,12 +701,12 @@ export default function AdminEmailsPage() {
                       </td>
                       <td className="p-3.5">
                         <div className="font-semibold text-gray-900">{log.recipient_name || 'Sem nome'}</div>
-                        <div className="text-gray-500 font-mono text-[11px]">{log.recipient_email}</div>
+                        <div className="text-gray-500 font-mono text-xs">{log.recipient_email}</div>
                       </td>
                       <td className="p-3.5 text-gray-800 line-clamp-1 max-w-xs">{log.subject}</td>
                       <td className="p-3.5 whitespace-nowrap">
                         <span
-                          className={`px-2.5 py-1 rounded-full font-bold text-[10px] ${
+                          className={`px-2.5 py-1 rounded-full font-bold text-xs ${
                             log.status === 'sent'
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : log.status === 'mocked'
@@ -717,7 +717,7 @@ export default function AdminEmailsPage() {
                           {log.status === 'sent' ? 'Enviado (SMTP)' : log.status === 'mocked' ? 'Simulado (Dev)' : 'Falhou'}
                         </span>
                         {log.error_message && (
-                          <div className="text-[10px] text-red-600 mt-1 max-w-xs truncate" title={log.error_message}>
+                          <div className="text-xs text-red-600 mt-1 max-w-xs truncate" title={log.error_message}>
                             {log.error_message}
                           </div>
                         )}
@@ -797,7 +797,7 @@ export default function AdminEmailsPage() {
             {/* Barra de Configurações Básicas do Template */}
             <div className="px-6 py-3 bg-gray-50/80 border-b border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-3 shrink-0 text-xs">
               <div className="flex flex-col gap-1">
-                <label className="font-bold text-gray-700 uppercase text-[10px]">Nome do Template *</label>
+                <label className="font-bold text-gray-700 uppercase text-xs">Nome do Template *</label>
                 <input
                   required
                   type="text"
@@ -809,7 +809,7 @@ export default function AdminEmailsPage() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="font-bold text-gray-700 uppercase text-[10px]">Código Único (Slug)</label>
+                <label className="font-bold text-gray-700 uppercase text-xs">Código Único (Slug)</label>
                 <input
                   type="text"
                   value={formCode}
@@ -820,7 +820,7 @@ export default function AdminEmailsPage() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="font-bold text-gray-700 uppercase text-[10px]">Assunto do E-mail *</label>
+                <label className="font-bold text-gray-700 uppercase text-xs">Assunto do E-mail *</label>
                 <input
                   required
                   type="text"
@@ -882,7 +882,7 @@ export default function AdminEmailsPage() {
                           key={v}
                           type="button"
                           onClick={() => handleInsertVariable(v)}
-                          className="text-[11px] font-mono bg-gray-100 hover:bg-primary/10 text-gray-700 hover:text-primary border border-gray-200 px-2 py-1 rounded-md transition"
+                          className="text-xs font-mono bg-gray-100 hover:bg-primary/10 text-gray-700 hover:text-primary border border-gray-200 px-2 py-1 rounded-md transition"
                           title={`Clique para inserir {{${v}}}`}
                         >
                           {'{{' + v + '}}'}
@@ -911,7 +911,7 @@ export default function AdminEmailsPage() {
                     <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider">
                       Prévia em Tempo Real (Sandbox)
                     </h4>
-                    <span className="text-[11px] text-gray-500">Dados simulados realisticamente</span>
+                    <span className="text-xs text-gray-500">Dados simulados realisticamente</span>
                   </div>
 
                   <div className="flex-1 min-h-[450px] bg-white border border-gray-200 rounded-xl shadow-xs overflow-hidden flex flex-col">

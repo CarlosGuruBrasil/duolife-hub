@@ -99,7 +99,7 @@ export default function LoginClient() {
 
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
-                  <label className="mb-2 block text-[10px] font-black uppercase tracking-[0.16em] text-primary">E-mail</label>
+                  <label className="mb-2 block text-xs font-black uppercase tracking-[0.16em] text-primary">E-mail</label>
                   <input
                     required
                     type="email"
@@ -113,7 +113,7 @@ export default function LoginClient() {
 
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <label className="block text-[10px] font-black uppercase tracking-[0.16em] text-primary">Senha</label>
+                    <label className="block text-xs font-black uppercase tracking-[0.16em] text-primary">Senha</label>
                     <Link href="/login/esqueci-a-senha" className="text-xs font-semibold text-primary hover:underline">
                       Esqueceu a senha?
                     </Link>

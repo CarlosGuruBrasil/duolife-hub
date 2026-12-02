@@ -624,7 +624,7 @@ export default async function PortalCotacaoDetailPage({
                 <h3 className="text-sm font-bold text-amber-950">
                   Pendência de Duplicidade Cadastral (Decisão Obrigatória)
                 </h3>
-                <span className="text-[10px] bg-amber-200/80 text-amber-900 font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                <span className="text-xs bg-amber-200/80 text-amber-900 font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">
                   Bloqueio Ativo
                 </span>
               </div>
@@ -754,19 +754,19 @@ export default async function PortalCotacaoDetailPage({
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-emerald-950 font-medium">
             <div>
-              <span className="text-emerald-800 text-[11px] block">Início da Vigência</span>
+              <span className="text-emerald-800 text-xs block">Início da Vigência</span>
               <strong className="block text-sm font-bold">{formatDate(sale.issue_date)}</strong>
             </div>
             <div>
-              <span className="text-emerald-800 text-[11px] block">Fim da Vigência</span>
+              <span className="text-emerald-800 text-xs block">Fim da Vigência</span>
               <strong className="block text-sm font-bold">{formatDate(resolvePolicyExpiryDate(sale.issue_date, sale.expiry_date))}</strong>
             </div>
             <div>
-              <span className="text-emerald-800 text-[11px] block">Prêmio Emitido</span>
+              <span className="text-emerald-800 text-xs block">Prêmio Emitido</span>
               <strong className="block text-sm font-bold">{formatCurrency(sale.premio_total)}</strong>
             </div>
             <div>
-              <span className="text-emerald-800 text-[11px] block">Comissão</span>
+              <span className="text-emerald-800 text-xs block">Comissão</span>
               <strong className="block text-sm font-bold">
                 {formatCurrency(sale.commission_amount)}
                 {sale.commission_rate ? ` (${Number(sale.commission_rate)}%)` : ''}
@@ -832,7 +832,7 @@ export default async function PortalCotacaoDetailPage({
 
             {/* Dados Profissionais */}
             <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
-              <span className="text-slate-400 font-semibold uppercase tracking-wider block text-[11px]">
+              <span className="text-slate-400 font-semibold uppercase tracking-wider block text-xs">
                 {isMedicoQuote ? 'Dados do Proponente / Profissional da Saúde' : 'Dados do Proponente / Advogado'}
               </span>
               <div className="grid grid-cols-2 gap-3">
@@ -864,7 +864,7 @@ export default async function PortalCotacaoDetailPage({
             {/* Endereço */}
             {Boolean(clientData.logradouro) && (
               <div className="pt-3 border-t border-slate-100 text-xs">
-                <span className="text-slate-400 font-semibold uppercase tracking-wider block text-[11px]">Endereço Cadastrado</span>
+                <span className="text-slate-400 font-semibold uppercase tracking-wider block text-xs">Endereço Cadastrado</span>
                 <p className="text-slate-700 mt-1 font-medium">
                   {String(clientData.logradouro)}, {String(clientData.numero || 'S/N')} · {String(clientData.bairro || '')} · {String(clientData.cidade || '')}/{String(clientData.uf || '')} (CEP: {String(clientData.cep || '')})
                 </p>
@@ -874,7 +874,7 @@ export default async function PortalCotacaoDetailPage({
             {/* Observações */}
             {Boolean(cotacao.notes) && (
               <div className="pt-3 border-t border-slate-100 text-xs">
-                <span className="text-slate-400 font-semibold uppercase tracking-wider block text-[11px]">Observações</span>
+                <span className="text-slate-400 font-semibold uppercase tracking-wider block text-xs">Observações</span>
                 <p className="text-slate-700 mt-1">{String(cotacao.notes)}</p>
               </div>
             )}
@@ -971,15 +971,15 @@ export default async function PortalCotacaoDetailPage({
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-emerald-200/80 text-xs">
                     <div>
-                      <span className="text-emerald-800 font-medium block text-[11px]">Valor Total Pago</span>
+                      <span className="text-emerald-800 font-medium block text-xs">Valor Total Pago</span>
                       <strong className="text-emerald-950 text-sm font-black block">{valorTotalCalculado}</strong>
                     </div>
                     <div>
-                      <span className="text-emerald-800 font-medium block text-[11px]">Forma de Pagamento</span>
+                      <span className="text-emerald-800 font-medium block text-xs">Forma de Pagamento</span>
                       <strong className="text-emerald-950 block">{billingTypeFormatted}</strong>
                     </div>
                     <div>
-                      <span className="text-emerald-800 font-medium block text-[11px]">Data da Compensação</span>
+                      <span className="text-emerald-800 font-medium block text-xs">Data da Compensação</span>
                       <strong className="text-emerald-950 block">
                         {paidAtDate ? formatDateTime(String(paidAtDate)) : 'Confirmado'}
                       </strong>
@@ -988,7 +988,7 @@ export default async function PortalCotacaoDetailPage({
 
                   {installments.length > 0 && (
                     <div className="pt-2 border-t border-emerald-200/80 space-y-1.5">
-                      <span className="text-emerald-900 font-semibold block text-[11px] uppercase tracking-wider">
+                      <span className="text-emerald-900 font-semibold block text-xs uppercase tracking-wider">
                         {allInstallmentsPaid ? `Parcelas Quitadas (${installments.length})` : `Parcelas da Cobrança (${installments.length})`}
                       </span>
                       <div className="grid gap-1.5 sm:grid-cols-2">
@@ -1006,21 +1006,21 @@ export default async function PortalCotacaoDetailPage({
                                 <span className="font-semibold text-slate-800 block">
                                   Parcela {inst.installment_number}/{installments.length} &bull; {formatCurrency(Number(inst.amount))}
                                 </span>
-                                <span className="text-slate-500 block text-[11px]">
+                                <span className="text-slate-500 block text-xs">
                                   Vencimento: {formatDate(inst.due_date)} {isInstPaid && inst.paid_at ? `· Pago em ${formatDate(inst.paid_at)}` : ''}
                                 </span>
                               </div>
                               <div className="flex items-center gap-1.5 shrink-0">
                                 {isInstPaid ? (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md">
+                                  <span className="inline-flex items-center gap-1 text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md">
                                     <CheckCircle2 size={11} className="text-emerald-700" /> Quitada
                                   </span>
                                 ) : isInstOverdue ? (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-md">
+                                  <span className="inline-flex items-center gap-1 text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-md">
                                     <AlertCircle size={11} className="text-rose-700" /> Vencida
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-md">
+                                  <span className="inline-flex items-center text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-md">
                                     Aguardando
                                   </span>
                                 )}
@@ -1091,15 +1091,15 @@ export default async function PortalCotacaoDetailPage({
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-sky-200/80 text-xs">
                     <div>
-                      <span className="text-sky-800 font-medium block text-[11px]">Valor Total</span>
+                      <span className="text-sky-800 font-medium block text-xs">Valor Total</span>
                       <strong className="text-sky-950 text-sm font-black block">{valorTotalCalculado}</strong>
                     </div>
                     <div>
-                      <span className="text-sky-800 font-medium block text-[11px]">Forma de Pagamento</span>
+                      <span className="text-sky-800 font-medium block text-xs">Forma de Pagamento</span>
                       <strong className="text-sky-950 block">{billingTypeFormatted}</strong>
                     </div>
                     <div>
-                      <span className="text-sky-800 font-medium block text-[11px]">Parcelas Pagas</span>
+                      <span className="text-sky-800 font-medium block text-xs">Parcelas Pagas</span>
                       <strong className="text-sky-950 block">
                         {paidInstallmentsCount} de {totalInstallmentsCount || numParcelas}
                       </strong>
@@ -1108,7 +1108,7 @@ export default async function PortalCotacaoDetailPage({
 
                   {installments.length > 0 && (
                     <div className="pt-2 border-t border-sky-200/80 space-y-1.5">
-                      <span className="text-sky-900 font-semibold block text-[11px] uppercase tracking-wider">
+                      <span className="text-sky-900 font-semibold block text-xs uppercase tracking-wider">
                         Detalhamento das Parcelas
                       </span>
                       <div className="grid gap-1.5 sm:grid-cols-2">
@@ -1126,21 +1126,21 @@ export default async function PortalCotacaoDetailPage({
                                 <span className="font-semibold text-slate-800 block">
                                   Parcela {inst.installment_number}/{installments.length} &bull; {formatCurrency(Number(inst.amount))}
                                 </span>
-                                <span className="text-slate-500 block text-[11px]">
+                                <span className="text-slate-500 block text-xs">
                                   Vencimento: {formatDate(inst.due_date)} {isInstPaid && inst.paid_at ? `· Pago em ${formatDate(inst.paid_at)}` : ''}
                                 </span>
                               </div>
                               <div className="flex items-center gap-1.5 shrink-0">
                                 {isInstPaid ? (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md">
+                                  <span className="inline-flex items-center gap-1 text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md">
                                     <CheckCircle2 size={11} className="text-emerald-700" /> Quitada
                                   </span>
                                 ) : isInstOverdue ? (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-md">
+                                  <span className="inline-flex items-center gap-1 text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-md">
                                     <AlertCircle size={11} className="text-rose-700" /> Vencida
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-md">
+                                  <span className="inline-flex items-center text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-md">
                                     Aguardando
                                   </span>
                                 )}
@@ -1209,15 +1209,15 @@ export default async function PortalCotacaoDetailPage({
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-rose-200/80 text-xs">
                     <div>
-                      <span className="text-rose-800 font-medium block text-[11px]">Valor</span>
+                      <span className="text-rose-800 font-medium block text-xs">Valor</span>
                       <strong className="text-rose-950 text-sm font-black block">{valorTotalCalculado}</strong>
                     </div>
                     <div>
-                      <span className="text-rose-800 font-medium block text-[11px]">Forma de Pagamento</span>
+                      <span className="text-rose-800 font-medium block text-xs">Forma de Pagamento</span>
                       <strong className="text-rose-950 block">{billingTypeFormatted}</strong>
                     </div>
                     <div>
-                      <span className="text-rose-800 font-medium block text-[11px]">Vencimento Expirado</span>
+                      <span className="text-rose-800 font-medium block text-xs">Vencimento Expirado</span>
                       <strong className="text-rose-900 font-bold block">
                         {clientData.dataVencimento || paymentOrder?.due_date || installments[0]?.due_date
                           ? formatDate(String(clientData.dataVencimento || paymentOrder?.due_date || installments[0]?.due_date))
@@ -1228,7 +1228,7 @@ export default async function PortalCotacaoDetailPage({
 
                   {installments.length > 0 && (
                     <div className="pt-2 border-t border-rose-200/80 space-y-1.5">
-                      <span className="text-rose-900 font-semibold block text-[11px] uppercase tracking-wider">
+                      <span className="text-rose-900 font-semibold block text-xs uppercase tracking-wider">
                         Parcelas ({installments.length})
                       </span>
                       <div className="grid gap-1.5 sm:grid-cols-2">
@@ -1245,17 +1245,17 @@ export default async function PortalCotacaoDetailPage({
                                 <span className="font-semibold text-slate-800 block">
                                   Parcela {inst.installment_number}/{installments.length} &bull; {formatCurrency(Number(inst.amount))}
                                 </span>
-                                <span className="text-rose-700 font-medium block text-[11px]">
+                                <span className="text-rose-700 font-medium block text-xs">
                                   Vencimento: {formatDate(inst.due_date)}
                                 </span>
                               </div>
                               <div className="flex items-center gap-1.5 shrink-0">
                                 {isInstPaid ? (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md">
+                                  <span className="inline-flex items-center gap-1 text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md">
                                     <CheckCircle2 size={11} className="text-emerald-700" /> Quitada
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-md">
+                                  <span className="inline-flex items-center gap-1 text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-md">
                                     <AlertCircle size={11} className="text-rose-700" /> Vencida
                                   </span>
                                 )}
@@ -1324,15 +1324,15 @@ export default async function PortalCotacaoDetailPage({
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-amber-200/80 text-xs">
                     <div>
-                      <span className="text-amber-800 font-medium block text-[11px]">Valor</span>
+                      <span className="text-amber-800 font-medium block text-xs">Valor</span>
                       <strong className="text-amber-950 text-sm font-black block">{valorTotalCalculado}</strong>
                     </div>
                     <div>
-                      <span className="text-amber-800 font-medium block text-[11px]">Forma de Pagamento</span>
+                      <span className="text-amber-800 font-medium block text-xs">Forma de Pagamento</span>
                       <strong className="text-amber-950 block">{billingTypeFormatted}</strong>
                     </div>
                     <div>
-                      <span className="text-amber-800 font-medium block text-[11px]">Data de Vencimento</span>
+                      <span className="text-amber-800 font-medium block text-xs">Data de Vencimento</span>
                       <strong className="text-amber-950 block">
                         {clientData.dataVencimento || paymentOrder?.due_date || installments[0]?.due_date
                           ? formatDate(String(clientData.dataVencimento || paymentOrder?.due_date || installments[0]?.due_date))
@@ -1343,7 +1343,7 @@ export default async function PortalCotacaoDetailPage({
 
                   {installments.length > 1 && (
                     <div className="pt-2 border-t border-amber-200/80 space-y-1.5">
-                      <span className="text-amber-900 font-semibold block text-[11px] uppercase tracking-wider">
+                      <span className="text-amber-900 font-semibold block text-xs uppercase tracking-wider">
                         Parcelas ({installments.length})
                       </span>
                       <div className="grid gap-1.5 sm:grid-cols-2">
@@ -1360,17 +1360,17 @@ export default async function PortalCotacaoDetailPage({
                                 <span className="font-semibold text-slate-800 block">
                                   Parcela {inst.installment_number}/{installments.length} &bull; {formatCurrency(Number(inst.amount))}
                                 </span>
-                                <span className="text-slate-500 block text-[11px]">
+                                <span className="text-slate-500 block text-xs">
                                   Vencimento: {formatDate(inst.due_date)}
                                 </span>
                               </div>
                               <div className="flex items-center gap-1.5 shrink-0">
                                 {isInstPaid ? (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md">
+                                  <span className="inline-flex items-center gap-1 text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md">
                                     <CheckCircle2 size={11} className="text-emerald-700" /> Quitada
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-md">
+                                  <span className="inline-flex items-center text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-md">
                                     Aguardando
                                   </span>
                                 )}
@@ -1468,7 +1468,7 @@ export default async function PortalCotacaoDetailPage({
                   </span>
                   {docToken && (
                     <span
-                      className="text-[11px] font-mono text-purple-700 bg-purple-100/70 border border-purple-200/60 px-2 py-0.5 rounded-md truncate max-w-[180px]"
+                      className="text-xs font-mono text-purple-700 bg-purple-100/70 border border-purple-200/60 px-2 py-0.5 rounded-md truncate max-w-[180px]"
                       title={`ID ZapSign: ${docToken}`}
                     >
                       ID: {docToken.slice(0, 12)}...
@@ -1479,10 +1479,10 @@ export default async function PortalCotacaoDetailPage({
                 {/* Status dos Signatários */}
                 <div className="bg-purple-50/40 border border-purple-200/60 rounded-xl p-3 space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-700 uppercase tracking-wider text-[11px]">
+                    <span className="font-bold text-slate-700 uppercase tracking-wider text-xs">
                       Signatários do Contrato
                     </span>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
                       2 de 2 Assinados
                     </span>
                   </div>
@@ -1494,10 +1494,10 @@ export default async function PortalCotacaoDetailPage({
                           <span className="font-semibold text-slate-900 block truncate">
                             {cotacao.client_name || String(clientData.nome || 'Proponente')}
                           </span>
-                          <span className="text-[10px] text-slate-500 block truncate">Proponente / Segurado</span>
+                          <span className="text-xs text-slate-500 block truncate">Proponente / Segurado</span>
                         </div>
                       </div>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
                         Assinado
                       </span>
                     </div>
@@ -1507,10 +1507,10 @@ export default async function PortalCotacaoDetailPage({
                         <Building2 size={14} className="text-emerald-700 shrink-0" />
                         <div className="min-w-0">
                           <span className="font-semibold text-slate-900 block truncate">Net4Life Corretora</span>
-                          <span className="text-[10px] text-slate-500 block truncate">Estipulante Coletiva</span>
+                          <span className="text-xs text-slate-500 block truncate">Estipulante Coletiva</span>
                         </div>
                       </div>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
                         Assinado
                       </span>
                     </div>
@@ -1520,13 +1520,13 @@ export default async function PortalCotacaoDetailPage({
                 {/* Grid de Metadados em 2 colunas proporcionais */}
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <span className="text-slate-400 font-medium block text-[11px]">Assinado em</span>
+                    <span className="text-slate-400 font-medium block text-xs">Assinado em</span>
                     <strong className="text-slate-900 font-semibold block mt-0.5">
                       {dataAssinatura ? formatDateTime(String(dataAssinatura)) : 'Confirmado'}
                     </strong>
                   </div>
                   <div>
-                    <span className="text-slate-400 font-medium block text-[11px]">Gerado em</span>
+                    <span className="text-slate-400 font-medium block text-xs">Gerado em</span>
                     <span className="text-slate-700 font-medium block mt-0.5">
                       {dataCriacaoContrato ? formatDateTime(String(dataCriacaoContrato)) : '—'}
                     </span>
@@ -1599,7 +1599,7 @@ export default async function PortalCotacaoDetailPage({
                   </span>
                   {docToken && (
                     <span
-                      className="text-[11px] font-mono text-amber-800 bg-amber-100/70 border border-amber-200/60 px-2 py-0.5 rounded-md truncate max-w-[180px]"
+                      className="text-xs font-mono text-amber-800 bg-amber-100/70 border border-amber-200/60 px-2 py-0.5 rounded-md truncate max-w-[180px]"
                       title={`ID ZapSign: ${docToken}`}
                     >
                       ID: {docToken.slice(0, 12)}...
@@ -1614,11 +1614,11 @@ export default async function PortalCotacaoDetailPage({
                       <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
                         Signatários do Contrato
                       </span>
-                      <span className="text-[10px] font-medium text-gray-500 bg-gray-200/70 px-2 py-0.5 rounded-full">
+                      <span className="text-xs font-medium text-gray-500 bg-gray-200/70 px-2 py-0.5 rounded-full">
                         {requisitosAssinatura.labelDescricao}
                       </span>
                     </div>
-                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
                       isTotalmenteAssinado
                         ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                         : (requisitosAssinatura.total === 2 && (isProponenteAssinado || isCorretoraAssinada))
@@ -1642,12 +1642,12 @@ export default async function PortalCotacaoDetailPage({
                           <span className="font-semibold text-gray-900 block truncate">
                             {cotacao.client_name || String(clientData.nome || 'Proponente')}
                           </span>
-                          <span className="text-[10px] text-gray-500 block truncate">
+                          <span className="text-xs text-gray-500 block truncate">
                             {cotacao.client_email || String(clientData.email || 'Proponente / Segurado')}
                           </span>
                         </div>
                       </div>
-                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 border ${
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full shrink-0 border ${
                         isProponenteAssinado ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-amber-100 text-amber-800 border-amber-300'
                       }`}>
                         {isProponenteAssinado ? 'Assinado' : 'Pendente'}
@@ -1665,12 +1665,12 @@ export default async function PortalCotacaoDetailPage({
                             <span className="font-semibold text-gray-900 block truncate">
                               Net4Life Corretora
                             </span>
-                            <span className="text-[10px] text-gray-500 block truncate">
+                            <span className="text-xs text-gray-500 block truncate">
                               Estipulante Coletiva
                             </span>
                           </div>
                         </div>
-                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 border ${
+                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full shrink-0 border ${
                           isCorretoraAssinada ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-amber-100 text-amber-800 border-amber-300'
                         }`}>
                           {isCorretoraAssinada ? 'Assinado' : 'Pendente'}
@@ -1682,7 +1682,7 @@ export default async function PortalCotacaoDetailPage({
                   {/* Ação rápida para a Corretora assinar (Apenas se o contrato exigir e a corretora ainda não assinou) */}
                   {requisitosAssinatura.total === 2 && !isCorretoraAssinada && signUrlCorretora && (
                     <div className="pt-2 border-t border-gray-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <span className="text-[11px] text-amber-900 font-medium">
+                      <span className="text-xs text-amber-900 font-medium">
                         A Corretora ainda precisa assinar para liberação da fatura oficial.
                       </span>
                       <a
@@ -1743,19 +1743,19 @@ export default async function PortalCotacaoDetailPage({
                 {/* Grid de Metadados */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                   <div>
-                    <span className="text-slate-400 font-medium block text-[11px]">Situação</span>
+                    <span className="text-slate-400 font-medium block text-xs">Situação</span>
                     <span className={`font-semibold block mt-0.5 ${isMinutaExpired ? 'text-rose-700' : 'text-amber-900'}`}>
                       {isMinutaExpired ? 'Prazo Expirado' : 'Pendente do proponente'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 font-medium block text-[11px]">Gerado em</span>
+                    <span className="text-slate-400 font-medium block text-xs">Gerado em</span>
                     <span className="text-slate-700 font-medium block mt-0.5">
                       {dataCriacaoContrato ? formatDateTime(String(dataCriacaoContrato)) : '—'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 font-medium block text-[11px]">Validade (7 dias)</span>
+                    <span className="text-slate-400 font-medium block text-xs">Validade (7 dias)</span>
                     <span className={`font-semibold block mt-0.5 ${isMinutaExpired ? 'text-rose-600 font-bold' : 'text-slate-700'}`}>
                       {prazoLimiteFormatado ? formatDateTime(prazoLimiteFormatado) : '—'}
                     </span>
@@ -1789,7 +1789,7 @@ export default async function PortalCotacaoDetailPage({
                       />
                       <CopiarLinkAssinaturaButton signUrl={signUrl} />
                     </div>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Disponibilize este link diretamente ao cliente para realização da assinatura digital.
                     </p>
                   </div>

@@ -520,7 +520,7 @@ export default async function CotacoesPage({
                             <MatrixStatusBadge result={matrixStatus} variant="table-cell" />
                             {assinaturaInfo && (
                               <span
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border shadow-2xs ${assinaturaInfo.badgeClass}`}
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border shadow-2xs ${assinaturaInfo.badgeClass}`}
                                 title={`Status de Assinatura: ${assinaturaInfo.label}`}
                               >
                                 <span>✍️</span>

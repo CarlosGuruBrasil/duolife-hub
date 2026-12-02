@@ -583,7 +583,7 @@ export default function PartnerProfileForm({
           ) : customLinks.length === 0 ? (
             <div className="p-5 text-center text-xs text-gray-500 bg-white rounded-xl border border-dashed border-gray-300 space-y-1.5">
               <p className="font-semibold text-gray-700">Você ainda não gerou nenhum link exclusivo com desconto.</p>
-              <p className="text-[11px] text-gray-500">
+              <p className="text-xs text-gray-500">
                 Clique no botão &quot;Gerar Novo Link Exclusivo&quot; para definir o desconto comercial pré-aplicado e compartilhar com clientes.
               </p>
             </div>
@@ -618,43 +618,43 @@ export default function PartnerProfileForm({
 
                           {/* Badge de Origem/Tipo: Corretora vs Vendedor */}
                           {cl.link_type === 'corretora' ? (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 shrink-0 flex items-center gap-1" title="Link institucional da Corretora">
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 shrink-0 flex items-center gap-1" title="Link institucional da Corretora">
                               <Building size={10} /> Corretora
                             </span>
                           ) : (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 shrink-0 flex items-center gap-1" title={`Link do vendedor: ${cl.seller_name || 'Vendedor'}`}>
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 shrink-0 flex items-center gap-1" title={`Link do vendedor: ${cl.seller_name || 'Vendedor'}`}>
                               <Users size={10} /> {cl.seller_name || 'Vendedor'}
                             </span>
                           )}
 
                           {/* Badge de Desconto */}
                           {cl.discount_percent > 0 ? (
-                            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                            <span className="text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
                               -{cl.discount_percent}% OFF
                             </span>
                           ) : (
-                            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-600 shrink-0">
+                            <span className="text-xs font-medium px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-600 shrink-0">
                               Tabela Normal
                             </span>
                           )}
 
                           {/* Badge de Status de Ativação */}
                           {isInactive ? (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
                               Inativo
                             </span>
                           ) : isExpired ? (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
                               Expirado
                             </span>
                           ) : (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
                               Ativo
                             </span>
                           )}
                         </div>
 
-                        <p className="text-[11px] text-gray-500 mt-0.5 truncate">
+                        <p className="text-xs text-gray-500 mt-0.5 truncate">
                           {cl.product_name || 'RC Profissional'} • {cl.total_cotacoes || 0} cotaç{cl.total_cotacoes === 1 ? 'ão' : 'ões'}
                           {cl.expires_at ? ` • Validade: ${new Date(cl.expires_at).toLocaleDateString('pt-BR')}` : ''}
                         </p>
@@ -700,19 +700,19 @@ export default function PartnerProfileForm({
                         {cl.canManageLink !== false && (
                           confirmDeleteId === cl.id ? (
                             <div className="flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-lg p-0.5 shadow-2xs">
-                              <span className="text-[10px] text-rose-800 font-bold px-1">Excluir?</span>
+                              <span className="text-xs text-rose-800 font-bold px-1">Excluir?</span>
                               <button
                                 type="button"
                                 disabled={deletingLinkId === cl.id}
                                 onClick={() => handleDeleteLink(cl.id)}
-                                className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer disabled:opacity-50"
+                                className="text-xs font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer disabled:opacity-50"
                               >
                                 {deletingLinkId === cl.id ? <Loader2 size={10} className="animate-spin" /> : 'Sim'}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 cursor-pointer"
+                                className="text-xs font-medium px-1.5 py-0.5 rounded bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 cursor-pointer"
                               >
                                 Não
                               </button>
@@ -774,7 +774,7 @@ export default function PartnerProfileForm({
                     </div>
 
                     {/* Régua de Métricas do Funil de Vendas */}
-                    <div className="pt-2 border-t border-gray-100 flex items-center justify-between gap-2 text-[11px] text-gray-600 flex-wrap">
+                    <div className="pt-2 border-t border-gray-100 flex items-center justify-between gap-2 text-xs text-gray-600 flex-wrap">
                       <div className="flex items-center gap-3 flex-wrap">
                         <span className="inline-flex items-center gap-1" title="Visualizações Totais do Link">
                           <Eye size={12} className="text-gray-400" />
@@ -796,7 +796,7 @@ export default function PartnerProfileForm({
                       {/* Badge de Conversão Final */}
                       <div className="flex items-center gap-1">
                         <span
-                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border flex items-center gap-1 ${
+                          className={`text-xs font-bold px-1.5 py-0.5 rounded-md border flex items-center gap-1 ${
                             (cl.conversion_rate_venda ?? 0) > 0
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                               : 'bg-gray-50 text-gray-600 border-gray-200'
@@ -879,7 +879,7 @@ export default function PartnerProfileForm({
                   disabled={!canEdit}
                   maxLength={20}
                 />
-                <span className="text-[11px] text-gray-500 mt-1 block">
+                <span className="text-xs text-gray-500 mt-1 block">
                   Usado em <code className="text-gray-700">?ref={form.wixCode || 'SEU_CODIGO'}</code>
                 </span>
               </label>
@@ -893,7 +893,7 @@ export default function PartnerProfileForm({
                   className="form-input font-mono"
                   disabled={!canEdit}
                 />
-                <span className="text-[11px] text-gray-500 mt-1 block">
+                <span className="text-xs text-gray-500 mt-1 block">
                   Identificador opcional em letras minúsculas.
                 </span>
               </label>
@@ -1069,11 +1069,11 @@ export default function PartnerProfileForm({
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-gray-800 truncate">Logotipo Ativo</p>
-                    <p className="text-[11px] text-gray-500 font-mono truncate">{form.logoUrl}</p>
+                    <p className="text-xs text-gray-500 font-mono truncate">{form.logoUrl}</p>
                     <button
                       type="button"
                       onClick={() => setShowUrlInput(!showUrlInput)}
-                      className="text-[11px] text-[#0e4a5a] hover:underline mt-1 block"
+                      className="text-xs text-[#0e4a5a] hover:underline mt-1 block"
                     >
                       {showUrlInput ? 'Ocultar URL manual' : 'Editar URL manualmente'}
                     </button>
@@ -1090,7 +1090,7 @@ export default function PartnerProfileForm({
                   <p className="text-xs font-medium text-gray-700">
                     Nenhum logotipo selecionado
                   </p>
-                  <p className="text-[11px] text-gray-400 mt-0.5">
+                  <p className="text-xs text-gray-400 mt-0.5">
                     Clique aqui ou no botão acima para carregar o arquivo de imagem do seu computador
                   </p>
                 </div>
@@ -1100,7 +1100,7 @@ export default function PartnerProfileForm({
               {(showUrlInput || !form.logoUrl) && (
                 <div className="pt-2">
                   <label className="block">
-                    <span className="text-[11px] font-semibold text-gray-600">Ou cole a URL direta da imagem:</span>
+                    <span className="text-xs font-semibold text-gray-600">Ou cole a URL direta da imagem:</span>
                     <input
                       type="url"
                       value={form.logoUrl}
@@ -1190,7 +1190,7 @@ export default function PartnerProfileForm({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                 <label className="block bg-gray-50/50 border border-gray-200 rounded-xl p-3">
                   <span className="text-xs font-bold text-gray-900 block">Cor Primária</span>
-                  <span className="text-[11px] text-gray-500 block mb-2">Títulos, botões e cabeçalhos</span>
+                  <span className="text-xs text-gray-500 block mb-2">Títulos, botões e cabeçalhos</span>
                   <div className="flex items-center gap-2">
                     <input
                       type="color"
@@ -1216,7 +1216,7 @@ export default function PartnerProfileForm({
 
                 <label className="block bg-gray-50/50 border border-gray-200 rounded-xl p-3">
                   <span className="text-xs font-bold text-gray-900 block">Cor Secundária</span>
-                  <span className="text-[11px] text-gray-500 block mb-2">Bordas e detalhes de apoio</span>
+                  <span className="text-xs text-gray-500 block mb-2">Bordas e detalhes de apoio</span>
                   <div className="flex items-center gap-2">
                     <input
                       type="color"
@@ -1242,7 +1242,7 @@ export default function PartnerProfileForm({
 
                 <label className="block bg-gray-50/50 border border-gray-200 rounded-xl p-3">
                   <span className="text-xs font-bold text-gray-900 block">Cor de Destaque</span>
-                  <span className="text-[11px] text-gray-500 block mb-2">Badges, descontos e CTAs</span>
+                  <span className="text-xs text-gray-500 block mb-2">Badges, descontos e CTAs</span>
                   <div className="flex items-center gap-2">
                     <input
                       type="color"
@@ -1321,7 +1321,7 @@ export default function PartnerProfileForm({
                     Veja como seus clientes visualizarão sua marca ao abrir os links exclusivos de autocadastro.
                   </p>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
                   Tempo Real
                 </span>
               </div>
@@ -1358,7 +1358,7 @@ export default function PartnerProfileForm({
                   </div>
 
                   <div className="text-right">
-                    <span className="text-[11px] text-gray-400 block">Atendimento</span>
+                    <span className="text-xs text-gray-400 block">Atendimento</span>
                     <span className="text-xs font-semibold text-gray-700">
                       {form.companyPhone || partner.phone || '(00) 0000-0000'}
                     </span>
@@ -1371,7 +1371,7 @@ export default function PartnerProfileForm({
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span
-                          className="text-[10px] font-bold px-2 py-0.5 rounded-md text-white shadow-xs"
+                          className="text-xs font-bold px-2 py-0.5 rounded-md text-white shadow-xs"
                           style={{ backgroundColor: form.accentColor }}
                         >
                           10% OFF EXCLUSIVO
@@ -1401,7 +1401,7 @@ export default function PartnerProfileForm({
                 </div>
 
                 {/* Rodapé da Prévia */}
-                <div className="bg-white/70 border-t border-gray-200 px-5 py-2 text-[11px] text-gray-500 text-center">
+                <div className="bg-white/70 border-t border-gray-200 px-5 py-2 text-xs text-gray-500 text-center">
                   Simulação de exibição pública da marca na contratação do segurado
                 </div>
               </div>

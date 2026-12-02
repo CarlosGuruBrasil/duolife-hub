@@ -115,7 +115,7 @@ export function PortalClientesAdvancedFilters({ products, isOpen }: PortalClient
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {/* 1. Produto */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Produto
           </label>
           <select
@@ -137,7 +137,7 @@ export function PortalClientesAdvancedFilters({ products, isOpen }: PortalClient
 
         {/* 2. Status da Operação */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Status
           </label>
           <select
@@ -164,7 +164,7 @@ export function PortalClientesAdvancedFilters({ products, isOpen }: PortalClient
 
         {/* 3. Parcelas / Pagamento */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Parcelas / Pagamento
           </label>
           <select
@@ -190,7 +190,7 @@ export function PortalClientesAdvancedFilters({ products, isOpen }: PortalClient
       {/* Linha Secundária: Período de Cadastro / Datas */}
       <div className="pt-2 border-t border-gray-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-gray-600 mr-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-gray-600 mr-1">
             Cadastro:
           </span>
           {[

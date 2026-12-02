@@ -278,7 +278,7 @@ export default async function PortalClientesPage({
                                   {client.paid_installments}/{client.total_installments} parcelas
                                 </span>
                                 {payStatus && (
-                                  <span className="text-[11px] text-gray-500">
+                                  <span className="text-xs text-gray-500">
                                     {formatStatusLabel(payStatus)}
                                   </span>
                                 )}

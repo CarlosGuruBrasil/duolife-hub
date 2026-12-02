@@ -269,43 +269,43 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
       {data?.kpis && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-            <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider block">
               Contratos Identificados
             </span>
             <span className="text-2xl font-black text-gray-900 mt-1 block">
               {data.kpis.totalContratos}
             </span>
-            <span className="text-[11px] text-gray-500 mt-0.5 block">
+            <span className="text-xs text-gray-500 mt-0.5 block">
               Cancelados indevidamente
             </span>
           </div>
 
           <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-            <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider block">
               Total Já Pago
             </span>
             <span className="text-2xl font-black text-emerald-700 mt-1 block">
               {formatCurrency(data.kpis.totalValorPago)}
             </span>
-            <span className="text-[11px] text-gray-500 mt-0.5 block">
+            <span className="text-xs text-gray-500 mt-0.5 block">
               Liquidados pelos clientes
             </span>
           </div>
 
           <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-            <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider block">
               Total Faltante a Cobrar
             </span>
             <span className="text-2xl font-black text-amber-700 mt-1 block">
               {formatCurrency(data.kpis.totalSaldoFaltante)}
             </span>
-            <span className="text-[11px] text-gray-500 mt-0.5 block">
+            <span className="text-xs text-gray-500 mt-0.5 block">
               Saldo residual das parcelas
             </span>
           </div>
 
           <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-            <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider block">
               Status da Retomada
             </span>
             <div className="flex items-center gap-2 mt-1">
@@ -316,7 +316,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                 {data.kpis.totalPendentes} Pendente(s)
               </span>
             </div>
-            <span className="text-[11px] text-gray-500 mt-1 block">
+            <span className="text-xs text-gray-500 mt-1 block">
               Taxa de regularização
             </span>
           </div>
@@ -380,7 +380,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-gray-50/80 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider text-[11px]">
+                <tr className="bg-gray-50/80 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider text-xs">
                   <th className="p-3 w-10 text-center">
                     <input
                       type="checkbox"
@@ -423,17 +423,17 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                                   {item.clienteNome}
                                 </span>
                                 {item.policyNumber && (
-                                  <span className="text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200 px-1.5 py-0.5 rounded-md">
+                                  <span className="text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 px-1.5 py-0.5 rounded-md">
                                     {item.policyNumber}
                                   </span>
                                 )}
                                 {item.isDaListaOficial && (
-                                  <span className="text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded-md">
+                                  <span className="text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded-md">
                                     Lista Oficial
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] text-gray-500 mt-0.5 flex items-center gap-2 flex-wrap">
+                              <div className="text-xs text-gray-500 mt-0.5 flex items-center gap-2 flex-wrap">
                                 <span>CPF/CNPJ: {item.clienteCpfCnpj || 'Não inf.'}</span>
                                 <span>&bull;</span>
                                 <Link
@@ -450,27 +450,27 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
 
                           {/* Prêmio Total */}
                           <div className="min-w-[130px]">
-                            <span className="text-[11px] text-gray-500 block">Total Contratado</span>
+                            <span className="text-xs text-gray-500 block">Total Contratado</span>
                             <span className="font-extrabold text-gray-900 text-sm">
                               {formatCurrency(item.valorTotalContratado)}
                             </span>
-                            <span className="text-[10px] text-gray-500 block">
+                            <span className="text-xs text-gray-500 block">
                               em {item.totalParcelasContratadas}x
                             </span>
                           </div>
 
                           {/* Parcelas Pagas */}
                           <div className="min-w-[150px]">
-                            <span className="text-[11px] text-gray-500 block">Já Pago</span>
+                            <span className="text-xs text-gray-500 block">Já Pago</span>
                             <div className="flex items-center gap-1.5 mt-0.5">
                               <span className="font-bold text-emerald-700 text-sm">
                                 {formatCurrency(item.totalPago)}
                               </span>
-                              <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded-md border border-emerald-300">
+                              <span className="text-xs font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded-md border border-emerald-300">
                                 {item.parcelasPagasCount} de {item.totalParcelasContratadas}
                               </span>
                             </div>
-                            <span className="text-[10px] text-gray-500 block">
+                            <span className="text-xs text-gray-500 block">
                               {item.parcelasPagas.length > 0
                                 ? `Última paga: ${formatDate(item.parcelasPagas[item.parcelasPagas.length - 1].dueDate)}`
                                 : 'Nenhuma parcela liquidada'}
@@ -479,17 +479,17 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
 
                           {/* O que Falta Pagar */}
                           <div className="min-w-[180px]">
-                            <span className="text-[11px] text-gray-500 block">Saldo Faltante</span>
+                            <span className="text-xs text-gray-500 block">Saldo Faltante</span>
                             <div className="flex items-center gap-1.5 mt-0.5">
                               <span className="font-black text-amber-800 text-sm">
                                 {formatCurrency(item.saldoFaltante)}
                               </span>
-                              <span className="text-[10px] font-bold bg-amber-100 text-amber-900 px-1.5 py-0.2 rounded-md border border-amber-300">
+                              <span className="text-xs font-bold bg-amber-100 text-amber-900 px-1.5 py-0.2 rounded-md border border-amber-300">
                                 {item.qtdParcelasRestantes} restante(s)
                               </span>
                             </div>
                             {item.datasProjetadasRestantes.length > 0 && (
-                              <span className="text-[10px] text-amber-900 font-medium block">
+                              <span className="text-xs text-amber-900 font-medium block">
                                 Próx. venc: <strong>{item.datasProjetadasRestantes[0].dueDateFormatted}</strong>
                               </span>
                             )}
@@ -498,11 +498,11 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                           {/* Status */}
                           <div className="min-w-[110px] text-center">
                             {item.statusReativacao === 'reativado' ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full">
+                              <span className="inline-flex items-center gap-1 text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full">
                                 <CheckCircle2 size={12} className="text-emerald-700" /> Reativado
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full">
+                              <span className="inline-flex items-center gap-1 text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full">
                                 <Clock size={12} className="text-amber-700" /> Pendente
                               </span>
                             )}
@@ -547,7 +547,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                               {/* Bloco 1: Parcelas Pagas */}
                               <div className="bg-white border border-emerald-200 rounded-xl p-3 space-y-2">
-                                <span className="text-[11px] font-bold text-emerald-900 uppercase tracking-wider block flex items-center gap-1.5">
+                                <span className="text-xs font-bold text-emerald-900 uppercase tracking-wider block flex items-center gap-1.5">
                                   <CheckCircle2 size={14} className="text-emerald-700" />
                                   Parcelas Quitadas ({item.parcelasPagas.length})
                                 </span>
@@ -563,7 +563,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                                         <span className="font-semibold text-gray-800">
                                           Parcela {p.numero} &bull; {formatCurrency(p.amount)}
                                         </span>
-                                        <span className="text-emerald-800 font-medium text-[11px]">
+                                        <span className="text-emerald-800 font-medium text-xs">
                                           Venceu em: {formatDate(p.dueDate)}{' '}
                                           {p.paidAt ? `(Pago em ${formatDate(p.paidAt)})` : ''}
                                         </span>
@@ -575,7 +575,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
 
                               {/* Bloco 2: O que Falta Pagar (Parcelas Sequenciais Projetadas) */}
                               <div className="bg-white border border-amber-200 rounded-xl p-3 space-y-2">
-                                <span className="text-[11px] font-bold text-amber-900 uppercase tracking-wider block flex items-center gap-1.5">
+                                <span className="text-xs font-bold text-amber-900 uppercase tracking-wider block flex items-center gap-1.5">
                                   <Calendar size={14} className="text-amber-700" />
                                   Vencimentos Sequenciais a Serem Cobrados ({item.datasProjetadasRestantes.length})
                                 </span>
@@ -588,7 +588,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                                       <span className="font-semibold text-gray-800">
                                         Parcela {proj.numero} de {item.totalParcelasContratadas}
                                       </span>
-                                      <span className="text-amber-950 font-bold text-[11px]">
+                                      <span className="text-amber-950 font-bold text-xs">
                                         Novo Vencimento: {proj.dueDateFormatted}
                                       </span>
                                     </div>
@@ -623,7 +623,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
 
             {resultModal.linkBoleto && (
               <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl space-y-2">
-                <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider block">
+                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider block">
                   Link de Pagamento Gerado (Asaas):
                 </span>
                 <div className="flex items-center gap-2">

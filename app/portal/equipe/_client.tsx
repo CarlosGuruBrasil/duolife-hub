@@ -497,7 +497,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                           </div>
                         )}
                         {(v.cpf || v.cnpj) && (
-                          <div className="text-[11px] font-mono text-gray-500 mt-0.5">
+                          <div className="text-xs font-mono text-gray-500 mt-0.5">
                             Doc: {formatarDocumento(v.cpf || v.cnpj)}
                           </div>
                         )}
@@ -505,11 +505,11 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
 
                       {/* Papel & Gestor */}
                       <td className="py-4 px-4 text-xs">
-                        <span className="inline-block px-2 py-0.5 rounded-full font-bold bg-gray-100 text-gray-700 text-[11px]">
+                        <span className="inline-block px-2 py-0.5 rounded-full font-bold bg-gray-100 text-gray-700 text-xs">
                           {v.user_role === 'manager' ? 'Gestor Comercial' : 'Vendedor'}
                         </span>
                         {v.manager_name && (
-                          <div className="text-[11px] text-gray-500 mt-1">
+                          <div className="text-xs text-gray-500 mt-1">
                             Líder: <strong className="text-gray-700">{v.manager_name}</strong>
                           </div>
                         )}
@@ -520,7 +520,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                         <div className="text-xs font-bold text-gray-900">
                           {v.total_vendas} apólices
                         </div>
-                        <div className="text-[11px] text-gray-500">
+                        <div className="text-xs text-gray-500">
                           {v.total_cotacoes} cotações
                         </div>
                       </td>
@@ -570,7 +570,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                                     ? `Clique para parar de enviar o aviso de fatura ${opt.label.toLowerCase()} a este vendedor`
                                     : `Clique para voltar a enviar o aviso de fatura ${opt.label.toLowerCase()} a este vendedor`
                               }
-                              className={`inline-flex items-center justify-between gap-2 whitespace-nowrap text-[11px] font-bold px-2.5 py-1 rounded-full border transition-all disabled:opacity-50 ${
+                              className={`inline-flex items-center justify-between gap-2 whitespace-nowrap text-xs font-bold px-2.5 py-1 rounded-full border transition-all disabled:opacity-50 ${
                                 opt.enabled
                                   ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
                                   : 'bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100'
@@ -720,13 +720,13 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                   />
                   <span>Enviar dados de acesso por e-mail automaticamente</span>
                 </label>
-                <p className="text-[11px] text-gray-500 pl-5">
+                <p className="text-xs text-gray-500 pl-5">
                   O corretor receberá uma senha provisória e instruções para login no Portal DuoLife Hub.
                 </p>
 
                 {!formData.sendInviteEmail && (
                   <div className="pt-2 pl-5">
-                    <label className="block text-[10px] font-bold text-gray-700 uppercase mb-1">
+                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
                       Definir Senha Manualmente (Mínimo 6 dígitos)
                     </label>
                     <input

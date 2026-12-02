@@ -398,7 +398,7 @@ export default function QrCodeModal({
                     <p className="text-xs font-bold text-gray-800">
                       Cor primária aplicada: <span className="font-mono text-[#0e4a5a]">{safePrimary}</span>
                     </p>
-                    <p className="text-[11px] text-gray-500 max-w-sm mx-auto">
+                    <p className="text-xs text-gray-500 max-w-sm mx-auto">
                       Contraste validado matematicamente (WCAG) para leitura instantânea por qualquer câmera de smartphone.
                     </p>
                   </div>
@@ -419,7 +419,7 @@ export default function QrCodeModal({
 
               {/* URL de Destino com botão rápido de teste */}
               <div className="bg-gray-50 rounded-xl p-3 border border-gray-200 space-y-1.5 text-left">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-gray-500">
+                <div className="flex items-center justify-between text-xs font-semibold text-gray-500">
                   <span>URL de Destino do QR Code</span>
                   <a
                     href={url}

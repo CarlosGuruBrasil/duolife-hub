@@ -483,7 +483,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full bg-amber-200/90 border border-amber-300 px-3 py-1 text-[11px] font-black uppercase text-amber-950">
+        <span className="shrink-0 rounded-full bg-amber-200/90 border border-amber-300 px-3 py-1 text-xs font-black uppercase text-amber-950">
           Painel Administrativo
         </span>
       </div>
@@ -495,9 +495,9 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
             <Building2 className="h-5 w-5" />
           </div>
           <div>
-            <span className="text-[10px] font-black uppercase text-gray-400 tracking-wider">Seguradora Garantidora</span>
+            <span className="text-xs font-black uppercase text-gray-400 tracking-wider">Seguradora Garantidora</span>
             <div className="text-sm font-extrabold text-gray-900">{insurerName}</div>
-            {product.insurer_cnpj && <div className="text-[11px] font-mono text-gray-500">CNPJ: {product.insurer_cnpj}</div>}
+            {product.insurer_cnpj && <div className="text-xs font-mono text-gray-500">CNPJ: {product.insurer_cnpj}</div>}
           </div>
         </div>
 
@@ -537,7 +537,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                 <Stethoscope className="h-3.5 w-3.5 text-[#00d4e0]" />
                 Selecione o Grupo Tarifário / Especialidade de Saúde:
               </span>
-              <span className="text-[11px] font-semibold text-slate-500">
+              <span className="text-xs font-semibold text-slate-500">
                 Grupo Selecionado: <strong>{selectedGrupo}</strong>
               </span>
             </div>
@@ -558,7 +558,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                     title={g.description}
                   >
                     <span className="text-sm font-black">{g.id}</span>
-                    <span className="text-[10px] font-medium truncate max-w-full">
+                    <span className="text-xs font-medium truncate max-w-full">
                       {g.id === 'G1' ? 'Outros Saúde' : g.id === 'G2' ? 'Dentistas' : g.id === 'G3' ? 'Residente Geral' : g.id === 'G4' ? 'Residente G.O.' : g.id === 'G5' ? 'Sem Cirurgia' : g.id === 'G6' ? 'Com Cirurgia' : g.id === 'G7' ? 'Gineco/Obst.' : 'Cir. Plástica'}
                     </span>
                   </button>
@@ -580,7 +580,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
         <div className="overflow-x-auto rounded-xl border border-gray-200/80">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-gray-100 bg-gray-50/70 text-[11px] font-black uppercase tracking-wider text-[#0e4a5a]">
+              <tr className="border-b border-gray-100 bg-gray-50/70 text-xs font-black uppercase tracking-wider text-[#0e4a5a]">
                 <th className="px-5 py-3.5">Faixa de Plano</th>
                 <th className="px-5 py-3.5">Limite de Cobertura</th>
                 <th className="px-5 py-3.5">Franquia</th>
@@ -721,11 +721,11 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                       <div className="font-extrabold text-gray-900 group-hover:text-[#0e4a5a] transition-colors">
                         {plan.nomeExibido}
                       </div>
-                      <div className="text-[10px] font-mono text-gray-400">Tipo: {plan.tipoDePlano}</div>
+                      <div className="text-xs font-mono text-gray-400">Tipo: {plan.tipoDePlano}</div>
                     </td>
 
                     <td className="px-5 py-4">
-                      <span className="inline-block rounded-md bg-cyan-50 border border-cyan-100 px-2 py-0.5 text-[10px] font-black text-[#0e4a5a] uppercase">
+                      <span className="inline-block rounded-md bg-cyan-50 border border-cyan-100 px-2 py-0.5 text-xs font-black text-[#0e4a5a] uppercase">
                         {plan.cobertura}
                       </span>
                     </td>
@@ -779,7 +779,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
           {/* Seletor de Cupom e Forma de Pagamento */}
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-xs">
-              <span className="font-extrabold text-[#0e4a5a] text-[11px] uppercase">Cupom:</span>
+              <span className="font-extrabold text-[#0e4a5a] text-xs uppercase">Cupom:</span>
               <select
                 value={selectedDiscount}
                 onChange={(e) => setSelectedDiscount(Number(e.target.value))}
@@ -794,7 +794,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
             </div>
 
             <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-xs">
-              <span className="font-extrabold text-[#0e4a5a] text-[11px] uppercase">Pagamento:</span>
+              <span className="font-extrabold text-[#0e4a5a] text-xs uppercase">Pagamento:</span>
               <select
                 value={selectedPaymentMode}
                 onChange={(e) => setSelectedPaymentMode(e.target.value)}
@@ -820,7 +820,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
         <div className="overflow-x-auto rounded-xl border border-slate-200/80">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <th className="px-5 py-3.5">Plano / Cobertura</th>
                 <th className="px-5 py-3.5">Prêmio Tabela</th>
                 <th className="px-5 py-3.5">Valor Total Cobrado</th>

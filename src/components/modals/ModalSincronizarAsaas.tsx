@@ -127,7 +127,7 @@ export function ModalSincronizarAsaas({
         {/* Cabeçalho */}
         <div className="flex items-start justify-between gap-3 p-5 sm:p-6 border-b border-gray-200 bg-white">
           <div className="space-y-1 min-w-0">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide uppercase bg-emerald-50 text-emerald-800 border border-emerald-200">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
               Sincronização Silenciosa
             </div>
@@ -182,7 +182,7 @@ export function ModalSincronizarAsaas({
                       <span className="font-bold text-xs text-gray-900">Apenas Pendentes</span>
                       {onlyPending && <Check className="h-4 w-4 text-[#0e4a5a]" />}
                     </div>
-                    <p className="text-[11px] text-gray-500 leading-normal">
+                    <p className="text-xs text-gray-500 leading-normal">
                       Cotações aguardando pagamento ou com parcelas em aberto (Recomendado).
                     </p>
                   </button>
@@ -200,7 +200,7 @@ export function ModalSincronizarAsaas({
                       <span className="font-bold text-xs text-gray-900">Todas as Cotações</span>
                       {!onlyPending && <Check className="h-4 w-4 text-[#0e4a5a]" />}
                     </div>
-                    <p className="text-[11px] text-gray-500 leading-normal">
+                    <p className="text-xs text-gray-500 leading-normal">
                       Varredura integral de todas as cotações ativas da tabela.
                     </p>
                   </button>
@@ -213,7 +213,7 @@ export function ModalSincronizarAsaas({
                   <label htmlFor="limit-select" className="text-xs font-bold text-gray-800">
                     Quantidade de Cadastros para Sincronização
                   </label>
-                  <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                  <span className="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                     Mais recentes primeiro
                   </span>
                 </div>
@@ -231,7 +231,7 @@ export function ModalSincronizarAsaas({
                   <option value={200}>200 cadastros</option>
                   <option value={500}>500 cadastros (Completo)</option>
                 </select>
-                <p className="text-[11px] text-gray-500 mt-1.5 flex items-center gap-1">
+                <p className="text-xs text-gray-500 mt-1.5 flex items-center gap-1">
                   <Clock className="h-3.5 w-3.5 text-gray-400 shrink-0" />
                   Ordenado por data de vigência decrescente (começando com os cadastros mais recentes).
                 </p>
@@ -257,39 +257,39 @@ export function ModalSincronizarAsaas({
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl text-center">
-                  <span className="block text-[11px] text-gray-500 font-medium">Processadas</span>
+                  <span className="block text-xs text-gray-500 font-medium">Processadas</span>
                   <span className="text-lg font-bold text-gray-900">{result.totalProcessed}</span>
                 </div>
 
                 <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-center">
-                  <span className="block text-[11px] text-emerald-700 font-medium">Atualizadas (Pago)</span>
+                  <span className="block text-xs text-emerald-700 font-medium">Atualizadas (Pago)</span>
                   <span className="text-lg font-bold text-emerald-800">{result.updatedToPaid}</span>
                 </div>
 
                 <div className="p-3 bg-sky-50 border border-sky-200 rounded-xl text-center">
-                  <span className="block text-[11px] text-sky-700 font-medium">Já Quitadas</span>
+                  <span className="block text-xs text-sky-700 font-medium">Já Quitadas</span>
                   <span className="text-lg font-bold text-sky-800">{result.alreadyPaid}</span>
                 </div>
 
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-center">
-                  <span className="block text-[11px] text-amber-700 font-medium">Ainda Pendentes</span>
+                  <span className="block text-xs text-amber-700 font-medium">Ainda Pendentes</span>
                   <span className="text-lg font-bold text-amber-800">{result.stillPending}</span>
                 </div>
 
                 <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-center">
-                  <span className="block text-[11px] text-red-700 font-medium">Erros</span>
+                  <span className="block text-xs text-red-700 font-medium">Erros</span>
                   <span className="text-lg font-bold text-red-800">{result.errors}</span>
                 </div>
 
                 <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl text-center">
-                  <span className="block text-[11px] text-gray-500 font-medium">Tempo Total</span>
+                  <span className="block text-xs text-gray-500 font-medium">Tempo Total</span>
                   <span className="text-lg font-bold text-gray-700">
                     {(result.durationMs / 1000).toFixed(1)}s
                   </span>
                 </div>
               </div>
 
-              <p className="text-[11px] text-gray-500 text-center">
+              <p className="text-xs text-gray-500 text-center">
                 Os dados da tabela foram atualizados automaticamente.
               </p>
             </div>

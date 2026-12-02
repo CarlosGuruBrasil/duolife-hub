@@ -343,7 +343,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
           <label className="block text-xs font-semibold text-gray-700 uppercase flex items-center gap-1.5">
             <FileText size={13} className="text-primary" /> {label}
           </label>
-          <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">
+          <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">
             Máx 10MB
           </span>
         </div>
@@ -360,7 +360,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
               href={downloadUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline shrink-0 ml-2"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline shrink-0 ml-2"
             >
               <Download size={11} /> Baixar
             </a>
@@ -380,13 +380,13 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
           </label>
 
           {pendingFile && (
-            <span className="text-[11px] text-emerald-700 font-medium truncate">
+            <span className="text-xs text-emerald-700 font-medium truncate">
               ✓ {pendingFile.name} (novo)
             </span>
           )}
 
           {pendingFile === null && (
-            <span className="text-[11px] text-red-600 font-medium">
+            <span className="text-xs text-red-600 font-medium">
               (Será removido ao salvar)
             </span>
           )}
@@ -395,7 +395,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
             <button
               type="button"
               onClick={onRemoveHandler}
-              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-red-600 hover:text-red-700 rounded transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-red-600 hover:text-red-700 rounded transition-colors cursor-pointer"
             >
               <Trash2 size={11} /> Remover
             </button>
@@ -403,7 +403,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
         </div>
 
         {pendingFile !== undefined && (
-          <p className="text-[10px] text-amber-700 font-medium">
+          <p className="text-xs text-amber-700 font-medium">
             * Alteração pendente. Clique em &quot;Salvar Alterações&quot; abaixo.
           </p>
         )}
@@ -463,7 +463,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold text-gray-900">{corretora.nome_fantasia}</h1>
                 {isNet4Life && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-primary/10 text-primary px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold bg-primary/10 text-primary px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                     <ShieldCheck size={13} /> Corretora Matriz #1
                   </span>
                 )}
@@ -492,7 +492,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   </span>
                 )}
                 {corretora.pix_chave && (
-                  <span className="font-mono text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded text-[11px]">
+                  <span className="font-mono text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded text-xs">
                     PIX ({corretora.pix_tipo_chave}): {
                       corretora.pix_tipo_chave === 'cnpj' || corretora.pix_tipo_chave === 'cpf'
                         ? formatarDocumento(corretora.pix_chave)
@@ -504,19 +504,19 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
               {/* Badges de Documentos com Links de Download Direto */}
               <div className="flex flex-wrap items-center gap-2 mt-3 pt-2 border-t border-gray-100">
-                <span className="text-[11px] font-semibold text-gray-500 uppercase">Documentos:</span>
+                <span className="text-xs font-semibold text-gray-500 uppercase">Documentos:</span>
                 {corretora.has_contrato_social ? (
                   <a
                     href={`/api/admin/corretoras/${corretora.id}/contrato-social`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded transition-colors"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded transition-colors"
                     title="Baixar Contrato Social"
                   >
                     <FileCheck size={12} /> Contrato Social
                   </a>
                 ) : (
-                  <span className="text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+                  <span className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
                     Sem Contrato Social
                   </span>
                 )}
@@ -526,13 +526,13 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                     href={`/api/admin/corretoras/${corretora.id}/cartao-cnpj`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2 py-0.5 rounded transition-colors"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2 py-0.5 rounded transition-colors"
                     title="Baixar Cartão CNPJ"
                   >
                     <FileCheck size={12} /> Cartão CNPJ
                   </a>
                 ) : (
-                  <span className="text-[11px] font-medium text-gray-500 bg-gray-50 border border-gray-200 px-2 py-0.5 rounded">
+                  <span className="text-xs font-medium text-gray-500 bg-gray-50 border border-gray-200 px-2 py-0.5 rounded">
                     Sem Cartão CNPJ
                   </span>
                 )}
@@ -542,13 +542,13 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                     href={`/api/admin/corretoras/${corretora.id}/socio-documento`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-2 py-0.5 rounded transition-colors"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-2 py-0.5 rounded transition-colors"
                     title="Baixar Documento do Sócio"
                   >
                     <UserCheck size={12} /> Doc. Sócios
                   </a>
                 ) : (
-                  <span className="text-[11px] font-medium text-gray-500 bg-gray-50 border border-gray-200 px-2 py-0.5 rounded">
+                  <span className="text-xs font-medium text-gray-500 bg-gray-50 border border-gray-200 px-2 py-0.5 rounded">
                     Sem Doc. Sócios
                   </span>
                 )}
@@ -558,13 +558,13 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                     href={`/api/admin/corretoras/${corretora.id}/comprovante-bancario`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded transition-colors"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded transition-colors"
                     title="Baixar Comprovante Bancário e PIX"
                   >
                     <CreditCard size={12} /> Comp. Bancário & PIX
                   </a>
                 ) : (
-                  <span className="text-[11px] font-medium text-gray-500 bg-gray-50 border border-gray-200 px-2 py-0.5 rounded">
+                  <span className="text-xs font-medium text-gray-500 bg-gray-50 border border-gray-200 px-2 py-0.5 rounded">
                     Sem Comp. Bancário
                   </span>
                 )}
@@ -664,7 +664,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                       </td>
                       <td className="py-3 px-4 text-xs text-gray-600">{p.email}</td>
                       <td className="py-3 px-4 text-center">
-                        <span className="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">
+                        <span className="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">
                           Ativo
                         </span>
                       </td>
@@ -699,7 +699,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
               </label>
 
               <div>
-                <label className="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Nome Fantasia</label>
+                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Nome Fantasia</label>
                 <input
                   type="text"
                   required
@@ -710,7 +710,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Razão Social</label>
+                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Razão Social</label>
                 <input
                   type="text"
                   required
@@ -722,7 +722,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Registro SUSEP</label>
+                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Registro SUSEP</label>
                   <input
                     type="text"
                     value={form.susep}
@@ -731,7 +731,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Telefone da Corretora</label>
+                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Telefone da Corretora</label>
                   <input
                     type="text"
                     value={form.phone}
@@ -743,7 +743,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 uppercase mb-1">E-mail Institucional</label>
+                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">E-mail Institucional</label>
                   <input
                     type="email"
                     required
@@ -753,7 +753,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Telefone para Cadastro</label>
+                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Telefone para Cadastro</label>
                   <input
                     type="text"
                     value={form.telefone_cadastro}
@@ -772,7 +772,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
               </label>
 
               <div>
-                <label className="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Nome do Sócio</label>
+                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Nome do Sócio</label>
                 <input
                   type="text"
                   value={form.socio_nome}
@@ -784,7 +784,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 uppercase mb-1">CPF do Sócio</label>
+                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">CPF do Sócio</label>
                   <input
                     type="text"
                     value={form.socio_cpf}
@@ -794,7 +794,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 uppercase mb-1">RG do Sócio</label>
+                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">RG do Sócio</label>
                   <input
                     type="text"
                     value={form.socio_rg}
@@ -807,7 +807,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 uppercase mb-1">E-mail Nominal do Sócio</label>
+                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">E-mail Nominal do Sócio</label>
                   <input
                     type="email"
                     value={form.socio_email}
@@ -817,7 +817,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Telefone do Sócio</label>
+                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Telefone do Sócio</label>
                   <input
                     type="text"
                     value={form.socio_telefone}
@@ -836,7 +836,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
               </label>
 
               <div>
-                <label className="block text-[11px] font-semibold text-gray-600 uppercase mb-1">Banco</label>
+                <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Banco</label>
                 <select
                   value={form.banco}
                   onChange={(e) => setForm({ ...form, banco: e.target.value })}
@@ -860,7 +860,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 uppercase mb-1">Agência com Dígito</label>
+                  <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Agência com Dígito</label>
                   <input
                     type="text"
                     value={form.agencia}
@@ -870,7 +870,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 uppercase mb-1">Conta Corrente</label>
+                  <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Conta Corrente</label>
                   <input
                     type="text"
                     value={form.conta}
@@ -883,7 +883,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 uppercase mb-1">Tipo de Chave PIX</label>
+                  <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Tipo de Chave PIX</label>
                   <select
                     value={form.pix_tipo_chave}
                     onChange={(e) => setForm({ ...form, pix_tipo_chave: e.target.value, pix_chave: '' })}
@@ -897,7 +897,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 uppercase mb-1">Chave PIX</label>
+                  <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Chave PIX</label>
                   <input
                     type="text"
                     value={form.pix_chave}
@@ -985,7 +985,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                 <label className="block text-xs font-semibold text-gray-700 uppercase">
                   Logotipo da Corretora
                 </label>
-                <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">
+                <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">
                   Máx 2MB
                 </span>
               </div>
@@ -997,7 +997,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   ) : (
                     <div className="text-center px-1">
                       <ImageIcon size={16} className="mx-auto text-gray-300" />
-                      <span className="text-[9px] text-gray-400 font-medium">Sem Logo</span>
+                      <span className="text-xs text-gray-400 font-medium">Sem Logo</span>
                     </div>
                   )}
                 </div>
@@ -1024,7 +1024,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                     )}
                   </div>
                   {logoBase64ToSave !== undefined && (
-                    <p className="text-[10px] text-amber-700 font-medium">
+                    <p className="text-xs text-amber-700 font-medium">
                       * Alteração pendente. Clique em &quot;Salvar Alterações&quot;.
                     </p>
                   )}

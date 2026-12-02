@@ -204,7 +204,7 @@ function AdminParceirosInner() {
                   </option>
                 ))}
               </select>
-              <span className="text-[11px] text-gray-500 mt-1 block">
+              <span className="text-xs text-gray-500 mt-1 block">
                 Corretora à qual este parceiro/corretor pertence. Herda as regras de produto e comissionamento.
               </span>
             </label>

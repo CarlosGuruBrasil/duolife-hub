@@ -259,7 +259,7 @@ export default function GerarLinkClienteModal({
                           <UserCheck className="w-3.5 h-3.5 text-indigo-600" /> Link de Vendedor
                         </span>
                       </div>
-                      <p className="text-[11px] text-gray-500 mt-1 pl-5">
+                      <p className="text-xs text-gray-500 mt-1 pl-5">
                         As cotações e o atendimento deste link serão atribuídos ao vendedor.
                       </p>
                     </div>
@@ -284,7 +284,7 @@ export default function GerarLinkClienteModal({
                           <Globe className="w-3.5 h-3.5 text-blue-600" /> Link Geral da Corretora
                         </span>
                       </div>
-                      <p className="text-[11px] text-gray-500 mt-1 pl-5">
+                      <p className="text-xs text-gray-500 mt-1 pl-5">
                         Link institucional geral da corretora, sem vinculação exclusiva a vendedor.
                       </p>
                     </div>
@@ -318,7 +318,7 @@ export default function GerarLinkClienteModal({
                         <Globe className="w-3.5 h-3.5 text-blue-600" /> Link Geral (Público)
                       </span>
                     </div>
-                    <p className="text-[11px] text-gray-500 mt-1 pl-5">
+                    <p className="text-xs text-gray-500 mt-1 pl-5">
                       Aberto a qualquer cliente. Permite múltiplos cadastros e contratações.
                     </p>
                   </div>
@@ -343,7 +343,7 @@ export default function GerarLinkClienteModal({
                         <UserCheck className="w-3.5 h-3.5 text-emerald-600" /> Link Exclusivo (Cliente)
                       </span>
                     </div>
-                    <p className="text-[11px] text-gray-500 mt-1 pl-5">
+                    <p className="text-xs text-gray-500 mt-1 pl-5">
                       Uso único para cliente específico. Expira após a primeira contratação.
                     </p>
                   </div>
@@ -360,7 +360,7 @@ export default function GerarLinkClienteModal({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold text-gray-700 mb-1">
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">
                         CPF ou CNPJ do Cliente
                       </label>
                       <input
@@ -373,7 +373,7 @@ export default function GerarLinkClienteModal({
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-gray-700 mb-1">
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">
                         Nome do Cliente (Opcional)
                       </label>
                       <input
@@ -387,7 +387,7 @@ export default function GerarLinkClienteModal({
                     </div>
                   </div>
 
-                  <p className="text-[11px] text-emerald-800">
+                  <p className="text-xs text-emerald-800">
                     🔒 <strong>Segurança:</strong> O cliente fará o preenchimento cadastral completo. Nenhum dado prévio será exibido na tela dele.
                   </p>
                 </div>
@@ -414,7 +414,7 @@ export default function GerarLinkClienteModal({
                     )}
                   </select>
                 </div>
-                <p className="text-[11px] text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   O cliente iniciará a contratação diretamente no catálogo deste produto.
                 </p>
               </div>
@@ -460,7 +460,7 @@ export default function GerarLinkClienteModal({
                       key={sc}
                       type="button"
                       onClick={() => setDiscountPercent(sc)}
-                      className={`text-[11px] font-semibold px-2 py-1 rounded-lg border transition-all cursor-pointer ${
+                      className={`text-xs font-semibold px-2 py-1 rounded-lg border transition-all cursor-pointer ${
                         discountPercent === sc
                           ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
                           : 'bg-white text-gray-700 border-gray-200 hover:border-emerald-400 hover:bg-emerald-50/50'
@@ -479,14 +479,14 @@ export default function GerarLinkClienteModal({
                         ✨ Todos os clientes que abrirem este link receberão{' '}
                         <strong>{discountPercent}% de desconto</strong> em qualquer plano escolhido.
                       </p>
-                      <p className="text-gray-500 text-[11px]">
+                      <p className="text-gray-500 text-xs">
                         Comissão líquida estimada do corretor:{' '}
                         <strong className="text-gray-700 font-mono">~{estimatedCommission}%</strong> sobre o prêmio
                         final.
                       </p>
                     </div>
                   ) : (
-                    <p className="text-gray-500 text-[11px]">
+                    <p className="text-gray-500 text-xs">
                       Nenhum desconto aplicado. O cliente verá os preços integrais padrão do catálogo.
                     </p>
                   )}
@@ -506,7 +506,7 @@ export default function GerarLinkClienteModal({
                   className="form-input text-xs w-full py-2 bg-white border-gray-300"
                   maxLength={100}
                 />
-                <span className="text-[11px] text-gray-500 mt-1 block">
+                <span className="text-xs text-gray-500 mt-1 block">
                   Identifique este link para saber de qual cliente ou campanha vieram os cadastros.
                 </span>
               </div>
@@ -569,7 +569,7 @@ export default function GerarLinkClienteModal({
                     <div className="flex items-center gap-2">
                       <h4 className="text-sm font-bold text-emerald-950">Link pronto para envio</h4>
                       {generatedLink.is_exclusive && (
-                        <span className="inline-flex items-center gap-1 text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold">
+                        <span className="inline-flex items-center gap-1 text-xs bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold">
                           Uso Único (Exclusivo)
                         </span>
                       )}

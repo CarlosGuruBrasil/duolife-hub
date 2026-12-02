@@ -369,7 +369,7 @@ export default function EditarClienteModal({
                     onChange={(e) => setDataAtividade(e.target.value)}
                     className="w-full rounded-xl border border-gray-300 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#0e4a5a] focus:ring-2 focus:ring-[#0e4a5a]/20 min-h-[44px] transition-all"
                   />
-                  <p className="text-[11px] text-gray-500 mt-1">
+                  <p className="text-xs text-gray-500 mt-1">
                     Data de graduação ou início do exercício profissional (utilizada em contratos e apólices).
                   </p>
                 </div>
@@ -411,12 +411,12 @@ export default function EditarClienteModal({
                   Endereço do Segurado
                 </h3>
                 {loadingCep && (
-                  <span className="inline-flex items-center gap-1 text-[11px] text-[#0e4a5a] font-medium animate-pulse">
+                  <span className="inline-flex items-center gap-1 text-xs text-[#0e4a5a] font-medium animate-pulse">
                     <Loader2 className="w-3 h-3 animate-spin text-[#00d4e0]" /> Buscando CEP...
                   </span>
                 )}
                 {cepSuccess && !loadingCep && (
-                  <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 font-medium">
+                  <span className="inline-flex items-center gap-1 text-xs text-emerald-600 font-medium">
                     <CheckCircle2 className="w-3 h-3" /> Endereço localizado
                   </span>
                 )}

@@ -95,7 +95,7 @@ export function EnviarFaturaEmailButton({
             variant === 'card'
               ? 'bg-primary hover:bg-[#0b3b47] text-white px-3.5 py-1.5 text-xs'
               : variant === 'compact'
-              ? 'bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 px-2.5 py-1 text-[11px]'
+              ? 'bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 px-2.5 py-1 text-xs'
               : 'bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 px-3 py-1.5 text-xs'
           }`}
           title={
@@ -187,11 +187,11 @@ export function EnviarFaturaEmailButton({
                 )}
                 <div className="flex justify-between py-0.5">
                   <span className="text-gray-500">Proposta / Cotação:</span>
-                  <span className="font-mono text-gray-700 text-[11px]">{cotacaoId}</span>
+                  <span className="font-mono text-gray-700 text-xs">{cotacaoId}</span>
                 </div>
               </div>
 
-              <p className="text-amber-800 bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-[11px]">
+              <p className="text-amber-800 bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-xs">
                 ℹ️ Após a confirmação, o botão ficará temporariamente desativado por <strong>20 segundos</strong> para evitar disparos duplicados acidentais.
               </p>
             </div>

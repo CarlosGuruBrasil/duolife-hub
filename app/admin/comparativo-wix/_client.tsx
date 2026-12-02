@@ -550,7 +550,7 @@ export default function WixComparisonClient({ initialData }: Props) {
             <span>Banco Local</span>
           </div>
           <div className="mt-2 text-2xl font-extrabold text-[#0e4a5a]">{summary.totalDb}</div>
-          <div className="text-[11px] text-gray-500 mt-0.5">Clientes cadastrados</div>
+          <div className="text-xs text-gray-500 mt-0.5">Clientes cadastrados</div>
         </div>
 
         {/* Total Wix Import1 */}
@@ -560,7 +560,7 @@ export default function WixComparisonClient({ initialData }: Props) {
             <span>Wix Import1</span>
           </div>
           <div className="mt-2 text-2xl font-extrabold text-gray-900">{summary.totalWix}</div>
-          <div className="text-[11px] text-gray-500 mt-0.5">Registros na coleção</div>
+          <div className="text-xs text-gray-500 mt-0.5">Registros na coleção</div>
         </div>
 
         {/* Sincronizados Exatos */}
@@ -570,7 +570,7 @@ export default function WixComparisonClient({ initialData }: Props) {
             <span>Idênticos</span>
           </div>
           <div className="mt-2 text-2xl font-extrabold text-emerald-600">{summary.syncedExact}</div>
-          <div className="text-[11px] text-emerald-700/80 mt-0.5">Sem divergências</div>
+          <div className="text-xs text-emerald-700/80 mt-0.5">Sem divergências</div>
         </div>
 
         {/* Divergências */}
@@ -580,7 +580,7 @@ export default function WixComparisonClient({ initialData }: Props) {
             <span>Divergentes</span>
           </div>
           <div className="mt-2 text-2xl font-extrabold text-amber-600">{summary.divergent}</div>
-          <div className="text-[11px] text-amber-700/80 mt-0.5">Diferença em campos</div>
+          <div className="text-xs text-amber-700/80 mt-0.5">Diferença em campos</div>
         </div>
 
         {/* Apenas Banco */}
@@ -590,7 +590,7 @@ export default function WixComparisonClient({ initialData }: Props) {
             <span>Só no Banco</span>
           </div>
           <div className="mt-2 text-2xl font-extrabold text-cyan-700">{summary.onlyDb}</div>
-          <div className="text-[11px] text-cyan-800/80 mt-0.5">Ausentes no Wix</div>
+          <div className="text-xs text-cyan-800/80 mt-0.5">Ausentes no Wix</div>
         </div>
 
         {/* Apenas Wix */}
@@ -601,7 +601,7 @@ export default function WixComparisonClient({ initialData }: Props) {
               <span>Só no Wix</span>
             </div>
             <div className="mt-2 text-2xl font-extrabold text-purple-700">{summary.onlyWix}</div>
-            <div className="text-[11px] text-purple-800/80 mt-0.5">Não importados</div>
+            <div className="text-xs text-purple-800/80 mt-0.5">Não importados</div>
           </div>
           {summary.onlyWix > 0 && (
             <button
@@ -769,7 +769,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Sincronizado
                           </span>
-                          <span className="text-[10px] text-emerald-700 font-semibold block mt-1">
+                          <span className="text-xs text-emerald-700 font-semibold block mt-1">
                             ✓ Compras & Parcelas OK
                           </span>
                         </div>
@@ -779,7 +779,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
                             <AlertTriangle className="w-3.5 h-3.5 text-amber-600" /> {row.divergences.length} divergência{row.divergences.length > 1 ? 's' : ''}
                           </span>
-                          <span className="text-[10px] text-amber-700 font-semibold block mt-1">
+                          <span className="text-xs text-amber-700 font-semibold block mt-1">
                             Compras retidas • Aguarda decisão
                           </span>
                         </div>
@@ -801,7 +801,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-gray-900">{row.primaryName}</span>
                         {row.wixSubmissionsCount && row.wixSubmissionsCount > 1 ? (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-cyan-50 text-[#0e4a5a] border border-cyan-200" title="Cliente com múltiplos envios/históricos na coleção Import1 do Wix">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-cyan-50 text-[#0e4a5a] border border-cyan-200" title="Cliente com múltiplos envios/históricos na coleção Import1 do Wix">
                             {row.wixSubmissionsCount} registros Wix
                           </span>
                         ) : null}
@@ -853,7 +853,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                         {row.dbRecord?.statusCliente || row.wixRecord?.statusCliente || row.dbRecord?.status || row.wixRecord?.status || '-'}
                       </div>
                       {row.dbRecord?.partnerNames && (
-                        <div className="text-[11px] text-gray-500 mt-0.5 truncate max-w-[160px]">
+                        <div className="text-xs text-gray-500 mt-0.5 truncate max-w-[160px]">
                           {row.dbRecord.partnerNames}
                         </div>
                       )}
@@ -896,7 +896,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                   </th>
                   <th className="px-5 py-3.5 text-right"></th>
                 </tr>
-                <tr className="bg-gray-50/50 text-[11px] text-gray-500 border-b border-gray-200">
+                <tr className="bg-gray-50/50 text-xs text-gray-500 border-b border-gray-200">
                   <th className="px-5 py-2">Status</th>
                   <th className="px-5 py-2">Cliente & CPF</th>
                   <th className="px-5 py-2">Contato Banco</th>
@@ -917,22 +917,22 @@ export default function WixComparisonClient({ initialData }: Props) {
                     {/* Status Match */}
                     <td className="px-5 py-4">
                       {row.matchStatus === 'synced' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                           <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Idêntico
                         </span>
                       )}
                       {row.matchStatus === 'divergent' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
                           <AlertTriangle className="w-3 h-3 text-amber-600" /> Diff ({row.divergences.length})
                         </span>
                       )}
                       {row.matchStatus === 'only_db' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-50 text-cyan-800 border border-cyan-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-cyan-50 text-cyan-800 border border-cyan-200">
                           <Database className="w-3 h-3 text-cyan-600" /> Só Banco
                         </span>
                       )}
                       {row.matchStatus === 'only_wix' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-purple-50 text-purple-800 border border-purple-200">
                           <Globe className="w-3 h-3 text-purple-600" /> Só Wix
                         </span>
                       )}
@@ -955,7 +955,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                       {row.dbRecord ? (
                         <div>
                           <div>{row.dbRecord.email || '-'}</div>
-                          <div className="text-gray-400 text-[11px]">{formatPhone(row.dbRecord.phone)}</div>
+                          <div className="text-gray-400 text-xs">{formatPhone(row.dbRecord.phone)}</div>
                         </div>
                       ) : (
                         <span className="text-gray-400">-</span>
@@ -988,7 +988,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                       {row.wixRecord ? (
                         <div>
                           <div>{row.wixRecord.email || '-'}</div>
-                          <div className="text-gray-400 text-[11px]">{formatPhone(row.wixRecord.phone)}</div>
+                          <div className="text-gray-400 text-xs">{formatPhone(row.wixRecord.phone)}</div>
                         </div>
                       ) : (
                         <span className="text-gray-400">-</span>
@@ -1041,22 +1041,22 @@ export default function WixComparisonClient({ initialData }: Props) {
                     Detalhes do Comparativo
                   </span>
                   {selectedRow.matchStatus === 'synced' && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                       Sincronizado
                     </span>
                   )}
                   {selectedRow.matchStatus === 'divergent' && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
                       Com Divergências
                     </span>
                   )}
                   {selectedRow.matchStatus === 'only_db' && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-100 text-cyan-800">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-cyan-100 text-cyan-800">
                       Apenas no Banco Local
                     </span>
                   )}
                   {selectedRow.matchStatus === 'only_wix' && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800">
                       Apenas no Wix Import1
                     </span>
                   )}
@@ -1188,7 +1188,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                       <Globe className="w-4 h-4 text-[#00d4e0]" />
                       Histórico de Registros no Wix Import1 ({selectedRow.allWixRecords.length} envios)
                     </span>
-                    <span className="text-[11px] text-[#0e4a5a] font-semibold">
+                    <span className="text-xs text-[#0e4a5a] font-semibold">
                       Mesmo CPF com múltiplos envios no Wix
                     </span>
                   </div>
@@ -1199,12 +1199,12 @@ export default function WixComparisonClient({ initialData }: Props) {
                           <div className="font-bold text-gray-800 flex items-center gap-2">
                             <span>{wItem.name || 'Sem nome'}</span>
                             {wIdx === 0 && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">
+                              <span className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
                                 Mais recente (Principal)
                               </span>
                             )}
                           </div>
-                          <div className="text-gray-500 text-[11px] font-mono mt-0.5">
+                          <div className="text-gray-500 text-xs font-mono mt-0.5">
                             ID Wix: {wItem.id} • Tel: {formatPhone(wItem.phone)} • Email: {wItem.email || '-'}
                           </div>
                         </div>
@@ -1212,7 +1212,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                           <div className="font-bold text-[#0e4a5a]">
                             {wItem.statusCliente || wItem.status || 'Sem status'}
                           </div>
-                          <div className="text-[11px] text-gray-400">
+                          <div className="text-xs text-gray-400">
                             {formatDateTime(wItem.createdDate || wItem.updatedDate)}
                           </div>
                         </div>
@@ -1238,7 +1238,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                             'db-json'
                           )
                         }
-                        className="text-[11px] text-gray-500 hover:text-gray-900 flex items-center gap-1"
+                        className="text-xs text-gray-500 hover:text-gray-900 flex items-center gap-1"
                       >
                         {copiedKey === 'db-json' ? (
                           <>
@@ -1252,7 +1252,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                       </button>
                     )}
                   </div>
-                  <pre className="p-3 bg-gray-50 rounded-xl border border-gray-200 text-[11px] font-mono text-gray-700 overflow-x-auto max-h-48">
+                  <pre className="p-3 bg-gray-50 rounded-xl border border-gray-200 text-xs font-mono text-gray-700 overflow-x-auto max-h-48">
                     {selectedRow.dbRecord
                       ? JSON.stringify(selectedRow.dbRecord, null, 2)
                       : '// Registro ausente no banco de dados local'}
@@ -1273,7 +1273,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                             'wix-json'
                           )
                         }
-                        className="text-[11px] text-gray-500 hover:text-gray-900 flex items-center gap-1"
+                        className="text-xs text-gray-500 hover:text-gray-900 flex items-center gap-1"
                       >
                         {copiedKey === 'wix-json' ? (
                           <>
@@ -1287,7 +1287,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                       </button>
                     )}
                   </div>
-                  <pre className="p-3 bg-gray-50 rounded-xl border border-gray-200 text-[11px] font-mono text-gray-700 overflow-x-auto max-h-48">
+                  <pre className="p-3 bg-gray-50 rounded-xl border border-gray-200 text-xs font-mono text-gray-700 overflow-x-auto max-h-48">
                     {selectedRow.wixRecord
                       ? JSON.stringify(selectedRow.wixRecord, null, 2)
                       : '// Registro ausente na coleção Import1 do Wix'}

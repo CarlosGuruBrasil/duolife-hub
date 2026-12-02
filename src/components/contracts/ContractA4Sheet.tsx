@@ -75,7 +75,7 @@ export function ContractA4Sheet({
               />
             ) : (
               <div className="flex flex-col">
-                <span className="text-[11px] font-black uppercase tracking-tight text-slate-900 leading-tight line-clamp-2">
+                <span className="text-xs font-black uppercase tracking-tight text-slate-900 leading-tight line-clamp-2">
                   {corretoraNome}
                 </span>
                 <span className="text-[7.5px] font-semibold text-emerald-800 tracking-wider uppercase">

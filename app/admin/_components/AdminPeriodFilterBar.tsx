@@ -96,7 +96,7 @@ function AdminPeriodFilterBarInner({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         {/* Lado Esquerdo: Atalhos Rápidos */}
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0e4a5a] flex items-center gap-1.5 mr-2">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-[#0e4a5a] flex items-center gap-1.5 mr-2">
             <Filter className="h-3.5 w-3.5 text-[#00d4e0]" /> Período:
           </span>
 

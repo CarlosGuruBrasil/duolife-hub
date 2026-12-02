@@ -100,11 +100,11 @@ export function ClientesCardMobile({
       {/* Contato & Parceiro */}
       <div className="grid grid-cols-2 gap-2 pt-2 text-xs text-gray-600 border-t border-gray-100">
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Contato</span>
+          <span className="block text-xs font-bold uppercase tracking-wider text-gray-400">Contato</span>
           <div className="truncate mt-0.5">{client.email || client.phone || '-'}</div>
         </div>
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Parceiro (Atual)</span>
+          <span className="block text-xs font-bold uppercase tracking-wider text-gray-400">Parceiro (Atual)</span>
           <div className="truncate mt-0.5 font-medium">{client.partner_names || '-'}</div>
         </div>
       </div>
@@ -112,15 +112,15 @@ export function ClientesCardMobile({
       {/* Métricas: Produtos e Cotações */}
       <div className="grid grid-cols-3 gap-2 py-2 bg-gray-50/80 rounded-xl px-3 text-center text-xs">
         <div>
-          <span className="block text-[10px] font-semibold text-gray-400">Produtos</span>
+          <span className="block text-xs font-semibold text-gray-400">Produtos</span>
           <span className="font-bold text-gray-800">{client.products_count}</span>
         </div>
         <div>
-          <span className="block text-[10px] font-semibold text-gray-400">Cotações</span>
+          <span className="block text-xs font-semibold text-gray-400">Cotações</span>
           <span className="font-bold text-gray-800">{client.cotacoes_count}</span>
         </div>
         <div>
-          <span className="block text-[10px] font-semibold text-gray-400">Parcelas</span>
+          <span className="block text-xs font-semibold text-gray-400">Parcelas</span>
           <span className="font-bold text-gray-800">
             {client.total_installments > 0 ? `${client.paid_installments}/${client.total_installments}` : '-'}
           </span>
@@ -129,7 +129,7 @@ export function ClientesCardMobile({
 
       {/* Rodapé do Card: Data e Link de Ação */}
       <div className="flex items-center justify-between pt-1 border-t border-gray-100 text-xs">
-        <span className="text-gray-400 text-[11px]">
+        <span className="text-gray-400 text-xs">
           Cadastrado em {formatDate(client.created_at)}
         </span>
 

@@ -253,7 +253,7 @@ export function PagamentosPanel({
               <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700">
                 Cobranças do cliente no Asaas
               </h3>
-              <p className="text-[11px] text-gray-500 mt-0.5">
+              <p className="text-xs text-gray-500 mt-0.5">
                 Consulta em tempo real — os links abaixo são gerados agora e não expiram como os importados.
                 {asaas && asaas.customerIds.length > 0 && (
                   <> Cliente: <span className="font-mono">{asaas.customerIds.join(', ')}</span></>
@@ -295,7 +295,7 @@ export function PagamentosPanel({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm min-w-[720px]">
                   <thead>
-                    <tr className="text-[11px] uppercase text-gray-500">
+                    <tr className="text-xs uppercase text-gray-500">
                       <th className="py-2 pr-3">Cobrança</th>
                       <th className="py-2 pr-3">Tipo</th>
                       <th className="py-2 pr-3">Valor</th>
@@ -319,11 +319,11 @@ export function PagamentosPanel({
                           <td className="py-2 pr-3">
                             <span className="font-semibold text-gray-900">{chargeLabel(charge)}</span>
                             {isCurrent && (
-                              <span className="ml-2 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-emerald-800">
+                              <span className="ml-2 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-xs font-bold uppercase text-emerald-800">
                                 esta cotação
                               </span>
                             )}
-                            <span className="block font-mono text-[10px] text-gray-400">{charge.id}</span>
+                            <span className="block font-mono text-xs text-gray-400">{charge.id}</span>
                           </td>
                           <td className="py-2 pr-3 text-gray-700">
                             {billingTypeLabel[charge.billingType] || charge.billingType}
@@ -333,7 +333,7 @@ export function PagamentosPanel({
                           <td className="py-2 pr-3 text-gray-700">{formatDate(charge.paymentDate)}</td>
                           <td className="py-2 pr-3">
                             <span
-                              className={`inline-block rounded border px-2 py-0.5 text-[11px] font-semibold ${
+                              className={`inline-block rounded border px-2 py-0.5 text-xs font-semibold ${
                                 asaasStatusTone[charge.status?.toUpperCase()] || asaasStatusTone[charge.status] || 'bg-gray-100 text-gray-700 border-gray-200'
                               }`}
                             >
@@ -399,7 +399,7 @@ export function PagamentosPanel({
                 </table>
               </div>
               {asaas!.truncated && (
-                <p className="mt-2 text-[11px] text-gray-500">
+                <p className="mt-2 text-xs text-gray-500">
                   Listagem truncada — o cliente tem mais cobranças do que o limite consultado.
                 </p>
               )}
@@ -420,7 +420,7 @@ export function PagamentosPanel({
           <div className="overflow-x-auto mt-3">
             <table className="w-full text-left text-sm min-w-[560px]">
               <thead>
-                <tr className="text-[11px] uppercase text-gray-500">
+                <tr className="text-xs uppercase text-gray-500">
                   <th className="py-2 pr-3">Parcela</th>
                   <th className="py-2 pr-3">Valor</th>
                   <th className="py-2 pr-3">Vencimento</th>

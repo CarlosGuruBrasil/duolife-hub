@@ -152,7 +152,7 @@ export default async function AdminDashboard({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="admin-section-title">Parceiros em destaque</h2>
-                <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="text-xs font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                   {data.period.label}
                 </span>
               </div>

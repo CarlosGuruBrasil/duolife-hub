@@ -163,7 +163,7 @@ export default function CotacaoInformacoesProfissionaisCard({
 
       {/* BLOCO 1: ESCRITÓRIO E DADOS PROFISSIONAIS */}
       <div className="space-y-3">
-        <span className="text-slate-400 font-semibold uppercase tracking-wider block text-[11px]">
+        <span className="text-slate-400 font-semibold uppercase tracking-wider block text-xs">
           Estrutura & Informações de Escritório
         </span>
 
@@ -175,7 +175,7 @@ export default function CotacaoInformacoesProfissionaisCard({
             </span>
             <div className="flex items-center gap-2 pt-0.5">
               <span
-                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold ${
                   isAssociado
                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                     : 'bg-gray-100 text-gray-700 border border-gray-300'
@@ -228,7 +228,7 @@ export default function CotacaoInformacoesProfissionaisCard({
 
         {/* Áreas de Atuação Jurídica */}
         <div className="pt-2">
-          <span className="text-slate-400 font-semibold uppercase tracking-wider block text-[11px] mb-2">
+          <span className="text-slate-400 font-semibold uppercase tracking-wider block text-xs mb-2">
             Áreas de Atuação & Especialidades Declaradas
           </span>
           {areasFormatadas.length > 0 ? (
@@ -253,7 +253,7 @@ export default function CotacaoInformacoesProfissionaisCard({
       {/* BLOCO 2: HISTÓRICO DE RISCO (UNDERWRITING) */}
       <div className="pt-3 border-t border-slate-100 space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-slate-400 font-semibold uppercase tracking-wider block text-[11px]">
+          <span className="text-slate-400 font-semibold uppercase tracking-wider block text-xs">
             Declarações de Risco & Underwriting (5 Perguntas)
           </span>
           <EditarPropostaButton
@@ -280,7 +280,7 @@ export default function CotacaoInformacoesProfissionaisCard({
             variant="ghost"
             size="sm"
           >
-            <span className="text-[11px] text-[#0e4a5a] font-semibold hover:underline">
+            <span className="text-xs text-[#0e4a5a] font-semibold hover:underline">
               Corrigir Respostas
             </span>
           </EditarPropostaButton>
@@ -316,7 +316,7 @@ export default function CotacaoInformacoesProfissionaisCard({
                   <span className="font-bold text-amber-950 block">
                     {oc.pergunta}
                   </span>
-                  <p className="text-slate-700 text-[11px] leading-relaxed m-0">
+                  <p className="text-slate-700 text-xs leading-relaxed m-0">
                     <strong className="text-amber-900">Detalhamento:</strong> {oc.detalhe}
                   </p>
                 </div>
@@ -329,24 +329,24 @@ export default function CotacaoInformacoesProfissionaisCard({
       {/* BLOCO 3: SEGURO ANTERIOR / RENOVAÇÃO (Se aplicável) */}
       {isRenovacao && (
         <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
-          <span className="text-slate-400 font-semibold uppercase tracking-wider block text-[11px]">
+          <span className="text-slate-400 font-semibold uppercase tracking-wider block text-xs">
             Histórico de Seguro Anterior (Renovação)
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 bg-gray-50 border border-gray-200/70 rounded-xl">
             <div>
-              <span className="text-gray-500 block text-[11px]">Seguradora</span>
+              <span className="text-gray-500 block text-xs">Seguradora</span>
               <strong className="text-gray-900 block">{cd.seguradora || 'Não informada'}</strong>
             </div>
             <div>
-              <span className="text-gray-500 block text-[11px]">Limite Anterior</span>
+              <span className="text-gray-500 block text-xs">Limite Anterior</span>
               <strong className="text-gray-900 block">{cd.limite || 'Não informado'}</strong>
             </div>
             <div>
-              <span className="text-gray-500 block text-[11px]">Franquia Anterior</span>
+              <span className="text-gray-500 block text-xs">Franquia Anterior</span>
               <strong className="text-gray-900 block">{cd.franquiaAnterior || 'Não informada'}</strong>
             </div>
             <div>
-              <span className="text-gray-500 block text-[11px]">Data Retroativa</span>
+              <span className="text-gray-500 block text-xs">Data Retroativa</span>
               <strong className="text-gray-900 block">{cd.dataRetroativa || 'Início de vigência'}</strong>
             </div>
           </div>
@@ -357,7 +357,7 @@ export default function CotacaoInformacoesProfissionaisCard({
       <div className="pt-3 border-t border-slate-100 text-xs flex items-center justify-between">
         <span className="text-gray-500 font-medium">Pessoa Politicamente Exposta (PPE):</span>
         {isPpe ? (
-          <span className="inline-flex items-center gap-1 font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 text-[11px]">
+          <span className="inline-flex items-center gap-1 font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 text-xs">
             <AlertCircle size={12} />
             {cd.ppeCargoSelect ? `Sim (${cd.ppeCargoSelect})` : 'Sim (Declaração Afirmativa)'}
           </span>

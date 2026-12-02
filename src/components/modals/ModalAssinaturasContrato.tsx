@@ -397,7 +397,7 @@ export function ModalAssinaturasContrato({
                             <span className="font-bold text-sm text-gray-900 truncate">
                               {signatario.nome}
                             </span>
-                            <span className="text-[11px] font-semibold text-gray-500">
+                            <span className="text-xs font-semibold text-gray-500">
                               ({signatario.tituloPapel})
                             </span>
                           </div>
@@ -416,7 +416,7 @@ export function ModalAssinaturasContrato({
                           )}
 
                           {isAssinado && signatario.assinadoEm && (
-                            <p className="text-[11px] text-emerald-700 font-medium">
+                            <p className="text-xs text-emerald-700 font-medium">
                               Assinado em {signatario.assinadoEm}
                             </p>
                           )}
@@ -480,7 +480,7 @@ export function ModalAssinaturasContrato({
 
                     {/* Se não houver signUrl direto cadastrado mas o status for pendente */}
                     {!isAssinado && !signUrl && (
-                      <div className="mt-2 pt-2 border-t border-gray-100 text-[11px] text-gray-500 italic">
+                      <div className="mt-2 pt-2 border-t border-gray-100 text-xs text-gray-500 italic">
                         Link de assinatura individual será gerado ou sincronizado automaticamente via ZapSign.
                       </div>
                     )}

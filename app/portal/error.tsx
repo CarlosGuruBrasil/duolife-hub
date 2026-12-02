@@ -21,7 +21,7 @@ export default function PortalError({ error, reset }: { error: Error & { digest?
         A operação falhou no servidor. Tente novamente — se persistir, envie o código abaixo para o suporte da DuoLife.
       </p>
       {error.digest && (
-        <code className="mt-3 rounded-lg bg-gray-50 border border-gray-200 px-3 py-1.5 text-[11px] font-mono text-gray-600">
+        <code className="mt-3 rounded-lg bg-gray-50 border border-gray-200 px-3 py-1.5 text-xs font-mono text-gray-600">
           {error.digest}
         </code>
       )}

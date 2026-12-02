@@ -578,11 +578,11 @@ export default function AdminCorretorasPage() {
           <span className="text-xs font-bold text-gray-800 uppercase flex items-center gap-1.5">
             <FileText size={14} className="text-primary" /> {label}
           </span>
-          <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+          <span className="text-xs font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
             Obrigatório *
           </span>
         </div>
-        <p className="text-[11px] text-gray-500 mb-2.5">{descricao}</p>
+        <p className="text-xs text-gray-500 mb-2.5">{descricao}</p>
 
         {fileState ? (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-lg border border-emerald-200 shadow-xs">
@@ -593,11 +593,11 @@ export default function AdminCorretorasPage() {
               <div className="min-w-0">
                 <div className="font-semibold text-xs text-gray-900 truncate flex items-center gap-1.5" title={fileState.name}>
                   <span className="truncate">{fileState.name}</span>
-                  <span className="text-[9px] font-bold text-emerald-700 bg-emerald-100 px-1 py-0.2 rounded uppercase shrink-0">
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-1 py-0.2 rounded uppercase shrink-0">
                     Anexado
                   </span>
                 </div>
-                <div className="text-[11px] text-gray-500 mt-0.5">
+                <div className="text-xs text-gray-500 mt-0.5">
                   Tamanho: <strong className="text-gray-700">{fileState.size}</strong>
                 </div>
               </div>
@@ -627,7 +627,7 @@ export default function AdminCorretorasPage() {
             <div className="text-xs font-semibold text-gray-800">
               Clique para selecionar o arquivo
             </div>
-            <p className="text-[10px] text-gray-400 mt-0.5 mb-2.5">
+            <p className="text-xs text-gray-400 mt-0.5 mb-2.5">
               Formatos aceitos: PDF, PNG, JPEG ou WEBP (máx 10MB)
             </p>
             <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0e4a5a] hover:bg-[#072a33] text-white rounded-lg text-xs font-bold shadow-xs transition-all">
@@ -681,7 +681,7 @@ export default function AdminCorretorasPage() {
                 Preencha os dados institucionais, societários, bancários e anexe os documentos obrigatórios.
               </p>
             </div>
-            <span className="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded border border-rose-200">
+            <span className="text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded border border-rose-200">
               * Campos Obrigatórios
             </span>
           </div>
@@ -820,7 +820,7 @@ export default function AdminCorretorasPage() {
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a] flex items-center gap-1.5">
                 <UserCheck size={16} className="text-primary" /> 2. Quadro Societário & Sócio Administrador
               </h3>
-              <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+              <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                 Identificação & Documento Obrigatórios
               </span>
             </div>
@@ -876,7 +876,7 @@ export default function AdminCorretorasPage() {
                   placeholder="socio@corretora.com.br"
                   className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-primary"
                 />
-                <span className="text-[11px] text-gray-400 mt-1 block">E-mail nominal direto para avisos societários e acesso</span>
+                <span className="text-xs text-gray-400 mt-1 block">E-mail nominal direto para avisos societários e acesso</span>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Telefone / WhatsApp do Sócio</label>
@@ -909,7 +909,7 @@ export default function AdminCorretorasPage() {
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a] flex items-center gap-1.5">
                 <Landmark size={16} className="text-primary" /> 3. Informações Bancárias, Chave PIX & Comprovante
               </h3>
-              <span className="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+              <span className="text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
                 Obrigatório *
               </span>
             </div>
@@ -1003,7 +1003,7 @@ export default function AdminCorretorasPage() {
                       <button
                         type="button"
                         onClick={() => handlePreencherPix('cnpj')}
-                        className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                        className="text-xs font-medium text-primary hover:underline cursor-pointer"
                       >
                         Usar CNPJ da corretora
                       </button>
@@ -1012,7 +1012,7 @@ export default function AdminCorretorasPage() {
                       <button
                         type="button"
                         onClick={() => handlePreencherPix('cpf')}
-                        className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                        className="text-xs font-medium text-primary hover:underline cursor-pointer"
                       >
                         Usar CPF do sócio
                       </button>
@@ -1023,7 +1023,7 @@ export default function AdminCorretorasPage() {
                           <button
                             type="button"
                             onClick={() => handlePreencherPix('socio_email')}
-                            className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                            className="text-xs font-medium text-primary hover:underline cursor-pointer"
                           >
                             Usar e-mail nominal
                           </button>
@@ -1032,7 +1032,7 @@ export default function AdminCorretorasPage() {
                           <button
                             type="button"
                             onClick={() => handlePreencherPix('email')}
-                            className="text-[11px] font-medium text-gray-500 hover:underline cursor-pointer"
+                            className="text-xs font-medium text-gray-500 hover:underline cursor-pointer"
                           >
                             Usar e-mail institucional
                           </button>
@@ -1045,7 +1045,7 @@ export default function AdminCorretorasPage() {
                           <button
                             type="button"
                             onClick={() => handlePreencherPix('telefone_cadastro')}
-                            className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                            className="text-xs font-medium text-primary hover:underline cursor-pointer"
                           >
                             Usar tel. cadastro
                           </button>
@@ -1054,7 +1054,7 @@ export default function AdminCorretorasPage() {
                           <button
                             type="button"
                             onClick={() => handlePreencherPix('phone')}
-                            className="text-[11px] font-medium text-gray-500 hover:underline cursor-pointer"
+                            className="text-xs font-medium text-gray-500 hover:underline cursor-pointer"
                           >
                             Usar tel. corretora
                           </button>
@@ -1105,7 +1105,7 @@ export default function AdminCorretorasPage() {
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a] flex items-center gap-1.5">
                 <FileText size={16} className="text-primary" /> 4. Documentos da Empresa (Pessoa Jurídica)
               </h3>
-              <span className="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+              <span className="text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
                 Obrigatório *
               </span>
             </div>
@@ -1138,7 +1138,7 @@ export default function AdminCorretorasPage() {
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a] flex items-center gap-1.5">
                 <ImageIcon size={16} className="text-primary" /> 5. Logotipo da Corretora (PDF e Proposta)
               </h3>
-              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+              <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
                 Máximo 2MB • PNG ou JPEG
               </span>
             </div>
@@ -1153,7 +1153,7 @@ export default function AdminCorretorasPage() {
                 ) : (
                   <div className="text-center px-2">
                     <ImageIcon size={20} className="mx-auto text-gray-300 mb-0.5" />
-                    <span className="text-[10px] text-gray-400 font-medium">Sem Logotipo</span>
+                    <span className="text-xs text-gray-400 font-medium">Sem Logotipo</span>
                   </div>
                 )}
               </div>
@@ -1179,7 +1179,7 @@ export default function AdminCorretorasPage() {
                     </button>
                   )}
                 </div>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-xs text-gray-500">
                   O arquivo é salvo de forma definitiva e segura diretamente no banco de dados da plataforma.
                 </p>
               </div>
@@ -1325,7 +1325,7 @@ export default function AdminCorretorasPage() {
                             <div className="font-semibold text-gray-900 flex items-center gap-2">
                               {c.nome_fantasia}
                               {isNet4Life && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full uppercase">
+                                <span className="inline-flex items-center gap-1 text-xs font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full uppercase">
                                   <ShieldCheck size={11} /> Matriz #1
                                 </span>
                               )}
@@ -1338,7 +1338,7 @@ export default function AdminCorretorasPage() {
                       <td className="py-4 px-4 font-mono text-xs text-gray-600 border-b border-gray-100">
                         <div>{formatarCnpj(c.cnpj)}</div>
                         {c.susep && (
-                          <div className="text-[11px] text-gray-500 mt-0.5">SUSEP: <span className="font-medium text-gray-700">{c.susep}</span></div>
+                          <div className="text-xs text-gray-500 mt-0.5">SUSEP: <span className="font-medium text-gray-700">{c.susep}</span></div>
                         )}
                       </td>
 
@@ -1351,7 +1351,7 @@ export default function AdminCorretorasPage() {
                           </div>
                         ) : null}
                         {c.socio_cpf && (
-                          <div className="text-[11px] font-mono text-gray-500 mt-0.5">
+                          <div className="text-xs font-mono text-gray-500 mt-0.5">
                             CPF: {formatarCpf(c.socio_cpf)}
                           </div>
                         )}
@@ -1364,7 +1364,7 @@ export default function AdminCorretorasPage() {
                             <Phone size={11} className="text-gray-400" />
                             <span>{c.telefone_cadastro || c.phone}</span>
                             {c.telefone_cadastro && (
-                              <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1 py-0.2 rounded uppercase">Cad</span>
+                              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-1 py-0.2 rounded uppercase">Cad</span>
                             )}
                           </div>
                         )}
@@ -1378,16 +1378,16 @@ export default function AdminCorretorasPage() {
                             <span className="truncate max-w-[160px]" title={c.banco}>{c.banco}</span>
                           </div>
                         ) : (
-                          <span className="text-gray-400 text-[11px]">Não informado</span>
+                          <span className="text-gray-400 text-xs">Não informado</span>
                         )}
                         {c.agencia && c.conta && (
-                          <div className="text-[11px] text-gray-500 font-mono mt-0.5">
+                          <div className="text-xs text-gray-500 font-mono mt-0.5">
                             Ag {c.agencia} • Cc {c.conta}
                           </div>
                         )}
                         {c.pix_tipo_chave && (
                           <div className="mt-1 flex items-center gap-1">
-                            <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 truncate max-w-[160px]" title={`Chave: ${c.pix_chave || '-'}`}>
+                            <span className="text-xs uppercase font-mono px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 truncate max-w-[160px]" title={`Chave: ${c.pix_chave || '-'}`}>
                               PIX ({c.pix_tipo_chave}): {c.pix_chave}
                             </span>
                           </div>
@@ -1403,13 +1403,13 @@ export default function AdminCorretorasPage() {
                               href={`/api/admin/corretoras/${c.id}/contrato-social`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 transition-colors"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 transition-colors"
                               title="Visualizar Contrato Social"
                             >
                               <FileCheck size={11} /> Contrato Social
                             </a>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                            <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
                               Sem Contrato
                             </span>
                           )}
@@ -1420,13 +1420,13 @@ export default function AdminCorretorasPage() {
                               href={`/api/admin/corretoras/${c.id}/cartao-cnpj`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 px-2 py-0.5 rounded border border-sky-200 transition-colors"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 px-2 py-0.5 rounded border border-sky-200 transition-colors"
                               title="Visualizar Cartão CNPJ"
                             >
                               <FileCheck size={11} /> Cartão CNPJ
                             </a>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-200">
+                            <span className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-200">
                               Sem Cartão CNPJ
                             </span>
                           )}
@@ -1437,13 +1437,13 @@ export default function AdminCorretorasPage() {
                               href={`/api/admin/corretoras/${c.id}/socio-documento`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 px-2 py-0.5 rounded border border-purple-200 transition-colors"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 px-2 py-0.5 rounded border border-purple-200 transition-colors"
                               title="Visualizar Documento do Sócio"
                             >
                               <UserCheck size={11} /> Doc. Sócios
                             </a>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-200">
+                            <span className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-200">
                               Sem Doc. Sócios
                             </span>
                           )}
@@ -1454,13 +1454,13 @@ export default function AdminCorretorasPage() {
                               href={`/api/admin/corretoras/${c.id}/comprovante-bancario`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded border border-indigo-200 transition-colors"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded border border-indigo-200 transition-colors"
                               title="Visualizar Comprovante Bancário & PIX"
                             >
                               <CreditCard size={11} /> Comp. Bancário
                             </a>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-200">
+                            <span className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-200">
                               Sem Comp. Bancário
                             </span>
                           )}

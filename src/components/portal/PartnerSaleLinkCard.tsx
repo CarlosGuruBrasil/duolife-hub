@@ -36,7 +36,7 @@ export default function PartnerSaleLinkCard({ directUrl, refUrl, partnerCode }: 
           <div>
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
               <span>Seu Link de Vendas Online</span>
-              <span className="inline-flex items-center gap-1 text-[11px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-semibold">
+              <span className="inline-flex items-center gap-1 text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-semibold">
                 <Sparkles size={11} /> White-Label Ativo
               </span>
             </h2>

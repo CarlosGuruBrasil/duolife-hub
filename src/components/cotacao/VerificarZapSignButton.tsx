@@ -90,7 +90,7 @@ export function VerificarZapSignButton({
       <button
         onClick={handleVerificar}
         disabled={loading}
-        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 hover:text-purple-700 bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 px-2.5 py-1 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-purple-700 bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 px-2.5 py-1 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs"
         title="Sincronizar status com o ZapSign"
       >
         {loading ? (

@@ -716,7 +716,7 @@ export default function AuditoriaAcoesPage() {
                         <div className="font-bold text-gray-900 leading-tight">
                           {formatRelativeTime(log.created_at)}
                         </div>
-                        <div className="text-[11px] text-gray-500 font-normal mt-0.5" title={log.created_at}>
+                        <div className="text-xs text-gray-500 font-normal mt-0.5" title={log.created_at}>
                           {formatFullDateTime(log.created_at)}
                         </div>
                       </td>
@@ -724,19 +724,19 @@ export default function AuditoriaAcoesPage() {
                       {/* Usuário / Autor */}
                       <td className="py-3 px-4 align-top">
                         <div className="flex items-start gap-2.5">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0e4a5a] text-[10px] font-extrabold text-[#00d4e0] shadow-xs">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0e4a5a] text-xs font-extrabold text-[#00d4e0] shadow-xs">
                             {initials}
                           </div>
                           <div className="min-w-0">
                             <div className="font-bold text-gray-900 truncate max-w-[180px]">
                               {log.user_name}
                             </div>
-                            <div className="text-[11px] text-gray-500 truncate max-w-[180px]">
+                            <div className="text-xs text-gray-500 truncate max-w-[180px]">
                               {log.user_email}
                             </div>
                             <div className="mt-1">
                               <span
-                                className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold border ${roleInfo.badgeClass}`}
+                                className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold border ${roleInfo.badgeClass}`}
                               >
                                 {roleInfo.label}
                               </span>
@@ -749,11 +749,11 @@ export default function AuditoriaAcoesPage() {
                       <td className="py-3 px-4 align-top">
                         <div className="flex flex-wrap items-center gap-1.5 mb-1">
                           <span
-                            className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold border ${moduleInfo.color}`}
+                            className={`inline-block rounded-md px-2 py-0.5 text-xs font-bold border ${moduleInfo.color}`}
                           >
                             {moduleInfo.label}
                           </span>
-                          <span className="font-mono text-[11px] font-bold text-gray-800">
+                          <span className="font-mono text-xs font-bold text-gray-800">
                             {log.action}
                           </span>
                         </div>
@@ -766,14 +766,14 @@ export default function AuditoriaAcoesPage() {
                       <td className="py-3 px-4 align-top">
                         {log.target_type ? (
                           <div>
-                            <span className="inline-block rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-700 uppercase">
+                            <span className="inline-block rounded bg-gray-100 px-1.5 py-0.5 text-xs font-semibold text-gray-700 uppercase">
                               {log.target_type}
                             </span>
                             <div className="mt-1 font-semibold text-gray-900 truncate max-w-[180px]" title={log.target_name || log.target_id || ''}>
                               {log.target_name || log.target_id || '—'}
                             </div>
                             {log.target_id && log.target_name && (
-                              <div className="text-[10px] font-mono text-gray-400 truncate max-w-[180px]">
+                              <div className="text-xs font-mono text-gray-400 truncate max-w-[180px]">
                                 ID: {log.target_id}
                               </div>
                             )}
@@ -787,7 +787,7 @@ export default function AuditoriaAcoesPage() {
                       <td className="py-3 px-4 align-top text-center">
                         {getStatusBadge(log.status)}
                         {log.status === 'failure' && log.error_message && (
-                          <div className="text-[10px] text-red-600 font-mono mt-1 truncate max-w-[100px]" title={log.error_message}>
+                          <div className="text-xs text-red-600 font-mono mt-1 truncate max-w-[100px]" title={log.error_message}>
                             {log.error_message}
                           </div>
                         )}
@@ -809,7 +809,7 @@ export default function AuditoriaAcoesPage() {
                             <span>Inspecionar</span>
                           </button>
                           {diffCount > 0 && (
-                            <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                            <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
                               {diffCount} {diffCount === 1 ? 'campo alterado' : 'campos alterados'}
                             </span>
                           )}
@@ -917,18 +917,18 @@ export default function AuditoriaAcoesPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                 {/* Autor */}
                 <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
                     Autor
                   </span>
                   <div className="font-bold text-gray-900 mt-1 truncate">
                     {selectedLog.user_name}
                   </div>
-                  <div className="text-[11px] text-gray-500 truncate">
+                  <div className="text-xs text-gray-500 truncate">
                     {selectedLog.user_email}
                   </div>
                   <div className="mt-1">
                     <span
-                      className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-bold border ${getRoleLabel(selectedLog.user_role).badgeClass}`}
+                      className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold border ${getRoleLabel(selectedLog.user_role).badgeClass}`}
                     >
                       {getRoleLabel(selectedLog.user_role).label}
                     </span>
@@ -937,37 +937,37 @@ export default function AuditoriaAcoesPage() {
 
                 {/* IP & Conexão */}
                 <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
                     Endereço IP
                   </span>
                   <div className="flex items-center gap-1.5 font-mono font-bold text-gray-800 mt-1">
                     <Globe className="h-3.5 w-3.5 text-gray-400" />
                     <span>{selectedLog.ip_address || '127.0.0.1 (Local)'}</span>
                   </div>
-                  <div className="text-[11px] text-gray-400 mt-1 truncate" title={selectedLog.user_agent || ''}>
+                  <div className="text-xs text-gray-400 mt-1 truncate" title={selectedLog.user_agent || ''}>
                     {selectedLog.user_agent || 'User-Agent não fornecido'}
                   </div>
                 </div>
 
                 {/* Alvo */}
                 <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
                     Alvo da Operação
                   </span>
                   <div className="font-bold text-gray-900 mt-1 truncate">
                     {selectedLog.target_name || selectedLog.target_id || 'Global'}
                   </div>
-                  <div className="text-[11px] text-gray-500 mt-0.5 font-mono truncate">
+                  <div className="text-xs text-gray-500 mt-0.5 font-mono truncate">
                     {selectedLog.target_type ? `Tipo: ${selectedLog.target_type}` : 'Sem alvo específico'}
                   </div>
                 </div>
 
                 {/* ID do Log */}
                 <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
                     ID do Registro
                   </span>
-                  <div className="font-mono text-[11px] text-gray-800 font-bold truncate mt-1">
+                  <div className="font-mono text-xs text-gray-800 font-bold truncate mt-1">
                     {selectedLog.id}
                   </div>
                   <button
@@ -976,7 +976,7 @@ export default function AuditoriaAcoesPage() {
                       navigator.clipboard.writeText(selectedLog.id);
                       toast.success('ID copiado com sucesso');
                     }}
-                    className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-[#0e4a5a] hover:underline"
+                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-[#0e4a5a] hover:underline"
                   >
                     <Copy className="h-3 w-3" />
                     <span>Copiar ID</span>
@@ -991,7 +991,7 @@ export default function AuditoriaAcoesPage() {
                     <XCircle className="h-4 w-4 text-rose-600" />
                     <span>Falha na Execução da Ação</span>
                   </div>
-                  <pre className="font-mono text-[11px] whitespace-pre-wrap">
+                  <pre className="font-mono text-xs whitespace-pre-wrap">
                     {selectedLog.error_message}
                   </pre>
                 </div>
@@ -1012,7 +1012,7 @@ export default function AuditoriaAcoesPage() {
                 <Layers className="h-3.5 w-3.5" />
                 <span>Comparativo (Diff)</span>
                 {Array.isArray(selectedLog.diff) && selectedLog.diff.length > 0 && (
-                  <span className="rounded-full bg-emerald-100 text-emerald-800 px-1.5 py-0.5 text-[10px]">
+                  <span className="rounded-full bg-emerald-100 text-emerald-800 px-1.5 py-0.5 text-xs">
                     {selectedLog.diff.length}
                   </span>
                 )}
@@ -1077,7 +1077,7 @@ export default function AuditoriaAcoesPage() {
                                 {item.field}
                               </span>
                               <span
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                                className={`text-xs font-bold px-2 py-0.5 rounded-full uppercase ${
                                   item.type === 'changed'
                                     ? 'bg-amber-100 text-amber-800'
                                     : item.type === 'added'
@@ -1098,7 +1098,7 @@ export default function AuditoriaAcoesPage() {
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
                                 {/* Antes */}
                                 <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-3">
-                                  <div className="text-[10px] font-bold uppercase tracking-wider text-rose-700 mb-1">
+                                  <div className="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1">
                                     Antes
                                   </div>
                                   <pre className="font-mono text-xs text-rose-900 break-words whitespace-pre-wrap line-through">
@@ -1108,7 +1108,7 @@ export default function AuditoriaAcoesPage() {
 
                                 {/* Depois */}
                                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3">
-                                  <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 mb-1">
+                                  <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">
                                     Depois
                                   </div>
                                   <pre className="font-mono text-xs text-emerald-900 font-bold break-words whitespace-pre-wrap">
@@ -1120,7 +1120,7 @@ export default function AuditoriaAcoesPage() {
 
                             {item.type === 'added' && (
                               <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3">
-                                <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 mb-1">
+                                <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">
                                   Novo Valor Inserido
                                 </div>
                                 <pre className="font-mono text-xs text-emerald-900 font-bold break-words whitespace-pre-wrap">
@@ -1131,7 +1131,7 @@ export default function AuditoriaAcoesPage() {
 
                             {item.type === 'removed' && (
                               <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-3">
-                                <div className="text-[10px] font-bold uppercase tracking-wider text-rose-700 mb-1">
+                                <div className="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1">
                                   Valor Anterior Removido
                                 </div>
                                 <pre className="font-mono text-xs text-rose-900 break-words whitespace-pre-wrap line-through">

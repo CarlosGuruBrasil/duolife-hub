@@ -74,7 +74,7 @@ export function GerenciarCobrancaButton({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-colors cursor-pointer border shadow-2xs min-h-[36px] ${
+          className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg transition-colors cursor-pointer border shadow-2xs min-h-[36px] ${
             mode === 'edit'
               ? 'text-amber-800 bg-amber-50 hover:bg-amber-100 border-amber-300'
               : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-300'

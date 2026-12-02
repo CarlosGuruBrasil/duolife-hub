@@ -155,7 +155,7 @@ export function PortalCotacoesActiveBadges({
 
   return (
     <div className="flex flex-wrap items-center gap-2 pt-1 pb-1">
-      <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+      <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">
         Filtros ativos:
       </span>
 

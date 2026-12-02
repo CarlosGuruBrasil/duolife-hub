@@ -344,7 +344,7 @@ export default function ClienteSearchSelector({
                       Modo <strong>Renovação de Apólice</strong> ativado. Os dados do seguro anterior e perfil profissional foram importados.
                     </span>
                   </div>
-                  <span className="text-[11px] text-emerald-700 font-bold bg-white px-2 py-0.5 rounded border border-emerald-200">
+                  <span className="text-xs text-emerald-700 font-bold bg-white px-2 py-0.5 rounded border border-emerald-200">
                     Apólice: {selectedCliente.renewalData.policyNumber || 'DL-RC'}
                   </span>
                 </div>
@@ -360,7 +360,7 @@ export default function ClienteSearchSelector({
               <Search size={14} className="text-primary" />
               <span>Pesquisar Segurado Cadastrado ou Renovação</span>
             </label>
-            <span className="text-[11px] text-gray-500 font-medium">
+            <span className="text-xs text-gray-500 font-medium">
               Autopreencha os dados de clientes já existentes
             </span>
           </div>
@@ -420,7 +420,7 @@ export default function ClienteSearchSelector({
                           {cliente.documentFormatted || cliente.documentNumber}
                         </span>
                         {cliente.renewalData?.hasPreviousPolicy && (!ramoId || !cliente.renewalData.ramoId || cliente.renewalData.ramoId === ramoId) && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                             <ShieldCheck size={11} className="text-amber-600" />
                             Apólice anterior disponível
                           </span>

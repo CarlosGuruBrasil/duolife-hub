@@ -205,7 +205,7 @@ export function PortalVendasFilterBar({
           <SlidersHorizontal className="h-3.5 w-3.5" />
           <span>Filtros</span>
           {activeFiltersCount > 0 && (
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0e4a5a] text-[10px] font-bold text-white">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0e4a5a] text-xs font-bold text-white">
               {activeFiltersCount}
             </span>
           )}

@@ -133,7 +133,7 @@ export default function ReferralBanner() {
           )}
 
           <div className="min-w-0">
-            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1">
+            <span className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1">
               <Sparkles size={11} className="text-emerald-600" />
               Consultoria Especializada
             </span>
@@ -158,11 +158,11 @@ export default function ReferralBanner() {
       <div className="mt-2.5 space-y-2">
         <div className="flex items-center gap-2 flex-wrap">
           {hasDiscount ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md">
+            <span className="inline-flex items-center gap-1 text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md">
               <Tag size={11} /> -{referral.discountPercent}% OFF Aplicado
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-gray-100 text-gray-700 border border-gray-200 px-2 py-0.5 rounded-md">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200 px-2 py-0.5 rounded-md">
               Link Oficial Verificado
             </span>
           )}

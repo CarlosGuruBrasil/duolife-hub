@@ -217,7 +217,7 @@ export default function RegerarMinutaButton({
                     placeholder="Ex.: CPF do cliente digitado errado no contrato assinado."
                     className="w-full text-xs text-gray-900 bg-white border border-gray-300 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400"
                   />
-                  <p id={`${motivoId}-ajuda`} className="text-[11px] text-slate-600">
+                  <p id={`${motivoId}-ajuda`} className="text-xs text-slate-600">
                     Mínimo de {MOTIVO_MIN} caracteres. Fica registrado na auditoria.
                   </p>
                 </div>

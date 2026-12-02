@@ -142,7 +142,7 @@ export function ParcelasAcordeao({
                       <span>{formatDate(parcela.dueDate)}</span>
                     </div>
                     {parcela.paidAt && (
-                      <span className="block text-[11px] text-emerald-700 mt-0.5">
+                      <span className="block text-xs text-emerald-700 mt-0.5">
                         Pago em {formatDate(parcela.paidAt)}
                       </span>
                     )}
@@ -173,11 +173,11 @@ export function ParcelasAcordeao({
                           {formatDate(parcela.cancellationDeadline)}
                         </span>
                         {parcela.isPastDeadline ? (
-                          <span className="text-[11px] text-rose-700 font-semibold inline-flex items-center gap-1">
+                          <span className="text-xs text-rose-700 font-semibold inline-flex items-center gap-1">
                             Prazo expirado
                           </span>
                         ) : parcela.daysOverdue > 0 ? (
-                          <span className="text-[11px] text-amber-700 font-medium">
+                          <span className="text-xs text-amber-700 font-medium">
                             Dentro do prazo
                           </span>
                         ) : null}

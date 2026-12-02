@@ -156,7 +156,7 @@ export function PortalCotacoesAdvancedFilters({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
         {/* 1. Status do Cliente / Cotação */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Status do Cliente / Cotação
           </label>
           <select
@@ -191,7 +191,7 @@ export function PortalCotacoesAdvancedFilters({
 
         {/* 2. Status Geral */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Status Geral
           </label>
           <select
@@ -213,7 +213,7 @@ export function PortalCotacoesAdvancedFilters({
 
         {/* 3. Status de Pagamento */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Status de Pagamento
           </label>
           <select
@@ -235,7 +235,7 @@ export function PortalCotacoesAdvancedFilters({
 
         {/* 4. Status de Assinatura */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Status de Assinatura
           </label>
           <select
@@ -257,7 +257,7 @@ export function PortalCotacoesAdvancedFilters({
 
         {/* 5. Produto */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Produto
           </label>
           <select
@@ -281,7 +281,7 @@ export function PortalCotacoesAdvancedFilters({
       {/* Linha Secundária: Presets de Datas */}
       <div className="pt-2 border-t border-gray-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-gray-600 mr-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-gray-600 mr-1">
             Data:
           </span>
           {[

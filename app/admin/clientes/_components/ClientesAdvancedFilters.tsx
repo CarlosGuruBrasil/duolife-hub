@@ -238,7 +238,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8 gap-3">
         {/* 1. Produto */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Produto
           </label>
           <select
@@ -260,7 +260,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
 
         {/* 2. Cotações */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Cotações
           </label>
           <select
@@ -281,7 +281,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
 
         {/* 3. Situação da Cotação */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Status Cotação
           </label>
           <select
@@ -306,7 +306,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
 
         {/* 4. Status / Assinatura */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Status / Assinatura
           </label>
           <select
@@ -329,7 +329,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
 
         {/* 5. Status Financeiro / Parcelas */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Parcelas / Pagamento
           </label>
           <select
@@ -353,7 +353,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
 
         {/* 6. Corretora (empresa CNPJ) */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Corretora
           </label>
           <select
@@ -375,7 +375,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
 
         {/* 7. Vendedor */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Vendedor
           </label>
           <select
@@ -397,7 +397,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
 
         {/* 8. Renovação */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Renovação
           </label>
           <select
@@ -418,7 +418,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
       {/* Linha Secundária: Período de Cadastro */}
       <div className="pt-2 border-t border-gray-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-gray-600 mr-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-gray-600 mr-1">
             Cadastro:
           </span>
           {[

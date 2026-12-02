@@ -90,13 +90,13 @@ export function ModalAssinaturaParcial({
                     <span className="font-bold text-xs text-gray-900 block truncate">
                       {proponenteNome || 'Proponente / Segurado'}
                     </span>
-                    <span className="text-[10px] text-gray-500 block truncate">
+                    <span className="text-xs text-gray-500 block truncate">
                       {proponenteEmail || 'Proponente'}
                     </span>
                   </div>
                 </div>
               </div>
-              <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 w-fit">
+              <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 w-fit">
                 <CheckCircle2 size={12} className="text-emerald-700" />
                 <span>Assinado com Sucesso</span>
               </div>
@@ -113,13 +113,13 @@ export function ModalAssinaturaParcial({
                     <span className="font-bold text-xs text-gray-900 block truncate">
                       Net4Life Corretora
                     </span>
-                    <span className="text-[10px] text-gray-500 block truncate">
+                    <span className="text-xs text-gray-500 block truncate">
                       Estipulante Coletiva
                     </span>
                   </div>
                 </div>
               </div>
-              <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 w-fit">
+              <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 w-fit">
                 <Clock size={12} className="text-amber-700" />
                 <span>Aguardando Corretora</span>
               </div>

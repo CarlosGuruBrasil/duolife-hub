@@ -1239,7 +1239,7 @@ export default function EditarPropostaModal({
                 >
                   Editar Proposta & Cotação
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 border border-gray-200 uppercase font-mono">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200 uppercase font-mono">
                   {cotacao.status}
                 </span>
               </div>
@@ -1516,12 +1516,12 @@ export default function EditarPropostaModal({
                       Endereço Cadastrado
                     </h3>
                     {loadingCep && (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-[#0e4a5a] font-medium animate-pulse">
+                      <span className="inline-flex items-center gap-1 text-xs text-[#0e4a5a] font-medium animate-pulse">
                         <Loader2 className="w-3 h-3 animate-spin text-[#00d4e0]" /> Buscando CEP...
                       </span>
                     )}
                     {cepSuccess && !loadingCep && (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 font-medium">
+                      <span className="inline-flex items-center gap-1 text-xs text-emerald-600 font-medium">
                         <CheckCircle2 className="w-3 h-3" /> Endereço carregado
                       </span>
                     )}
@@ -1642,12 +1642,12 @@ export default function EditarPropostaModal({
                       Serviço / Plano de Cobertura
                     </h3>
                     {loadingPlanos && (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-[#0e4a5a] font-medium animate-pulse">
+                      <span className="inline-flex items-center gap-1 text-xs text-[#0e4a5a] font-medium animate-pulse">
                         <Loader2 className="w-3 h-3 animate-spin text-[#00d4e0]" /> Buscando planos do produto...
                       </span>
                     )}
                     {isFinancialLocked && (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-amber-700 font-medium">
+                      <span className="inline-flex items-center gap-1 text-xs text-amber-700 font-medium">
                         <Lock className="w-3 h-3" /> Bloqueado
                       </span>
                     )}
@@ -1706,18 +1706,18 @@ export default function EditarPropostaModal({
                           <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-950">
                             Desconto Comercial da Proposta
                           </h4>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
                             0% a 40% Máx
                           </span>
                         </div>
-                        <p className="text-[11px] text-emerald-800/80 mt-0.5">
+                        <p className="text-xs text-emerald-800/80 mt-0.5">
                           Ajuste o percentual comercial para recalcular o prêmio e as parcelas em tempo real.
                         </p>
                       </div>
                     </div>
 
                     {isFinancialLocked && (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-amber-800 font-semibold bg-amber-100/70 border border-amber-300 px-2.5 py-1 rounded-full">
+                      <span className="inline-flex items-center gap-1 text-xs text-amber-800 font-semibold bg-amber-100/70 border border-amber-300 px-2.5 py-1 rounded-full">
                         <Lock className="w-3 h-3 text-amber-700" /> Desconto Bloqueado
                       </span>
                     )}
@@ -1755,7 +1755,7 @@ export default function EditarPropostaModal({
 
                     {/* Atalhos Rápidos */}
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <span className="text-[11px] font-semibold text-emerald-900 mr-1">Atalhos:</span>
+                      <span className="text-xs font-semibold text-emerald-900 mr-1">Atalhos:</span>
                       {[0, 5, 10, 15, 20, 25, 30, 35, 40].map((pct) => {
                         const isCurrent = descontoPercent === pct;
                         return (
@@ -1780,11 +1780,11 @@ export default function EditarPropostaModal({
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-emerald-200/60 text-xs">
                       <div className="bg-white/90 border border-emerald-200/80 rounded-xl p-2.5 flex flex-col justify-between">
                         <div className="flex items-center justify-between mb-1">
-                          <label className="text-gray-600 block text-[11px] font-semibold">
+                          <label className="text-gray-600 block text-xs font-semibold">
                             Prêmio de Tabela (Base R$)
                           </label>
                           {!isFinancialLocked && (
-                            <span className="text-[10px] text-gray-400 font-normal">
+                            <span className="text-xs text-gray-400 font-normal">
                               Editável
                             </span>
                           )}
@@ -1825,7 +1825,7 @@ export default function EditarPropostaModal({
                       </div>
 
                       <div className="bg-white/90 border border-emerald-200/80 rounded-xl p-2.5 flex flex-col justify-between">
-                        <span className="text-emerald-700 block text-[11px] font-semibold mb-1">
+                        <span className="text-emerald-700 block text-xs font-semibold mb-1">
                           Economia Aplicada ({descontoPercent}%)
                         </span>
                         <span className="font-bold text-emerald-700 text-sm py-1">
@@ -1841,7 +1841,7 @@ export default function EditarPropostaModal({
                       </div>
 
                       <div className="bg-emerald-100/70 border border-emerald-300/80 rounded-xl p-2.5 flex flex-col justify-between">
-                        <span className="text-emerald-950 block text-[11px] font-bold mb-1">
+                        <span className="text-emerald-950 block text-xs font-bold mb-1">
                           Prêmio Final Líquido
                         </span>
                         <span className="font-extrabold text-[#0e4a5a] text-sm py-1">
@@ -1870,7 +1870,7 @@ export default function EditarPropostaModal({
                         className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 transition-all"
                       />
                       {dataInicioVigencia && (
-                        <span className="text-[11px] text-gray-500 mt-1 block">
+                        <span className="text-xs text-gray-500 mt-1 block">
                           Vigência anual até <strong className="text-gray-700 font-semibold">{formatDate(calculatePolicyExpiryDate(dataInicioVigencia))}</strong>
                         </span>
                       )}
@@ -1882,7 +1882,7 @@ export default function EditarPropostaModal({
                           Importância Segurada (Cobertura)
                         </label>
                         {isFinancialLocked && (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-amber-700 font-medium">
+                          <span className="inline-flex items-center gap-1 text-xs text-amber-700 font-medium">
                             <Lock className="w-3 h-3" /> Bloqueado
                           </span>
                         )}
@@ -1939,7 +1939,7 @@ export default function EditarPropostaModal({
                           Prêmio Total Final (R$)
                         </label>
                         {isFinancialLocked && (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-amber-700 font-medium">
+                          <span className="inline-flex items-center gap-1 text-xs text-amber-700 font-medium">
                             <Lock className="w-3 h-3" /> Bloqueado
                           </span>
                         )}
@@ -2021,7 +2021,7 @@ export default function EditarPropostaModal({
                       <Briefcase className="w-4 h-4 text-[#00d4e0]" />
                       Registro de Classe & Ramo Profissional
                     </h3>
-                    <span className="text-[11px] font-semibold text-[#0e4a5a] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
+                    <span className="text-xs font-semibold text-[#0e4a5a] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
                       {resolvedRamoConfig.name}
                     </span>
                   </div>
@@ -2130,7 +2130,7 @@ export default function EditarPropostaModal({
                         placeholder="Ex: Albuquerque & Silveira Sociedade de Advogados"
                         className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 transition-all font-semibold"
                       />
-                      <span className="text-[11px] text-gray-500 mt-1 block">
+                      <span className="text-xs text-gray-500 mt-1 block">
                         Informe o nome completo da sociedade de advogados ou pessoa jurídica conveniada.
                       </span>
                     </div>
@@ -2227,7 +2227,7 @@ export default function EditarPropostaModal({
                       <Award className="w-4 h-4 text-[#00d4e0]" />
                       {resolvedRamoConfig.especialidadesLabel || 'Áreas de Atuação e Especialidades'}
                     </h3>
-                    <span className="text-[11px] font-semibold text-gray-500">
+                    <span className="text-xs font-semibold text-gray-500">
                       {especialidades.length} selecionada(s)
                     </span>
                   </div>
@@ -2257,7 +2257,7 @@ export default function EditarPropostaModal({
                                   {esp.label}
                                 </span>
                                 {esp.description && (
-                                  <span className="text-[11px] text-gray-500 block mt-0.5 leading-tight">
+                                  <span className="text-xs text-gray-500 block mt-0.5 leading-tight">
                                     {esp.description}
                                   </span>
                                 )}

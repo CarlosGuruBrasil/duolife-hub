@@ -201,13 +201,13 @@ export default function QuemSomosClient() {
                     </div>
                   </div>
                   <div className="mt-7 flex justify-center">
-                    <span className="inline-flex max-w-full items-center justify-center rounded-full border border-border bg-white/80 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-secondary leading-[1.2] shadow-[0_8px_24px_rgba(14,74,90,0.06)]">
+                    <span className="inline-flex max-w-full items-center justify-center rounded-full border border-border bg-white/80 px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-secondary leading-[1.2] shadow-[0_8px_24px_rgba(14,74,90,0.06)]">
                       {member.role}
                     </span>
                   </div>
                   <h3 className="mt-4 text-[1.08rem] font-black uppercase leading-[1.08] tracking-tight text-primary md:text-[1.14rem]">{member.name}</h3>
                   <p className="mx-auto mt-4 max-w-[32ch] text-[0.98rem] font-normal leading-relaxed text-[#435a61]">{member.bio}</p>
-                  <div className="mt-7 w-full border-t border-border pt-4 text-[10px] font-black uppercase tracking-[0.18em] text-secondary">
+                  <div className="mt-7 w-full border-t border-border pt-4 text-xs font-black uppercase tracking-[0.18em] text-secondary">
                     {member.since}
                   </div>
                 </div>

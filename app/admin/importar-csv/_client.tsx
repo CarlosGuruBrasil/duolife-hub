@@ -402,22 +402,22 @@ export default function CsvImportClient() {
               {/* Cards de Métricas em Tempo Real */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
                 <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-center">
-                  <div className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Clientes Salvos</div>
+                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Clientes Salvos</div>
                   <div className="text-xl font-extrabold text-gray-900 mt-1">{totals.clientsCreated}</div>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-center">
-                  <div className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Cotações Criadas</div>
+                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Cotações Criadas</div>
                   <div className="text-xl font-extrabold text-[#0e4a5a] mt-1">{totals.quotesCreated}</div>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-center">
-                  <div className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Apólices / Vendas</div>
+                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Apólices / Vendas</div>
                   <div className="text-xl font-extrabold text-emerald-600 mt-1">{totals.salesCreated}</div>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-center">
-                  <div className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Parcelas Asaas</div>
+                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Parcelas Asaas</div>
                   <div className="text-xl font-extrabold text-indigo-600 mt-1">{totals.installmentsCreated}</div>
                 </div>
               </div>
@@ -501,7 +501,7 @@ export default function CsvImportClient() {
                         <td className="p-3 font-bold text-gray-900 whitespace-nowrap">{r['Nome'] || '-'}</td>
                         <td className="p-3 font-mono text-gray-600 whitespace-nowrap">{formatarDocumento(r['Cpf']) || '-'}</td>
                         <td className="p-3 whitespace-nowrap">
-                          <span className="px-2 py-0.5 rounded-full bg-cyan-50 border border-cyan-200 text-[#0e4a5a] font-bold text-[10px]">
+                          <span className="px-2 py-0.5 rounded-full bg-cyan-50 border border-cyan-200 text-[#0e4a5a] font-bold text-xs">
                             {r['Nomeplano'] || '100k'}
                           </span>
                         </td>
@@ -512,7 +512,7 @@ export default function CsvImportClient() {
                           {r['Início da Vigência']?.slice(0, 10) || r['DataCompra']?.slice(0, 10) || '-'}
                         </td>
                         <td className="p-3 whitespace-nowrap">
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-[10px]">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-xs">
                             {r['Status Geral'] || r['Status'] || 'Novo'}
                           </span>
                         </td>

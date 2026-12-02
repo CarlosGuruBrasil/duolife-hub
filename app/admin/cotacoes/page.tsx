@@ -483,7 +483,7 @@ export default async function AdminCotacoesPage({
         ) : (
           <TableScrollContainer minWidth="1100px">
             <table className="w-full min-w-[1100px] text-left text-sm whitespace-nowrap border-separate border-spacing-0">
-              <thead className="table-sticky-head bg-slate-50/95 backdrop-blur-sm text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+              <thead className="table-sticky-head bg-slate-50/95 backdrop-blur-sm text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 <tr>
                   <th className="px-6 py-4 table-sticky-col-head rounded-tl-2xl">Cliente / CPF</th>
                   <th className="px-6 py-4 border-b border-slate-200">Plano / Cobertura</th>
@@ -557,7 +557,7 @@ export default async function AdminCotacoesPage({
                           <MatrixStatusBadge result={matrixStatus} variant="table-cell" />
                           {assinaturaInfo && (
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border shadow-2xs ${assinaturaInfo.badgeClass}`}
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border shadow-2xs ${assinaturaInfo.badgeClass}`}
                               title={`Status de Assinatura: ${assinaturaInfo.label}`}
                             >
                               <span>✍️</span>
@@ -570,20 +570,20 @@ export default async function AdminCotacoesPage({
                       <td className="px-6 py-4 text-right border-b border-slate-100">
                         <span className="text-sm font-bold text-slate-900 block">{getDisplayPrice(cotacao)}</span>
                         {clientData.parcela && Number(clientData.parcela) > 1 && (
-                          <span className="text-[11px] text-slate-500 font-normal block">{clientData.parcela}x parcelado</span>
+                          <span className="text-xs text-slate-500 font-normal block">{clientData.parcela}x parcelado</span>
                         )}
                       </td>
 
                       <td className="px-6 py-4 border-b border-slate-100">
                         <div className="flex items-center justify-between gap-2">
                           <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
-                            <div className="w-5 h-5 rounded bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-600 uppercase shrink-0">
+                            <div className="w-5 h-5 rounded bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-600 uppercase shrink-0">
                               {(cotacao.partner_name || 'DL').substring(0, 2)}
                             </div>
                             <div className="min-w-0">
                               <span className="block truncate">{cotacao.partner_name || 'DuoLife'}</span>
                               {cotacao.partner_user_name && (
-                                <span className="text-[10px] text-slate-400 font-normal block truncate">{cotacao.partner_user_name}</span>
+                                <span className="text-xs text-slate-400 font-normal block truncate">{cotacao.partner_user_name}</span>
                               )}
                             </div>
                           </span>
@@ -609,7 +609,7 @@ export default async function AdminCotacoesPage({
                               href={linkBoleto}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 px-2.5 py-1 rounded-lg transition-colors"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 px-2.5 py-1 rounded-lg transition-colors"
                               title="Abrir Boleto / Pix do Asaas"
                             >
                               📄 Fatura Asaas <ExternalLink size={10} />

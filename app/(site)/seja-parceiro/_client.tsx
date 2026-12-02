@@ -109,7 +109,7 @@ export default function SejaParceiroClient() {
             ].map((item) => (
               <div key={item.label} className="rounded-[28px] border border-border bg-surface p-6 shadow-[0_18px_50px_rgba(14,74,90,0.05)] text-left">
                 <div className="text-4xl font-black leading-none tracking-tight text-primary">{item.value}</div>
-                <div className="mt-3 text-[11px] font-black uppercase tracking-[0.16em] text-secondary">{item.label}</div>
+                <div className="mt-3 text-xs font-black uppercase tracking-[0.16em] text-secondary">{item.label}</div>
               </div>
             ))}
           </div>
@@ -148,7 +148,7 @@ export default function SejaParceiroClient() {
               { step: '03', title: 'Comece com retaguarda real', desc: 'Após alinhamento, você passa a contar com suporte técnico, operacional e comercial.' },
             ].map((item) => (
               <div key={item.step} className="rounded-[28px] border border-border bg-white p-6 shadow-[0_18px_50px_rgba(14,74,90,0.05)] text-left">
-                <div className="text-[10px] font-black uppercase tracking-[0.18em] text-secondary">{item.step}</div>
+                <div className="text-xs font-black uppercase tracking-[0.18em] text-secondary">{item.step}</div>
                 <h3 className="mt-4 text-xl font-black uppercase tracking-tight text-primary">{item.title}</h3>
                 <p className="mt-3 text-sm font-light leading-relaxed text-[#435a61]">{item.desc}</p>
               </div>
@@ -164,7 +164,7 @@ export default function SejaParceiroClient() {
               <p className="text-[#4d686f] text-sm font-light mb-8">Nossa equipe comercial analisará suas informações e entrará em contato em menos de 24 horas úteis.</p>
               <div className="mb-8 flex flex-wrap gap-2.5">
                 {['Onboarding comercial', 'Análise de aderência', 'Contato em até 24h úteis', 'Modelo B2B'].map((tag) => (
-                  <span key={tag} className="inline-flex items-center rounded-full bg-accent/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-primary">
+                  <span key={tag} className="inline-flex items-center rounded-full bg-accent/10 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-primary">
                     {tag}
                   </span>
                 ))}
@@ -172,15 +172,15 @@ export default function SejaParceiroClient() {
               
               <form onSubmit={handleSubmit} className="space-y-7 relative z-10">
                 <div className="rounded-[28px] border border-border bg-surface/80 p-5">
-                  <div className="mb-4 text-[10px] font-black uppercase tracking-[0.16em] text-secondary">Identificação principal</div>
+                  <div className="mb-4 text-xs font-black uppercase tracking-[0.16em] text-secondary">Identificação principal</div>
                   <div className="grid sm:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-[10px] font-black text-primary uppercase tracking-wider mb-2">Seu Nome Completo *</label>
+                      <label className="block text-xs font-black text-primary uppercase tracking-wider mb-2">Seu Nome Completo *</label>
                       <input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}
                         className="w-full bg-surface border border-border rounded-xl px-4 py-3.5 text-sm text-primary placeholder-secondary/70 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" placeholder="Ex: João Silva" />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-black text-primary uppercase tracking-wider mb-2">Empresa / Corretora *</label>
+                      <label className="block text-xs font-black text-primary uppercase tracking-wider mb-2">Empresa / Corretora *</label>
                       <input required value={form.company} onChange={e => setForm({ ...form, company: e.target.value })}
                         className="w-full bg-surface border border-border rounded-xl px-4 py-3.5 text-sm text-primary placeholder-secondary/70 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" placeholder="Ex: Silva Seguros" />
                     </div>
@@ -188,15 +188,15 @@ export default function SejaParceiroClient() {
                 </div>
 
                 <div className="rounded-[28px] border border-border bg-white p-5">
-                  <div className="mb-4 text-[10px] font-black uppercase tracking-[0.16em] text-secondary">Dados da operação</div>
+                  <div className="mb-4 text-xs font-black uppercase tracking-[0.16em] text-secondary">Dados da operação</div>
                   <div className="grid sm:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-[10px] font-black text-primary uppercase tracking-wider mb-2">CNPJ da Corretora</label>
+                      <label className="block text-xs font-black text-primary uppercase tracking-wider mb-2">CNPJ da Corretora</label>
                       <input value={form.cnpj} onChange={e => setForm({ ...form, cnpj: maskCnpj(e.target.value) })}
                         className="w-full bg-surface border border-border rounded-xl px-4 py-3.5 text-sm text-primary placeholder-secondary/70 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" placeholder="00.000.000/0001-00" />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-black text-primary uppercase tracking-wider mb-2">E-mail Corporativo *</label>
+                      <label className="block text-xs font-black text-primary uppercase tracking-wider mb-2">E-mail Corporativo *</label>
                       <input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}
                         className="w-full bg-surface border border-border rounded-xl px-4 py-3.5 text-sm text-primary placeholder-secondary/70 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" placeholder="joao@corretora.com.br" />
                     </div>
@@ -204,20 +204,20 @@ export default function SejaParceiroClient() {
                 </div>
 
                 <div className="rounded-[28px] border border-border bg-surface/80 p-5">
-                  <div className="mb-4 text-[10px] font-black uppercase tracking-[0.16em] text-secondary">Localização e contato</div>
+                  <div className="mb-4 text-xs font-black uppercase tracking-[0.16em] text-secondary">Localização e contato</div>
                   <div className="grid sm:grid-cols-3 gap-6">
                     <div>
-                      <label className="block text-[10px] font-black text-primary uppercase tracking-wider mb-2">WhatsApp / Telefone *</label>
+                      <label className="block text-xs font-black text-primary uppercase tracking-wider mb-2">WhatsApp / Telefone *</label>
                       <input required value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })}
                         className="w-full bg-white border border-border rounded-xl px-4 py-3.5 text-sm text-primary placeholder-secondary/70 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" placeholder="(47) 99999-9999" />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-black text-primary uppercase tracking-wider mb-2">Cidade</label>
+                      <label className="block text-xs font-black text-primary uppercase tracking-wider mb-2">Cidade</label>
                       <input value={form.city} onChange={e => setForm({ ...form, city: e.target.value })}
                         className="w-full bg-white border border-border rounded-xl px-4 py-3.5 text-sm text-primary placeholder-secondary/70 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" placeholder="Joinville" />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-black text-primary uppercase tracking-wider mb-2">Estado</label>
+                      <label className="block text-xs font-black text-primary uppercase tracking-wider mb-2">Estado</label>
                       <input value={form.state} onChange={e => setForm({ ...form, state: e.target.value })}
                         className="w-full bg-white border border-border rounded-xl px-4 py-3.5 text-sm text-primary placeholder-secondary/70 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" placeholder="SC" maxLength={2} />
                     </div>
@@ -225,7 +225,7 @@ export default function SejaParceiroClient() {
                 </div>
 
                 <div className="rounded-[28px] border border-border bg-white p-5">
-                  <div className="mb-4 text-[10px] font-black uppercase tracking-[0.16em] text-secondary">Contexto comercial</div>
+                  <div className="mb-4 text-xs font-black uppercase tracking-[0.16em] text-secondary">Contexto comercial</div>
                   <div className="grid sm:grid-cols-2 gap-3 mb-5">
                     {['Benefícios corporativos', 'Saúde suplementar', 'Seguros corporativos', 'Expansão de carteira'].map((item) => (
                       <div key={item} className="rounded-2xl border border-border bg-surface px-4 py-3 text-xs font-bold text-primary">
@@ -234,7 +234,7 @@ export default function SejaParceiroClient() {
                     ))}
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black text-primary uppercase tracking-wider mb-2">Mensagem Adicional</label>
+                    <label className="block text-xs font-black text-primary uppercase tracking-wider mb-2">Mensagem Adicional</label>
                     <textarea value={form.message} onChange={e => setForm({ ...form, message: e.target.value })}
                       className="w-full bg-surface border border-border rounded-xl px-4 py-3.5 text-sm text-primary placeholder-secondary/70 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" rows={3} placeholder="Descreva sua carteira, foco comercial ou o tipo de apoio que espera da DuoLife..." />
                   </div>

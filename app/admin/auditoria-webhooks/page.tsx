@@ -523,7 +523,7 @@ export default function AuditoriaWebhooksPage() {
       <div className="rounded-xl border border-gray-200 bg-white shadow-xs overflow-hidden">
         <TableScrollContainer minWidth="950px" maxHeight="max-h-[calc(100vh-340px)] min-h-[380px]">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 text-gray-600 font-semibold uppercase tracking-wider text-[11px]">
+            <thead className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 text-gray-600 font-semibold uppercase tracking-wider text-xs">
               <tr>
                 <th className="py-3 px-4">Data & Hora</th>
                 <th className="py-3 px-4">Provedor</th>
@@ -571,11 +571,11 @@ export default function AuditoriaWebhooksPage() {
                   return (
                     <tr key={log.id} className="hover:bg-gray-50/80 transition-colors">
                       {/* Data & Hora */}
-                      <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-gray-600">
+                      <td className="py-3 px-4 whitespace-nowrap font-mono text-xs text-gray-600">
                         <div className="font-semibold text-gray-900">
                           {dataFormatada} {horaFormatada}
                         </div>
-                        <div className="text-[10px] text-gray-400 font-sans">{relativeTime}</div>
+                        <div className="text-xs text-gray-400 font-sans">{relativeTime}</div>
                       </td>
 
                       {/* Provedor */}
@@ -585,20 +585,20 @@ export default function AuditoriaWebhooksPage() {
 
                       {/* Evento */}
                       <td className="py-3 px-4">
-                        <div className="font-bold text-gray-900 font-mono text-[11px]">
+                        <div className="font-bold text-gray-900 font-mono text-xs">
                           {log.event_type}
                         </div>
                         {log.signature_valid === false && (
-                          <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 mt-0.5 border border-rose-200">
+                          <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 text-xs font-semibold text-rose-700 mt-0.5 border border-rose-200">
                             Assinatura Inválida
                           </span>
                         )}
                       </td>
 
                       {/* Identificador / ID Externo */}
-                      <td className="py-3 px-4 font-mono text-[11px] text-gray-600 max-w-[200px] truncate">
+                      <td className="py-3 px-4 font-mono text-xs text-gray-600 max-w-[200px] truncate">
                         {log.external_id ? (
-                          <span className="bg-gray-100 text-gray-800 px-2 py-0.5 rounded font-mono text-[11px]" title={log.external_id}>
+                          <span className="bg-gray-100 text-gray-800 px-2 py-0.5 rounded font-mono text-xs" title={log.external_id}>
                             {log.external_id}
                           </span>
                         ) : (
@@ -609,14 +609,14 @@ export default function AuditoriaWebhooksPage() {
                       {/* Status */}
                       <td className="py-3 px-4 text-center whitespace-nowrap">
                         {isSuccess && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 border border-emerald-200">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 border border-emerald-200">
                             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                             Sucesso
                           </span>
                         )}
                         {isFailed && (
                           <span
-                            className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-800 border border-rose-200 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-800 border border-rose-200 cursor-pointer"
                             title={log.error_message || 'Falha de processamento'}
                             onClick={() => setSelectedLog(log)}
                           >
@@ -625,7 +625,7 @@ export default function AuditoriaWebhooksPage() {
                           </span>
                         )}
                         {!isSuccess && !isFailed && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 border border-amber-200">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 border border-amber-200">
                             <Clock className="h-3.5 w-3.5 text-amber-600" />
                             Pendente
                           </span>
@@ -636,17 +636,17 @@ export default function AuditoriaWebhooksPage() {
                       <td className="py-3 px-4 text-center whitespace-nowrap">
                         {log.retry_count > 0 ? (
                           <div>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700 border border-purple-200">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-xs font-bold text-purple-700 border border-purple-200">
                               {log.retry_count} {log.retry_count === 1 ? 'tentativa' : 'tentativas'}
                             </span>
                             {log.last_retried_at && (
-                              <div className="text-[10px] text-gray-400 mt-0.5">
+                              <div className="text-xs text-gray-400 mt-0.5">
                                 {formatRelativeTime(log.last_retried_at)}
                               </div>
                             )}
                           </div>
                         ) : (
-                          <span className="text-gray-400 font-mono text-[11px]">0</span>
+                          <span className="text-gray-400 font-mono text-xs">0</span>
                         )}
                       </td>
 
@@ -731,7 +731,7 @@ export default function AuditoriaWebhooksPage() {
                       </h3>
                       {getProviderBadge(selectedLog.provider)}
                     </div>
-                    <p className="text-[11px] text-gray-500 font-mono mt-0.5">
+                    <p className="text-xs text-gray-500 font-mono mt-0.5">
                       Evento: <span className="font-bold text-gray-800">{selectedLog.event_type}</span> | ID:{' '}
                       {selectedLog.external_id || selectedLog.id}
                     </p>
@@ -801,12 +801,12 @@ export default function AuditoriaWebhooksPage() {
                       Falha Registrada no Processamento
                     </div>
                     {selectedLog.last_retried_at && (
-                      <span className="text-[11px] text-rose-600 font-medium">
+                      <span className="text-xs text-rose-600 font-medium">
                         Última tentativa: {new Date(selectedLog.last_retried_at).toLocaleString('pt-BR')}
                       </span>
                     )}
                   </div>
-                  <pre className="mt-2 whitespace-pre-wrap font-mono text-[11px] text-rose-950 bg-rose-100/60 p-3 rounded-lg border border-rose-200 overflow-x-auto">
+                  <pre className="mt-2 whitespace-pre-wrap font-mono text-xs text-rose-950 bg-rose-100/60 p-3 rounded-lg border border-rose-200 overflow-x-auto">
                     {selectedLog.error_message}
                   </pre>
                 </div>
@@ -898,7 +898,7 @@ export default function AuditoriaWebhooksPage() {
               {activeTab === 'metadata' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
-                    <span className="text-gray-500 font-semibold uppercase text-[10px] tracking-wider block">
+                    <span className="text-gray-500 font-semibold uppercase text-xs tracking-wider block">
                       Identificação & Origem
                     </span>
                     <div>
@@ -922,7 +922,7 @@ export default function AuditoriaWebhooksPage() {
                   </div>
 
                   <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
-                    <span className="text-gray-500 font-semibold uppercase text-[10px] tracking-wider block">
+                    <span className="text-gray-500 font-semibold uppercase text-xs tracking-wider block">
                       Processamento & Ciclo de Vida
                     </span>
                     <div>

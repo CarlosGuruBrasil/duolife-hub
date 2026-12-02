@@ -782,7 +782,7 @@ export default function AdminGatilhosPage() {
                         </button>
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] text-gray-500 font-mono">
+                      <div className="flex items-center justify-between text-xs text-gray-500 font-mono">
                         <span className="text-primary font-semibold truncate max-w-[130px]">{tree.gatilhoCodigo}</span>
                         <span>{tree.nos.length} nó(s)</span>
                       </div>
@@ -963,7 +963,7 @@ export default function AdminGatilhosPage() {
                               {no.tipo === 'ACAO_STATUS' && <UserCheck className="size-3.5 text-emerald-600" />}
                               {no.tipo === 'ACAO_WEBHOOK' && <Globe className="size-3.5 text-emerald-600" />}
 
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-gray-600">
+                              <span className="text-xs font-bold uppercase tracking-wider text-gray-600">
                                 {no.tipo === 'GATILHO'
                                   ? 'Nó Raiz (Evento)'
                                   : no.tipo === 'CONDICAO_SE'
@@ -1001,10 +1001,10 @@ export default function AdminGatilhosPage() {
                           {/* Conteúdo Informativo do Nó */}
                           <div className="py-2 flex flex-col gap-1">
                             <h5 className="text-xs font-bold text-gray-900 truncate">{no.titulo}</h5>
-                            {no.subtitulo && <p className="text-[11px] text-gray-500 line-clamp-1">{no.subtitulo}</p>}
+                            {no.subtitulo && <p className="text-xs text-gray-500 line-clamp-1">{no.subtitulo}</p>}
 
                             {no.tipo === 'CONDICAO_SE' && no.configuracao?.campo && (
-                              <div className="mt-1 rounded-md bg-amber-50 border border-amber-200 px-2 py-1 text-[10px] font-mono text-amber-800">
+                              <div className="mt-1 rounded-md bg-amber-50 border border-amber-200 px-2 py-1 text-xs font-mono text-amber-800">
                                 IF: {no.configuracao.campo} {no.configuracao.operador || '=='} "{no.configuracao.valor_comparacao}"
                               </div>
                             )}
@@ -1012,7 +1012,7 @@ export default function AdminGatilhosPage() {
                             {no.tipo === 'ACAO_EMAIL' && (
                               <div className="mt-1 flex flex-col gap-1.5">
                                 {/* Destinatário */}
-                                <div className="flex items-center gap-1.5 text-[10px] bg-slate-50 text-slate-700 border border-slate-200 px-2 py-1 rounded-md">
+                                <div className="flex items-center gap-1.5 text-xs bg-slate-50 text-slate-700 border border-slate-200 px-2 py-1 rounded-md">
                                   <Users className="size-3 text-slate-500 shrink-0" />
                                   <span className="text-slate-500 font-medium">Destinatário:</span>
                                   <span className="font-semibold text-slate-900 truncate">
@@ -1021,7 +1021,7 @@ export default function AdminGatilhosPage() {
                                 </div>
 
                                 {/* Template + Botão Visualizar */}
-                                <div className="flex items-center justify-between gap-1 text-[10px] font-mono bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-1 rounded-md">
+                                <div className="flex items-center justify-between gap-1 text-xs font-mono bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-1 rounded-md">
                                   <div className="flex items-center gap-1 truncate min-w-0">
                                     <Mail className="size-3 shrink-0 text-emerald-600" />
                                     <span className="truncate">Tpl: {no.configuracao?.template_id || 'boas_vindas'}</span>
@@ -1033,7 +1033,7 @@ export default function AdminGatilhosPage() {
                                       e.stopPropagation();
                                       handleAbrirVisualizacaoEmail(no);
                                     }}
-                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-sans text-[10px] font-semibold transition shrink-0 shadow-2xs cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-sans text-xs font-semibold transition shrink-0 shadow-2xs cursor-pointer"
                                     title="Visualizar modelo de e-mail"
                                   >
                                     <Eye className="size-3" />
@@ -1049,7 +1049,7 @@ export default function AdminGatilhosPage() {
                             <button
                               type="button"
                               onClick={() => setModalAdicionarPaiId(no.id)}
-                              className="inline-flex items-center gap-1 rounded-full bg-primary/10 hover:bg-primary text-primary hover:text-white px-2.5 py-0.5 text-[10px] font-bold transition shadow-2xs"
+                              className="inline-flex items-center gap-1 rounded-full bg-primary/10 hover:bg-primary text-primary hover:text-white px-2.5 py-0.5 text-xs font-bold transition shadow-2xs"
                             >
                               <Plus className="size-3" />
                               Ramificar
@@ -1126,7 +1126,7 @@ export default function AdminGatilhosPage() {
                       </td>
                       <td className="p-3.5 whitespace-nowrap">
                         <span
-                          className={`px-2.5 py-1 rounded-full font-bold text-[10px] ${
+                          className={`px-2.5 py-1 rounded-full font-bold text-xs ${
                             log.status === 'success'
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : log.status === 'no_action'
@@ -1229,7 +1229,7 @@ export default function AdminGatilhosPage() {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-gray-900">Filtro Condicional 'SE' (IF)</h4>
-                  <p className="text-[11px] text-gray-600">Compara campos como prêmio final, plano ou status.</p>
+                  <p className="text-xs text-gray-600">Compara campos como prêmio final, plano ou status.</p>
                 </div>
               </button>
 
@@ -1243,7 +1243,7 @@ export default function AdminGatilhosPage() {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-gray-900">Operador Lógico 'E' (AND)</h4>
-                  <p className="text-[11px] text-gray-600">Exige que todas as sub-condições sejam atendidas.</p>
+                  <p className="text-xs text-gray-600">Exige que todas as sub-condições sejam atendidas.</p>
                 </div>
               </button>
 
@@ -1257,7 +1257,7 @@ export default function AdminGatilhosPage() {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-gray-900">Operador Lógico 'OU' (OR)</h4>
-                  <p className="text-[11px] text-gray-600">Dispara se qualquer uma das condições for satisfeita.</p>
+                  <p className="text-xs text-gray-600">Dispara se qualquer uma das condições for satisfeita.</p>
                 </div>
               </button>
 
@@ -1271,7 +1271,7 @@ export default function AdminGatilhosPage() {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-gray-900">Ação: Enviar E-mail</h4>
-                  <p className="text-[11px] text-gray-600">Dispara um modelo de e-mail cadastrado via SMTP.</p>
+                  <p className="text-xs text-gray-600">Dispara um modelo de e-mail cadastrado via SMTP.</p>
                 </div>
               </button>
             </div>
@@ -1376,7 +1376,7 @@ export default function AdminGatilhosPage() {
                         const dest = getDestinatarioInfo(noEmEdicao.configuracao).label;
                         handleVisualizarEmailPorCodigo(code, dest, noEmEdicao.titulo);
                       }}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-900 hover:underline cursor-pointer"
                     >
                       <Eye className="size-3" />
                       Visualizar Prévia
@@ -1508,7 +1508,7 @@ export default function AdminGatilhosPage() {
                     <h3 className="font-bold text-base text-gray-900">
                       {previewEmailModal.template.name || 'Visualização do E-mail'}
                     </h3>
-                    <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">
+                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">
                       {previewEmailModal.template.code}
                     </span>
                   </div>

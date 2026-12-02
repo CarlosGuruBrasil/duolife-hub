@@ -273,7 +273,7 @@ export default function ContratosPage() {
                     <label className="block text-xs font-semibold text-gray-700">
                       Texto da Declaração do Proponente
                     </label>
-                    <span className="text-[10px] text-gray-500">
+                    <span className="text-xs text-gray-500">
                       {declaracaoTexto.length} caracteres
                     </span>
                   </div>
@@ -284,7 +284,7 @@ export default function ContratosPage() {
                     className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0e4a5a]/20 focus:border-[#0e4a5a] font-sans leading-relaxed"
                     placeholder="Insira as cláusulas e declarações do segurado..."
                   />
-                  <p className="text-[11px] text-gray-500 mt-1">
+                  <p className="text-xs text-gray-500 mt-1">
                     O texto se adapta automaticamente à folha sem quebrar coordenadas ou sobrepor tabelas.
                   </p>
                 </div>
@@ -311,7 +311,7 @@ export default function ContratosPage() {
                         key={tag}
                         type="button"
                         onClick={() => setDeclaracaoTexto((prev) => `${prev} ${tag}`)}
-                        className="text-[10px] bg-white border border-gray-300 text-gray-700 hover:border-[#0e4a5a] hover:text-[#0e4a5a] px-2 py-0.5 rounded font-mono transition"
+                        className="text-xs bg-white border border-gray-300 text-gray-700 hover:border-[#0e4a5a] hover:text-[#0e4a5a] px-2 py-0.5 rounded font-mono transition"
                         title="Clique para adicionar ao final do texto"
                       >
                         {tag}
@@ -373,7 +373,7 @@ export default function ContratosPage() {
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#0e4a5a] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
                       {tmpl.ramoId}
                     </span>
                     <span className="text-xs font-mono font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md">
@@ -388,7 +388,7 @@ export default function ContratosPage() {
                     {tmpl.subtitulo || tmpl.titulo}
                   </p>
 
-                  <div className="p-2.5 bg-gray-50 rounded-lg border border-gray-100 mb-4 text-[11px] text-gray-600 line-clamp-3 italic">
+                  <div className="p-2.5 bg-gray-50 rounded-lg border border-gray-100 mb-4 text-xs text-gray-600 line-clamp-3 italic">
                     &ldquo;{tmpl.declaracaoTexto}&rdquo;
                   </div>
                 </div>
