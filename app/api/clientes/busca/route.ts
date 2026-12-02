@@ -445,8 +445,8 @@ export async function GET(req: NextRequest) {
         const engenheiroData = targetRamoId === 'rc-engenheiros' ? latestClientData : null;
         const creaUf =
           normalizeUf(metadata.creaCauUf) ||
-          resolveRegistroUf(metadata, engenheiroData, 'creaUf') ||
-          normalizeUf(engenheiroData?.creaCauUf);
+          normalizeUf(engenheiroData?.creaCauUf) ||
+          resolveRegistroUf(metadata, engenheiroData, 'creaUf');
         const crc = String(metadata.crc || (targetRamoId === 'rc-contadores' ? latestClientData.crc : '') || '');
         const crcUf = resolveRegistroUf(metadata, targetRamoId === 'rc-contadores' ? latestClientData : null, 'crcUf');
 
