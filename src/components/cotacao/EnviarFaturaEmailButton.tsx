@@ -91,13 +91,7 @@ export function EnviarFaturaEmailButton({
           type="button"
           onClick={() => setModalOpen(true)}
           disabled={isButtonDisabled}
-          className={`inline-flex items-center gap-1.5 font-bold rounded-xl transition-all cursor-pointer shadow-xs disabled:cursor-not-allowed disabled:opacity-60 select-none ${
-            variant === 'card'
-              ? 'bg-primary hover:bg-[#0b3b47] text-white px-3.5 py-1.5 text-xs'
-              : variant === 'compact'
-              ? 'bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 px-2.5 py-1 text-xs'
-              : 'bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 px-3 py-1.5 text-xs'
-          }`}
+          className={`act select-none ${variant === 'compact' ? 'act-link' : 'act-secondary'}`}
           title={
             cooldown > 0
               ? `Aguarde ${cooldown}s para enviar novamente`

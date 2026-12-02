@@ -89,6 +89,8 @@ export default function PortalShell({ children, user }: PortalShellProps) {
     ? 'Dashboard' 
     : pathname === '/portal/pendencias-cancelamentos'
     ? 'Pendências e Cancelamentos'
+    : /^\/portal\/[a-z-]+\/[0-9a-f-]{8,}$/i.test(pathname)
+    ? `${pathname.split('/')[2].replace('cotacoes', 'cotações')} / detalhe`
     : pathname.replace('/portal/', '').replace('-', ' ');
 
   return (

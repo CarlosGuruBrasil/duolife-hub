@@ -226,6 +226,10 @@ export default function AdminShell({ children, user }: AdminShellProps) {
     currentPathLabel = 'Produtos / Novo Produto';
   } else if (pathname.startsWith('/admin/produtos/')) {
     currentPathLabel = 'Produtos / Detalhes do Produto';
+  } else if (/^\/admin\/[a-z-]+\/[0-9a-f-]{8,}$/i.test(pathname)) {
+    // detalhe de registro: o código na URL não vira rótulo
+    const secao = pathname.split('/')[2].replace(/-/g, ' ').replace('cotacoes', 'cotações');
+    currentPathLabel = `${secao.charAt(0).toUpperCase()}${secao.slice(1)} / Detalhe`;
   } else {
     const raw = pathname.replace('/admin/', '');
     currentPathLabel = raw.charAt(0).toUpperCase() + raw.slice(1).replace(/-/g, ' ');

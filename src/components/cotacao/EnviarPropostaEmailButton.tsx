@@ -95,15 +95,7 @@ export function EnviarPropostaEmailButton({
           type="button"
           onClick={() => setModalOpen(true)}
           disabled={isButtonDisabled}
-          className={`inline-flex items-center gap-1.5 font-bold rounded-xl transition-all cursor-pointer shadow-xs disabled:cursor-not-allowed disabled:opacity-60 select-none ${
-            variant === 'card'
-              ? 'bg-primary hover:bg-[#0b3b47] text-white px-3.5 py-2 text-xs'
-              : variant === 'compact'
-              ? 'bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 px-2.5 py-1 text-xs'
-              : variant === 'amber'
-              ? 'bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 text-xs'
-              : 'bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 hover:border-gray-400 px-3 py-2 text-xs'
-          }`}
+          className={`act select-none ${variant === 'card' ? 'act-primary' : variant === 'compact' ? 'act-link' : variant === 'amber' ? 'act-warn' : 'act-secondary'}`}
           title={
             cooldown > 0
               ? `Aguarde ${cooldown}s para enviar novamente`

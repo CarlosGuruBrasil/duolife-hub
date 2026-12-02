@@ -777,14 +777,14 @@ export default async function PortalCotacaoDetailPage({
       )}
 
       {/* Grid com Detalhes da Proposta, ZapSign e Asaas */}
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid lg:grid-cols-2 gap-6">
         
         {/* Coluna 1: Dados do Plano & Informações Profissionais / Risco */}
         <div className="space-y-6">
           {/* Card 1: Dados do Plano & Proposta RC Advogados */}
           <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+              <h2 className="card-title">
                 <FileText size={16} className="text-cyan-600" /> Detalhes do Plano Contratado
               </h2>
               <EditarPropostaButton
@@ -807,7 +807,7 @@ export default async function PortalCotacaoDetailPage({
                 variant="ghost"
                 size="sm"
               >
-                <span className="text-xs text-[#0e4a5a] font-semibold hover:underline">✏️ Editar</span>
+                <span className="text-xs text-[#0e4a5a] font-semibold hover:underline">Editar</span>
               </EditarPropostaButton>
             </div>
             
@@ -832,7 +832,7 @@ export default async function PortalCotacaoDetailPage({
 
             {/* Dados Profissionais */}
             <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
-              <span className="text-slate-400 font-semibold uppercase tracking-wider block text-xs">
+              <span className="text-slate-700 font-bold block text-sm">
                 {isMedicoQuote ? 'Dados do Proponente / Profissional da Saúde' : 'Dados do Proponente / Advogado'}
               </span>
               <div className="grid grid-cols-2 gap-3">
@@ -864,7 +864,7 @@ export default async function PortalCotacaoDetailPage({
             {/* Endereço */}
             {Boolean(clientData.logradouro) && (
               <div className="pt-3 border-t border-slate-100 text-xs">
-                <span className="text-slate-400 font-semibold uppercase tracking-wider block text-xs">Endereço Cadastrado</span>
+                <span className="text-slate-700 font-bold block text-sm">Endereço Cadastrado</span>
                 <p className="text-slate-700 mt-1 font-medium">
                   {String(clientData.logradouro)}, {String(clientData.numero || 'S/N')} · {String(clientData.bairro || '')} · {String(clientData.cidade || '')}/{String(clientData.uf || '')} (CEP: {String(clientData.cep || '')})
                 </p>
@@ -874,7 +874,7 @@ export default async function PortalCotacaoDetailPage({
             {/* Observações */}
             {Boolean(cotacao.notes) && (
               <div className="pt-3 border-t border-slate-100 text-xs">
-                <span className="text-slate-400 font-semibold uppercase tracking-wider block text-xs">Observações</span>
+                <span className="text-slate-700 font-bold block text-sm">Observações</span>
                 <p className="text-slate-700 mt-1">{String(cotacao.notes)}</p>
               </div>
             )}
@@ -909,7 +909,7 @@ export default async function PortalCotacaoDetailPage({
           {/* Fatura & Pagamento Asaas */}
           <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 gap-2 flex-wrap">
-              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+              <h2 className="card-title">
                 <CreditCard size={16} className={isPaid ? 'text-emerald-700' : isPartiallyPaid ? 'text-sky-700' : isOverdue ? 'text-rose-600' : 'text-amber-600'} /> Situação de Pagamento (Asaas)
               </h2>
               <SincronizarAsaasButton id={cotacao.id} isAdmin={false} variant="compact" label="Sincronizar Asaas" />
@@ -1051,7 +1051,7 @@ export default async function PortalCotacaoDetailPage({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition-colors shadow-xs"
                       >
-                        <span>📄</span>
+                        <FileText size={14} aria-hidden="true" />
                         <span>Abrir Recibo / Fatura</span>
                         <ExternalLink size={12} className="shrink-0" />
                       </a>
@@ -1171,7 +1171,7 @@ export default async function PortalCotacaoDetailPage({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 bg-sky-700 hover:bg-sky-800 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition-colors shadow-xs"
                       >
-                        <span>📄</span>
+                        <FileText size={14} aria-hidden="true" />
                         <span>Abrir Fatura / Pagamento</span>
                         <ExternalLink size={12} className="shrink-0" />
                       </a>
@@ -1286,7 +1286,7 @@ export default async function PortalCotacaoDetailPage({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 bg-rose-700 hover:bg-rose-800 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition-colors shadow-xs"
                       >
-                        <span>📄</span>
+                        <FileText size={14} aria-hidden="true" />
                         <span>Abrir Cobrança / PIX</span>
                         <ExternalLink size={12} className="shrink-0" />
                       </a>
@@ -1401,7 +1401,7 @@ export default async function PortalCotacaoDetailPage({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 !text-white text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition-colors shadow-xs"
                       >
-                        <span>📄</span>
+                        <FileText size={14} aria-hidden="true" />
                         <span className="!text-white text-white">
                           {paymentBillingType === 'CREDIT_CARD'
                             ? 'Abrir Fatura / Cartão'
@@ -1450,7 +1450,7 @@ export default async function PortalCotacaoDetailPage({
           {/* Contrato & ZapSign */}
           <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+              <h2 className="card-title">
                 <FileCheck size={16} className="text-purple-600" /> Contrato & Assinatura (ZapSign)
               </h2>
               {(isAssinado || Boolean(docToken) || cotacao.status === 'contrato_gerado') && (
@@ -1479,7 +1479,7 @@ export default async function PortalCotacaoDetailPage({
                 {/* Status dos Signatários */}
                 <div className="bg-purple-50/40 border border-purple-200/60 rounded-xl p-3 space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-700 uppercase tracking-wider text-xs">
+                    <span className="font-bold text-slate-700 text-sm">
                       Signatários do Contrato
                     </span>
                     <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
@@ -1574,7 +1574,7 @@ export default async function PortalCotacaoDetailPage({
             ) : signUrl || docToken || cotacao.status === 'contrato_gerado' || isProponenteAssinado ? (
               <div className="space-y-4">
                 {/* Banner de Status Limpo */}
-                <div className={`border rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 ${
+                <div className={`border rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 ${
                   isMinutaExpired
                     ? 'bg-rose-50/90 border-rose-200'
                     : isMinutaOutdated
@@ -1585,7 +1585,7 @@ export default async function PortalCotacaoDetailPage({
                     ? 'bg-amber-50/90 border-amber-300'
                     : 'bg-amber-50/70 border-amber-200/80'
                 }`}>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 shrink-0">
+                  <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-bold text-amber-900">
                     <Clock size={15} className={isMinutaExpired ? 'text-rose-600' : isTotalmenteAssinado ? 'text-emerald-700' : 'text-amber-700'} />
                     <span>
                       {isMinutaExpired
@@ -1608,10 +1608,10 @@ export default async function PortalCotacaoDetailPage({
                 </div>
 
                 {/* Status Individual de Cada Signatário */}
-                <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
+                <div className="border-t border-slate-100 pt-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-bold text-slate-700">
                         Signatários do Contrato
                       </span>
                       <span className="text-xs font-medium text-gray-500 bg-gray-200/70 px-2 py-0.5 rounded-full">
@@ -1689,7 +1689,7 @@ export default async function PortalCotacaoDetailPage({
                         href={signUrlCorretora}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition-colors shadow-2xs shrink-0 cursor-pointer"
+                        className="act act-warn"
                       >
                         <Building2 size={13} />
                         <span>Assinar pela Corretora (ZapSign)</span>
@@ -1764,10 +1764,10 @@ export default async function PortalCotacaoDetailPage({
 
                 {/* Link Direto de Assinatura (ZapSign) */}
                 {signUrl && !isMinutaExpired && (
-                  <div className="bg-amber-50/70 border border-amber-200/90 rounded-xl p-3.5 space-y-2">
+                  <div className="border-t border-slate-100 pt-4 space-y-2">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                      <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-                        <FileText size={14} className="text-amber-700 shrink-0" />
+                      <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <FileText size={14} className="text-primary shrink-0" />
                         Link Direto para Assinatura (ZapSign)
                       </span>
                       <a
@@ -1780,12 +1780,12 @@ export default async function PortalCotacaoDetailPage({
                         <ExternalLink size={11} className="shrink-0" />
                       </a>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-col gap-2 2xl:flex-row 2xl:items-center">
                       <input
                         type="text"
                         readOnly
                         value={signUrl}
-                        className="form-input text-xs font-mono bg-white text-slate-800 py-1.5 px-3 select-all flex-1 border border-slate-300 rounded-lg focus:outline-none"
+                        className="form-input text-xs font-mono bg-white text-slate-800 py-1.5 px-3 select-all w-full min-w-0 2xl:flex-1 border border-slate-300 rounded-lg focus:outline-none"
                       />
                       <CopiarLinkAssinaturaButton signUrl={signUrl} />
                     </div>
@@ -1805,26 +1805,11 @@ export default async function PortalCotacaoDetailPage({
                     prazoLimite={prazoLimiteFormatado}
                     isContratoAssinado={isProponenteAssinado || ['assinado', 'pagamento_gerado'].includes(String(cotacao.status))}
                   />
-                  {signUrl && !isMinutaExpired && (
-                    <>
-                      <CopiarLinkAssinaturaButton signUrl={signUrl} />
-                      <a
-                        href={signUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-amber-800 bg-slate-100 hover:bg-amber-50 border border-slate-200 hover:border-amber-200 px-3 py-2 rounded-xl transition-colors shrink-0"
-                        title="Abrir link de assinatura em nova aba"
-                      >
-                        <span>✍️ Abrir Link</span>
-                        <ExternalLink size={11} className="opacity-70 shrink-0" />
-                      </a>
-                    </>
-                  )}
                   {docToken && (
                     <a
                       href={`/api/portal/cotacoes/${cotacao.id}/contrato-pdf?download=true`}
                       download
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-amber-800 bg-slate-100 hover:bg-amber-50 border border-slate-200 hover:border-amber-200 px-3 py-2 rounded-xl transition-colors shrink-0"
+                      className="act act-secondary"
                       title="Baixar minuta do contrato em PDF"
                     >
                       <Download size={13} className="shrink-0" />
@@ -1836,11 +1821,11 @@ export default async function PortalCotacaoDetailPage({
                       href={signUrlCorretora}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-2 rounded-xl transition-colors shrink-0 shadow-2xs cursor-pointer"
+                      className="act act-warn"
                       title="Assinar pela Corretora (ZapSign) em nova aba"
                     >
                       <Building2 size={13} className="shrink-0" />
-                      <span>✍️ Assinar pela Corretora</span>
+                      <span>Assinar pela Corretora</span>
                       <ExternalLink size={11} className="opacity-70 shrink-0" />
                     </a>
                   )}
@@ -1870,7 +1855,7 @@ export default async function PortalCotacaoDetailPage({
 
       {/* Histórico Técnico de Pagamentos das Parcelas */}
       <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
-        <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+        <h2 className="card-title mb-4">
           <CreditCard size={16} className="text-slate-600" /> Histórico de Parcelas & Pagamentos
         </h2>
         <PagamentosPanel cotacaoId={cotacao.id} />

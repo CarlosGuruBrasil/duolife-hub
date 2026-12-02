@@ -124,7 +124,7 @@ export default function CotacaoInformacoesProfissionaisCard({
     <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-5">
       {/* Header com Ação de Edição */}
       <div className="flex items-center justify-between border-b border-slate-100 pb-3 gap-2 flex-wrap">
-        <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+        <h2 className="card-title">
           <Briefcase size={16} className="text-cyan-600" />
           Escritório & Histórico de Risco
         </h2>
@@ -155,7 +155,7 @@ export default function CotacaoInformacoesProfissionaisCard({
             size="sm"
           >
             <span className="text-xs text-[#0e4a5a] font-semibold hover:underline">
-              ✏️ Editar Informações
+              Editar Informações
             </span>
           </EditarPropostaButton>
         </div>
@@ -163,12 +163,12 @@ export default function CotacaoInformacoesProfissionaisCard({
 
       {/* BLOCO 1: ESCRITÓRIO E DADOS PROFISSIONAIS */}
       <div className="space-y-3">
-        <span className="text-slate-400 font-semibold uppercase tracking-wider block text-xs">
+        <span className="text-slate-700 font-bold block text-sm">
           Estrutura & Informações de Escritório
         </span>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-          <div className="p-3 bg-gray-50/80 border border-gray-200/70 rounded-xl space-y-1">
+          <div className="border-t border-slate-100 pt-3 space-y-1">
             <span className="text-gray-500 font-medium block flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5 text-[#0e4a5a]" />
               Associação a Escritório
@@ -191,7 +191,7 @@ export default function CotacaoInformacoesProfissionaisCard({
             </div>
           </div>
 
-          <div className="p-3 bg-gray-50/80 border border-gray-200/70 rounded-xl space-y-1">
+          <div className="border-t border-slate-100 pt-3 space-y-1">
             <span className="text-gray-500 font-medium block flex items-center gap-1.5">
               <UserCheck className="w-3.5 h-3.5 text-[#0e4a5a]" />
               Titularidade & Grau
@@ -205,7 +205,7 @@ export default function CotacaoInformacoesProfissionaisCard({
           {/* Faturamentos (se preenchidos) */}
           {(Boolean(cd.faturamentoAntes) || Boolean(cd.faturamentoDepois)) && (
             <>
-              <div className="p-3 bg-gray-50/80 border border-gray-200/70 rounded-xl space-y-1">
+              <div className="border-t border-slate-100 pt-3 space-y-1">
                 <span className="text-gray-500 font-medium block">
                   Faturamento Bruto Anual (Últimos 12m)
                 </span>
@@ -214,7 +214,7 @@ export default function CotacaoInformacoesProfissionaisCard({
                 </span>
               </div>
 
-              <div className="p-3 bg-gray-50/80 border border-gray-200/70 rounded-xl space-y-1">
+              <div className="border-t border-slate-100 pt-3 space-y-1">
                 <span className="text-gray-500 font-medium block">
                   Faturamento Estimado (Próximos 12m)
                 </span>
@@ -228,7 +228,7 @@ export default function CotacaoInformacoesProfissionaisCard({
 
         {/* Áreas de Atuação Jurídica */}
         <div className="pt-2">
-          <span className="text-slate-400 font-semibold uppercase tracking-wider block text-xs mb-2">
+          <span className="text-slate-700 font-bold block text-sm mb-2">
             Áreas de Atuação & Especialidades Declaradas
           </span>
           {areasFormatadas.length > 0 ? (
@@ -253,7 +253,7 @@ export default function CotacaoInformacoesProfissionaisCard({
       {/* BLOCO 2: HISTÓRICO DE RISCO (UNDERWRITING) */}
       <div className="pt-3 border-t border-slate-100 space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-slate-400 font-semibold uppercase tracking-wider block text-xs">
+          <span className="text-slate-700 font-bold block text-sm">
             Declarações de Risco & Underwriting (5 Perguntas)
           </span>
           <EditarPropostaButton
@@ -329,10 +329,10 @@ export default function CotacaoInformacoesProfissionaisCard({
       {/* BLOCO 3: SEGURO ANTERIOR / RENOVAÇÃO (Se aplicável) */}
       {isRenovacao && (
         <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
-          <span className="text-slate-400 font-semibold uppercase tracking-wider block text-xs">
+          <span className="text-slate-700 font-bold block text-sm">
             Histórico de Seguro Anterior (Renovação)
           </span>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 bg-gray-50 border border-gray-200/70 rounded-xl">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 border-t border-slate-100 pt-3">
             <div>
               <span className="text-gray-500 block text-xs">Seguradora</span>
               <strong className="text-gray-900 block">{cd.seguradora || 'Não informada'}</strong>

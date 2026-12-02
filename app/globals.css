@@ -1591,3 +1591,38 @@ tr:hover .table-sticky-col-cell {
   cursor: not-allowed;
 }
 
+
+/* Ações de sistema: uma hierarquia só (primária, secundária, atenção, perigo, link) */
+.act {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 0.625rem;
+  cursor: pointer;
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  gap: 6px;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.act-primary { background: var(--primary); color: #fff; }
+.act-primary:hover { background: var(--primary-dark); color: #fff; }
+.act-secondary { background: #fff; border-color: #cadbd9; color: var(--primary); }
+.act-secondary:hover { background: #f1f7f6; border-color: var(--primary); }
+.act-warn { background: #fffbeb; border-color: #d97706; color: #92400e; }
+.act-warn:hover { background: #fef3c7; }
+.act-danger { background: #fff; border-color: #fca5a5; color: #b91c1c; }
+.act-danger:hover { background: #fef2f2; }
+.act-link { color: var(--primary); min-height: 32px; padding: 0 4px; }
+.act-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.act:disabled { cursor: not-allowed; opacity: 0.55; }
+@media (pointer: coarse) { .act { min-height: 44px; } }
+
+/* Título de cartão: mesmo tamanho e cor em todas as telas de detalhe */
+.card-title { align-items: center; color: var(--text); display: flex; font-size: 1rem; font-weight: 800; gap: 8px; }
+.card-title svg { color: var(--primary); flex-shrink: 0; }
