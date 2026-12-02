@@ -236,7 +236,7 @@ export default function CotacaoInformacoesProfissionaisCard({
               {areasFormatadas.map((area, idx) => (
                 <span
                   key={idx}
-                  className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-[#003848] border border-[#78a8a8]/30 shadow-2xs"
+                  className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-[#003848] border border-[#7fa9ae]/30 shadow-2xs"
                 >
                   {area}
                 </span>

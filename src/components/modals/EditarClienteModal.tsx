@@ -326,7 +326,7 @@ export default function EditarClienteModal({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Ex: Carlos Eduardo de Souza"
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                   />
                 </div>
 
@@ -341,7 +341,7 @@ export default function EditarClienteModal({
                     value={documentNumber}
                     onChange={handleDocumentChange}
                     placeholder="000.000.000-00 ou CNPJ"
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all font-mono"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all font-mono"
                   />
                 </div>
 
@@ -354,7 +354,7 @@ export default function EditarClienteModal({
                     type="date"
                     value={birthDate}
                     onChange={(e) => setBirthDate(e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                   />
                 </div>
 
@@ -384,7 +384,7 @@ export default function EditarClienteModal({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="cliente@exemplo.com.br"
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                   />
                 </div>
 
@@ -398,7 +398,7 @@ export default function EditarClienteModal({
                     value={phone}
                     onChange={handlePhoneChange}
                     placeholder="(00) 00000-0000"
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                   />
                 </div>
               </div>
@@ -412,7 +412,7 @@ export default function EditarClienteModal({
                 </h3>
                 {loadingCep && (
                   <span className="inline-flex items-center gap-1 text-xs text-[#003848] font-medium animate-pulse">
-                    <Loader2 className="w-3 h-3 animate-spin text-[#78a8a8]" /> Buscando CEP...
+                    <Loader2 className="w-3 h-3 animate-spin text-[#7fa9ae]" /> Buscando CEP...
                   </span>
                 )}
                 {cepSuccess && !loadingCep && (
@@ -435,11 +435,11 @@ export default function EditarClienteModal({
                       onChange={handleCepChange}
                       placeholder="00000-000"
                       maxLength={9}
-                      className="w-full rounded-xl border border-gray-300 bg-white pl-3.5 pr-9 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all font-mono"
+                      className="w-full rounded-xl border border-gray-300 bg-white pl-3.5 pr-9 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all font-mono"
                     />
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
                       {loadingCep ? (
-                        <Loader2 className="w-4 h-4 animate-spin text-[#78a8a8]" />
+                        <Loader2 className="w-4 h-4 animate-spin text-[#7fa9ae]" />
                       ) : (
                         <Search className="w-4 h-4" />
                       )}
@@ -457,7 +457,7 @@ export default function EditarClienteModal({
                     value={logradouro}
                     onChange={(e) => setLogradouro(e.target.value)}
                     placeholder="Rua das Flores"
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                   />
                 </div>
 
@@ -472,7 +472,7 @@ export default function EditarClienteModal({
                     value={numero}
                     onChange={(e) => setNumero(e.target.value)}
                     placeholder="123"
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                   />
                 </div>
 
@@ -486,7 +486,7 @@ export default function EditarClienteModal({
                     value={complemento}
                     onChange={(e) => setComplemento(e.target.value)}
                     placeholder="Apto 101, Bloco B, Sala 4"
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                   />
                 </div>
 
@@ -500,7 +500,7 @@ export default function EditarClienteModal({
                     value={bairro}
                     onChange={(e) => setBairro(e.target.value)}
                     placeholder="Centro"
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                   />
                 </div>
 
@@ -514,7 +514,7 @@ export default function EditarClienteModal({
                     value={cidade}
                     onChange={(e) => setCidade(e.target.value)}
                     placeholder="Joinville"
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                   />
                 </div>
 
@@ -526,7 +526,7 @@ export default function EditarClienteModal({
                   <select
                     value={uf}
                     onChange={(e) => setUf(e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                   >
                     <option value="">Selecione</option>
                     {BRAZILIAN_UFS.map((sigla) => (
@@ -557,12 +557,12 @@ export default function EditarClienteModal({
             >
               {saving ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-[#78a8a8]" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#7fa9ae]" />
                   <span>Salvando Alterações...</span>
                 </>
               ) : (
                 <>
-                  <UserCheck className="w-4 h-4 text-[#78a8a8]" />
+                  <UserCheck className="w-4 h-4 text-[#7fa9ae]" />
                   <span>Salvar Alterações</span>
                 </>
               )}

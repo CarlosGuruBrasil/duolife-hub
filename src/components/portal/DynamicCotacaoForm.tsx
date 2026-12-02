@@ -2484,7 +2484,7 @@ export default function DynamicCotacaoForm({
             <h3 className="text-lg font-bold text-primary">Endereço de Contato / Comercial</h3>
             {loadingCep && (
               <span className="inline-flex items-center gap-1.5 text-xs text-primary font-medium animate-pulse">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#78a8a8]" /> Buscando endereço...
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#7fa9ae]" /> Buscando endereço...
               </span>
             )}
             {cepStatus === 'success' && !loadingCep && (
@@ -2534,7 +2534,7 @@ export default function DynamicCotacaoForm({
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none flex items-center">
                   {loadingCep ? (
-                    <Loader2 className="w-4 h-4 animate-spin text-[#78a8a8]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[#7fa9ae]" />
                   ) : (
                     <Search className="w-4 h-4" />
                   )}

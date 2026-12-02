@@ -431,7 +431,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
   if (loading) {
     return (
       <div className="p-12 text-center space-y-3">
-        <RefreshCw className="h-8 w-8 text-[#78a8a8] animate-spin mx-auto" />
+        <RefreshCw className="h-8 w-8 text-[#7fa9ae] animate-spin mx-auto" />
         <p className="text-xs font-bold text-gray-500">Carregando chaves de API e ambientes de teste...</p>
       </div>
     );
@@ -455,7 +455,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
           disabled={saving}
           className="btn-primary text-xs font-black px-5 py-2.5 rounded-xl uppercase tracking-wider shrink-0 gap-2 cursor-pointer"
         >
-          {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4 text-[#78a8a8]" />}
+          {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4 text-[#7fa9ae]" />}
           <span>{saving ? 'Salvando...' : 'Salvar Alterações'}</span>
         </button>
       </section>
@@ -497,7 +497,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 bg-transparent'
                 }`}
               >
-                <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#78a8a8]' : 'text-gray-400'}`} />
+                <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#7fa9ae]' : 'text-gray-400'}`} />
                 <span>{tab.label}</span>
                 {tab.badge && (
                   <span
@@ -567,7 +567,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     }
                     className="text-xs font-bold text-[#003848] hover:text-[#00252f] flex items-center gap-1 cursor-pointer"
                   >
-                    <FlaskConical className="h-3.5 w-3.5 text-[#78a8a8]" />
+                    <FlaskConical className="h-3.5 w-3.5 text-[#7fa9ae]" />
                     <span>Alternar para {isAsaasSandbox ? 'Produção' : 'Sandbox'}</span>
                   </button>
 
@@ -636,7 +636,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                       }
                       className="act act-secondary act-sm"
                     >
-                      <FlaskConical className="h-3.5 w-3.5 text-[#78a8a8]" />
+                      <FlaskConical className="h-3.5 w-3.5 text-[#7fa9ae]" />
                       <span>{isZapSignSandbox ? 'Ir p/ Produção' : 'Ir p/ Sandbox'}</span>
                     </button>
 
@@ -2036,7 +2036,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     disabled={runningCron}
                     className="act act-primary"
                   >
-                    {runningCron ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 text-[#78a8a8] fill-[#78a8a8]" />}
+                    {runningCron ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 text-[#7fa9ae] fill-[#7fa9ae]" />}
                     <span>Executar Varredura Real</span>
                   </button>
                 </div>
@@ -2155,7 +2155,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     onChange={(e) =>
                       setSettings({ ...settings, REFERRAL_TOKEN_EXPIRATION_VALUE: e.target.value })
                     }
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#78a8a8] focus:border-transparent bg-white text-gray-900 font-medium"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#7fa9ae] focus:border-transparent bg-white text-gray-900 font-medium"
                     placeholder="Ex: 24"
                   />
                   <span className="text-xs text-gray-500 mt-1 block">
@@ -2172,7 +2172,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     onChange={(e) =>
                       setSettings({ ...settings, REFERRAL_TOKEN_EXPIRATION_UNIT: e.target.value })
                     }
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#78a8a8] focus:border-transparent bg-white text-gray-900 font-medium"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#7fa9ae] focus:border-transparent bg-white text-gray-900 font-medium"
                   >
                     <option value="hours">Horas (Ex: 24h, 48h, 72h)</option>
                     <option value="days">Dias (Ex: 1 dia, 7 dias, 30 dias)</option>
@@ -2222,7 +2222,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
               disabled={saving}
               className="btn-primary text-xs font-black px-8 py-3 rounded-xl uppercase tracking-wider gap-2 cursor-pointer shadow-md hover:shadow-lg disabled:opacity-50 transition-all"
             >
-              {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4 text-[#78a8a8]" />}
+              {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4 text-[#7fa9ae]" />}
               <span>{saving ? 'Salvando...' : 'Salvar Alterações'}</span>
             </button>
           </div>

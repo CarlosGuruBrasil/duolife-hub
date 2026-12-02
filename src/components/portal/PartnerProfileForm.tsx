@@ -12,7 +12,7 @@ const COLOR_PRESETS = [
     name: 'DuoLife Clássico',
     primary: '#003848',
     secondary: '#7fa8b2',
-    accent: '#78a8a8',
+    accent: '#7fa9ae',
   },
   {
     name: 'Esmeralda Prestige',
@@ -116,7 +116,7 @@ export default function PartnerProfileForm({
     logoUrl: whiteLabel.logoUrl || '',
     primaryColor: whiteLabel.primaryColor || '#003848',
     secondaryColor: whiteLabel.secondaryColor || '#7fa8b2',
-    accentColor: whiteLabel.accentColor || '#78a8a8',
+    accentColor: whiteLabel.accentColor || '#7fa9ae',
     publicTitle: whiteLabel.publicTitle || '',
     publicDescription: whiteLabel.publicDescription || '',
   });

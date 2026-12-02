@@ -160,7 +160,7 @@ export default function ProdutosCatalogPage() {
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
-            className="w-full rounded-xl border border-gray-200 bg-gray-50/70 pl-10 pr-4 py-2.5 text-xs font-semibold text-gray-900 placeholder-gray-400 focus:bg-white focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none transition-all"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50/70 pl-10 pr-4 py-2.5 text-xs font-semibold text-gray-900 placeholder-gray-400 focus:bg-white focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 focus:outline-none transition-all"
             placeholder="Buscar produto por nome, código, categoria ou seguradora..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -317,7 +317,7 @@ export default function ProdutosCatalogPage() {
                           onClick={(e) => e.stopPropagation()}
                           className="act act-secondary"
                         >
-                          <Eye className="h-3.5 w-3.5 text-[#78a8a8]" />
+                          <Eye className="h-3.5 w-3.5 text-[#7fa9ae]" />
                           <span>Ver Produto</span>
                           <ChevronRight className="h-3.5 w-3.5 text-gray-400" />
                         </Link>

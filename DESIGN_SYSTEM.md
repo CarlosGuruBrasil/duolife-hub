@@ -17,13 +17,13 @@ Documento único de interface do console (`/admin`, `/portal`) e do formulário 
 
 ## 2. Cores
 
-Base tirada do logo: petróleo `#003848` e verde-água `#78A8A8`. Não existe manual da marca no projeto; se aparecer, ele vence esta tabela.
+Base tirada do logo: petróleo (`#003848`, no arquivo `#003D4C`) e verde-água `#7FA9AE`. Não existe manual da marca no projeto; se aparecer, ele vence esta tabela.
 
 | Token | Valor | Uso | Contraste |
 |---|---|---|---|
 | `--primary` | `#003848` | Ação principal, títulos, menu lateral | 12,7:1 com branco |
 | `--primary-dark` | `#00252F` | Hover e pressionado | 16,1:1 com branco |
-| `--brand-sage` | `#78A8A8` | Detalhe da marca e ícone ativo **sobre o petróleo** | 4,8:1 sobre petróleo |
+| `--brand-sage` | `#7FA9AE` | Detalhe da marca e ícone ativo **sobre o petróleo** | 5,0:1 sobre petróleo |
 | `--text` | `#0F2A30` | Texto principal | 15,1:1 no branco |
 | `--text-secondary` | `#4A6368` | Rótulos e apoio | 6,4:1 no branco, 6,0:1 no fundo |
 | `--bg` | `#F5F8F8` | Fundo da aplicação | |
@@ -126,6 +126,7 @@ Assinatura parcial com dois signatários vira a linha de apoio: "1 de 2 assinou"
 
 ### Menu lateral
 - 240 px aberto, 72 px recolhido. Fundo `--primary`, texto `--on-primary-muted`.
+- Título de seção em 12 px peso 700, cor `--brand-sage`.
 - Item de 40 px em pílula; item ativo com fundo mais claro e ícone `--brand-sage`.
 - No máximo **um nível de submenu**. Um grupo aberto por vez; o da página atual vem aberto. Recolhido, o submenu abre ao lado.
 - Estrutura (admin): Visão geral (Painel, Relatórios, Ranking) · Cotações · Vendas · Pendências (Inadimplência, Cancelamentos indevidos) · Clientes ‖ Rede (Corretoras, Parceiros) · Catálogo (Produtos, Contratos e minutas) · Automação (E-mails, Gatilhos) ‖ rodapé: Sistema (Usuários, Configurações, Auditoria, Migração).

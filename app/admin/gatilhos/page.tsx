@@ -882,7 +882,7 @@ export default function AdminGatilhosPage() {
                     <defs>
                       <linearGradient id="lineGradDuo" x1="0%" y1="0%" x2="0%" y2="100%">
                         <stop offset="0%" stopColor="#003848" stopOpacity="0.8" />
-                        <stop offset="100%" stopColor="#78a8a8" stopOpacity="0.9" />
+                        <stop offset="100%" stopColor="#7fa9ae" stopOpacity="0.9" />
                       </linearGradient>
                     </defs>
 
@@ -898,7 +898,7 @@ export default function AdminGatilhosPage() {
                             strokeWidth="2.5"
                             strokeDasharray="5 3"
                           />
-                          <circle cx={c.to.x} cy={c.to.y} r="4" fill="#78a8a8" />
+                          <circle cx={c.to.x} cy={c.to.y} r="4" fill="#7fa9ae" />
                         </g>
                       );
                     })}
@@ -910,7 +910,7 @@ export default function AdminGatilhosPage() {
                         y1={0}
                         x2={snapGuias.x}
                         y2={1800}
-                        stroke="#78a8a8"
+                        stroke="#7fa9ae"
                         strokeWidth="1.5"
                         strokeDasharray="4 4"
                       />

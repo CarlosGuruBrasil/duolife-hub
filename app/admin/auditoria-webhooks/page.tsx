@@ -286,7 +286,7 @@ export default function AuditoriaWebhooksPage() {
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
-            <ShieldCheck className="h-4 w-4 text-[#78a8a8]" />
+            <ShieldCheck className="h-4 w-4 text-[#7fa9ae]" />
             Painel de Desenvolvimento & Auditoria
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-gray-900 flex items-center gap-2.5">

@@ -322,7 +322,7 @@ export default function WixComparisonClient({ initialData }: Props) {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#eaf0f0] border border-[#dde7e7] text-xs font-bold text-[#003848] mb-3">
-              <ArrowRightLeft className="w-3.5 h-3.5 text-[#78a8a8]" />
+              <ArrowRightLeft className="w-3.5 h-3.5 text-[#7fa9ae]" />
               <span>TESTE & AUDITORIA DE SINCRONIZAÇÃO</span>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">
@@ -368,7 +368,7 @@ export default function WixComparisonClient({ initialData }: Props) {
               disabled={loading || syncing || syncingNew}
               className="act act-primary"
             >
-              <RefreshCw className={`w-4 h-4 text-[#78a8a8] ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 text-[#7fa9ae] ${loading ? 'animate-spin' : ''}`} />
               {loading ? 'Consultando Wix...' : 'Recarregar Comparativo'}
             </button>
 
@@ -556,7 +556,7 @@ export default function WixComparisonClient({ initialData }: Props) {
         {/* Total Wix Import1 */}
         <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-2xs">
           <div className="flex items-center gap-2 text-gray-500 text-xs font-semibold uppercase tracking-wider">
-            <Globe className="w-4 h-4 text-[#78a8a8]" />
+            <Globe className="w-4 h-4 text-[#7fa9ae]" />
             <span>Wix Import1</span>
           </div>
           <div className="mt-2 text-2xl font-extrabold text-gray-900">{summary.totalWix}</div>
@@ -627,7 +627,7 @@ export default function WixComparisonClient({ initialData }: Props) {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Buscar por nome, CPF/CNPJ, e-mail, telefone ou ID..."
-            className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-gray-200 bg-gray-50/50 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#78a8a8] focus:border-transparent transition-all"
+            className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-gray-200 bg-gray-50/50 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7fa9ae] focus:border-transparent transition-all"
           />
           {searchTerm && (
             <button
@@ -698,7 +698,7 @@ export default function WixComparisonClient({ initialData }: Props) {
           <select
             value={sortOrder}
             onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest' | 'name')}
-            className="text-xs font-semibold text-gray-700 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#78a8a8]"
+            className="text-xs font-semibold text-gray-700 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#7fa9ae]"
           >
             <option value="newest">Mais recentes primeiro</option>
             <option value="oldest">Mais antigos primeiro</option>
@@ -839,7 +839,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                     <td className="px-5 py-4 text-xs">
                       {row.wixRecord ? (
                         <div className="flex items-center gap-1.5 text-gray-800 font-medium">
-                          <Calendar className="w-3.5 h-3.5 text-[#78a8a8]" />
+                          <Calendar className="w-3.5 h-3.5 text-[#7fa9ae]" />
                           <span>{formatDateTime(row.wixRecord.createdDate || row.wixRecord.updatedDate)}</span>
                         </div>
                       ) : (
@@ -891,7 +891,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                   </th>
                   <th colSpan={3} className="px-5 py-3.5 bg-teal-50/60 text-[#003848]">
                     <span className="flex items-center gap-1.5 font-bold">
-                      <Globe className="w-4 h-4 text-[#78a8a8]" /> WIX COLEÇÃO IMPORT1
+                      <Globe className="w-4 h-4 text-[#7fa9ae]" /> WIX COLEÇÃO IMPORT1
                     </span>
                   </th>
                   <th className="px-5 py-3.5 text-right"></th>
@@ -1157,7 +1157,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                         <td className="px-4 py-2.5 font-medium text-[#003848]">
                           {formatDateTime(selectedRow.dbRecord?.createdAt)}
                         </td>
-                        <td className="px-4 py-2.5 font-medium text-[#78a8a8]">
+                        <td className="px-4 py-2.5 font-medium text-[#7fa9ae]">
                           {formatDateTime(selectedRow.wixRecord?.createdDate || selectedRow.wixRecord?.updatedDate)}
                         </td>
                       </tr>
@@ -1185,7 +1185,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                 <div className="p-4 rounded-2xl bg-[#eaf0f0]/70 border border-[#dde7e7]">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-xs font-bold text-[#003848] uppercase tracking-wider flex items-center gap-1.5">
-                      <Globe className="w-4 h-4 text-[#78a8a8]" />
+                      <Globe className="w-4 h-4 text-[#7fa9ae]" />
                       Histórico de Registros no Wix Import1 ({selectedRow.allWixRecords.length} envios)
                     </span>
                     <span className="text-xs text-[#003848] font-semibold">
@@ -1263,7 +1263,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-gray-600 flex items-center gap-1.5">
-                      <Globe className="w-3.5 h-3.5 text-[#78a8a8]" /> Payload Bruto Wix Import1
+                      <Globe className="w-3.5 h-3.5 text-[#7fa9ae]" /> Payload Bruto Wix Import1
                     </span>
                     {selectedRow.wixRecord && (
                       <button

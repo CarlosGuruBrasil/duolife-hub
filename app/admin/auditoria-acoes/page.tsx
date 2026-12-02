@@ -421,7 +421,7 @@ export default function AuditoriaAcoesPage() {
               LGPD & Sanitização Ativa
             </span>
             <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#eaf0f0] text-[#003848] border border-[#dde7e7]">
-              <Activity className="h-3.5 w-3.5 text-[#78a8a8]" />
+              <Activity className="h-3.5 w-3.5 text-[#7fa9ae]" />
               Auditoria em Tempo Real
             </span>
           </div>
@@ -724,7 +724,7 @@ export default function AuditoriaAcoesPage() {
                       {/* Usuário / Autor */}
                       <td data-label="Usuário / Autor" className="py-3 px-4 align-top">
                         <div className="flex items-start gap-2.5">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#003848] text-xs font-extrabold text-[#78a8a8] shadow-xs">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#003848] text-xs font-extrabold text-[#7fa9ae] shadow-xs">
                             {initials}
                           </div>
                           <div className="min-w-0">
@@ -805,7 +805,7 @@ export default function AuditoriaAcoesPage() {
                             className="act act-secondary"
                             title="Ver detalhes da mutação e diff comparativo"
                           >
-                            <Eye className="h-3.5 w-3.5 text-[#78a8a8]" />
+                            <Eye className="h-3.5 w-3.5 text-[#7fa9ae]" />
                             <span>Inspecionar</span>
                           </button>
                           {diffCount > 0 && (

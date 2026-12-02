@@ -1228,7 +1228,7 @@ export default function EditarPropostaModal({
         {/* Header com Identificação */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200 bg-white rounded-t-2xl">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#78a8a8]/10 border border-[#78a8a8]/30 flex items-center justify-center text-[#003848] shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#7fa9ae]/10 border border-[#7fa9ae]/30 flex items-center justify-center text-[#003848] shrink-0">
               <FileText className="w-5 h-5" />
             </div>
             <div>
@@ -1452,7 +1452,7 @@ export default function EditarPropostaModal({
                         value={clientName}
                         onChange={(e) => setClientName(e.target.value)}
                         placeholder="Ex: Dra. Ana Paula Silva"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                       />
                     </div>
 
@@ -1466,7 +1466,7 @@ export default function EditarPropostaModal({
                         value={clientCpfCnpj}
                         onChange={(e) => setClientCpfCnpj(maskCpfCnpj(e.target.value))}
                         placeholder="000.000.000-00 ou CNPJ"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all font-mono"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all font-mono"
                       />
                     </div>
 
@@ -1478,7 +1478,7 @@ export default function EditarPropostaModal({
                         type="date"
                         value={birthDate}
                         onChange={(e) => setBirthDate(e.target.value)}
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                       />
                     </div>
 
@@ -1491,7 +1491,7 @@ export default function EditarPropostaModal({
                         value={clientEmail}
                         onChange={(e) => setClientEmail(e.target.value)}
                         placeholder="cliente@email.com"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                       />
                     </div>
 
@@ -1504,7 +1504,7 @@ export default function EditarPropostaModal({
                         value={clientPhone}
                         onChange={(e) => setClientPhone(maskPhone(e.target.value))}
                         placeholder="(00) 00000-0000"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                       />
                     </div>
                   </div>
@@ -1517,7 +1517,7 @@ export default function EditarPropostaModal({
                     </h3>
                     {loadingCep && (
                       <span className="inline-flex items-center gap-1 text-xs text-[#003848] font-medium animate-pulse">
-                        <Loader2 className="w-3 h-3 animate-spin text-[#78a8a8]" /> Buscando CEP...
+                        <Loader2 className="w-3 h-3 animate-spin text-[#7fa9ae]" /> Buscando CEP...
                       </span>
                     )}
                     {cepSuccess && !loadingCep && (
@@ -1537,11 +1537,11 @@ export default function EditarPropostaModal({
                           onChange={handleCepChange}
                           placeholder="00000-000"
                           maxLength={9}
-                          className="w-full rounded-xl border border-gray-300 bg-white pl-3.5 pr-9 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all font-mono"
+                          className="w-full rounded-xl border border-gray-300 bg-white pl-3.5 pr-9 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all font-mono"
                         />
                         <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
                           {loadingCep ? (
-                            <Loader2 className="w-4 h-4 animate-spin text-[#78a8a8]" />
+                            <Loader2 className="w-4 h-4 animate-spin text-[#7fa9ae]" />
                           ) : (
                             <Search className="w-4 h-4" />
                           )}
@@ -1558,7 +1558,7 @@ export default function EditarPropostaModal({
                         value={logradouro}
                         onChange={(e) => setLogradouro(e.target.value)}
                         placeholder="Rua, Avenida, Praça..."
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                       />
                     </div>
 
@@ -1570,7 +1570,7 @@ export default function EditarPropostaModal({
                         value={numero}
                         onChange={(e) => setNumero(e.target.value)}
                         placeholder="123"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                       />
                     </div>
 
@@ -1583,7 +1583,7 @@ export default function EditarPropostaModal({
                         value={complemento}
                         onChange={(e) => setComplemento(e.target.value)}
                         placeholder="Sala 302, Andar 3"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                       />
                     </div>
 
@@ -1594,7 +1594,7 @@ export default function EditarPropostaModal({
                         value={bairro}
                         onChange={(e) => setBairro(e.target.value)}
                         placeholder="Centro"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                       />
                     </div>
 
@@ -1605,7 +1605,7 @@ export default function EditarPropostaModal({
                         value={cidade}
                         onChange={(e) => setCidade(e.target.value)}
                         placeholder="São Paulo"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                       />
                     </div>
 
@@ -1614,7 +1614,7 @@ export default function EditarPropostaModal({
                       <select
                         value={uf}
                         onChange={(e) => setUf(e.target.value)}
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all cursor-pointer"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all cursor-pointer"
                       >
                         <option value="">Selecione</option>
                         {BRAZILIAN_UFS.map((sigla) => (
@@ -1638,12 +1638,12 @@ export default function EditarPropostaModal({
                 <div className="space-y-4">
                   <div className="flex items-center justify-between pb-1 border-b border-gray-100">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5">
-                      <Layers className="w-4 h-4 text-[#78a8a8]" />
+                      <Layers className="w-4 h-4 text-[#7fa9ae]" />
                       Serviço / Plano de Cobertura
                     </h3>
                     {loadingPlanos && (
                       <span className="inline-flex items-center gap-1 text-xs text-[#003848] font-medium animate-pulse">
-                        <Loader2 className="w-3 h-3 animate-spin text-[#78a8a8]" /> Buscando planos do produto...
+                        <Loader2 className="w-3 h-3 animate-spin text-[#7fa9ae]" /> Buscando planos do produto...
                       </span>
                     )}
                     {isFinancialLocked && (
@@ -1665,7 +1665,7 @@ export default function EditarPropostaModal({
                         className={`w-full rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
                           isFinancialLocked
                             ? 'bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed'
-                            : 'bg-white border-gray-300 text-gray-900 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20'
+                            : 'bg-white border-gray-300 text-gray-900 focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20'
                         }`}
                       >
                         {planosDisponiveis.map((p) => (
@@ -1687,7 +1687,7 @@ export default function EditarPropostaModal({
                           value={nomePlano}
                           onChange={(e) => setNomePlano(e.target.value)}
                           placeholder="Ex: RC Advogados Especial"
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                         />
                       </div>
                     )}
@@ -1818,7 +1818,7 @@ export default function EditarPropostaModal({
                             }
                           }}
                           placeholder="R$ 680,00"
-                          className={`w-full text-sm font-bold text-gray-900 bg-white border border-gray-200 rounded-lg px-2.5 py-1 focus:outline-none focus:border-[#78a8a8] focus:ring-1 focus:ring-[#78a8a8]/20 ${
+                          className={`w-full text-sm font-bold text-gray-900 bg-white border border-gray-200 rounded-lg px-2.5 py-1 focus:outline-none focus:border-[#7fa9ae] focus:ring-1 focus:ring-[#7fa9ae]/20 ${
                             isFinancialLocked ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : ''
                           }`}
                         />
@@ -1867,7 +1867,7 @@ export default function EditarPropostaModal({
                         type="date"
                         value={dataInicioVigencia}
                         onChange={(e) => setDataInicioVigencia(e.target.value)}
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                       />
                       {dataInicioVigencia && (
                         <span className="text-xs text-gray-500 mt-1 block">
@@ -1905,7 +1905,7 @@ export default function EditarPropostaModal({
                         className={`w-full rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-all ${
                           isFinancialLocked
                             ? 'bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed'
-                            : 'bg-white border-gray-300 text-gray-900 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20'
+                            : 'bg-white border-gray-300 text-gray-900 focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20'
                         }`}
                       />
                     </div>
@@ -1919,7 +1919,7 @@ export default function EditarPropostaModal({
                         value={planoFranquia}
                         onChange={(e) => setPlanoFranquia(e.target.value)}
                         placeholder="Ex: R$ 1.000,00"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                       />
                     </div>
                   </div>
@@ -1928,7 +1928,7 @@ export default function EditarPropostaModal({
                 {/* Seção 4: Formas de Pagamento & Parcelamento */}
                 <div className="space-y-4">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5 pb-1 border-b border-gray-100">
-                    <CreditCard className="w-4 h-4 text-[#78a8a8]" />
+                    <CreditCard className="w-4 h-4 text-[#7fa9ae]" />
                     Formas de Pagamento & Prêmio Final
                   </h3>
 
@@ -1962,7 +1962,7 @@ export default function EditarPropostaModal({
                         className={`w-full rounded-xl border px-3.5 py-2.5 text-sm font-bold transition-all ${
                           isFinancialLocked
                             ? 'bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed'
-                            : 'bg-white border-gray-300 text-gray-900 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20'
+                            : 'bg-white border-gray-300 text-gray-900 focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20'
                         }`}
                       />
                     </div>
@@ -1974,7 +1974,7 @@ export default function EditarPropostaModal({
                       <select
                         value={parcelas}
                         onChange={(e) => setParcelas(e.target.value)}
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 font-semibold focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all cursor-pointer"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 font-semibold focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all cursor-pointer"
                       >
                         {opcoesParcelamento.map((op) => (
                           <option key={op.qtd} value={String(op.qtd)}>
@@ -2003,7 +2003,7 @@ export default function EditarPropostaModal({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Informações adicionais, histórico de negociação ou anotações da equipe..."
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                   />
                 </div>
               </div>
@@ -2018,7 +2018,7 @@ export default function EditarPropostaModal({
                 <div className="space-y-4">
                   <div className="flex items-center justify-between pb-1 border-b border-gray-100">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5">
-                      <Briefcase className="w-4 h-4 text-[#78a8a8]" />
+                      <Briefcase className="w-4 h-4 text-[#7fa9ae]" />
                       Registro de Classe & Ramo Profissional
                     </h3>
                     <span className="text-xs font-semibold text-[#003848] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
@@ -2036,7 +2036,7 @@ export default function EditarPropostaModal({
                         value={registroProfissionalNumero}
                         onChange={(e) => setRegistroProfissionalNumero(e.target.value)}
                         placeholder={regConfig.placeholder}
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all font-mono"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all font-mono"
                       />
                     </div>
 
@@ -2047,7 +2047,7 @@ export default function EditarPropostaModal({
                       <select
                         value={registroProfissionalUf}
                         onChange={(e) => setRegistroProfissionalUf(e.target.value)}
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all cursor-pointer font-semibold"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all cursor-pointer font-semibold"
                       >
                         <option value="">Selecione UF</option>
                         {BRAZILIAN_UFS.map((sigla) => (
@@ -2068,7 +2068,7 @@ export default function EditarPropostaModal({
                           value={rqe}
                           onChange={(e) => setRqe(e.target.value)}
                           placeholder="Número RQE (opcional)"
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                         />
                       </div>
                     )}
@@ -2095,7 +2095,7 @@ export default function EditarPropostaModal({
                             : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
                         }`}
                       >
-                        {associadoEscritorio === 'Sim' && <Check className="w-4 h-4 text-[#78a8a8]" />}
+                        {associadoEscritorio === 'Sim' && <Check className="w-4 h-4 text-[#7fa9ae]" />}
                         Sim
                       </button>
 
@@ -2111,7 +2111,7 @@ export default function EditarPropostaModal({
                             : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
                         }`}
                       >
-                        {associadoEscritorio === 'Não' && <Check className="w-4 h-4 text-[#78a8a8]" />}
+                        {associadoEscritorio === 'Não' && <Check className="w-4 h-4 text-[#7fa9ae]" />}
                         Não
                       </button>
                     </div>
@@ -2128,7 +2128,7 @@ export default function EditarPropostaModal({
                         value={nomeEscritorio}
                         onChange={(e) => setNomeEscritorio(e.target.value)}
                         placeholder="Ex: Albuquerque & Silveira Sociedade de Advogados"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all font-semibold"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all font-semibold"
                       />
                       <span className="text-xs text-gray-500 mt-1 block">
                         Informe o nome completo da sociedade de advogados ou pessoa jurídica conveniada.
@@ -2155,7 +2155,7 @@ export default function EditarPropostaModal({
                           setTitularidadeOutro('');
                         }
                       }}
-                      className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 font-semibold focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all cursor-pointer"
+                      className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 font-semibold focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all cursor-pointer"
                     >
                       <option value="Graduação">Graduação</option>
                       <option value="Especialização">Especialização</option>
@@ -2177,7 +2177,7 @@ export default function EditarPropostaModal({
                         value={titularidadeOutro}
                         onChange={(e) => setTitularidadeOutro(e.target.value)}
                         placeholder="Ex: Residência Médica, MBA Executivo, etc."
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all font-semibold"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all font-semibold"
                       />
                     </div>
                   )}
@@ -2200,7 +2200,7 @@ export default function EditarPropostaModal({
                           value={faturamentoAntes}
                           onChange={(e) => setFaturamentoAntes(formatMoneyInput(e.target.value))}
                           placeholder="R$ 0,00"
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all font-semibold"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all font-semibold"
                         />
                       </div>
 
@@ -2213,7 +2213,7 @@ export default function EditarPropostaModal({
                           value={faturamentoDepois}
                           onChange={(e) => setFaturamentoDepois(formatMoneyInput(e.target.value))}
                           placeholder="R$ 0,00"
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all font-semibold"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all font-semibold"
                         />
                       </div>
                     </div>
@@ -2224,7 +2224,7 @@ export default function EditarPropostaModal({
                 <div className="space-y-4">
                   <div className="flex items-center justify-between pb-1 border-b border-gray-100">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5">
-                      <Award className="w-4 h-4 text-[#78a8a8]" />
+                      <Award className="w-4 h-4 text-[#7fa9ae]" />
                       {resolvedRamoConfig.especialidadesLabel || 'Áreas de Atuação e Especialidades'}
                     </h3>
                     <span className="text-xs font-semibold text-gray-500">
@@ -2250,7 +2250,7 @@ export default function EditarPropostaModal({
                                 type="checkbox"
                                 checked={isChecked}
                                 onChange={() => handleToggleEspecialidade(esp.key)}
-                                className="mt-0.5 rounded border-gray-300 text-[#003848] focus:ring-[#78a8a8] h-4 w-4 cursor-pointer"
+                                className="mt-0.5 rounded border-gray-300 text-[#003848] focus:ring-[#7fa9ae] h-4 w-4 cursor-pointer"
                               />
                               <div className="flex-1 min-w-0">
                                 <span className="text-xs font-bold text-gray-900 block leading-snug">
@@ -2284,7 +2284,7 @@ export default function EditarPropostaModal({
                       value={atuacao}
                       onChange={(e) => setAtuacao(e.target.value)}
                       placeholder="Ex: Civil, Trabalhista, Tributário..."
-                      className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                      className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                     />
                     <datalist id="atuacao-options">
                       {AREAS_ATUACAO_SUGESTOES.map((area) => (
@@ -2306,7 +2306,7 @@ export default function EditarPropostaModal({
                   <div className="flex items-center justify-between pb-1 border-b border-gray-100">
                     <div>
                       <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5">
-                        <ClipboardCheck className="w-4 h-4 text-[#78a8a8]" />
+                        <ClipboardCheck className="w-4 h-4 text-[#7fa9ae]" />
                         Questionário de Risco & Underwriting
                       </h3>
                       <p className="text-xs text-gray-500 mt-0.5">
@@ -2395,7 +2395,7 @@ export default function EditarPropostaModal({
                   <div className="flex items-center justify-between pb-1 border-b border-gray-200/60">
                     <div>
                       <h4 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5">
-                        <History className="w-4 h-4 text-[#78a8a8]" />
+                        <History className="w-4 h-4 text-[#7fa9ae]" />
                         Seguro Anterior (Renovação)
                       </h4>
                       <p className="text-xs text-gray-500 mt-0.5">
@@ -2441,7 +2441,7 @@ export default function EditarPropostaModal({
                           value={seguradoraAnterior}
                           onChange={(e) => setSeguradoraAnterior(e.target.value)}
                           placeholder="Ex: Porto Seguro, Kovr, Tokio Marine"
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all font-semibold"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all font-semibold"
                         />
                       </div>
 
@@ -2453,7 +2453,7 @@ export default function EditarPropostaModal({
                           type="date"
                           value={vigenciaAnterior}
                           onChange={(e) => setVigenciaAnterior(e.target.value)}
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                         />
                       </div>
 
@@ -2466,7 +2466,7 @@ export default function EditarPropostaModal({
                           value={limiteAnterior}
                           onChange={(e) => setLimiteAnterior(formatMoneyInput(e.target.value))}
                           placeholder="R$ 0,00"
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all font-semibold"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all font-semibold"
                         />
                       </div>
 
@@ -2479,7 +2479,7 @@ export default function EditarPropostaModal({
                           value={franquiaAnterior}
                           onChange={(e) => setFranquiaAnterior(formatMoneyInput(e.target.value))}
                           placeholder="R$ 0,00"
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all font-semibold"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all font-semibold"
                         />
                       </div>
 
@@ -2491,7 +2491,7 @@ export default function EditarPropostaModal({
                           type="date"
                           value={dataRetroativa}
                           onChange={(e) => setDataRetroativa(e.target.value)}
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 transition-all"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 transition-all"
                         />
                       </div>
                     </div>
@@ -2503,7 +2503,7 @@ export default function EditarPropostaModal({
                   <div className="bg-gray-50 border border-gray-200 p-5 rounded-2xl space-y-4 shadow-2xs">
                     <div className="border-b border-gray-200/60 pb-2">
                       <h4 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5">
-                        <Building2 className="w-4 h-4 text-[#78a8a8]" />
+                        <Building2 className="w-4 h-4 text-[#7fa9ae]" />
                         Pessoa Politicamente Exposta (PPE)
                       </h4>
                       <p className="text-xs text-gray-500 mt-0.5">
@@ -2588,7 +2588,7 @@ export default function EditarPropostaModal({
                                 type="checkbox"
                                 checked={ppeCargoSelect.includes(cargo.id)}
                                 onChange={() => handleTogglePpeCargo(cargo.id)}
-                                className="mt-0.5 rounded border-gray-300 text-[#003848] focus:ring-[#78a8a8] cursor-pointer"
+                                className="mt-0.5 rounded border-gray-300 text-[#003848] focus:ring-[#7fa9ae] cursor-pointer"
                               />
                               <span className="leading-tight">{cargo.text}</span>
                             </label>
@@ -2631,12 +2631,12 @@ export default function EditarPropostaModal({
                 >
                   {regerandoMinuta ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin text-[#78a8a8]" />
+                      <Loader2 className="w-4 h-4 animate-spin text-[#7fa9ae]" />
                       <span>Regerando Minuta...</span>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4 h-4 text-[#78a8a8]" />
+                      <Sparkles className="w-4 h-4 text-[#7fa9ae]" />
                       <span>Salvar &amp; Regerar Minuta</span>
                     </>
                   )}
@@ -2650,12 +2650,12 @@ export default function EditarPropostaModal({
               >
                 {saving ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin text-[#78a8a8]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[#7fa9ae]" />
                     <span>Salvando Alterações...</span>
                   </>
                 ) : (
                   <>
-                    <Save className="w-4 h-4 text-[#78a8a8]" />
+                    <Save className="w-4 h-4 text-[#7fa9ae]" />
                     <span>Salvar Alterações</span>
                   </>
                 )}

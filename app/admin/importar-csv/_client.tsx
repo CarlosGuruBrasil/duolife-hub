@@ -229,7 +229,7 @@ export default function CsvImportClient() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#eaf0f0] border border-[#dde7e7] text-xs font-bold text-[#003848] mb-3">
-              <FileSpreadsheet className="w-3.5 h-3.5 text-[#78a8a8]" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[#7fa9ae]" />
               <span>DESENVOLVIMENTO & CARGA DE DADOS</span>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">
@@ -254,7 +254,7 @@ export default function CsvImportClient() {
               className="act act-primary"
             >
               Ver Clientes Cadastrados
-              <ArrowRight className="w-4 h-4 text-[#78a8a8]" />
+              <ArrowRight className="w-4 h-4 text-[#7fa9ae]" />
             </Link>
           </div>
         </div>

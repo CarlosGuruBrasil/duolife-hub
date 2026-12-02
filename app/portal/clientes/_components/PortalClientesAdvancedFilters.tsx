@@ -124,7 +124,7 @@ export function PortalClientesAdvancedFilters({ products, isOpen }: PortalClient
               setProductId(e.target.value);
               updateSingleFilter('productId', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todos os produtos</option>
             {products.map((p) => (
@@ -146,7 +146,7 @@ export function PortalClientesAdvancedFilters({ products, isOpen }: PortalClient
               setSignatureStatus(e.target.value);
               updateSingleFilter('signatureStatus', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todos os status</option>
             <option value="aprovada">Aprovada / Emitida</option>
@@ -173,7 +173,7 @@ export function PortalClientesAdvancedFilters({ products, isOpen }: PortalClient
               setPaymentStatus(e.target.value);
               updateSingleFilter('paymentStatus', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todas as situações</option>
             <option value="paid">Em dia / Pago</option>
@@ -226,7 +226,7 @@ export function PortalClientesAdvancedFilters({ products, isOpen }: PortalClient
               value={startDate}
               onChange={(e) => handleDateChange('startDate', e.target.value)}
               aria-label="Data inicial"
-              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#78a8a8]/20"
+              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#7fa9ae]/20"
             />
             <span className="text-xs text-gray-400">até</span>
             <input
@@ -234,7 +234,7 @@ export function PortalClientesAdvancedFilters({ products, isOpen }: PortalClient
               value={endDate}
               onChange={(e) => handleDateChange('endDate', e.target.value)}
               aria-label="Data final"
-              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#78a8a8]/20"
+              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#7fa9ae]/20"
             />
           </div>
         )}
@@ -243,7 +243,7 @@ export function PortalClientesAdvancedFilters({ products, isOpen }: PortalClient
         <div className="flex items-center gap-3 ml-auto">
           {isPending && (
             <span className="text-xs text-[#003848] font-semibold flex items-center gap-1.5 animate-pulse">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#78a8a8]" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7fa9ae]" />
               Atualizando carteira...
             </span>
           )}

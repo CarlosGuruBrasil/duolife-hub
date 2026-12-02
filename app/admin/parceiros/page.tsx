@@ -182,7 +182,7 @@ function AdminParceirosInner() {
                 onClick={() => setField('person_type', tipo)}
                 className="px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all border"
                 style={form.person_type === tipo
-                  ? { background: '#00252f', color: '#78a8a8', borderColor: '#00252f' }
+                  ? { background: '#00252f', color: '#7fa9ae', borderColor: '#00252f' }
                   : { background: 'var(--bg-gray)', color: '#4a6771', borderColor: 'var(--border)' }}
               >
                 {tipo === 'pj' ? 'Corretora / PJ' : 'Corretor independente (PF)'}

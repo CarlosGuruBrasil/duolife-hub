@@ -319,7 +319,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
           }}
           className="act act-primary"
         >
-          <Plus className="h-4 w-4 text-[#78a8a8]" />
+          <Plus className="h-4 w-4 text-[#7fa9ae]" />
           Cadastrar Novo Vendedor
         </button>
       </div>
@@ -330,7 +330,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">Equipe Total</span>
             <div className="p-2 rounded-xl bg-[#eaf0f0] text-[#003848]">
-              <Users className="h-5 w-5 text-[#78a8a8]" />
+              <Users className="h-5 w-5 text-[#7fa9ae]" />
             </div>
           </div>
           <div className="mt-2 text-2xl font-black text-gray-900">{stats?.totalVendedores ?? 0}</div>

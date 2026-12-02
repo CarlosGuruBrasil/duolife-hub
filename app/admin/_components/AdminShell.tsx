@@ -243,7 +243,7 @@ export default function AdminShell({ children, user }: AdminShellProps) {
           // menu recolhido: o submenu abre ao lado ao passar o mouse ou focar
           <div className={`invisible absolute left-full z-50 pl-2 opacity-0 group-hover/menu:visible group-hover/menu:opacity-100 group-focus-within/menu:visible group-focus-within/menu:opacity-100 ${noRodape ? 'bottom-0' : 'top-0'}`}>
             <div className="min-w-52 rounded-[14px] bg-[var(--primary)] p-2 shadow-xl ring-1 ring-white/10">
-              <p className="px-3 pb-1 pt-1 text-xs font-medium text-[var(--brand-sage)]">{item.label}</p>
+              <p className="px-3 pb-1 pt-1 text-xs font-bold text-[var(--brand-sage)]">{item.label}</p>
               {lista}
             </div>
           </div>
@@ -405,7 +405,7 @@ export default function AdminShell({ children, user }: AdminShellProps) {
           <nav aria-label="Principal" className={`min-h-0 flex-1 space-y-4 p-3 ${collapsed ? '' : 'menu-rolagem overflow-y-auto'}`}>
             {secoes.map((section) => (
               <div key={section.title} className="space-y-0.5">
-                {!collapsed && <div className="px-3 pb-1 pt-1 text-xs font-medium text-[var(--brand-sage)]">{section.title}</div>}
+                {!collapsed && <div className="px-3 pb-1 pt-1 text-xs font-bold text-[var(--brand-sage)]">{section.title}</div>}
                 {section.items.map((item) => renderItem(item))}
               </div>
             ))}

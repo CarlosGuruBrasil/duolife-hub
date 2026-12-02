@@ -60,7 +60,7 @@ export default function Header({ transparent = false }: HeaderProps) {
           <Link href="/portal" className="portal-link font-bold text-xs">
             Área do Parceiro
           </Link>
-          <Link href="/seja-parceiro" className="inline-flex items-center gap-1.5 rounded-xl bg-[#78a8a8] px-4 py-2 text-xs font-extrabold text-[#00252f] shadow-sm transition-all hover:bg-[#00b2be] hover:scale-[1.02]">
+          <Link href="/seja-parceiro" className="inline-flex items-center gap-1.5 rounded-xl bg-[#7fa9ae] px-4 py-2 text-xs font-extrabold text-[#00252f] shadow-sm transition-all hover:bg-[#00b2be] hover:scale-[1.02]">
             Seja Parceiro <ChevronRight size={14} />
           </Link>
         </div>
@@ -90,7 +90,7 @@ export default function Header({ transparent = false }: HeaderProps) {
             </Link>
             <Link
               href="/seja-parceiro"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#78a8a8] py-3 text-sm font-extrabold text-[#00252f]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7fa9ae] py-3 text-sm font-extrabold text-[#00252f]"
               onClick={() => setOpen(false)}
             >
               Seja Parceiro <ChevronRight size={16} />

@@ -65,7 +65,7 @@ export function PortalClientesSortHeader({
       <button
         type="button"
         onClick={handleSort}
-        className={`group inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78a8a8] rounded-md cursor-pointer ${alignmentClass} ${
+        className={`group inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7fa9ae] rounded-md cursor-pointer ${alignmentClass} ${
           isActive ? 'text-[#003848] font-bold' : 'hover:text-gray-900 text-gray-500'
         }`}
         aria-sort={isActive ? (activeDir === 'asc' ? 'ascending' : 'descending') : 'none'}

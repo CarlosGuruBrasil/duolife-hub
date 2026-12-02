@@ -247,7 +247,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
               setProductId(e.target.value);
               updateSingleFilter('productId', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todos os produtos</option>
             {products.map((p) => (
@@ -270,7 +270,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
               setQuotesFilter(val);
               updateSingleFilter('quotesFilter', val);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 focus:outline-none cursor-pointer"
           >
             <option value="all">Todas</option>
             <option value="with_quotes">Com cotação</option>
@@ -290,7 +290,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
               setQuoteStatus(e.target.value);
               updateSingleFilter('quoteStatus', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todos os status</option>
             <option value="rascunho">Rascunho</option>
@@ -315,7 +315,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
               setSignatureStatus(e.target.value);
               updateSingleFilter('signatureStatus', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todas as situações</option>
             <option value="signed">Assinado</option>
@@ -338,7 +338,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
               setPaymentStatus(e.target.value);
               updateSingleFilter('paymentStatus', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todas as situações</option>
             <option value="paid">Em dia / Pago</option>
@@ -359,7 +359,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
           <select
             value={corretoraId}
             onChange={(e) => handleCorretoraChange(e.target.value)}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer truncate"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 focus:outline-none cursor-pointer truncate"
           >
             <option value="">Todas as corretoras</option>
             {corretoras.map((c) => {
@@ -384,7 +384,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
               setPartnerId(e.target.value);
               updateSingleFilter('partnerId', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer truncate"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 focus:outline-none cursor-pointer truncate"
           >
             <option value="">Todos os vendedores</option>
             {filteredPartners.map((pt) => (
@@ -406,7 +406,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
               setIsRenewal(e.target.value);
               updateSingleFilter('isRenewal', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer truncate"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 focus:outline-none cursor-pointer truncate"
           >
             <option value="">Todos os clientes</option>
             <option value="true">Apenas Renovações</option>
@@ -454,7 +454,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
               value={startDate}
               onChange={(e) => handleDateChange('startDate', e.target.value)}
               aria-label="Data inicial"
-              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#78a8a8]/20"
+              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#7fa9ae]/20"
             />
             <span className="text-xs text-gray-400">até</span>
             <input
@@ -462,7 +462,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
               value={endDate}
               onChange={(e) => handleDateChange('endDate', e.target.value)}
               aria-label="Data final"
-              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#78a8a8]/20"
+              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#7fa9ae]/20"
             />
           </div>
         )}
@@ -471,7 +471,7 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
         <div className="flex items-center gap-3 ml-auto">
           {isPending && (
             <span className="text-xs text-[#003848] font-semibold flex items-center gap-1.5 animate-pulse">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#78a8a8]" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7fa9ae]" />
               Atualizando carteira...
             </span>
           )}

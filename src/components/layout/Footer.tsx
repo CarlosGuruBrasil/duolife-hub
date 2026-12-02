@@ -37,7 +37,7 @@ export default function Footer() {
               <div className="mt-6 flex flex-wrap gap-3">
                 {socials.map((social) => (
                   <a
-                    className="bg-white/5 hover:bg-[#78a8a8]/20 text-white/80 hover:text-[#78a8a8] rounded-full px-5 py-2 text-xs font-black transition-colors border border-white/5"
+                    className="bg-white/5 hover:bg-[#7fa9ae]/20 text-white/80 hover:text-[#7fa9ae] rounded-full px-5 py-2 text-xs font-black transition-colors border border-white/5"
                     href={social.href}
                     key={social.href}
                     target="_blank"
@@ -54,7 +54,7 @@ export default function Footer() {
               <ul className="space-y-3 text-sm">
                 {links.map(([label, href]) => (
                   <li key={href}>
-                    <Link className="hover:text-[#78a8a8] transition-colors" href={href}>
+                    <Link className="hover:text-[#7fa9ae] transition-colors" href={href}>
                       {label}
                     </Link>
                   </li>
@@ -69,13 +69,13 @@ export default function Footer() {
               </p>
               <ul className="space-y-3 text-sm">
                 <li>
-                  <a className="flex items-center gap-2.5 hover:text-[#78a8a8] transition-colors" href="tel:+5547996486081">
-                    <Phone size={14} className="text-[#78a8a8]" /> (47) 99648-6081
+                  <a className="flex items-center gap-2.5 hover:text-[#7fa9ae] transition-colors" href="tel:+5547996486081">
+                    <Phone size={14} className="text-[#7fa9ae]" /> (47) 99648-6081
                   </a>
                 </li>
                 <li>
-                  <a className="flex items-center gap-2.5 hover:text-[#78a8a8] transition-colors" href="mailto:comercial@duolife.net.br">
-                    <Mail size={14} className="text-[#78a8a8]" /> comercial@duolife.net.br
+                  <a className="flex items-center gap-2.5 hover:text-[#7fa9ae] transition-colors" href="mailto:comercial@duolife.net.br">
+                    <Mail size={14} className="text-[#7fa9ae]" /> comercial@duolife.net.br
                   </a>
                 </li>
                 <li className="flex items-center gap-2.5 text-[#7fa8b2]">
