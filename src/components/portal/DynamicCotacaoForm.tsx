@@ -28,7 +28,14 @@ import {
 } from 'lucide-react';
 import { ModalAssinaturaParcial } from '@/components/portal/ModalAssinaturaParcial';
 import { parseAtuacaoList } from '@/lib/atuacao';
-import { sanitizePlanFinancials, calculatePolicyExpiryDate, formatDate } from '@/lib/format';
+import {
+  sanitizePlanFinancials,
+  calculatePolicyExpiryDate,
+  formatDate,
+  addDaysIso,
+  resolveDataInicioVigencia,
+} from '@/lib/format';
+import { buildProfilePrefill, PROFILE_PREFILL_DEFAULTS } from '@/lib/cliente-busca-profile';
 import ClienteSearchSelector, { type ClienteBuscaResult, type RenewalData } from '@/components/portal/ClienteSearchSelector';
 import DescontoDrawer from '@/components/portal/DescontoDrawer';
 import { EnviarPropostaEmailButton } from '@/components/cotacao/EnviarPropostaEmailButton';
@@ -983,7 +990,7 @@ export default function DynamicCotacaoForm({
       celular: cliente.phone ? maskPhone(cliente.phone) : prev.celular,
       registroProfissionalNumero: regVal || prev.registroProfissionalNumero,
       [regKey]: regVal || (prev as any)[regKey],
-      ...(regUfKey && regUfVal ? { [regUfKey]: regUfVal } : {}),
+      ...(regUfKey && regUfVal ? { [regUfKey]: regUfVal, registroProfissionalUf: regUfVal } : {}),
       oab: isAdvogado ? (cliente.oab || prev.oab) : prev.oab,
       dataNascto: cliente.birthDate || prev.dataNascto,
       dataAtividade: cliente.dataAtividade || prev.dataAtividade,
@@ -994,6 +1001,7 @@ export default function DynamicCotacaoForm({
       bairro: cliente.address?.bairro || prev.bairro,
       cidade: cliente.address?.cidade || prev.cidade,
       uf: cliente.address?.uf || prev.uf,
+      ...buildProfilePrefill(cliente.profile),
     }));
     if (cliente.address?.cep) {
       lastSearchedCepRef.current = cliente.address.cep.replace(/\D/g, '');
@@ -1080,7 +1088,8 @@ export default function DynamicCotacaoForm({
     setForm((prev) => ({
       ...prev,
       isRenovacao: 'Sim',
-      dataInicioVigencia: renewal.dataInicioVigenciaSugerida || prev.dataInicioVigencia,
+      dataInicioVigencia:
+        addDaysIso(renewal.vigenciaAnterior, 1) || renewal.dataInicioVigenciaSugerida || prev.dataInicioVigencia,
       seguradora: renewal.seguradora || prev.seguradora,
       vigencia: renewal.vigenciaAnterior || prev.vigencia,
       limite: renewal.limite || prev.limite,
@@ -1102,6 +1111,19 @@ export default function DynamicCotacaoForm({
     setIsRenovacaoAtiva(false);
     setPerfilDoCadastro(false);
     cpfBuscadoRef.current = '';
+    setForm((prev) => ({
+      ...prev,
+      ...PROFILE_PREFILL_DEFAULTS,
+      isRenovacao: 'Não',
+      seguradora: '',
+      vigencia: '',
+      limite: '',
+      franquiaAnterior: '',
+      premio: '',
+      dataRetroativa: '',
+      dataInicioVigencia: getTodayIsoDate(),
+      registroProfissionalUf: 'SP',
+    }));
     lastSearchedCepRef.current = '';
     setCepStatus('idle');
   }
@@ -1337,8 +1359,17 @@ export default function DynamicCotacaoForm({
 
     // Passo 3: Perfil e Atuação
     if (step === 3) {
-      if (!isVigenciaValida(form.dataInicioVigencia)) {
-        setError('Informe a data de início da vigência completa (dia, mês e ano).');
+      if (form.isRenovacao === 'Sim') {
+        if (!form.seguradora || !form.vigencia || !form.limite || !form.dataRetroativa) {
+          setError('Preencha todas as informações do seguro anterior para a renovação.');
+          return;
+        }
+      }
+
+      if (!isVigenciaValida(resolveDataInicioVigencia(form, getTodayIsoDate()))) {
+        setError(form.isRenovacao === 'Sim'
+          ? 'Informe o término da vigência anterior completo (dia, mês e ano).'
+          : 'Informe a data de início da vigência completa (dia, mês e ano).');
         return;
       }
 
@@ -1381,13 +1412,6 @@ export default function DynamicCotacaoForm({
 
     // Passo 4: Declarações & Underwriting
     if (step === 4) {
-      if (form.isRenovacao === 'Sim') {
-        if (!form.seguradora || !form.vigencia || !form.limite || !form.dataRetroativa) {
-          setError('Preencha todas as informações do seguro anterior para a renovação.');
-          return;
-        }
-      }
-
       // Validação do questionário dinâmico do ramo
       if (!isPlano100k && resolvedRamoConfig.requiresUnderwriting !== false) {
         const isMed = resolvedRamoConfig.ramoId === 'rc-medicos' || (resolvedRamoConfig as any).key === 'rc-medicos';
@@ -1482,13 +1506,15 @@ export default function DynamicCotacaoForm({
       const regNumero = form.registroProfissionalNumero || (form as any)[regKey] || form.oab || '';
       const regUf = form.registroProfissionalUf || (form as any)[regUfKey] || form.croUf || form.crmUf || 'SP';
 
+      const inicioVigencia = resolveDataInicioVigencia(form, getTodayIsoDate());
+
       const payloadClientData: Record<string, any> = {
         ...form,
         cpf: docDigits,
         dataNascto: formatDateForIso(form.dataNascto),
         dataAtividade: formatDateForIso(form.dataAtividade),
-        dataInicioVigencia: formatDateForIso(form.dataInicioVigencia || getTodayIsoDate()),
-        fimVigencia: calculatePolicyExpiryDate(form.dataInicioVigencia || getTodayIsoDate()),
+        dataInicioVigencia: formatDateForIso(inicioVigencia),
+        fimVigencia: calculatePolicyExpiryDate(inicioVigencia),
         vigencia: form.isRenovacao === 'Sim' && form.vigencia ? formatDateForIso(form.vigencia) : null,
         vigenciaAnterior: form.isRenovacao === 'Sim' && form.vigencia ? formatDateForIso(form.vigencia) : null,
         dataRetroativa: form.isRenovacao === 'Sim' && form.dataRetroativa ? formatDateForIso(form.dataRetroativa) : null,
@@ -1839,6 +1865,8 @@ export default function DynamicCotacaoForm({
   // ------------------------------------------------------------------
   // RENDERIZAÇÃO PRINCIPAL DO COMPONENTE
   // ------------------------------------------------------------------
+  const inicioVigenciaEfetivo = resolveDataInicioVigencia(form, getTodayIsoDate());
+
   return (
     <div ref={formTopRef} className="w-full scroll-mt-24">
       {duplicatePendingAlert ? (
@@ -2643,14 +2671,21 @@ export default function DynamicCotacaoForm({
           )}
 
           {/* Vigência e Renovação */}
-          <div className="border-t border-gray-200 pt-6 mb-4 grid gap-5 md:grid-cols-2">
+          <div className={`border-t border-gray-200 pt-6 mb-4 grid gap-5 ${form.isRenovacao === 'Sim' ? 'md:grid-cols-1' : 'md:grid-cols-2'}`}>
             <label className="block">
               <span className="field-label text-gray-900">É uma renovação de apólice anterior?</span>
               <select
                 value={form.isRenovacao}
                 onChange={(e) => {
                   const val = e.target.value;
-                  updateField('isRenovacao', val);
+                  setForm((prev) => ({
+                    ...prev,
+                    isRenovacao: val,
+                    dataInicioVigencia:
+                      val === 'Sim'
+                        ? resolveDataInicioVigencia({ ...prev, isRenovacao: 'Sim' }, getTodayIsoDate())
+                        : getTodayIsoDate(),
+                  }));
                   if (val === 'Não') {
                     setIsRenovacaoAtiva(false);
                   } else if (selectedCliente?.renewalData?.hasPreviousPolicy) {
@@ -2664,30 +2699,97 @@ export default function DynamicCotacaoForm({
               </select>
             </label>
 
-            <label className="block">
-              <span className="field-label text-gray-900">Data de Início da Vigência</span>
-              <input
-                type="date"
-                required
-                min="2000-01-01"
-                max="2100-12-31"
-                value={form.dataInicioVigencia}
-                onChange={(e) => updateField('dataInicioVigencia', e.target.value)}
-                className="form-input mt-2"
-              />
-              {isVigenciaValida(form.dataInicioVigencia) ? (
-                <span className="text-xs text-gray-500 mt-1 block font-normal">
-                  Vigência anual: a partir de {formatDate(form.dataInicioVigencia)} até{' '}
-                  <strong className="text-gray-700 font-semibold">
-                    {formatDate(calculatePolicyExpiryDate(form.dataInicioVigencia))}
-                  </strong>{' '}
-                  (dia anterior do próximo ano).
-                </span>
-              ) : (
-                <span className="text-xs text-red-600 mt-1 block font-normal">Informe a data completa (dia, mês e ano).</span>
-              )}
-            </label>
+            {form.isRenovacao !== 'Sim' && (
+              <label className="block">
+                <span className="field-label text-gray-900">Data de Início da Vigência</span>
+                <input
+                  type="date"
+                  required
+                  min="2000-01-01"
+                  max="2100-12-31"
+                  value={form.dataInicioVigencia}
+                  onChange={(e) => updateField('dataInicioVigencia', e.target.value)}
+                  className="form-input mt-2"
+                />
+                {isVigenciaValida(form.dataInicioVigencia) ? (
+                  <span className="text-xs text-gray-500 mt-1 block font-normal">
+                    Vigência anual: a partir de {formatDate(form.dataInicioVigencia)} até{' '}
+                    <strong className="text-gray-700 font-semibold">
+                      {formatDate(calculatePolicyExpiryDate(form.dataInicioVigencia))}
+                    </strong>{' '}
+                    (dia anterior do próximo ano).
+                  </span>
+                ) : (
+                  <span className="text-xs text-red-600 mt-1 block font-normal">Informe a data completa (dia, mês e ano).</span>
+                )}
+              </label>
+            )}
           </div>
+
+          {/* Dados de Seguro Anterior se for Renovação */}
+          {form.isRenovacao === 'Sim' && (
+            <div className="space-y-4 border-b border-gray-200 pb-6">
+              <h3 className="text-lg font-bold text-primary">Seguro Anterior (Últimos 2 anos)</h3>
+
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+                <label className="block">
+                  <span className="field-label">Seguradora Anterior *</span>
+                  <input
+                    required
+                    value={form.seguradora}
+                    onChange={(e) => updateField('seguradora', e.target.value)}
+                    className="form-input"
+                    placeholder="Ex: Porto Seguro, Kovr, Tokio Marine"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="field-label">Término da Vigência Anterior *</span>
+                  <input
+                    type="date"
+                    required
+                    value={form.vigencia}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setForm((prev) => ({
+                        ...prev,
+                        vigencia: val,
+                        dataInicioVigencia: addDaysIso(val, 1) || prev.dataInicioVigencia,
+                      }));
+                    }}
+                    className="form-input"
+                  />
+                  {form.vigencia && (
+                    <span className="text-xs text-gray-500 mt-1 block font-normal">
+                      Nova vigência: de {formatDate(inicioVigenciaEfetivo)} até {formatDate(calculatePolicyExpiryDate(inicioVigenciaEfetivo))}.
+                    </span>
+                  )}
+                </label>
+
+                <label className="block">
+                  <span className="field-label">Limite Segurado Anterior *</span>
+                  <input
+                    required
+                    value={form.limite}
+                    onChange={(e) => updateField('limite', formatMoneyInput(e.target.value))}
+                    className="form-input"
+                    placeholder="R$ 0,00"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="field-label">Data de Retroatividade *</span>
+                  <input
+                    type="date"
+                    required
+                    value={form.dataRetroativa}
+                    onChange={(e) => updateField('dataRetroativa', e.target.value)}
+                    className="form-input"
+                  />
+                </label>
+              </div>
+            </div>
+          )}
 
           {/* Card Informativo de Perfil Simplificado no Plano 100k */}
           {isPlano100k && (
@@ -2992,59 +3094,6 @@ export default function DynamicCotacaoForm({
       {/* ================================================================== */}
       {step === 4 && (
         <div className="card space-y-6">
-          {/* Dados de Seguro Anterior se for Renovação */}
-          {form.isRenovacao === 'Sim' && (
-            <div className="space-y-4 border-b border-gray-200 pb-6">
-              <h3 className="text-lg font-bold text-primary">Seguro Anterior (Últimos 2 anos)</h3>
-
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-                <label className="block">
-                  <span className="field-label">Seguradora Anterior *</span>
-                  <input
-                    required
-                    value={form.seguradora}
-                    onChange={(e) => updateField('seguradora', e.target.value)}
-                    className="form-input"
-                    placeholder="Ex: Porto Seguro, Kovr, Tokio Marine"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="field-label">Término da Vigência Anterior *</span>
-                  <input
-                    type="date"
-                    required
-                    value={form.vigencia}
-                    onChange={(e) => updateField('vigencia', e.target.value)}
-                    className="form-input"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="field-label">Limite Segurado Anterior *</span>
-                  <input
-                    required
-                    value={form.limite}
-                    onChange={(e) => updateField('limite', formatMoneyInput(e.target.value))}
-                    className="form-input"
-                    placeholder="R$ 0,00"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="field-label">Data de Retroatividade *</span>
-                  <input
-                    type="date"
-                    required
-                    value={form.dataRetroativa}
-                    onChange={(e) => updateField('dataRetroativa', e.target.value)}
-                    className="form-input"
-                  />
-                </label>
-              </div>
-            </div>
-          )}
-
           {/* Seção Exclusiva da Área da Saúde: Processos Internos e Histórico do Termo de Adesão */}
           {resolvedRamoConfig.ramoId === 'rc-medicos' && (
             <div className="space-y-6">

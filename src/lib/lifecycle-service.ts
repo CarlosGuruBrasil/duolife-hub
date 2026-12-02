@@ -756,7 +756,7 @@ export async function runDelinquencyCancellationScan(options?: {
       FROM payment_installments pi
       JOIN cotacoes c ON c.id = pi.cotacao_id
       LEFT JOIN sales s ON s.cotacao_id = c.id
-      WHERE pi.status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled')
+      WHERE pi.status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled', 'canceled', 'deleted')
         AND c.status NOT IN ('cancelada', 'recusada')
         AND (s.id IS NULL OR s.status = 'ativa')
         AND pi.due_date < ${targetDateStr}::date

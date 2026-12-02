@@ -236,6 +236,7 @@ export default async function PortalVendasPage({
           END
           FROM payment_installments pi
           WHERE pi.cotacao_id = s.cotacao_id
+            AND LOWER(COALESCE(pi.status, '')) NOT IN ('cancelled', 'canceled', 'deleted')
             -- Ignora cobrança avulsa inicial substituída por carnê (quando já existe parcela 1 paga e parcelas subsequentes)
             AND NOT (
               pi.installment_number = 1
@@ -245,6 +246,7 @@ export default async function PortalVendasPage({
                 SELECT 1 FROM payment_installments pi_sub
                 WHERE pi_sub.cotacao_id = pi.cotacao_id
                   AND pi_sub.installment_number > 1
+                  AND LOWER(COALESCE(pi_sub.status, '')) NOT IN ('cancelled', 'canceled', 'deleted')
               )
               AND EXISTS (
                 SELECT 1 FROM payment_installments pi_paid
@@ -282,6 +284,7 @@ export default async function PortalVendasPage({
           END
           FROM payment_installments pi
           WHERE pi.cotacao_id = s.cotacao_id
+            AND LOWER(COALESCE(pi.status, '')) NOT IN ('cancelled', 'canceled', 'deleted')
             -- Ignora cobrança avulsa inicial substituída por carnê (quando já existe parcela 1 paga e parcelas subsequentes)
             AND NOT (
               pi.installment_number = 1
@@ -291,6 +294,7 @@ export default async function PortalVendasPage({
                 SELECT 1 FROM payment_installments pi_sub
                 WHERE pi_sub.cotacao_id = pi.cotacao_id
                   AND pi_sub.installment_number > 1
+                  AND LOWER(COALESCE(pi_sub.status, '')) NOT IN ('cancelled', 'canceled', 'deleted')
               )
               AND EXISTS (
                 SELECT 1 FROM payment_installments pi_paid

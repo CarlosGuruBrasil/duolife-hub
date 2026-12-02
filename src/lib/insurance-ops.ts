@@ -693,7 +693,7 @@ export async function cancelSaleAndQuoteForDelinquency(
         FROM payment_installments
         WHERE id = ${params.installmentId}
           AND cotacao_id = ${cleanId}
-          AND status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled')
+          AND status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled', 'canceled', 'deleted')
       `;
     } else {
       // Se não especificou ID, busca estritamente parcelas cujo vencimento já expirou (passado)
@@ -701,7 +701,7 @@ export async function cancelSaleAndQuoteForDelinquency(
         SELECT id, external_payment_id, installment_number
         FROM payment_installments
         WHERE cotacao_id = ${cleanId}
-          AND status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled')
+          AND status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled', 'canceled', 'deleted')
           AND due_date < CURRENT_DATE
       `;
     }
@@ -747,7 +747,7 @@ export async function cancelSaleAndQuoteForDelinquency(
       }>>`
         SELECT
           COUNT(*) FILTER (WHERE LOWER(pi.status) IN ('paid', 'received', 'confirmed', 'received_in_cash'))::int AS paid_count,
-          COUNT(*) FILTER (WHERE pi.status NOT IN ('cancelled', 'paid', 'received', 'confirmed', 'received_in_cash') AND pi.due_date >= CURRENT_DATE)::int AS future_pending_count,
+          COUNT(*) FILTER (WHERE pi.status NOT IN ('cancelled', 'canceled', 'deleted', 'paid', 'received', 'confirmed', 'received_in_cash') AND pi.due_date >= CURRENT_DATE)::int AS future_pending_count,
           EXISTS(SELECT 1 FROM sales s WHERE s.cotacao_id = ${cleanId} AND s.status = 'ativa') AS has_active_sale
         FROM payment_installments pi
         WHERE pi.cotacao_id = ${cleanId}
