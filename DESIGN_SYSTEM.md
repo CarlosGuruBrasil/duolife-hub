@@ -129,7 +129,7 @@ Assinatura parcial com dois signatários vira a linha de apoio: "1 de 2 assinou"
 - 240 px aberto, 72 px recolhido. Fundo `--primary`, texto `--on-primary-muted`.
 - Título de seção em 12 px peso 700, cor `--brand-sage`.
 - Item de 40 px em pílula; item ativo com fundo mais claro e ícone `--brand-sage`.
-- No máximo **um nível de submenu**. Um grupo aberto por vez; o da página atual vem aberto. Recolhido, o submenu abre ao lado.
+- No máximo **um nível de submenu**. Um grupo aberto por vez; o da página atual vem aberto. Recolhido, nada abre ao passar o mouse: o clique no grupo expande o menu já nele.
 - Estrutura (admin): Visão geral (Painel, Relatórios, Ranking) · Cotações · Vendas · Pendências (Inadimplência, Cancelamentos indevidos) · Clientes ‖ Rede (Corretoras, Parceiros) · Catálogo (Produtos, Contratos e minutas) · Automação (E-mails, Gatilhos) ‖ rodapé: Sistema (Usuários, Configurações, Auditoria, Migração).
 - Telas irmãs (auditorias, migração) viram abas no topo do conteúdo, nunca um terceiro nível.
 - **Recolher:** botão redondo na borda do menu; a escolha é guardada no navegador.

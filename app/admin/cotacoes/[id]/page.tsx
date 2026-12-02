@@ -609,8 +609,8 @@ export default async function AdminCotacaoDetailPage({
     <div className="space-y-6">
       {/* Cabeçalho: nome, status, contato, valor e ações numa faixa (DESIGN_SYSTEM.md §7) */}
       <header className="relative flex flex-col gap-4 rounded-[14px] border border-[var(--border)] bg-white p-6">
-        {/* Situação do negócio: pílula sobre a borda de cima, à direita */}
-        <div className="absolute right-6 top-0 flex -translate-y-1/2 rounded-full border border-[var(--border)] bg-white p-1">
+        {/* Situação do negócio: pílula centrada sobre a borda de baixo */}
+        <div className="absolute bottom-0 left-1/2 z-10 flex -translate-x-1/2 translate-y-1/2 whitespace-nowrap rounded-full border border-[var(--border)] bg-white p-1">
           <StatusSelo status={statusDaCotacao(matrixStatus.ruleId, cotacao.status)} />
         </div>
         <div className="flex flex-col gap-3 lg:flex-row lg:justify-between">
@@ -634,7 +634,7 @@ export default async function AdminCotacaoDetailPage({
 
         <div className="flex shrink-0 flex-col justify-between gap-3 lg:items-end">
           <div className="shrink-0 lg:text-right">
-            <p className="text-sm font-medium text-[var(--text-secondary)]">{/\bRC\b/i.test(String(cotacao.product_name || '')) ? 'Seguro RC' : cotacao.product_name || 'Seguro'}</p>
+            <p className="text-sm font-medium text-[var(--text-secondary)]">{sale ? '' : 'Proposta de '}{/\bRC\b/i.test(String(cotacao.product_name || '')) ? (sale ? 'Seguro RC' : 'seguro RC') : cotacao.product_name || 'seguro'}</p>
             <p className="text-2xl font-bold tabular-nums text-[var(--text)]">{coberturaCurta(sanitizedCobNum || cotacao.importancia_segurada) || planoNome}</p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2 lg:justify-end">
@@ -699,11 +699,11 @@ export default async function AdminCotacaoDetailPage({
       </header>
 
       {/* Card Destaque: Venda & Apólice Emitida */}
-      <section className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-[0.875rem] border border-emerald-200 bg-emerald-50/80 px-5 py-4 text-emerald-950" aria-label="Dados do seguro">
-          <ShieldCheck size={22} className="hidden shrink-0 text-emerald-800 sm:block" aria-hidden="true" />
+      <section className={`flex flex-wrap items-center gap-x-8 gap-y-3 rounded-[0.875rem] border px-5 py-4 ${sale ? 'border-emerald-200 bg-emerald-50/80 text-emerald-950' : 'border-dashed border-slate-300 bg-white text-slate-900'}`} aria-label={sale ? 'Dados do seguro' : 'Dados da proposta'}>
+          {sale ? <ShieldCheck size={22} className="hidden shrink-0 text-emerald-800 sm:block" aria-hidden="true" /> : <FileText size={22} className="hidden shrink-0 text-slate-500 sm:block" aria-hidden="true" />}
           <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-3 xl:flex xl:items-center xl:justify-between">
             {([
-              ['Plano contratado', planoNome],
+              [sale ? 'Plano contratado' : 'Plano proposto', planoNome],
               ['Seguradora', seguradoraNome],
               ['Corretora', cotacao.corretora_name],
               ['Corretor', cotacao.corretor_name || cotacao.partner_name],
@@ -713,7 +713,7 @@ export default async function AdminCotacaoDetailPage({
               ] : []),
             ] as [string, string | null | undefined][]).map(([rotulo, valor]) => (
               <div key={rotulo} className="min-w-0">
-                <dt className="text-xs text-emerald-800">{rotulo}</dt>
+                <dt className={`text-xs ${sale ? 'text-emerald-800' : 'text-[var(--text-secondary)]'}`}>{rotulo}</dt>
                 <dd className="text-sm font-bold tabular-nums [overflow-wrap:anywhere]">{valor || '—'}</dd>
               </div>
             ))}
@@ -749,7 +749,7 @@ export default async function AdminCotacaoDetailPage({
               )}
             </div>
 
-            {!isTotalmenteAssinado && (
+            {!isTotalmenteAssinado && !(signUrl || docToken || cotacao.status === 'contrato_gerado' || isProponenteAssinado) && (
             <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 border-b border-slate-100 pb-4 text-sm">
               {([
                 ['Franquia', franquia],
@@ -835,230 +835,93 @@ export default async function AdminCotacaoDetailPage({
               </div>
             ) : signUrl || docToken || cotacao.status === 'contrato_gerado' || isProponenteAssinado ? (
               <div className="space-y-4">
-                {/* Banner de Status Limpo */}
-                {/* Status Individual de Cada Signatário */}
-                <div className="border-t border-slate-100 pt-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-slate-700">
-                        Signatários do Contrato
+                <div className={`p-4 rounded-xl border space-y-3 ${isMinutaExpired ? 'bg-rose-50/80 border-rose-200 text-rose-950' : 'bg-amber-50/80 border-amber-200 text-amber-950'}`}>
+                  <div className="flex items-center gap-2.5">
+                    <Clock size={22} className={`shrink-0 ${isMinutaExpired ? 'text-rose-700' : 'text-amber-700'}`} />
+                    <div>
+                      <span className="font-bold text-sm block">{isMinutaExpired ? 'Link de assinatura expirado' : isMinutaOutdated ? 'Minuta desatualizada' : 'Aguardando assinatura'}</span>
+                      <span className="text-xs block">
+                        {isMinutaExpired ? 'Regere para emitir um novo link.' : isMinutaOutdated ? 'Os dados mudaram: regere o contrato.' : 'A proposta ainda não virou contrato.'}
                       </span>
                     </div>
-                    {requisitosAssinatura.total === 2 && (
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
-                      isTotalmenteAssinado
-                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                        : (isProponenteAssinado || isCorretoraAssinada)
-                        ? 'bg-amber-50 text-amber-800 border-amber-300'
-                        : 'bg-gray-100 text-gray-700 border-gray-200'
-                    }`}>
-                      {isProponenteAssinado && isCorretoraAssinada ? '2 de 2 assinados' : isProponenteAssinado || isCorretoraAssinada ? '1 de 2 assinados' : '0 de 2 assinados'}
-                    </span>
-                    )}
                   </div>
 
-                  <div className={`grid ${requisitosAssinatura.total === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'} gap-2 text-xs`}>
-                    {/* Signatário 1: Proponente */}
-                    <div className={`p-2.5 rounded-lg border flex items-center justify-between gap-2 ${
-                      isProponenteAssinado ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-gray-200'
-                    }`}>
-                      <div className="flex items-center gap-2 min-w-0">
-                        <UserCheck size={15} className={isProponenteAssinado ? 'text-emerald-700 shrink-0' : 'text-gray-400 shrink-0'} />
-                        <div className="min-w-0">
-                          <span className="font-semibold text-gray-900 block truncate">
-                            {cotacao.client_name || String(clientData.nome || 'Proponente')}
-                          </span>
-                          <span className="text-xs text-gray-500 block truncate">
-                            {cotacao.client_email || String(clientData.email || 'Proponente / Segurado')}
-                          </span>
-                        </div>
-                      </div>
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full shrink-0 border ${
-                        isProponenteAssinado ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-amber-100 text-amber-800 border-amber-300'
-                      }`}>
-                        {isProponenteAssinado ? 'Assinado' : 'Pendente'}
-                      </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-current/15 text-xs">
+                    <div>
+                      <span className="font-medium block opacity-80">Franquia</span>
+                      <strong className="text-sm block">{franquia}</strong>
                     </div>
+                    <div>
+                      <span className="font-medium block opacity-80">Retroatividade</span>
+                      <strong className="block">{dataDaResposta(clientData.dataRetroativa) || 'Início de vigência'}</strong>
+                    </div>
+                    <div>
+                      <span className="font-medium block opacity-80">Link válido até</span>
+                      <strong className="block">{prazoLimiteFormatado ? formatDateTime(prazoLimiteFormatado) : '—'}</strong>
+                    </div>
+                  </div>
 
-                    {/* Signatário 2: Corretora (Apenas quando o contrato exige 2 assinaturas) */}
-                    {requisitosAssinatura.total === 2 && (
-                      <div className={`p-2.5 rounded-lg border flex items-center justify-between gap-2 ${
-                        isCorretoraAssinada ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-gray-200'
-                      }`}>
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Building2 size={15} className={isCorretoraAssinada ? 'text-emerald-700 shrink-0' : 'text-amber-600 shrink-0'} />
-                          <div className="min-w-0">
-                            <span className="font-semibold text-gray-900 block truncate">
-                              Net4Life Corretora
-                            </span>
-                            <span className="text-xs text-gray-500 block truncate">
-                              Estipulante Coletiva
-                            </span>
+                  <div className="pt-2 border-t border-current/15 space-y-1.5">
+                    <span className="font-semibold block text-xs">Assinaturas</span>
+                    <div className={`grid gap-1.5 ${requisitosAssinatura.total === 2 ? 'sm:grid-cols-2' : ''}`}>
+                      {[
+                        { nome: String(cotacao.client_name || clientData.nome || 'Proponente'), papel: 'Segurado', ok: isProponenteAssinado },
+                        ...(requisitosAssinatura.total === 2 ? [{ nome: 'Net4Life Corretora', papel: 'Estipulante', ok: isCorretoraAssinada }] : []),
+                      ].map((quem) => (
+                        <div key={quem.papel} className="min-w-0 bg-white/95 border border-slate-200 rounded-lg p-2.5 text-xs text-slate-800">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold">{quem.papel}</span>
+                            <span className={`selo ${quem.ok ? 'selo-sucesso' : 'selo-atencao'}`}>{quem.ok ? 'Assinado' : 'Pendente'}</span>
                           </div>
+                          <span className="text-slate-500 block truncate" title={quem.nome}>{quem.nome}</span>
                         </div>
-                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full shrink-0 border ${
-                          isCorretoraAssinada ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-amber-100 text-amber-800 border-amber-300'
-                        }`}>
-                          {isCorretoraAssinada ? 'Assinado' : 'Pendente'}
-                        </span>
-                      </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {formaPagamentoPreferida && (
+                    <p className="pt-2 border-t border-current/15 text-xs">
+                      Pagamento escolhido: {formaPagamentoPreferida === 'BOLETO' ? 'boleto ou Pix' : formaPagamentoPreferida === 'PIX' ? 'Pix' : formaPagamentoPreferida === 'CREDIT_CARD' ? 'cartão de crédito' : 'fatura por e-mail'}, {parcelasPreferidas}x.
+                    </p>
+                  )}
+
+                  <div className="pt-3 border-t border-current/15 flex flex-wrap items-center gap-2">
+                    {signUrl && !isMinutaExpired && <CopiarLinkAssinaturaButton signUrl={signUrl} />}
+                    <EnviarPropostaEmailButton
+                      cotacaoId={cotacao.id}
+                      clientName={cotacao.client_name || String(clientData.nome || '')}
+                      clientEmail={cotacao.client_email || String(clientData.email || '')}
+                      valor={cotacao.premio_final || cotacao.premio_calculado}
+                      cobertura={cotacao.importancia_segurada}
+                      variant="outline"
+                      label="Reenviar"
+                    />
+                    {docToken && (
+                      <a href={`/api/cotacoes/${cotacao.id}/contrato-pdf?download=true`} download className="act act-secondary" title="Baixar a minuta do contrato (PDF)">
+                        <Download size={14} aria-hidden="true" /> <span>Minuta</span>
+                      </a>
+                    )}
+                    {signUrl && !isMinutaExpired && (
+                      <a href={signUrl} target="_blank" rel="noopener noreferrer" className="act act-secondary" title="Abrir no ZapSign">
+                        <span>ZapSign</span> <ExternalLink size={12} aria-hidden="true" />
+                      </a>
+                    )}
+                    {requisitosAssinatura.total === 2 && !isCorretoraAssinada && signUrlCorretora && !isMinutaExpired && (
+                      <a href={signUrlCorretora} target="_blank" rel="noopener noreferrer" className="act act-warn" title="Assinar pela corretora no ZapSign">
+                        <Building2 size={14} aria-hidden="true" /> <span>Assinar</span>
+                      </a>
+                    )}
+                    {(isMinutaOutdated || isMinutaExpired) && (
+                      <RegerarMinutaButton
+                        cotacaoId={cotacao.id}
+                        isOutdated={isMinutaOutdated}
+                        isExpired={isMinutaExpired}
+                        docToken={docToken}
+                        prazoLimite={prazoLimiteFormatado}
+                        isContratoAssinado={isProponenteAssinado || ['assinado', 'pagamento_gerado'].includes(String(cotacao.status))}
+                      />
                     )}
                   </div>
-
-                  {/* Ação rápida para a Corretora assinar (Apenas se o contrato exigir e a corretora ainda não assinou) */}
-                  {requisitosAssinatura.total === 2 && !isCorretoraAssinada && signUrlCorretora && (
-                    <div className="pt-2 border-t border-gray-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <span className="text-xs text-amber-900 font-medium">
-                        A Corretora ainda precisa assinar para liberação da fatura oficial.
-                      </span>
-                      <a
-                        href={signUrlCorretora}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="act act-warn"
-                      >
-                        <Building2 size={13} />
-                        <span>Assinar</span>
-                        <ExternalLink size={11} />
-                      </a>
-                    </div>
-                  )}
-
-                  {/* Informação sobre preferência de cobrança registrada */}
-                  {formaPagamentoPreferida && (
-                    <div className="p-2.5 bg-emerald-50/80 border border-emerald-200 rounded-lg text-xs text-emerald-950 flex items-start gap-2">
-                      <CheckCircle2 size={15} className="text-emerald-700 shrink-0 mt-0.5" />
-                      <div>
-                        <strong className="block text-emerald-950 font-bold">Preferência de Pagamento Registrada:</strong>
-                        <span className="text-emerald-800">
-                          {formaPagamentoPreferida === 'BOLETO'
-                            ? 'Boleto / PIX'
-                            : formaPagamentoPreferida === 'PIX'
-                            ? 'PIX Instantâneo'
-                            : formaPagamentoPreferida === 'CREDIT_CARD'
-                            ? 'Cartão de Crédito'
-                            : 'Fatura por E-mail'}{' '}
-                          ({parcelasPreferidas}x). Cobrança será emitida automaticamente após a assinatura da Corretora.
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Avisos Contextuais de Minuta Desatualizada ou Expirada */}
-                {isMinutaOutdated && (
-                  <div className="p-3 bg-amber-50 border border-amber-300 rounded-xl text-xs text-amber-900 flex items-start gap-2.5">
-                    <AlertTriangle size={16} className="text-amber-600 shrink-0 mt-0.5" />
-                    <div>
-                      <strong className="block font-bold">Minuta desatualizada:</strong>
-                      <span>Os dados da proposta ou do cliente foram alterados após a geração do contrato. Clique no botão <strong>Regerar</strong> abaixo para cancelar o contrato anterior na ZapSign e emitir o documento corrigido.</span>
-                    </div>
-                  </div>
-                )}
-
-                {isMinutaExpired && (
-                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-900 flex items-start gap-2.5">
-                    <Clock size={16} className="text-rose-600 shrink-0 mt-0.5" />
-                    <div>
-                      <strong className="block font-bold">Prazo de assinatura expirado (7 dias corridos):</strong>
-                      <span>O prazo de validade deste link foi encerrado na ZapSign. Clique em <strong>Regerar</strong> para emitir um novo contrato válido por mais 7 dias.</span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Grid de Metadados */}
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <span className="text-slate-400 font-medium block text-xs">Gerado em</span>
-                    <span className="text-slate-700 font-medium block mt-0.5">
-                      {dataCriacaoContrato ? formatDateTime(String(dataCriacaoContrato)) : '—'}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 font-medium block text-xs">Validade (7 dias)</span>
-                    <span className={`font-semibold block mt-0.5 ${isMinutaExpired ? 'text-rose-600 font-bold' : 'text-slate-700'}`}>
-                      {prazoLimiteFormatado ? formatDateTime(prazoLimiteFormatado) : '—'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Link Direto de Assinatura (ZapSign) */}
-                {signUrl && !isMinutaExpired && (
-                  <div className="border-t border-slate-100 pt-4 space-y-2">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                      <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                        <FileText size={14} className="text-primary shrink-0" />
-                        Link Direto para Assinatura (ZapSign)
-                      </span>
-                      <a
-                        href={signUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs font-semibold text-[var(--primary)] hover:underline inline-flex items-center gap-1 shrink-0"
-                      >
-                        <span>ZapSign</span>
-                        <ExternalLink size={11} className="shrink-0" />
-                      </a>
-                    </div>
-                    <div className="flex flex-col gap-2 2xl:flex-row 2xl:items-center">
-                      <input
-                        type="text"
-                        readOnly
-                        value={signUrl}
-                        className="form-input text-xs font-mono bg-white text-slate-800 py-1.5 px-3 select-all w-full min-w-0 2xl:flex-1 border border-slate-300 rounded-lg focus:outline-none"
-                      />
-                      <CopiarLinkAssinaturaButton signUrl={signUrl} />
-                    </div>
-                    <p className="text-xs text-slate-500">
-                      Disponibilize este link diretamente ao cliente para realização da assinatura digital.
-                    </p>
-                  </div>
-                )}
-
-                {/* Barra de Ações */}
-                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
-                  <RegerarMinutaButton
-                    cotacaoId={cotacao.id}
-                    isOutdated={isMinutaOutdated}
-                    isExpired={isMinutaExpired}
-                    docToken={docToken}
-                    prazoLimite={prazoLimiteFormatado}
-                    isContratoAssinado={isProponenteAssinado || ['assinado', 'pagamento_gerado'].includes(String(cotacao.status))}
-                  />
-                  {docToken && (
-                    <a
-                      href={`/api/cotacoes/${cotacao.id}/contrato-pdf?download=true`}
-                      download
-                      className="act act-secondary"
-                      title="Baixar minuta do contrato em PDF"
-                    >
-                      <Download size={13} className="shrink-0" />
-                      <span>Baixar Minuta (PDF)</span>
-                    </a>
-                  )}
-                  {!isCorretoraAssinada && signUrlCorretora && !isMinutaExpired && (
-                    <a
-                      href={signUrlCorretora}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="act act-warn"
-                      title="Assinar pela Corretora (ZapSign) em nova aba"
-                    >
-                      <Building2 size={13} className="shrink-0" />
-                      <span>Assinar</span>
-                      <ExternalLink size={11} className="opacity-70 shrink-0" />
-                    </a>
-                  )}
-                  <VerificarZapSignButton id={cotacao.id} variant="card" label="Atualizar" />
-                  <EnviarPropostaEmailButton
-                    cotacaoId={cotacao.id}
-                    clientName={cotacao.client_name || String(clientData.nome || '')}
-                    clientEmail={cotacao.client_email || String(clientData.email || '')}
-                    valor={cotacao.premio_final || cotacao.premio_calculado}
-                    cobertura={cotacao.importancia_segurada}
-                    variant="outline"
-                    label="Reenviar por E-mail"
-                  />
                 </div>
               </div>
             ) : (
@@ -1667,34 +1530,38 @@ export default async function AdminCotacaoDetailPage({
               </div>
             ) : (
               /* ESTADO: NENHUMA FATURA GERADA */
-              <div className="space-y-3">
-                <p className="text-xs text-slate-500 font-medium">Nenhuma fatura do Asaas foi gerada para esta cotação ainda.</p>
+              <div className="space-y-4">
+                <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-3">
+                  <div className="flex items-center gap-2.5">
+                    <CreditCard size={22} className="shrink-0 text-slate-600" />
+                    <div>
+                      <span className="font-bold text-sm block text-slate-900">Sem cobrança</span>
+                      <span className="text-xs block text-slate-600">Nenhuma fatura gerada ainda.</span>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-200 text-xs">
+                    <div>
+                      <span className="font-medium block text-slate-600">Prêmio</span>
+                      <strong className="text-sm block text-slate-900">{valorTotalCalculado}</strong>
+                    </div>
+                    <div>
+                      <span className="font-medium block text-slate-600">Parcelas</span>
+                      <strong className="block text-slate-900">{parcelaInfo}</strong>
+                    </div>
+                    <div>
+                      <span className="font-medium block text-slate-600">Forma</span>
+                      <strong className="block text-slate-900">{formaPagamentoPreferida === 'BOLETO' ? 'Boleto ou Pix' : formaPagamentoPreferida === 'PIX' ? 'Pix' : formaPagamentoPreferida === 'CREDIT_CARD' ? 'Cartão' : 'A definir'}</strong>
+                    </div>
+                  </div>
                 <div className="pt-1 space-y-2">
                   {billingDueDateCheck.isPastVigencia && (
-                    <div
-                      className={`text-xs p-3 rounded-xl border ${
-                        billingDueDateCheck.ok
-                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                          : 'bg-amber-50 border-amber-200 text-amber-900'
-                      }`}
-                    >
-                      <strong className="block font-bold mb-0.5">
-                        {billingDueDateCheck.ok
-                          ? 'Vigência anterior à data atual (Assinatura no Prazo Tolerado):'
-                          : 'Vigência anterior à data atual:'}
+                    <div className={`text-xs p-3 rounded-lg border ${billingDueDateCheck.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
+                      <strong className="block mb-0.5">
+                        Vigência já começou{rawVigencia ? ` em ${dataDaResposta(String(rawVigencia))}` : ''}
                       </strong>
-                      <span>
-                        {billingDueDateCheck.ok ? (
-                          <>
-                            O contrato foi assinado em até 2 dias úteis após a vigência. O vencimento da cobrança sugerido será a <strong>data da assinatura + 2 dias úteis ({formatDate(billingDueDateCheck.dueDate || '')})</strong>.
-                          </>
-                        ) : (
-                          <>
-                            {billingDueDateCheck.error}{' '}
-                            Como administrador/desenvolvedor, você pode revisar e ajustar a data de vencimento e valores desejados antes de emitir a cobrança.
-                          </>
-                        )}
-                      </span>
+                      {billingDueDateCheck.ok
+                        ? `Assinado no prazo tolerado. Vencimento sugerido: ${formatDate(billingDueDateCheck.dueDate || '')}.`
+                        : 'Revise o vencimento e os valores antes de cobrar.'}
                     </div>
                   )}
                   <div className="flex flex-wrap items-center gap-2">
@@ -1704,20 +1571,12 @@ export default async function AdminCotacaoDetailPage({
                       mode="create"
                       variant="card"
                       initialData={cobrancaInitialData}
-                      label="Criar Cobrança Asaas"
-                    />
-                    <EnviarFaturaEmailButton
-                      cotacaoId={cotacao.id}
-                      clientName={cotacao.client_name || String(clientData.nome || '')}
-                      clientEmail={cotacao.client_email || String(clientData.email || '')}
-                      valor={cotacao.premio_final || cotacao.premio_calculado}
-                      vencimento={clientData.dataVencimento ? String(clientData.dataVencimento) : undefined}
-                      hasLink={false}
-                      variant="card"
+                      label="Criar cobrança"
                     />
                   </div>
                 </div>
               </div>
+                </div>
             )}
           </div>
         </div>
