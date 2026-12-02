@@ -8,8 +8,9 @@ import { VendasFilterSection } from './_components/VendasFilterSection';
 import { VendasPagination } from './_components/VendasPagination';
 import { PeriodPreset, resolveDateRange, getPeriodLabel } from '@/lib/date-filters';
 import { formatCurrency, formatDate, formatStatusLabel, formatPlanLabel, formatPolicyValidity, formatarDocumento } from '@/lib/format';
-import { TableScrollContainer } from '@/components/ui/TableScrollContainer';
-import { MatrixStatusBadge } from '@/components/common/MatrixStatusBadge';
+import { StatusSelo } from '@/components/common/StatusSelo';
+import { STATUS_UNICO, statusDaCotacao, coberturaCurta } from '@/lib/status-unico';
+import { CopiarLinkAssinaturaButton } from '@/components/cotacao/CopiarLinkAssinaturaButton';
 import { calculateMatrixStatus, getSaleMatrixFilterSql } from '@/lib/status-matrix';
 
 export const dynamic = 'force-dynamic';
@@ -354,9 +355,7 @@ export default async function AdminVendasPage({
       {/* Header no Container Oficial admin-hero-card */}
       <section className="admin-hero-card">
         <div>
-          <span className="admin-eyebrow">OPERAÇÃO DE VENDAS</span>
           <h1 className="admin-page-title">Vendas</h1>
-          <p className="admin-page-copy">Todas as apólices emitidas na plataforma DuoLife.</p>
         </div>
       </section>
 
@@ -397,7 +396,7 @@ export default async function AdminVendasPage({
       />
 
       {/* Tabela de Vendas Padronizada */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden">
+      <div className="rounded-[14px] border border-[var(--border)] bg-white">
         {vendas.length === 0 ? (
           <div className="px-6 py-16 text-center">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100 text-gray-400">
@@ -422,20 +421,19 @@ export default async function AdminVendasPage({
           </div>
         ) : (
           <>
-            <TableScrollContainer minWidth="880px">
-              <table className="table-cards w-full min-w-[880px] text-left text-sm border-separate border-spacing-0">
-                <thead className="table-sticky-head bg-gray-50/95 text-xs font-semibold uppercase tracking-wider text-gray-600">
+            <div>
+              <table className="table-cards w-full text-left text-sm">
+                <thead className="text-xs text-[var(--text-secondary)]">
                   <tr>
-                    <th className="px-5 py-3.5 table-sticky-col-head rounded-tl-2xl">Cliente</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200 text-center">Situação / Status</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200">Plano</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200">Prêmio</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200">Comissão</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200">Vigência</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200 rounded-tr-2xl">Vendedor</th>
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Cliente</th>
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Cobertura</th>
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Situação</th>
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium text-right">Prêmio</th>
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Parceiro</th>
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium text-right">Próximo passo</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 bg-white">
+                <tbody>
                   {vendas.map((venda) => {
                     const matrixStatus = calculateMatrixStatus({
                       hasSale: true,
@@ -447,47 +445,32 @@ export default async function AdminVendasPage({
                       hasCotacao: Boolean(venda.cotacao_id),
                       cotacaoStatus: 'emitida',
                     });
-
+                    const detalhe = venda.cotacao_id ? `/admin/cotacoes/${venda.cotacao_id}?from=vendas` : `/admin/vendas/${venda.id}`;
                     return (
-                      <tr key={venda.id} className="group hover:bg-gray-50/75 transition-colors">
-                        <td data-label="Cliente" className="px-5 py-4 table-sticky-col-cell">
-                          <Link
-                            href={venda.cotacao_id ? `/admin/cotacoes/${venda.cotacao_id}?from=vendas` : `/admin/vendas/${venda.id}`}
-                            className="font-semibold text-gray-900 hover:text-[#0e4a5a] hover:underline transition-colors inline-flex items-center gap-1.5 group/name"
-                            title="Ver detalhes completos da venda, contrato e cobrança"
-                          >
-                            <span>{venda.client_name}</span>
-                            <ExternalLink size={12} className="text-gray-400 opacity-0 group-hover/name:opacity-100 transition-opacity shrink-0" />
-                          </Link>
-                          {venda.client_cpf_cnpj && (
-                            <div className="text-xs text-gray-500">{formatarDocumento(venda.client_cpf_cnpj)}</div>
-                          )}
-                        </td>
-                        <td data-label="Situação" className="px-5 py-4 border-b border-gray-100 text-center">
-                          <MatrixStatusBadge result={matrixStatus} variant="table-cell" />
-                        </td>
-                        <td data-label="Plano" className="px-5 py-4 border-b border-gray-100">
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-gray-100 text-gray-800 border border-gray-200">
-                            {formatPlanLabel(venda.importancia_segurada, venda.client_data, venda.product_name)}
-                          </span>
-                        </td>
-                        <td data-label="Prêmio" className="px-5 py-4 font-semibold text-gray-900 border-b border-gray-100">{formatCurrency(venda.premio_total)}</td>
-                        <td data-label="Comissão" className="px-5 py-4 text-gray-600 border-b border-gray-100">
-                          <div className="font-semibold text-gray-900">{formatCurrency(venda.commission_amount)}</div>
-                          {venda.commission_rate && (
-                            <span className="text-xs text-gray-400">{Number(venda.commission_rate)}%</span>
-                          )}
-                        </td>
-                        <td data-label="Vigência" className="px-5 py-4 text-xs text-gray-500 border-b border-gray-100">
-                          {formatPolicyValidity(venda.issue_date, venda.expiry_date)}
-                        </td>
-                        <td data-label="Vendedor" className="px-5 py-4 text-xs font-semibold text-gray-700 border-b border-gray-100">{venda.partner_name}</td>
-                      </tr>
-                    );
+                    <tr key={venda.id} className="hover:bg-[var(--bg)]">
+                      <td data-label="Cliente" className="border-b border-[var(--border)] px-4 py-3 align-middle">
+                        <Link href={detalhe} className="block font-medium text-[var(--text)] hover:underline">{venda.client_name}</Link>
+                        {venda.client_cpf_cnpj && <span className="block text-xs text-[var(--text-secondary)] tabular-nums">{formatarDocumento(venda.client_cpf_cnpj)}</span>}
+                      </td>
+                      <td data-label="Cobertura" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap">
+                        <span className="block">{coberturaCurta(venda.importancia_segurada) || formatPlanLabel(venda.importancia_segurada, venda.client_data, venda.product_name)}</span>
+                        <span className="block text-xs text-[var(--text-secondary)] tabular-nums">{formatPolicyValidity(venda.issue_date, venda.expiry_date)}</span>
+                      </td>
+                      <td data-label="Situação" className="border-b border-[var(--border)] px-4 py-3 align-middle"><StatusSelo status={STATUS_UNICO[matrixStatus.ruleId]} apoio={undefined} /></td>
+                      <td data-label="Prêmio" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right tabular-nums">
+                        <span className="block font-medium">{formatCurrency(venda.premio_total)}</span>
+                        <span className="block text-xs text-[var(--text-secondary)]">comissão {formatCurrency(venda.commission_amount)}{venda.commission_rate ? ` (${Number(venda.commission_rate)}%)` : ''}</span>
+                      </td>
+                      <td data-label="Parceiro" className="border-b border-[var(--border)] px-4 py-3 align-middle">{venda.partner_name || 'DuoLife'}</td>
+                      <td data-label="Próximo passo" className="border-b border-[var(--border)] px-4 py-3 align-middle text-right">
+                        <Link href={detalhe} className="act act-secondary act-sm w-32">Ver</Link>
+                      </td>
+                    </tr>
+                  );
                   })}
                 </tbody>
               </table>
-            </TableScrollContainer>
+            </div>
 
             <VendasPagination
               currentPage={safePage}

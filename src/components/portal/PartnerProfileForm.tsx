@@ -10,9 +10,9 @@ import QrCodeModal from '@/components/portal/QrCodeModal';
 const COLOR_PRESETS = [
   {
     name: 'DuoLife Clássico',
-    primary: '#0e4a5a',
+    primary: '#003848',
     secondary: '#7fa8b2',
-    accent: '#00d4e0',
+    accent: '#78a8a8',
   },
   {
     name: 'Esmeralda Prestige',
@@ -114,9 +114,9 @@ export default function PartnerProfileForm({
     companyEmail: whiteLabel.companyEmail || partner.email || '',
     companyWebsite: whiteLabel.companyWebsite || '',
     logoUrl: whiteLabel.logoUrl || '',
-    primaryColor: whiteLabel.primaryColor || '#0e4a5a',
+    primaryColor: whiteLabel.primaryColor || '#003848',
     secondaryColor: whiteLabel.secondaryColor || '#7fa8b2',
-    accentColor: whiteLabel.accentColor || '#00d4e0',
+    accentColor: whiteLabel.accentColor || '#78a8a8',
     publicTitle: whiteLabel.publicTitle || '',
     publicDescription: whiteLabel.publicDescription || '',
   });
@@ -376,7 +376,7 @@ export default function PartnerProfileForm({
       <div className="card bg-gradient-to-br from-white to-gray-50 border border-gray-200 p-6 rounded-2xl shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-gray-100">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#0e4a5a]/10 flex items-center justify-center text-[#0e4a5a]">
+            <div className="w-10 h-10 rounded-xl bg-[#003848]/10 flex items-center justify-center text-[#003848]">
               <Share2 size={20} />
             </div>
             <div>
@@ -396,14 +396,14 @@ export default function PartnerProfileForm({
           {/* Link 1: Direto de Contratação */}
           <div className="p-4 rounded-xl border border-gray-200 bg-white space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#003848]">
                 1. Link de Contratação Direta (White-Label)
               </span>
               <a
                 href={dynamicDirectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-[#0e4a5a] hover:underline inline-flex items-center gap-1 font-medium"
+                className="text-xs text-[#003848] hover:underline inline-flex items-center gap-1 font-medium"
               >
                 Testar <ExternalLink size={12} />
               </a>
@@ -431,7 +431,7 @@ export default function PartnerProfileForm({
                 className="btn btn-secondary py-2 px-2.5 text-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer hover:bg-gray-100"
                 title="Gerar e baixar QR Code deste link"
               >
-                <QrCode size={14} className="text-[#0e4a5a]" />
+                <QrCode size={14} className="text-[#003848]" />
                 <span>QR Code</span>
               </button>
               <button
@@ -543,7 +543,7 @@ export default function PartnerProfileForm({
                 onClick={() => setFilterType('all')}
                 className={`text-xs font-semibold px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
                   filterType === 'all'
-                    ? 'bg-[#0e4a5a] text-white shadow-xs'
+                    ? 'bg-[#003848] text-white shadow-xs'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -554,7 +554,7 @@ export default function PartnerProfileForm({
                 onClick={() => setFilterType('corretora')}
                 className={`text-xs font-semibold px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
                   filterType === 'corretora'
-                    ? 'bg-[#0e4a5a] text-white shadow-xs'
+                    ? 'bg-[#003848] text-white shadow-xs'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -566,7 +566,7 @@ export default function PartnerProfileForm({
                 onClick={() => setFilterType('seller')}
                 className={`text-xs font-semibold px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
                   filterType === 'seller'
-                    ? 'bg-[#0e4a5a] text-white shadow-xs'
+                    ? 'bg-[#003848] text-white shadow-xs'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -666,7 +666,7 @@ export default function PartnerProfileForm({
                             href={cl.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs text-[#0e4a5a] hover:underline inline-flex items-center gap-1 font-medium"
+                            className="text-xs text-[#003848] hover:underline inline-flex items-center gap-1 font-medium"
                           >
                             Abrir <ExternalLink size={11} />
                           </a>
@@ -758,7 +758,7 @@ export default function PartnerProfileForm({
                         className="btn btn-secondary py-1.5 px-2 text-xs flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-40 hover:bg-gray-100"
                         title={isInactive ? 'Link inativo' : 'Gerar e baixar QR Code deste link'}
                       >
-                        <QrCode size={13} className="text-[#0e4a5a]" />
+                        <QrCode size={13} className="text-[#003848]" />
                         <span>QR Code</span>
                       </button>
                       <button
@@ -823,7 +823,7 @@ export default function PartnerProfileForm({
           onClick={() => setActiveTab('links')}
           className={`pb-3 px-4 text-sm font-semibold flex items-center gap-2 border-b-2 transition-all ${
             activeTab === 'links'
-              ? 'border-[#0e4a5a] text-[#0e4a5a]'
+              ? 'border-[#003848] text-[#003848]'
               : 'border-transparent text-gray-500 hover:text-gray-700'
           }`}
         >
@@ -835,7 +835,7 @@ export default function PartnerProfileForm({
           onClick={() => setActiveTab('cadastral')}
           className={`pb-3 px-4 text-sm font-semibold flex items-center gap-2 border-b-2 transition-all ${
             activeTab === 'cadastral'
-              ? 'border-[#0e4a5a] text-[#0e4a5a]'
+              ? 'border-[#003848] text-[#003848]'
               : 'border-transparent text-gray-500 hover:text-gray-700'
           }`}
         >
@@ -847,7 +847,7 @@ export default function PartnerProfileForm({
           onClick={() => setActiveTab('whitelabel')}
           className={`pb-3 px-4 text-sm font-semibold flex items-center gap-2 border-b-2 transition-all ${
             activeTab === 'whitelabel'
-              ? 'border-[#0e4a5a] text-[#0e4a5a]'
+              ? 'border-[#003848] text-[#003848]'
               : 'border-transparent text-gray-500 hover:text-gray-700'
           }`}
         >
@@ -862,7 +862,7 @@ export default function PartnerProfileForm({
         {activeTab === 'links' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-base font-bold text-[#0e4a5a]">Código de Referência e Parâmetros</h3>
+              <h3 className="text-base font-bold text-[#003848]">Código de Referência e Parâmetros</h3>
               <p className="text-xs text-gray-500 mt-0.5">
                 Defina o código de indicação que sua equipe e clientes usarão na URL para atribuir as vendas à sua conta.
               </p>
@@ -905,7 +905,7 @@ export default function PartnerProfileForm({
         {activeTab === 'cadastral' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-base font-bold text-[#0e4a5a]">Dados de Contato e Operação</h3>
+              <h3 className="text-base font-bold text-[#003848]">Dados de Contato e Operação</h3>
               <p className="text-xs text-gray-500 mt-0.5">
                 Informações cadastrais utilizadas para comunicação operacional e financeira.
               </p>
@@ -998,7 +998,7 @@ export default function PartnerProfileForm({
         {activeTab === 'whitelabel' && (
           <div className="space-y-8">
             <div>
-              <h3 className="text-base font-bold text-[#0e4a5a]">Personalização Visual da Página de Vendas</h3>
+              <h3 className="text-base font-bold text-[#003848]">Personalização Visual da Página de Vendas</h3>
               <p className="text-xs text-gray-500 mt-0.5">
                 Defina como sua marca será apresentada aos segurados na página pública de contratação e nos links exclusivos.
               </p>
@@ -1009,7 +1009,7 @@ export default function PartnerProfileForm({
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
-                    <ImageIcon size={16} className="text-[#0e4a5a]" />
+                    <ImageIcon size={16} className="text-[#003848]" />
                     <span>Logotipo da Corretora</span>
                   </h4>
                   <p className="text-xs text-gray-500 mt-0.5">
@@ -1034,9 +1034,9 @@ export default function PartnerProfileForm({
                     className="btn btn-secondary text-xs py-2 px-3 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     {isUploadingLogo ? (
-                      <Loader2 size={14} className="animate-spin text-[#0e4a5a]" />
+                      <Loader2 size={14} className="animate-spin text-[#003848]" />
                     ) : (
-                      <Upload size={14} className="text-[#0e4a5a]" />
+                      <Upload size={14} className="text-[#003848]" />
                     )}
                     <span>{isUploadingLogo ? 'Enviando...' : form.logoUrl ? 'Substituir Imagem' : 'Escolher Logotipo'}</span>
                   </button>
@@ -1073,7 +1073,7 @@ export default function PartnerProfileForm({
                     <button
                       type="button"
                       onClick={() => setShowUrlInput(!showUrlInput)}
-                      className="text-xs text-[#0e4a5a] hover:underline mt-1 block"
+                      className="text-xs text-[#003848] hover:underline mt-1 block"
                     >
                       {showUrlInput ? 'Ocultar URL manual' : 'Editar URL manualmente'}
                     </button>
@@ -1083,7 +1083,7 @@ export default function PartnerProfileForm({
                 <div
                   onClick={() => canEdit && !isUploadingLogo && fileInputRef.current?.click()}
                   className={`border-2 border-dashed border-gray-300 rounded-lg p-6 text-center bg-white transition-all ${
-                    canEdit && !isUploadingLogo ? 'cursor-pointer hover:border-[#0e4a5a] hover:bg-gray-50' : ''
+                    canEdit && !isUploadingLogo ? 'cursor-pointer hover:border-[#003848] hover:bg-gray-50' : ''
                   }`}
                 >
                   <Upload size={24} className="mx-auto text-gray-400 mb-2" />
@@ -1118,7 +1118,7 @@ export default function PartnerProfileForm({
             <div className="space-y-4">
               <div>
                 <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
-                  <Sparkles size={16} className="text-[#0e4a5a]" />
+                  <Sparkles size={16} className="text-[#003848]" />
                   <span>Paletas Rápidas Corporativas (1-Clique)</span>
                 </h4>
                 <p className="text-xs text-gray-500 mt-0.5">
@@ -1157,7 +1157,7 @@ export default function PartnerProfileForm({
                         !canEdit
                           ? 'border-gray-200 bg-gray-50/70 opacity-60 cursor-not-allowed'
                           : isCurrent
-                          ? 'border-[#0e4a5a] bg-teal-50/40 shadow-sm cursor-pointer'
+                          ? 'border-[#003848] bg-teal-50/40 shadow-sm cursor-pointer'
                           : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-xs cursor-pointer'
                       }`}
                     >
@@ -1314,7 +1314,7 @@ export default function PartnerProfileForm({
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
-                    <Palette size={16} className="text-[#0e4a5a]" />
+                    <Palette size={16} className="text-[#003848]" />
                     <span>Prévia ao Vivo da Página de Contratação</span>
                   </h4>
                   <p className="text-xs text-gray-500 mt-0.5">

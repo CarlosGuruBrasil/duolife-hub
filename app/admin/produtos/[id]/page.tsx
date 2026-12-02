@@ -400,7 +400,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
         <h1 className="text-xl font-extrabold text-gray-900">Produto Não Encontrado</h1>
         <Link
           href="/admin/produtos"
-          className="inline-flex items-center gap-2 text-xs font-black text-[#072a33] bg-[#00d4e0] px-5 py-2.5 rounded-xl shadow-xs"
+          className="inline-flex items-center gap-2 text-xs font-black text-[#00252f] bg-[#78a8a8] px-5 py-2.5 rounded-xl shadow-xs"
         >
           <ArrowLeft className="h-4 w-4" /> Voltar aos Produtos
         </Link>
@@ -428,7 +428,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
           href="/admin/produtos"
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-gray-200/80 px-4 py-2.5 text-xs font-black text-gray-700 hover:bg-gray-50 shadow-2xs transition-all shrink-0 uppercase tracking-wider"
         >
-          <ArrowLeft className="h-4 w-4 text-[#00d4e0]" />
+          <ArrowLeft className="h-4 w-4 text-[#78a8a8]" />
           <span>Voltar aos Produtos</span>
         </Link>
       </section>
@@ -491,7 +491,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
       {/* 3. Resumo da Seguradora Garantidora */}
       <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0e4a5a]/10 text-[#0e4a5a]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#003848]/10 text-[#003848]">
             <Building2 className="h-5 w-5" />
           </div>
           <div>
@@ -502,8 +502,8 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-50 border border-cyan-100 px-3 py-1 text-xs font-bold text-[#0e4a5a] uppercase">
-            <Shield className="h-3.5 w-3.5 text-[#00d4e0]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf0f0] border border-[#eaf0f0] px-3 py-1 text-xs font-bold text-[#003848] uppercase">
+            <Shield className="h-3.5 w-3.5 text-[#78a8a8]" />
             {product.code}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800 uppercase">
@@ -518,7 +518,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 pb-4">
           <div>
             <h2 className="text-base font-extrabold text-gray-900 flex items-center gap-2">
-              {isHealth ? <Stethoscope className="h-4 w-4 text-[#00d4e0]" /> : <Sliders className="h-4 w-4 text-[#0e4a5a]" />}
+              {isHealth ? <Stethoscope className="h-4 w-4 text-[#78a8a8]" /> : <Sliders className="h-4 w-4 text-[#003848]" />}
               {isHealth ? 'Tabela Oficial de Planos & Coberturas — RC Médicos & Saúde' : 'Tabela Oficial de Planos & Coberturas — RC Advogados'}
             </h2>
             <p className="text-xs text-gray-500 font-medium mt-0.5">
@@ -533,8 +533,8 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
         {isHealth && grupos.length > 0 && (
           <div className="space-y-2.5 bg-slate-50 border border-slate-200/90 rounded-2xl p-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <span className="text-xs font-extrabold text-[#0e4a5a] uppercase tracking-wider flex items-center gap-1.5">
-                <Stethoscope className="h-3.5 w-3.5 text-[#00d4e0]" />
+              <span className="text-xs font-extrabold text-[#003848] uppercase tracking-wider flex items-center gap-1.5">
+                <Stethoscope className="h-3.5 w-3.5 text-[#78a8a8]" />
                 Selecione o Grupo Tarifário / Especialidade de Saúde:
               </span>
               <span className="text-xs font-semibold text-slate-500">
@@ -552,7 +552,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                     onClick={() => handleSelectGrupo(g.id)}
                     className={`px-3 py-2.5 rounded-xl border text-xs font-extrabold transition-all text-center flex flex-col items-center justify-center cursor-pointer ${
                       isSelected
-                        ? 'bg-[#0e4a5a] text-white border-[#0e4a5a] shadow-xs'
+                        ? 'bg-[#003848] text-white border-[#003848] shadow-xs'
                         : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100/80 hover:text-slate-900'
                     }`}
                     title={g.description}
@@ -580,7 +580,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
         <div className="overflow-x-auto rounded-xl border border-gray-200/80">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-gray-100 bg-gray-50/70 text-xs font-black uppercase tracking-wider text-[#0e4a5a]">
+              <tr className="border-b border-gray-100 bg-gray-50/70 text-xs font-black uppercase tracking-wider text-[#003848]">
                 <th className="px-5 py-3.5">Faixa de Plano</th>
                 <th className="px-5 py-3.5">Limite de Cobertura</th>
                 <th className="px-5 py-3.5">Franquia</th>
@@ -596,11 +596,11 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
 
                 if (isEditing && editForm) {
                   return (
-                    <tr key={plan.id} className="bg-cyan-50/50 border-2 border-[#00d4e0]">
+                    <tr key={plan.id} className="bg-[#eaf0f0]/50 border-2 border-[#78a8a8]">
                       <td className="px-5 py-5" colSpan={7}>
                         <form onSubmit={handleSavePlan} className="space-y-4">
-                          <div className="flex items-center justify-between border-b border-cyan-200/60 pb-2">
-                            <span className="text-xs font-black uppercase text-[#0e4a5a]">
+                          <div className="flex items-center justify-between border-b border-[#dde7e7]/60 pb-2">
+                            <span className="text-xs font-black uppercase text-[#003848]">
                               Editando Plano: {plan.nomeExibido} ({plan.cobertura})
                             </span>
                             <div className="flex items-center gap-2">
@@ -614,7 +614,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                               <button
                                 type="submit"
                                 disabled={savingPlan}
-                                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#0e4a5a] text-[#00d4e0] font-extrabold hover:bg-[#072a33] transition-all disabled:opacity-50 shadow-xs"
+                                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#003848] text-[#78a8a8] font-extrabold hover:bg-[#00252f] transition-all disabled:opacity-50 shadow-xs"
                               >
                                 <Save className="h-3.5 w-3.5" />
                                 {savingPlan ? 'Salvando...' : 'Salvar Alterações'}
@@ -627,7 +627,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                               <label className="block font-extrabold text-gray-700 uppercase mb-1">Nome</label>
                               <input
                                 required
-                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none"
+                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none"
                                 value={editForm.nomeExibido}
                                 onChange={(e) => setEditForm({ ...editForm, nomeExibido: e.target.value })}
                               />
@@ -637,7 +637,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                               <label className="block font-extrabold text-gray-700 uppercase mb-1">Cobertura</label>
                               <input
                                 required
-                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none"
+                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none"
                                 value={editForm.cobertura}
                                 onChange={(e) => setEditForm({ ...editForm, cobertura: e.target.value })}
                               />
@@ -647,7 +647,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                               <label className="block font-extrabold text-gray-700 uppercase mb-1">Franquia</label>
                               <input
                                 required
-                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none"
+                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none"
                                 value={editForm.franquia}
                                 onChange={(e) => setEditForm({ ...editForm, franquia: e.target.value })}
                               />
@@ -657,7 +657,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                               <label className="block font-extrabold text-gray-700 uppercase mb-1">À Vista (1x)</label>
                               <input
                                 required
-                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none"
+                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none"
                                 value={editForm.parcela}
                                 onChange={(e) => setEditForm({ ...editForm, parcela: e.target.value })}
                               />
@@ -666,7 +666,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                             <div>
                               <label className="block font-extrabold text-gray-700 uppercase mb-1">Prêmio Net</label>
                               <input
-                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none"
+                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none"
                                 value={editForm.premioNet || ''}
                                 placeholder="Ex: 495,02"
                                 onChange={(e) => setEditForm({ ...editForm, premioNet: e.target.value })}
@@ -676,7 +676,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                             <div>
                               <label className="block font-extrabold text-gray-700 uppercase mb-1">Parcela 2x</label>
                               <input
-                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none"
+                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none"
                                 value={editForm.parcela2X}
                                 onChange={(e) => setEditForm({ ...editForm, parcela2X: e.target.value })}
                               />
@@ -685,7 +685,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                             <div>
                               <label className="block font-extrabold text-gray-700 uppercase mb-1">Parcela 3x</label>
                               <input
-                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none"
+                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none"
                                 value={editForm.parcela3X}
                                 onChange={(e) => setEditForm({ ...editForm, parcela3X: e.target.value })}
                               />
@@ -694,7 +694,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                             <div>
                               <label className="block font-extrabold text-gray-700 uppercase mb-1">Parcela 4x</label>
                               <input
-                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none"
+                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none"
                                 value={editForm.parcela4X}
                                 onChange={(e) => setEditForm({ ...editForm, parcela4X: e.target.value })}
                               />
@@ -703,7 +703,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                             <div>
                               <label className="block font-extrabold text-gray-700 uppercase mb-1">Parcela 6x</label>
                               <input
-                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none"
+                                className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-bold text-gray-900 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none"
                                 value={editForm.parcela6X}
                                 onChange={(e) => setEditForm({ ...editForm, parcela6X: e.target.value })}
                               />
@@ -718,14 +718,14 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                 return (
                   <tr key={plan.id} className="hover:bg-gray-50/80 transition-colors group">
                     <td className="px-5 py-4">
-                      <div className="font-extrabold text-gray-900 group-hover:text-[#0e4a5a] transition-colors">
+                      <div className="font-extrabold text-gray-900 group-hover:text-[#003848] transition-colors">
                         {plan.nomeExibido}
                       </div>
                       <div className="text-xs font-mono text-gray-400">Tipo: {plan.tipoDePlano}</div>
                     </td>
 
                     <td className="px-5 py-4">
-                      <span className="inline-block rounded-md bg-cyan-50 border border-cyan-100 px-2 py-0.5 text-xs font-black text-[#0e4a5a] uppercase">
+                      <span className="inline-block rounded-md bg-[#eaf0f0] border border-[#eaf0f0] px-2 py-0.5 text-xs font-black text-[#003848] uppercase">
                         {plan.cobertura}
                       </span>
                     </td>
@@ -750,9 +750,9 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                         <button
                           type="button"
                           onClick={() => startEditPlan(plan)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-extrabold text-[#0e4a5a] hover:bg-gray-50 transition-all shadow-2xs"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-extrabold text-[#003848] hover:bg-gray-50 transition-all shadow-2xs"
                         >
-                          <Edit2 className="h-3.5 w-3.5 text-[#00d4e0]" /> Editar Plano
+                          <Edit2 className="h-3.5 w-3.5 text-[#78a8a8]" /> Editar Plano
                         </button>
                       </td>
                     )}
@@ -769,7 +769,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-gray-100 pb-5">
           <div>
             <h2 className="text-base font-extrabold text-gray-900 flex items-center gap-2">
-              <PieChart className="h-4.5 w-4.5 text-[#00d4e0]" /> Matriz de Repasses & Split Efetivo de Comissionamento
+              <PieChart className="h-4.5 w-4.5 text-[#78a8a8]" /> Matriz de Repasses & Split Efetivo de Comissionamento
             </h2>
             <p className="text-xs text-gray-500 font-medium mt-0.5">
               Simule a variação real da % e R$ do Corretor conforme o cupom de desconto (0%, 10%, 20%, 30%, 40%) e forma de pagamento.
@@ -779,7 +779,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
           {/* Seletor de Cupom e Forma de Pagamento */}
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-xs">
-              <span className="font-extrabold text-[#0e4a5a] text-xs uppercase">Cupom:</span>
+              <span className="font-extrabold text-[#003848] text-xs uppercase">Cupom:</span>
               <select
                 value={selectedDiscount}
                 onChange={(e) => setSelectedDiscount(Number(e.target.value))}
@@ -794,7 +794,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
             </div>
 
             <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-xs">
-              <span className="font-extrabold text-[#0e4a5a] text-xs uppercase">Pagamento:</span>
+              <span className="font-extrabold text-[#003848] text-xs uppercase">Pagamento:</span>
               <select
                 value={selectedPaymentMode}
                 onChange={(e) => setSelectedPaymentMode(e.target.value)}
@@ -811,7 +811,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
         </div>
 
         {/* Notificação Explicativa da Variação da Comissão e Forma de Pagamento */}
-        <div className="rounded-xl border border-cyan-200 bg-cyan-50/70 p-3.5 flex items-center justify-between text-xs text-[#0e4a5a] font-medium flex-wrap gap-2">
+        <div className="rounded-xl border border-[#dde7e7] bg-[#eaf0f0]/70 p-3.5 flex items-center justify-between text-xs text-[#003848] font-medium flex-wrap gap-2">
           <span>
             💡 <strong>Matriz Dinâmica:</strong> Exibindo valores calculados para modalidade <strong>{selectedPaymentMode}</strong> {selectedDiscount > 0 ? `com Cupom de ${selectedDiscount}% OFF` : 'na Tabela Cheia'}. O custo da {insurerName} é fixo e a comissão do corretor é recalculada sobre o valor final cobrado.
           </span>
@@ -937,7 +937,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
           <div>
             <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-              <Tag className="h-4.5 w-4.5 text-[#00d4e0]" /> Cupons Promocionais Habilitados no Sistema ({coupons.length})
+              <Tag className="h-4.5 w-4.5 text-[#78a8a8]" /> Cupons Promocionais Habilitados no Sistema ({coupons.length})
             </h3>
             <p className="text-xs text-gray-500 font-medium mt-0.5">
               Adicione, edite e ative/desative cupons de desconto (10%, 20%, 30%, 40%) cadastrados.
@@ -947,7 +947,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
           <button
             type="button"
             onClick={openCreateCouponModal}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0e4a5a] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#072a33] transition-all shadow-xs shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#003848] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#00252f] transition-all shadow-xs shrink-0"
           >
             <Plus className="h-4 w-4" /> Novo Cupom
           </button>
@@ -980,7 +980,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                   onClick={() => openEditCouponModal(coupon)}
                   className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-all"
                 >
-                  <Edit2 className="h-3.5 w-3.5 text-cyan-600" /> Editar
+                  <Edit2 className="h-3.5 w-3.5 text-primary" /> Editar
                 </button>
 
                 <button
@@ -1002,7 +1002,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-5 animate-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <Tag className="h-4.5 w-4.5 text-[#00d4e0]" />
+                <Tag className="h-4.5 w-4.5 text-[#78a8a8]" />
                 {editingCouponId ? 'Editar Cupom Promocional' : 'Novo Cupom Promocional'}
               </h3>
               <button
@@ -1022,7 +1022,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                   placeholder="ex: bonus50"
                   value={couponForm.codigo}
                   onChange={(e) => setCouponForm({ ...couponForm, codigo: e.target.value })}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 font-bold text-gray-900 focus:border-[#0e4a5a] focus:ring-1 focus:ring-[#0e4a5a] focus:outline-none uppercase text-xs"
+                  className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 font-bold text-gray-900 focus:border-[#003848] focus:ring-1 focus:ring-[#003848] focus:outline-none uppercase text-xs"
                 />
               </div>
 
@@ -1035,7 +1035,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                   max={100}
                   value={couponForm.desconto}
                   onChange={(e) => setCouponForm({ ...couponForm, desconto: Number(e.target.value) })}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 font-bold text-gray-900 focus:border-[#0e4a5a] focus:ring-1 focus:ring-[#0e4a5a] focus:outline-none text-xs"
+                  className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 font-bold text-gray-900 focus:border-[#003848] focus:ring-1 focus:ring-[#003848] focus:outline-none text-xs"
                 />
               </div>
 
@@ -1045,7 +1045,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                   type="date"
                   value={couponForm.validade}
                   onChange={(e) => setCouponForm({ ...couponForm, validade: e.target.value })}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 font-bold text-gray-900 focus:border-[#0e4a5a] focus:ring-1 focus:ring-[#0e4a5a] focus:outline-none text-xs"
+                  className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 font-bold text-gray-900 focus:border-[#003848] focus:ring-1 focus:ring-[#003848] focus:outline-none text-xs"
                 />
               </div>
 
@@ -1056,7 +1056,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                       type="checkbox"
                       checked={couponForm.cupomAtivo}
                       onChange={(e) => setCouponForm({ ...couponForm, cupomAtivo: e.target.checked })}
-                      className="rounded border-gray-300 text-[#0e4a5a] focus:ring-[#0e4a5a] h-4 w-4"
+                      className="rounded border-gray-300 text-[#003848] focus:ring-[#003848] h-4 w-4"
                     />
                     <span>Cupom Ativo no Sistema</span>
                   </label>
@@ -1074,7 +1074,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                 <button
                   type="submit"
                   disabled={savingCoupon}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0e4a5a] text-white text-xs font-bold hover:bg-[#072a33] transition-all disabled:opacity-50 shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#003848] text-white text-xs font-bold hover:bg-[#00252f] transition-all disabled:opacity-50 shadow-xs"
                 >
                   <Save className="h-4 w-4" />
                   {savingCoupon ? 'Salvando...' : 'Salvar Cupom'}
@@ -1088,8 +1088,8 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
       {/* Documentos Exigidos */}
       {requiredDocs.length > 0 && (
         <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-xs space-y-3">
-          <h3 className="text-xs font-black uppercase tracking-wider text-[#0e4a5a] flex items-center gap-2">
-            <FileText className="h-4 w-4 text-[#00d4e0]" /> Documentos Exigidos para Contratação
+          <h3 className="text-xs font-black uppercase tracking-wider text-[#003848] flex items-center gap-2">
+            <FileText className="h-4 w-4 text-[#78a8a8]" /> Documentos Exigidos para Contratação
           </h3>
           <div className="flex flex-wrap gap-2.5">
             {requiredDocs.map((doc, idx) => (
@@ -1097,7 +1097,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                 key={idx}
                 className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700"
               >
-                <FileText className="h-3.5 w-3.5 text-cyan-600" />
+                <FileText className="h-3.5 w-3.5 text-primary" />
                 {doc}
               </span>
             ))}

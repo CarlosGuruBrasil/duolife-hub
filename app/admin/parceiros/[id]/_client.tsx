@@ -112,9 +112,9 @@ const baseBrandingState = (whiteLabel: WhiteLabelConfig) => ({
   companyEmail: whiteLabel.companyEmail || '',
   companyWebsite: whiteLabel.companyWebsite || '',
   logoUrl: whiteLabel.logoUrl || '',
-  primaryColor: whiteLabel.primaryColor || '#0e4a5a',
+  primaryColor: whiteLabel.primaryColor || '#003848',
   secondaryColor: whiteLabel.secondaryColor || '#7fa8b2',
-  accentColor: whiteLabel.accentColor || '#00d4e0',
+  accentColor: whiteLabel.accentColor || '#78a8a8',
   domain: whiteLabel.domain || '',
   subdomain: whiteLabel.subdomain || '',
   institutionText: whiteLabel.institutionText || '',
@@ -1337,7 +1337,7 @@ export default function PartnerWhiteLabelClient({
                       key={product.id}
                       className={`flex items-start gap-3 rounded-xl border p-4 cursor-pointer transition-all ${
                         marcado
-                          ? 'border-[#00d4e0] bg-[#f0fdff] shadow-sm'
+                          ? 'border-[#78a8a8] bg-[#f0fdff] shadow-sm'
                           : 'border-gray-200 bg-white hover:bg-gray-50'
                       }`}
                     >

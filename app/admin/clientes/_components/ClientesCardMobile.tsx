@@ -82,7 +82,7 @@ export function ClientesCardMobile({
       {/* Topo do Card: Avatar, Nome, CPF e Status Principal */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0e4a5a]/10 text-xs font-extrabold text-[#0e4a5a]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#003848]/10 text-xs font-extrabold text-[#003848]">
             {initials || <UserCheck size={16} />}
           </div>
           <div className="min-w-0">
@@ -146,7 +146,7 @@ export function ClientesCardMobile({
           />
           <Link
             href={`/admin/clientes/${client.id}`}
-            className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0e4a5a] hover:text-[#0b3a47] py-1.5 px-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#003848] hover:text-[#0b3a47] py-1.5 px-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
           >
             Ver operação <ArrowRight size={13} />
           </Link>

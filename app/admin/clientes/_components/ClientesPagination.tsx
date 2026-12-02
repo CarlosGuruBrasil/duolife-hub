@@ -104,7 +104,7 @@ export function ClientesPagination({
                 href={createPageUrl(pageItem as number)}
                 className={`flex min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] items-center justify-center rounded-xl text-xs font-bold transition-all ${
                   isCurrent
-                    ? 'bg-[#0e4a5a] text-white shadow-xs'
+                    ? 'bg-[#003848] text-white shadow-xs'
                     : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 hover:border-gray-300'
                 }`}
                 aria-current={isCurrent ? 'page' : undefined}

@@ -740,7 +740,7 @@ export default async function AdminCotacaoDetailPage({
           <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h2 className="card-title">
-              <FileText size={16} className="text-cyan-600" /> Plano contratado
+              <FileText size={16} className="text-primary" /> Plano contratado
             </h2>
           </div>
           
@@ -1731,7 +1731,7 @@ export default async function AdminCotacaoDetailPage({
                         href={signUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-semibold text-[#0e4a5a] hover:underline inline-flex items-center gap-1 shrink-0"
+                        className="text-xs font-semibold text-[#003848] hover:underline inline-flex items-center gap-1 shrink-0"
                       >
                         <span>Abrir no ZapSign</span>
                         <ExternalLink size={11} className="shrink-0" />
@@ -1806,7 +1806,7 @@ export default async function AdminCotacaoDetailPage({
                 {cotacao.status === 'rascunho' && (
                   <Link
                     href={`/admin/cotacoes/nova?cotacaoId=${cotacao.id}`}
-                    className="inline-flex items-center gap-1.5 text-xs text-[#0e4a5a] font-bold hover:underline mt-1"
+                    className="inline-flex items-center gap-1.5 text-xs text-[#003848] font-bold hover:underline mt-1"
                   >
                     <span>Continuar preenchimento para gerar contrato →</span>
                   </Link>

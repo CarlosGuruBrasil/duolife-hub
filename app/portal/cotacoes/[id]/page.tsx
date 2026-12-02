@@ -703,7 +703,7 @@ export default async function PortalCotacaoDetailPage({
             {cotacao.status === 'rascunho' && (
               <Link
                 href={`/portal/cotacoes/nova?product=${encodeURIComponent(cotacao.product_id)}&cotacaoId=${cotacao.id}`}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#00d4e0] text-[#072a33] font-black rounded-xl shadow-xs hover:bg-[#00b8c4] transition-all text-xs uppercase tracking-wider shrink-0"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#78a8a8] text-[#00252f] font-black rounded-xl shadow-xs hover:bg-[#628f8f] transition-all text-xs uppercase tracking-wider shrink-0"
                 title="Dar continuidade a esta cotação rascunho"
               >
                 <Play size={13} className="fill-current" /> Continuar Cotação
@@ -785,7 +785,7 @@ export default async function PortalCotacaoDetailPage({
           <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="card-title">
-                <FileText size={16} className="text-cyan-600" /> Detalhes do Plano Contratado
+                <FileText size={16} className="text-primary" /> Detalhes do Plano Contratado
               </h2>
               <EditarPropostaButton
                 podeCorrigirFinanceiro={podeCorrigirFinanceiro}
@@ -807,7 +807,7 @@ export default async function PortalCotacaoDetailPage({
                 variant="ghost"
                 size="sm"
               >
-                <span className="text-xs text-[#0e4a5a] font-semibold hover:underline">Editar</span>
+                <span className="text-xs text-[#003848] font-semibold hover:underline">Editar</span>
               </EditarPropostaButton>
             </div>
             
@@ -1774,7 +1774,7 @@ export default async function PortalCotacaoDetailPage({
                         href={signUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-semibold text-[#0e4a5a] hover:underline inline-flex items-center gap-1 shrink-0"
+                        className="text-xs font-semibold text-[#003848] hover:underline inline-flex items-center gap-1 shrink-0"
                       >
                         <span>Abrir no ZapSign</span>
                         <ExternalLink size={11} className="shrink-0" />

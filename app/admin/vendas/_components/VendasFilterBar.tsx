@@ -139,7 +139,7 @@ export function VendasFilterBar({
       <div className="relative flex-1 max-w-xl">
         <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
           {isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin text-[#0e4a5a]" />
+            <Loader2 className="h-4 w-4 animate-spin text-[#003848]" />
           ) : (
             <Search className="h-4 w-4" />
           )}
@@ -155,7 +155,7 @@ export function VendasFilterBar({
             isFocusedRef.current = false;
           }}
           placeholder="Buscar por cliente, apólice ou parceiro..."
-          className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-10 pr-9 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#0e4a5a] focus:outline-hidden focus:ring-2 focus:ring-[#0e4a5a]/15 transition-all shadow-2xs"
+          className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-10 pr-9 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#003848] focus:outline-hidden focus:ring-2 focus:ring-[#003848]/15 transition-all shadow-2xs"
         />
         {searchValue && (
           <button
@@ -173,14 +173,14 @@ export function VendasFilterBar({
       <div className="flex flex-wrap items-center gap-2">
         {/* Seletor Rápido de Período com Ícone */}
         <div className="relative inline-flex items-center">
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#0e4a5a]">
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#003848]">
             <Calendar className="h-3.5 w-3.5" />
           </div>
           <select
             value={currentPreset}
             onChange={(e) => handlePeriodPresetChange(e.target.value)}
             aria-label="Selecionar período"
-            className="h-[38px] appearance-none rounded-xl border border-gray-200 bg-white pl-8.5 pr-8 text-xs font-semibold text-gray-800 shadow-2xs hover:border-[#0e4a5a] focus:border-[#0e4a5a] focus:outline-hidden focus:ring-2 focus:ring-[#0e4a5a]/15 cursor-pointer transition-all"
+            className="h-[38px] appearance-none rounded-xl border border-gray-200 bg-white pl-8.5 pr-8 text-xs font-semibold text-gray-800 shadow-2xs hover:border-[#003848] focus:border-[#003848] focus:outline-hidden focus:ring-2 focus:ring-[#003848]/15 cursor-pointer transition-all"
           >
             {DATE_PRESET_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -199,14 +199,14 @@ export function VendasFilterBar({
           onClick={onToggleAdvanced}
           className={`inline-flex items-center gap-2 rounded-xl border h-[38px] px-3.5 text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
             isOpenAdvanced || activeFiltersCount > 0
-              ? 'border-[#0e4a5a] bg-[#0e4a5a]/5 text-[#0e4a5a]'
+              ? 'border-[#003848] bg-[#003848]/5 text-[#003848]'
               : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
           }`}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
           <span>Filtros</span>
           {activeFiltersCount > 0 && (
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0e4a5a] text-xs font-bold text-white">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#003848] text-xs font-bold text-white">
               {activeFiltersCount}
             </span>
           )}
@@ -234,7 +234,7 @@ export function VendasFilterBar({
           <select
             value={pageSize}
             onChange={(e) => handlePageSizeChange(e.target.value)}
-            className="h-[38px] rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-700 font-medium focus:border-[#0e4a5a] focus:outline-hidden cursor-pointer"
+            className="h-[38px] rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-700 font-medium focus:border-[#003848] focus:outline-hidden cursor-pointer"
           >
             <option value="10">10</option>
             <option value="25">25</option>

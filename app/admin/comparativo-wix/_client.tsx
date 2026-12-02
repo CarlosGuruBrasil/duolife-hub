@@ -321,8 +321,8 @@ export default function WixComparisonClient({ initialData }: Props) {
       <section className="bg-white rounded-2xl border border-gray-200/80 p-6 md:p-8 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200 text-xs font-bold text-[#0e4a5a] mb-3">
-              <ArrowRightLeft className="w-3.5 h-3.5 text-[#00d4e0]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#eaf0f0] border border-[#dde7e7] text-xs font-bold text-[#003848] mb-3">
+              <ArrowRightLeft className="w-3.5 h-3.5 text-[#78a8a8]" />
               <span>TESTE & AUDITORIA DE SINCRONIZAÇÃO</span>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">
@@ -366,9 +366,9 @@ export default function WixComparisonClient({ initialData }: Props) {
             <button
               onClick={handleRefresh}
               disabled={loading || syncing || syncingNew}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0e4a5a] hover:bg-[#0b3a47] text-white font-semibold text-sm shadow-sm transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#003848] hover:bg-[#0b3a47] text-white font-semibold text-sm shadow-sm transition-all disabled:opacity-50"
             >
-              <RefreshCw className={`w-4 h-4 text-[#00d4e0] ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 text-[#78a8a8] ${loading ? 'animate-spin' : ''}`} />
               {loading ? 'Consultando Wix...' : 'Recarregar Comparativo'}
             </button>
 
@@ -546,17 +546,17 @@ export default function WixComparisonClient({ initialData }: Props) {
         {/* Total Banco */}
         <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-2xs">
           <div className="flex items-center gap-2 text-gray-500 text-xs font-semibold uppercase tracking-wider">
-            <Database className="w-4 h-4 text-[#0e4a5a]" />
+            <Database className="w-4 h-4 text-[#003848]" />
             <span>Banco Local</span>
           </div>
-          <div className="mt-2 text-2xl font-extrabold text-[#0e4a5a]">{summary.totalDb}</div>
+          <div className="mt-2 text-2xl font-extrabold text-[#003848]">{summary.totalDb}</div>
           <div className="text-xs text-gray-500 mt-0.5">Clientes cadastrados</div>
         </div>
 
         {/* Total Wix Import1 */}
         <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-2xs">
           <div className="flex items-center gap-2 text-gray-500 text-xs font-semibold uppercase tracking-wider">
-            <Globe className="w-4 h-4 text-[#00d4e0]" />
+            <Globe className="w-4 h-4 text-[#78a8a8]" />
             <span>Wix Import1</span>
           </div>
           <div className="mt-2 text-2xl font-extrabold text-gray-900">{summary.totalWix}</div>
@@ -585,12 +585,12 @@ export default function WixComparisonClient({ initialData }: Props) {
 
         {/* Apenas Banco */}
         <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-2xs">
-          <div className="flex items-center gap-2 text-cyan-800 text-xs font-semibold uppercase tracking-wider">
-            <Database className="w-4 h-4 text-cyan-600" />
+          <div className="flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-wider">
+            <Database className="w-4 h-4 text-primary" />
             <span>Só no Banco</span>
           </div>
-          <div className="mt-2 text-2xl font-extrabold text-cyan-700">{summary.onlyDb}</div>
-          <div className="text-xs text-cyan-800/80 mt-0.5">Ausentes no Wix</div>
+          <div className="mt-2 text-2xl font-extrabold text-primary">{summary.onlyDb}</div>
+          <div className="text-xs text-primary/80 mt-0.5">Ausentes no Wix</div>
         </div>
 
         {/* Apenas Wix */}
@@ -627,7 +627,7 @@ export default function WixComparisonClient({ initialData }: Props) {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Buscar por nome, CPF/CNPJ, e-mail, telefone ou ID..."
-            className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-gray-200 bg-gray-50/50 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#00d4e0] focus:border-transparent transition-all"
+            className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-gray-200 bg-gray-50/50 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#78a8a8] focus:border-transparent transition-all"
           />
           {searchTerm && (
             <button
@@ -645,7 +645,7 @@ export default function WixComparisonClient({ initialData }: Props) {
             onClick={() => setStatusFilter('all')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
               statusFilter === 'all'
-                ? 'bg-[#0e4a5a] text-white shadow-2xs'
+                ? 'bg-[#003848] text-white shadow-2xs'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
@@ -675,8 +675,8 @@ export default function WixComparisonClient({ initialData }: Props) {
             onClick={() => setStatusFilter('only_db')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
               statusFilter === 'only_db'
-                ? 'bg-cyan-700 text-white shadow-2xs'
-                : 'bg-cyan-50 text-cyan-800 hover:bg-cyan-100 border border-cyan-200'
+                ? 'bg-primary text-white shadow-2xs'
+                : 'bg-[#eaf0f0] text-primary hover:bg-[#eaf0f0] border border-[#dde7e7]'
             }`}
           >
             Só Banco ({summary.onlyDb})
@@ -698,7 +698,7 @@ export default function WixComparisonClient({ initialData }: Props) {
           <select
             value={sortOrder}
             onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest' | 'name')}
-            className="text-xs font-semibold text-gray-700 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#00d4e0]"
+            className="text-xs font-semibold text-gray-700 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#78a8a8]"
           >
             <option value="newest">Mais recentes primeiro</option>
             <option value="oldest">Mais antigos primeiro</option>
@@ -710,7 +710,7 @@ export default function WixComparisonClient({ initialData }: Props) {
               onClick={() => setViewMode('unified')}
               title="Visão Unificada"
               className={`p-1.5 rounded-lg text-xs font-semibold transition-all ${
-                viewMode === 'unified' ? 'bg-white text-[#0e4a5a] shadow-2xs' : 'text-gray-500 hover:text-gray-900'
+                viewMode === 'unified' ? 'bg-white text-[#003848] shadow-2xs' : 'text-gray-500 hover:text-gray-900'
               }`}
             >
               <Layers className="w-4 h-4" />
@@ -719,7 +719,7 @@ export default function WixComparisonClient({ initialData }: Props) {
               onClick={() => setViewMode('side-by-side')}
               title="Visão Lado a Lado"
               className={`p-1.5 rounded-lg text-xs font-semibold transition-all ${
-                viewMode === 'side-by-side' ? 'bg-white text-[#0e4a5a] shadow-2xs' : 'text-gray-500 hover:text-gray-900'
+                viewMode === 'side-by-side' ? 'bg-white text-[#003848] shadow-2xs' : 'text-gray-500 hover:text-gray-900'
               }`}
             >
               <Columns2 className="w-4 h-4" />
@@ -785,8 +785,8 @@ export default function WixComparisonClient({ initialData }: Props) {
                         </div>
                       )}
                       {row.matchStatus === 'only_db' && (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-50 text-cyan-800 border border-cyan-200">
-                          <Database className="w-3.5 h-3.5 text-cyan-600" /> Só no Banco
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#eaf0f0] text-primary border border-[#dde7e7]">
+                          <Database className="w-3.5 h-3.5 text-primary" /> Só no Banco
                         </span>
                       )}
                       {row.matchStatus === 'only_wix' && (
@@ -801,7 +801,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-gray-900">{row.primaryName}</span>
                         {row.wixSubmissionsCount && row.wixSubmissionsCount > 1 ? (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-cyan-50 text-[#0e4a5a] border border-cyan-200" title="Cliente com múltiplos envios/históricos na coleção Import1 do Wix">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-[#eaf0f0] text-[#003848] border border-[#dde7e7]" title="Cliente com múltiplos envios/históricos na coleção Import1 do Wix">
                             {row.wixSubmissionsCount} registros Wix
                           </span>
                         ) : null}
@@ -827,7 +827,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                     <td className="px-5 py-4 text-xs">
                       {row.dbRecord ? (
                         <div className="flex items-center gap-1.5 text-gray-800 font-medium">
-                          <Calendar className="w-3.5 h-3.5 text-[#0e4a5a]" />
+                          <Calendar className="w-3.5 h-3.5 text-[#003848]" />
                           <span>{formatDateTime(row.dbRecord.createdAt)}</span>
                         </div>
                       ) : (
@@ -839,7 +839,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                     <td className="px-5 py-4 text-xs">
                       {row.wixRecord ? (
                         <div className="flex items-center gap-1.5 text-gray-800 font-medium">
-                          <Calendar className="w-3.5 h-3.5 text-[#00d4e0]" />
+                          <Calendar className="w-3.5 h-3.5 text-[#78a8a8]" />
                           <span>{formatDateTime(row.wixRecord.createdDate || row.wixRecord.updatedDate)}</span>
                         </div>
                       ) : (
@@ -867,7 +867,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                           e.stopPropagation();
                           setSelectedRow(row);
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-[#0e4a5a] hover:text-white text-gray-700 text-xs font-bold transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-[#003848] hover:text-white text-gray-700 text-xs font-bold transition-colors"
                       >
                         Inspecionar
                       </button>
@@ -884,14 +884,14 @@ export default function WixComparisonClient({ initialData }: Props) {
               <thead className="bg-gray-50/90 border-b border-gray-200 text-xs uppercase tracking-wider font-semibold">
                 <tr>
                   <th className="px-5 py-3.5 text-gray-500 w-36">Match</th>
-                  <th colSpan={3} className="px-5 py-3.5 bg-cyan-50/60 text-[#0e4a5a] border-r border-gray-200">
+                  <th colSpan={3} className="px-5 py-3.5 bg-[#eaf0f0]/60 text-[#003848] border-r border-gray-200">
                     <span className="flex items-center gap-1.5 font-bold">
-                      <Database className="w-4 h-4 text-[#0e4a5a]" /> BANCO DE DADOS LOCAL (ORDEM DE CADASTRO)
+                      <Database className="w-4 h-4 text-[#003848]" /> BANCO DE DADOS LOCAL (ORDEM DE CADASTRO)
                     </span>
                   </th>
-                  <th colSpan={3} className="px-5 py-3.5 bg-teal-50/60 text-[#0e4a5a]">
+                  <th colSpan={3} className="px-5 py-3.5 bg-teal-50/60 text-[#003848]">
                     <span className="flex items-center gap-1.5 font-bold">
-                      <Globe className="w-4 h-4 text-[#00d4e0]" /> WIX COLEÇÃO IMPORT1
+                      <Globe className="w-4 h-4 text-[#78a8a8]" /> WIX COLEÇÃO IMPORT1
                     </span>
                   </th>
                   <th className="px-5 py-3.5 text-right"></th>
@@ -927,8 +927,8 @@ export default function WixComparisonClient({ initialData }: Props) {
                         </span>
                       )}
                       {row.matchStatus === 'only_db' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-cyan-50 text-cyan-800 border border-cyan-200">
-                          <Database className="w-3 h-3 text-cyan-600" /> Só Banco
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#eaf0f0] text-primary border border-[#dde7e7]">
+                          <Database className="w-3 h-3 text-primary" /> Só Banco
                         </span>
                       )}
                       {row.matchStatus === 'only_wix' && (
@@ -1012,7 +1012,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                           e.stopPropagation();
                           setSelectedRow(row);
                         }}
-                        className="p-1.5 rounded-lg bg-gray-100 hover:bg-[#0e4a5a] hover:text-white text-gray-600 transition-colors"
+                        className="p-1.5 rounded-lg bg-gray-100 hover:bg-[#003848] hover:text-white text-gray-600 transition-colors"
                         title="Ver detalhes completos"
                       >
                         <FileText className="w-4 h-4" />
@@ -1051,7 +1051,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                     </span>
                   )}
                   {selectedRow.matchStatus === 'only_db' && (
-                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-cyan-100 text-cyan-800">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#eaf0f0] text-primary">
                       Apenas no Banco Local
                     </span>
                   )}
@@ -1089,7 +1089,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                       <div key={idx} className="bg-white/80 p-3 rounded-xl border border-amber-200/60 text-xs">
                         <div className="font-bold text-gray-800 mb-1">{diff.label}</div>
                         <div className="grid grid-cols-2 gap-2 text-gray-700">
-                          <div className="p-2 rounded bg-cyan-50/50 border border-cyan-100">
+                          <div className="p-2 rounded bg-[#eaf0f0]/50 border border-[#eaf0f0]">
                             <span className="font-semibold text-cyan-900 block mb-0.5">Banco Local:</span>
                             <span className="font-mono">{diff.dbValue || '(vazio)'}</span>
                           </div>
@@ -1114,7 +1114,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                     <thead className="bg-gray-50 border-b border-gray-200 font-bold text-gray-600">
                       <tr>
                         <th className="px-4 py-2.5 w-1/4">Campo</th>
-                        <th className="px-4 py-2.5 w-3/8 bg-cyan-50/40 text-cyan-950">Banco Local</th>
+                        <th className="px-4 py-2.5 w-3/8 bg-[#eaf0f0]/40 text-cyan-950">Banco Local</th>
                         <th className="px-4 py-2.5 w-3/8 bg-teal-50/40 text-teal-950">Wix Import1</th>
                       </tr>
                     </thead>
@@ -1154,10 +1154,10 @@ export default function WixComparisonClient({ initialData }: Props) {
                       </tr>
                       <tr>
                         <td className="px-4 py-2.5 font-bold text-gray-700">Data de Cadastro</td>
-                        <td className="px-4 py-2.5 font-medium text-[#0e4a5a]">
+                        <td className="px-4 py-2.5 font-medium text-[#003848]">
                           {formatDateTime(selectedRow.dbRecord?.createdAt)}
                         </td>
-                        <td className="px-4 py-2.5 font-medium text-[#00d4e0]">
+                        <td className="px-4 py-2.5 font-medium text-[#78a8a8]">
                           {formatDateTime(selectedRow.wixRecord?.createdDate || selectedRow.wixRecord?.updatedDate)}
                         </td>
                       </tr>
@@ -1182,19 +1182,19 @@ export default function WixComparisonClient({ initialData }: Props) {
 
               {/* Histórico de Múltiplos Envios no Wix se houver */}
               {selectedRow.allWixRecords && selectedRow.allWixRecords.length > 1 && (
-                <div className="p-4 rounded-2xl bg-cyan-50/70 border border-cyan-200">
+                <div className="p-4 rounded-2xl bg-[#eaf0f0]/70 border border-[#dde7e7]">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold text-[#0e4a5a] uppercase tracking-wider flex items-center gap-1.5">
-                      <Globe className="w-4 h-4 text-[#00d4e0]" />
+                    <span className="text-xs font-bold text-[#003848] uppercase tracking-wider flex items-center gap-1.5">
+                      <Globe className="w-4 h-4 text-[#78a8a8]" />
                       Histórico de Registros no Wix Import1 ({selectedRow.allWixRecords.length} envios)
                     </span>
-                    <span className="text-xs text-[#0e4a5a] font-semibold">
+                    <span className="text-xs text-[#003848] font-semibold">
                       Mesmo CPF com múltiplos envios no Wix
                     </span>
                   </div>
                   <div className="space-y-2">
                     {selectedRow.allWixRecords.map((wItem, wIdx) => (
-                      <div key={wIdx} className="bg-white p-3 rounded-xl border border-cyan-100 text-xs flex flex-col md:flex-row md:items-center justify-between gap-2">
+                      <div key={wIdx} className="bg-white p-3 rounded-xl border border-[#eaf0f0] text-xs flex flex-col md:flex-row md:items-center justify-between gap-2">
                         <div>
                           <div className="font-bold text-gray-800 flex items-center gap-2">
                             <span>{wItem.name || 'Sem nome'}</span>
@@ -1209,7 +1209,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                           </div>
                         </div>
                         <div className="text-right shrink-0">
-                          <div className="font-bold text-[#0e4a5a]">
+                          <div className="font-bold text-[#003848]">
                             {wItem.statusCliente || wItem.status || 'Sem status'}
                           </div>
                           <div className="text-xs text-gray-400">
@@ -1228,7 +1228,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-gray-600 flex items-center gap-1.5">
-                      <Database className="w-3.5 h-3.5 text-[#0e4a5a]" /> Metadados Banco Local
+                      <Database className="w-3.5 h-3.5 text-[#003848]" /> Metadados Banco Local
                     </span>
                     {selectedRow.dbRecord && (
                       <button
@@ -1263,7 +1263,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-gray-600 flex items-center gap-1.5">
-                      <Globe className="w-3.5 h-3.5 text-[#00d4e0]" /> Payload Bruto Wix Import1
+                      <Globe className="w-3.5 h-3.5 text-[#78a8a8]" /> Payload Bruto Wix Import1
                     </span>
                     {selectedRow.wixRecord && (
                       <button
@@ -1302,7 +1302,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                 {selectedRow.dbRecord?.id && (
                   <Link
                     href={`/admin/clientes/${selectedRow.dbRecord.id}`}
-                    className="text-[#0e4a5a] font-bold hover:underline inline-flex items-center gap-1"
+                    className="text-[#003848] font-bold hover:underline inline-flex items-center gap-1"
                   >
                     Abrir página do cliente na carteira <ExternalLink className="w-3 h-3" />
                   </Link>

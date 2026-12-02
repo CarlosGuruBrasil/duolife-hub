@@ -281,7 +281,7 @@ export function ModalAssinaturasContrato({
           <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800 border border-gray-300">
-                <FileSignature size={13} className="text-[#0e4a5a] shrink-0" />
+                <FileSignature size={13} className="text-[#003848] shrink-0" />
                 <span>Assinatura Digital ZapSign</span>
               </span>
 
@@ -337,7 +337,7 @@ export function ModalAssinaturasContrato({
           {/* Card explicativo de segurança e validade */}
           <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 sm:p-4 text-xs text-gray-700 space-y-1.5 leading-relaxed">
             <div className="flex items-center gap-1.5 font-bold text-gray-900">
-              <ShieldCheck size={16} className="text-[#0e4a5a] shrink-0" />
+              <ShieldCheck size={16} className="text-[#003848] shrink-0" />
               <span>Assinatura Eletrônica com Validade Jurídica</span>
             </div>
             <p>
@@ -507,7 +507,7 @@ export function ModalAssinaturasContrato({
                 </>
               ) : (
                 <>
-                  <FileText size={15} className="text-[#0e4a5a]" />
+                  <FileText size={15} className="text-[#003848]" />
                   <span>Visualizar Minuta (PDF)</span>
                 </>
               )}

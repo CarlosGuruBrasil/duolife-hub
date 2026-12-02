@@ -361,7 +361,7 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
                         variant="ghost"
                         size="sm"
                       >
-                        <span className="text-xs text-[#0e4a5a] font-semibold hover:underline">Editar</span>
+                        <span className="text-xs text-[#003848] font-semibold hover:underline">Editar</span>
                       </EditarPropostaButton>
                       <Link
                         href={`/portal/cotacoes/${quote.id}`}

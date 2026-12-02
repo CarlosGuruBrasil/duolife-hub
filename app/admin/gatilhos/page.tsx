@@ -378,7 +378,7 @@ export default function AdminGatilhosPage() {
       name: `Modelo: ${code}`,
       subject: `Notificação DuoLife — ${code}`,
       body_html: `<div style="padding: 30px; font-family: sans-serif; color: #1e293b; text-align: center;">
-        <h2 style="color: #0e4a5a; font-size: 20px;">Modelo de E-mail: ${code}</h2>
+        <h2 style="color: #003848; font-size: 20px;">Modelo de E-mail: ${code}</h2>
         <p style="margin-top: 10px; color: #64748b; font-size: 14px;">Este modelo ainda não possui layout customizado gravado no banco de dados.</p>
       </div>`,
     };
@@ -669,7 +669,7 @@ export default function AdminGatilhosPage() {
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Gatilhos & Árvores de Decisão</h1>
-              <span className="rounded-full bg-cyan-50 text-cyan-800 border border-cyan-200 px-2.5 py-0.5 text-xs font-semibold">
+              <span className="rounded-full bg-[#eaf0f0] text-primary border border-[#dde7e7] px-2.5 py-0.5 text-xs font-semibold">
                 Canvas Interativo com Grid 24px
               </span>
             </div>
@@ -881,8 +881,8 @@ export default function AdminGatilhosPage() {
                   <svg className="absolute inset-0 w-full h-full pointer-events-none z-0">
                     <defs>
                       <linearGradient id="lineGradDuo" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stopColor="#0e4a5a" stopOpacity="0.8" />
-                        <stop offset="100%" stopColor="#00d4e0" stopOpacity="0.9" />
+                        <stop offset="0%" stopColor="#003848" stopOpacity="0.8" />
+                        <stop offset="100%" stopColor="#78a8a8" stopOpacity="0.9" />
                       </linearGradient>
                     </defs>
 
@@ -898,7 +898,7 @@ export default function AdminGatilhosPage() {
                             strokeWidth="2.5"
                             strokeDasharray="5 3"
                           />
-                          <circle cx={c.to.x} cy={c.to.y} r="4" fill="#00d4e0" />
+                          <circle cx={c.to.x} cy={c.to.y} r="4" fill="#78a8a8" />
                         </g>
                       );
                     })}
@@ -910,7 +910,7 @@ export default function AdminGatilhosPage() {
                         y1={0}
                         x2={snapGuias.x}
                         y2={1800}
-                        stroke="#00d4e0"
+                        stroke="#78a8a8"
                         strokeWidth="1.5"
                         strokeDasharray="4 4"
                       />

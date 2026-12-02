@@ -98,7 +98,7 @@ export function PortalCotacoesPagination({
                 href={createPageUrl(Number(pageItem))}
                 className={`min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center rounded-xl text-xs font-bold transition-colors ${
                   isCurrent
-                    ? 'bg-[#0e4a5a] text-white shadow-2xs'
+                    ? 'bg-[#003848] text-white shadow-2xs'
                     : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-300'
                 }`}
                 aria-current={isCurrent ? 'page' : undefined}

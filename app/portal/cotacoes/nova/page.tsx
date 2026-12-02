@@ -70,7 +70,7 @@ export default async function NovaCotacaoPage({
         <div className="mt-6">
           <Link
             href="/portal/equipe"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#00d4e0] text-[#072a33] font-bold rounded-xl text-xs uppercase tracking-wider shadow-xs hover:bg-[#00b8c4] transition-all"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#78a8a8] text-[#00252f] font-bold rounded-xl text-xs uppercase tracking-wider shadow-xs hover:bg-[#628f8f] transition-all"
           >
             Cadastrar Vendedor em Minha Equipe
           </Link>

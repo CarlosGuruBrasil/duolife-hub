@@ -23,6 +23,12 @@ export function statusDaCotacao(ruleId: MatrixRuleId, cotacaoStatus: string | nu
   return cotacaoStatus === 'rascunho' ? STATUS_UNICO.CADASTRADO_INATIVO : STATUS_UNICO[ruleId];
 }
 
+/** Na carteira, cliente sem cotação é "Cadastrado", não "Rascunho". */
+export function statusDoCliente(ruleId: MatrixRuleId, cotacoes: number): StatusUnico {
+  const s = STATUS_UNICO[ruleId];
+  return !cotacoes || ruleId === 'CADASTRADO_INATIVO' ? { label: 'Cadastrado', tom: 'neutro', passo: 'ver' } : s;
+}
+
 /** "R$ 500 mil", "R$ 1,5 milhão", "R$ 3 milhões". Sem valor: ''. */
 export function coberturaCurta(valor: number | string | null | undefined): string {
   const n = Number(valor);

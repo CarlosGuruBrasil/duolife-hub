@@ -214,7 +214,7 @@ export default function McpKeysTab() {
       <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="p-3 bg-teal-50 border border-teal-200 rounded-xl text-[#0e4a5a]">
+            <div className="p-3 bg-teal-50 border border-teal-200 rounded-xl text-[#003848]">
               <Bot className="w-8 h-8" />
             </div>
             <div>
@@ -245,7 +245,7 @@ export default function McpKeysTab() {
             </button>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="px-4 py-2.5 bg-[#0e4a5a] hover:bg-[#072a33] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-2"
+              className="px-4 py-2.5 bg-[#003848] hover:bg-[#00252f] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
               Gerar Nova Chave MCP
@@ -258,7 +258,7 @@ export default function McpKeysTab() {
           <div className="flex items-center gap-2.5 overflow-hidden">
             <Terminal className="w-4 h-4 text-gray-500 shrink-0" />
             <span className="text-xs font-semibold text-gray-600 shrink-0">Endpoint Protocolar:</span>
-            <code className="text-xs font-mono font-bold text-[#0e4a5a] truncate select-all">
+            <code className="text-xs font-mono font-bold text-[#003848] truncate select-all">
               {endpointUrl}
             </code>
           </div>
@@ -340,7 +340,7 @@ export default function McpKeysTab() {
         <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-2">
             <span className="text-xs font-semibold">Chaves Cadastradas</span>
-            <Key className="w-4 h-4 text-[#0e4a5a]" />
+            <Key className="w-4 h-4 text-[#003848]" />
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-bold text-gray-900">{stats?.totalKeys ?? keys.length}</span>
@@ -411,7 +411,7 @@ export default function McpKeysTab() {
             </p>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="mt-2 px-4 py-2 bg-[#0e4a5a] text-white rounded-xl text-xs font-bold hover:bg-[#072a33] transition-all inline-flex items-center gap-2"
+              className="mt-2 px-4 py-2 bg-[#003848] text-white rounded-xl text-xs font-bold hover:bg-[#00252f] transition-all inline-flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
               Gerar Primeira Chave
@@ -530,7 +530,7 @@ export default function McpKeysTab() {
           <div className="bg-white rounded-2xl max-w-xl w-full border border-gray-200 shadow-2xl p-6 overflow-y-auto max-h-[90vh]">
             <div className="flex items-center justify-between pb-4 border-b border-gray-100">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-teal-50 text-[#0e4a5a] rounded-lg border border-teal-200">
+                <div className="p-2 bg-teal-50 text-[#003848] rounded-lg border border-teal-200">
                   <Key className="w-5 h-5" />
                 </div>
                 <div>
@@ -557,7 +557,7 @@ export default function McpKeysTab() {
                   placeholder="Ex: Agente WhatsApp — Carlos Corretor"
                   value={newKeyName}
                   onChange={(e) => setNewKeyName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-[#0e4a5a] focus:ring-1 focus:ring-[#0e4a5a] transition-all outline-hidden text-gray-900"
+                  className="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-[#003848] focus:ring-1 focus:ring-[#003848] transition-all outline-hidden text-gray-900"
                 />
                 <p className="text-xs text-gray-500 mt-1">
                   Nome identificador visível nos registros de auditoria do sistema.
@@ -576,7 +576,7 @@ export default function McpKeysTab() {
                     step={10}
                     value={newKeyRateLimit}
                     onChange={(e) => setNewKeyRateLimit(Number(e.target.value))}
-                    className="w-32 px-3.5 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl text-gray-900 font-bold focus:bg-white focus:border-[#0e4a5a] outline-hidden"
+                    className="w-32 px-3.5 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl text-gray-900 font-bold focus:bg-white focus:border-[#003848] outline-hidden"
                   />
                   <span className="text-xs text-gray-600">requisições por minuto (janela deslizante)</span>
                 </div>
@@ -596,7 +596,7 @@ export default function McpKeysTab() {
                           : AVAILABLE_SCOPES.map((s) => s.id)
                       )
                     }
-                    className="text-xs text-[#0e4a5a] font-bold hover:underline"
+                    className="text-xs text-[#003848] font-bold hover:underline"
                   >
                     {selectedScopes.length === AVAILABLE_SCOPES.length
                       ? 'Desmarcar todos'
@@ -620,7 +620,7 @@ export default function McpKeysTab() {
                           type="checkbox"
                           checked={isChecked}
                           onChange={() => toggleScope(scope.id)}
-                          className="mt-0.5 rounded text-[#0e4a5a] focus:ring-[#0e4a5a]"
+                          className="mt-0.5 rounded text-[#003848] focus:ring-[#003848]"
                         />
                         <div className="flex-1 text-xs">
                           <div className="font-bold text-gray-900 flex items-center justify-between">
@@ -646,7 +646,7 @@ export default function McpKeysTab() {
                 <button
                   type="submit"
                   disabled={generating}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0e4a5a] hover:bg-[#072a33] transition-all shadow-xs flex items-center gap-2 disabled:opacity-60"
+                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#003848] hover:bg-[#00252f] transition-all shadow-xs flex items-center gap-2 disabled:opacity-60"
                 >
                   {generating ? (
                     <>

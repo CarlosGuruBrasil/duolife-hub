@@ -121,7 +121,7 @@ export function ClientesFilterBar({
         <div className="relative flex-1 min-w-[240px]">
           <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
             {isPending ? (
-              <Loader2 className="h-4 w-4 text-[#00d4e0] animate-spin" />
+              <Loader2 className="h-4 w-4 text-[#78a8a8] animate-spin" />
             ) : (
               <Search className="h-4 w-4 text-gray-400" />
             )}
@@ -138,7 +138,7 @@ export function ClientesFilterBar({
             }}
             placeholder="Buscar em tempo real por nome, CPF/CNPJ, e-mail ou telefone..."
             aria-label="Buscar clientes em tempo real"
-            className="w-full rounded-xl border border-gray-200 bg-gray-50/80 pl-10 pr-9 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50/80 pl-10 pr-9 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none transition-all"
           />
           {searchValue && (
             <button
@@ -159,14 +159,14 @@ export function ClientesFilterBar({
             onClick={onToggleAdvanced}
             className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-sm font-semibold transition-all ${
               isOpenAdvanced || activeFiltersCount > 0
-                ? 'bg-[#0e4a5a]/10 border-[#0e4a5a] text-[#0e4a5a]'
+                ? 'bg-[#003848]/10 border-[#003848] text-[#003848]'
                 : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100 hover:border-gray-300'
             }`}
           >
             <SlidersHorizontal size={15} />
             <span>Filtros</span>
             {activeFiltersCount > 0 && (
-              <span className="flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#0e4a5a] text-white text-xs font-bold">
+              <span className="flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#003848] text-white text-xs font-bold">
                 {activeFiltersCount}
               </span>
             )}
@@ -195,7 +195,7 @@ export function ClientesFilterBar({
               value={pageSize}
               onChange={(e) => handlePageSizeChange(e.target.value)}
               aria-label="Itens por página"
-              className="appearance-none rounded-xl border border-gray-200 bg-gray-50 pl-3 pr-8 py-2.5 text-xs font-semibold text-gray-700 hover:border-gray-300 focus:bg-white focus:border-[#00d4e0] focus:outline-none transition-all cursor-pointer"
+              className="appearance-none rounded-xl border border-gray-200 bg-gray-50 pl-3 pr-8 py-2.5 text-xs font-semibold text-gray-700 hover:border-gray-300 focus:bg-white focus:border-[#78a8a8] focus:outline-none transition-all cursor-pointer"
             >
               <option value="10">10 / pág</option>
               <option value="25">25 / pág</option>

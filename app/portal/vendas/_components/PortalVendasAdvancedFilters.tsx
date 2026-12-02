@@ -137,7 +137,7 @@ export function PortalVendasAdvancedFilters({
     <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs transition-all animate-in fade-in duration-150">
       <div className="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-          <Filter className="h-3.5 w-3.5 text-[#0e4a5a]" />
+          <Filter className="h-3.5 w-3.5 text-[#003848]" />
           <span>Filtros Avançados de Vendas</span>
         </div>
         <button
@@ -159,7 +159,7 @@ export function PortalVendasAdvancedFilters({
           <select
             value={currentStatus}
             onChange={(e) => updateParam('status', e.target.value)}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 font-medium focus:border-[#0e4a5a] focus:outline-hidden focus:ring-2 focus:ring-[#0e4a5a]/10 cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 font-medium focus:border-[#003848] focus:outline-hidden focus:ring-2 focus:ring-[#003848]/10 cursor-pointer"
           >
             <option value="">Todos os status</option>
             {groupedStatusOptions.clientOptions.length > 0 && (
@@ -191,7 +191,7 @@ export function PortalVendasAdvancedFilters({
           <select
             value={currentStatusGeral}
             onChange={(e) => updateParam('statusGeral', e.target.value)}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 font-medium focus:border-[#0e4a5a] focus:outline-hidden focus:ring-2 focus:ring-[#0e4a5a]/10 cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 font-medium focus:border-[#003848] focus:outline-hidden focus:ring-2 focus:ring-[#003848]/10 cursor-pointer"
           >
             <option value="">Todos os status gerais</option>
             {STATUS_GERAL_OPTIONS.map((opt) => (
@@ -210,7 +210,7 @@ export function PortalVendasAdvancedFilters({
           <select
             value={currentStatusPagamento}
             onChange={(e) => updateParam('statusPagamento', e.target.value)}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 font-medium focus:border-[#0e4a5a] focus:outline-hidden focus:ring-2 focus:ring-[#0e4a5a]/10 cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 font-medium focus:border-[#003848] focus:outline-hidden focus:ring-2 focus:ring-[#003848]/10 cursor-pointer"
           >
             <option value="">Todos os status de pagamento</option>
             {STATUS_PAGAMENTO_OPTIONS.map((opt) => (
@@ -229,7 +229,7 @@ export function PortalVendasAdvancedFilters({
           <select
             value={currentProduct}
             onChange={(e) => updateParam('productId', e.target.value)}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 font-medium focus:border-[#0e4a5a] focus:outline-hidden focus:ring-2 focus:ring-[#0e4a5a]/10 cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 font-medium focus:border-[#003848] focus:outline-hidden focus:ring-2 focus:ring-[#003848]/10 cursor-pointer"
           >
             <option value="">Todos os produtos</option>
             {products.map((p) => (
@@ -248,7 +248,7 @@ export function PortalVendasAdvancedFilters({
           <select
             value={currentPreset}
             onChange={(e) => handleDatePresetChange(e.target.value)}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 font-medium focus:border-[#0e4a5a] focus:outline-hidden focus:ring-2 focus:ring-[#0e4a5a]/10 cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 font-medium focus:border-[#003848] focus:outline-hidden focus:ring-2 focus:ring-[#003848]/10 cursor-pointer"
           >
             {DATE_PRESET_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -271,7 +271,7 @@ export function PortalVendasAdvancedFilters({
               type="date"
               value={currentStart}
               onChange={(e) => handleCustomDateChange(e.target.value, currentEnd)}
-              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-800 font-medium focus:border-[#0e4a5a] focus:outline-hidden"
+              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-800 font-medium focus:border-[#003848] focus:outline-hidden"
             />
           </div>
           <div>
@@ -283,7 +283,7 @@ export function PortalVendasAdvancedFilters({
               type="date"
               value={currentEnd}
               onChange={(e) => handleCustomDateChange(currentStart, e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-800 font-medium focus:border-[#0e4a5a] focus:outline-hidden"
+              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-800 font-medium focus:border-[#003848] focus:outline-hidden"
             />
           </div>
         </div>

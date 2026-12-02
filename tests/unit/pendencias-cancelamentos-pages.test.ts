@@ -274,7 +274,7 @@ describe('Páginas de Pendências e Cancelamentos & Navegação', () => {
       );
 
       expect(pendenciasItem).toBeDefined();
-      expect(pendenciasItem?.label).toBe('Pendências e Cancelamentos');
+      expect(pendenciasItem?.label).toBe('Pendências');
       expect(pendenciasItem?.icon).toBe(ClockAlert);
 
       const vendasIndex = portalNav.findIndex((item) => item.href === '/portal/vendas');

@@ -114,7 +114,7 @@ export default function ExportarVendasCsvButton({
         </>
       ) : (
         <>
-          <FileSpreadsheet size={14} className="text-[#0e4a5a]" />
+          <FileSpreadsheet size={14} className="text-[#003848]" />
           <span>{label}</span>
         </>
       )}

@@ -139,8 +139,8 @@ export function PortalCotacoesAdvancedFilters({
     <div className="bg-gray-50/95 backdrop-blur-sm rounded-2xl border border-gray-200/90 p-5 shadow-xs space-y-4">
       <div className="flex items-center justify-between border-b border-gray-200 pb-3">
         <div className="flex items-center gap-2">
-          <Filter size={15} className="text-[#0e4a5a]" />
-          <span className="text-xs font-extrabold uppercase tracking-wider text-[#0e4a5a]">
+          <Filter size={15} className="text-[#003848]" />
+          <span className="text-xs font-extrabold uppercase tracking-wider text-[#003848]">
             Filtros Avançados
           </span>
         </div>
@@ -165,7 +165,7 @@ export function PortalCotacoesAdvancedFilters({
               setStatus(e.target.value);
               updateSingleFilter('status', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todas as situações</option>
             {groupedStatusOptions.clientOptions.length > 0 && (
@@ -200,7 +200,7 @@ export function PortalCotacoesAdvancedFilters({
               setStatusGeral(e.target.value);
               updateSingleFilter('statusGeral', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todos os status gerais</option>
             {STATUS_GERAL_OPTIONS.map((opt) => (
@@ -222,7 +222,7 @@ export function PortalCotacoesAdvancedFilters({
               setStatusPagamento(e.target.value);
               updateSingleFilter('statusPagamento', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todos os status de pagamento</option>
             {STATUS_PAGAMENTO_OPTIONS.map((opt) => (
@@ -244,7 +244,7 @@ export function PortalCotacoesAdvancedFilters({
               setStatusAssinatura(e.target.value);
               updateSingleFilter('statusAssinatura', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todas as assinaturas</option>
             {STATUS_ASSINATURA_FILTER_OPTIONS.map((opt) => (
@@ -266,7 +266,7 @@ export function PortalCotacoesAdvancedFilters({
               setProductId(e.target.value);
               updateSingleFilter('productId', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todos os produtos</option>
             {products.map((p) => (
@@ -301,7 +301,7 @@ export function PortalCotacoesAdvancedFilters({
               }}
               className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 periodPreset === item.key
-                  ? 'bg-[#0e4a5a] text-white shadow-2xs'
+                  ? 'bg-[#003848] text-white shadow-2xs'
                   : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-100'
               }`}
             >
@@ -317,7 +317,7 @@ export function PortalCotacoesAdvancedFilters({
               value={startDate}
               onChange={(e) => handleDateChange('startDate', e.target.value)}
               aria-label="Data inicial"
-              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#00d4e0]/20"
+              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#78a8a8]/20"
             />
             <span className="text-xs text-gray-400">até</span>
             <input
@@ -325,15 +325,15 @@ export function PortalCotacoesAdvancedFilters({
               value={endDate}
               onChange={(e) => handleDateChange('endDate', e.target.value)}
               aria-label="Data final"
-              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#00d4e0]/20"
+              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#78a8a8]/20"
             />
           </div>
         )}
 
         <div className="flex items-center gap-3 ml-auto">
           {isPending && (
-            <span className="text-xs text-[#0e4a5a] font-semibold flex items-center gap-1.5 animate-pulse">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#00d4e0]" />
+            <span className="text-xs text-[#003848] font-semibold flex items-center gap-1.5 animate-pulse">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#78a8a8]" />
               Atualizando...
             </span>
           )}

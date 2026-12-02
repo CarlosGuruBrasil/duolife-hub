@@ -100,7 +100,7 @@ export default function ProdutosCatalogPage() {
 
         <Link
           href="/admin/produtos/novo"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00d4e0] px-5 py-2.5 text-xs font-black text-[#072a33] shadow-xs hover:bg-[#00b8c4] transition-all shrink-0 uppercase tracking-wider"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#78a8a8] px-5 py-2.5 text-xs font-black text-[#00252f] shadow-xs hover:bg-[#628f8f] transition-all shrink-0 uppercase tracking-wider"
         >
           <Plus className="h-4 w-4" />
           <span>Novo Produto</span>
@@ -160,7 +160,7 @@ export default function ProdutosCatalogPage() {
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
-            className="w-full rounded-xl border border-gray-200 bg-gray-50/70 pl-10 pr-4 py-2.5 text-xs font-semibold text-gray-900 placeholder-gray-400 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50/70 pl-10 pr-4 py-2.5 text-xs font-semibold text-gray-900 placeholder-gray-400 focus:bg-white focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none transition-all"
             placeholder="Buscar produto por nome, código, categoria ou seguradora..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -212,7 +212,7 @@ export default function ProdutosCatalogPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50/70 text-xs font-black uppercase tracking-wider text-[#0e4a5a]">
+                <tr className="border-b border-gray-100 bg-gray-50/70 text-xs font-black uppercase tracking-wider text-[#003848]">
                   <th className="px-5 py-3.5">Oferta / Produto</th>
                   <th className="px-5 py-3.5">Seguradora / Prestador</th>
                   <th className="px-5 py-3.5">Modalidade & Fluxo</th>
@@ -243,7 +243,7 @@ export default function ProdutosCatalogPage() {
                     >
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-extrabold text-gray-900 group-hover:text-[#0e4a5a] transition-colors">
+                          <span className="font-extrabold text-gray-900 group-hover:text-[#003848] transition-colors">
                             {p.name}
                           </span>
                           {isMedDev && (
@@ -253,7 +253,7 @@ export default function ProdutosCatalogPage() {
                           )}
                         </div>
                         <div className="flex items-center gap-2 mt-1">
-                          <span className="inline-block rounded-md bg-cyan-50 border border-cyan-100 px-2 py-0.5 text-xs font-black text-[#0e4a5a] uppercase">
+                          <span className="inline-block rounded-md bg-[#eaf0f0] border border-[#eaf0f0] px-2 py-0.5 text-xs font-black text-[#003848] uppercase">
                             {p.code}
                           </span>
                           <span className="text-xs font-medium text-gray-500">{p.category}</span>
@@ -269,12 +269,12 @@ export default function ProdutosCatalogPage() {
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-extrabold uppercase ${
                             isFullJourney
-                              ? 'bg-cyan-50 text-cyan-800 border border-cyan-200'
+                              ? 'bg-[#eaf0f0] text-primary border border-[#dde7e7]'
                               : 'bg-purple-50 text-purple-800 border border-purple-200'
                           }`}
                         >
                           {isFullJourney ? (
-                            <Shield className="h-3 w-3 text-cyan-600" />
+                            <Shield className="h-3 w-3 text-primary" />
                           ) : (
                             <Briefcase className="h-3 w-3 text-purple-600" />
                           )}
@@ -315,9 +315,9 @@ export default function ProdutosCatalogPage() {
                         <Link
                           href={`/admin/produtos/${p.id}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-extrabold text-[#0e4a5a] hover:bg-gray-50 transition-all shadow-2xs"
+                          className="inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-extrabold text-[#003848] hover:bg-gray-50 transition-all shadow-2xs"
                         >
-                          <Eye className="h-3.5 w-3.5 text-[#00d4e0]" />
+                          <Eye className="h-3.5 w-3.5 text-[#78a8a8]" />
                           <span>Ver Produto</span>
                           <ChevronRight className="h-3.5 w-3.5 text-gray-400" />
                         </Link>

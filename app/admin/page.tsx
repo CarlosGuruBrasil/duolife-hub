@@ -160,7 +160,7 @@ export default async function AdminDashboard({
             </div>
             <Link
               href={buildRankingHref(monthParam, startParam, endParam)}
-              className="text-xs font-bold text-[#0e4a5a] hover:text-[#00a0af] transition-colors flex items-center gap-1 shrink-0"
+              className="text-xs font-bold text-[#003848] hover:text-[#00a0af] transition-colors flex items-center gap-1 shrink-0"
             >
               Ranking completo &rarr;
             </Link>
@@ -214,7 +214,7 @@ export default async function AdminDashboard({
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="admin-inline-stat-value font-black text-[#0e4a5a]">
+                      <div className="admin-inline-stat-value font-black text-[#003848]">
                         {formatCurrency(row.premiumTotal)}
                       </div>
                       <div className="admin-inline-stat-copy">

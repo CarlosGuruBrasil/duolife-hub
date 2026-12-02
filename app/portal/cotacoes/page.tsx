@@ -8,12 +8,12 @@ import { formatCurrency, formatDate, formatStatusLabel, formatarDocumento } from
 import { PortalCotacoesFilterSection } from './_components/PortalCotacoesFilterSection';
 import { PortalCotacoesPagination } from './_components/PortalCotacoesPagination';
 import { PeriodPreset, resolveDateRange } from '@/lib/date-filters';
-import { TableScrollContainer } from '@/components/ui/TableScrollContainer';
 import GerarLinkClienteButton from '@/components/portal/GerarLinkClienteButton';
-import { MatrixStatusBadge } from '@/components/common/MatrixStatusBadge';
+import { StatusSelo } from '@/components/common/StatusSelo';
+import { STATUS_UNICO, statusDaCotacao, coberturaCurta } from '@/lib/status-unico';
+import { CopiarLinkAssinaturaButton } from '@/components/cotacao/CopiarLinkAssinaturaButton';
 import { calculateMatrixStatus, getCotacaoMatrixFilterSql } from '@/lib/status-matrix';
 import { getCotacaoAssinaturaInfo } from '@/lib/assinatura-status';
-import { ContratoActionButton } from '@/components/cotacoes/ContratoActionButton';
 import { safeExternalUrl } from '@/lib/safe-url';
 import RascunhosEmAndamento from '@/components/cotacoes/RascunhosEmAndamento';
 
@@ -403,12 +403,12 @@ export default async function CotacoesPage({
             buttonText="Gerar Link para Cliente"
           />
           {isCorretora && (
-            <Link href="/portal/equipe" className="btn-outline text-xs py-2">
-              Ver Vendedores
+            <Link href="/portal/equipe" className="act act-secondary">
+              Ver vendedores
             </Link>
           )}
-          <Link href="/portal/cotacoes/nova" className="btn-primary">
-            <Plus size={16} /> Nova Cotação
+          <Link href="/portal/cotacoes/nova" className="act act-primary">
+            <Plus size={16} /> Nova cotação
           </Link>
         </div>
       </div>
@@ -423,7 +423,7 @@ export default async function CotacoesPage({
       />
 
       {/* Listagem */}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
+      <div className="rounded-[14px] border border-[var(--border)] bg-white">
         {cotacoes.length === 0 ? (
           <div className="px-6 py-16 text-center">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100 text-gray-400">
@@ -445,28 +445,26 @@ export default async function CotacoesPage({
                 Limpar todos os filtros
               </Link>
             ) : (
-              <Link href="/portal/cotacoes/nova" className="btn-accent mt-6 inline-flex">
+              <Link href="/portal/cotacoes/nova" className="act act-primary mt-5">
                 Criar cotação
               </Link>
             )}
           </div>
         ) : (
           <>
-            <TableScrollContainer minWidth="850px">
-              <table className="table-cards w-full min-w-[850px] text-left text-sm border-separate border-spacing-0">
-                <thead className="table-sticky-head bg-gray-50/95 text-xs font-semibold uppercase tracking-wider text-gray-600">
+            <div>
+              <table className="table-cards w-full text-left text-sm">
+                <thead className="text-xs text-[var(--text-secondary)]">
                   <tr>
-                    <th className="px-5 py-3.5 table-sticky-col-head rounded-tl-2xl">Cliente</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200 text-center">Situação / Status</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200">Produto</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200">Importância</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200">Prêmio</th>
-                    {isCorretora && <th className="px-5 py-3.5 border-b border-gray-200">Corretor</th>}
-                    <th className="px-5 py-3.5 border-b border-gray-200">Criada em</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200 text-center rounded-tr-2xl">Ações</th>
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Cliente</th>
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Cobertura</th>
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Situação</th>
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium text-right">Prêmio</th>
+                    {isCorretora && <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Corretor</th>}
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium text-right">Próximo passo</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 bg-white">
+                <tbody>
                   {cotacoes.map((cotacao) => {
                     const clientData = cotacao.client_data || {};
                     const isContratoAssinado = [
@@ -503,88 +501,41 @@ export default async function CotacoesPage({
                     });
 
                     const assinaturaInfo = getCotacaoAssinaturaInfo(cotacao.status, clientData, cotacao);
-
+                    const status = statusDaCotacao(matrixStatus.ruleId, cotacao.status);
+                    const apoioAssinatura = assinaturaInfo && assinaturaInfo.countLabel === '1/2' ? '1 de 2 assinou' : undefined;
+                    const detalhe = `/portal/cotacoes/${cotacao.id}`;
+                    const contratoUrl = signedPdfUrl || signUrl;
+                    const linkBoleto = safeExternalUrl(clientData.linkBoleto as string | undefined);
+                    const BTN = 'act act-secondary act-sm w-32';
+                    const proximo =
+                      cotacao.status === 'rascunho' ? <Link href={`/portal/cotacoes/nova?product=${encodeURIComponent(cotacao.product_id)}&cotacaoId=${cotacao.id}`} className={BTN}>Continuar</Link>
+                      : status.passo === 'assinatura' && signUrl ? <CopiarLinkAssinaturaButton signUrl={signUrl} label="Copiar link" className={BTN} />
+                      : status.passo === 'fatura' && linkBoleto ? <a href={linkBoleto} target="_blank" rel="noopener noreferrer" className={BTN}>Abrir fatura</a>
+                      : status.passo === 'contrato' && hasContrato && contratoUrl ? <a href={contratoUrl} target="_blank" rel="noopener noreferrer" className={BTN}>Ver contrato</a>
+                      : <Link href={detalhe} className={BTN}>Ver</Link>;
                     return (
-                      <tr key={cotacao.id} className="group hover:bg-gray-50/75 transition-colors">
-                        <td data-label="Cliente" className="px-5 py-4 table-sticky-col-cell">
-                          <Link
-                            href={`/portal/cotacoes/${cotacao.id}`}
-                            className="font-semibold text-gray-900 hover:text-[#0e4a5a] hover:underline block"
-                          >
-                            {cotacao.client_name}
-                          </Link>
-                          <div className="text-xs text-gray-500">{formatarDocumento(cotacao.client_cpf_cnpj)}</div>
-                        </td>
-                        <td data-label="Situação" className="px-5 py-4 border-b border-gray-100 text-center">
-                          <div className="flex flex-col items-center justify-center gap-1.5">
-                            <MatrixStatusBadge result={matrixStatus} variant="table-cell" />
-                            {assinaturaInfo && (
-                              <span
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border shadow-2xs ${assinaturaInfo.badgeClass}`}
-                                title={`Status de Assinatura: ${assinaturaInfo.label}`}
-                              >
-                                <span>{assinaturaInfo.label}</span>
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td data-label="Produto" className="min-w-[220px] px-5 py-4 text-gray-600 font-medium border-b border-gray-100">{cotacao.product_name}</td>
-                        <td data-label="Importância" className="px-5 py-4 text-gray-600 border-b border-gray-100">{formatCurrency(cotacao.importancia_segurada)}</td>
-                        <td data-label="Prêmio" className="px-5 py-4 text-gray-900 font-semibold border-b border-gray-100">{formatCurrency(cotacao.premio_final ?? cotacao.premio_calculado ?? (cotacao.client_data as any)?.valor ?? null)}</td>
-                        {isCorretora && (
-                          <td data-label="Corretor" className="px-5 py-4 text-xs font-semibold text-gray-700 border-b border-gray-100">
-                            {cotacao.partner_name || 'Corretora'}
-                          </td>
-                        )}
-                        <td data-label="Criada em" className="px-5 py-4 text-gray-500 text-xs border-b border-gray-100">{formatDate(cotacao.created_at)}</td>
-                      <td data-label="Ações" className="px-5 py-4 text-center border-b border-gray-100">
-                        <div className="flex items-center justify-center gap-2">
-                          {hasContrato && (
-                            <ContratoActionButton
-                              cotacaoId={cotacao.id}
-                              cotacao={cotacao}
-                              status={cotacao.status}
-                              clientName={cotacao.client_name}
-                              clientCpfCnpj={cotacao.client_cpf_cnpj}
-                              clientEmail={clientData.email as string | undefined}
-                              productName={cotacao.product_name}
-                              signUrl={signUrl}
-                              signUrlCorretora={clientData.signUrlCorretora as string | undefined}
-                              contratoPdfUrl={signedPdfUrl || (clientData.contratoPdf as string | undefined)}
-                              isContratoAssinado={isContratoAssinado}
-                              statusAssinatura={clientData.statusAssinatura as string | undefined}
-                              totalAssinaturas={
-                                typeof clientData.totalAssinaturas === 'number'
-                                  ? clientData.totalAssinaturas
-                                  : undefined
-                              }
-                              variant="table"
-                            />
-                          )}
-                          {cotacao.status === 'rascunho' && (
-                            <Link
-                              href={`/portal/cotacoes/nova?product=${encodeURIComponent(cotacao.product_id)}&cotacaoId=${cotacao.id}`}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg text-white transition-opacity hover:opacity-90 shadow-xs"
-                              style={{ background: 'var(--primary)' }}
-                              title="Dar continuidade a este rascunho"
-                            >
-                              <Play size={12} className="fill-current" /> Continuar
-                            </Link>
-                          )}
-                          <Link
-                            href={`/portal/cotacoes/${cotacao.id}`}
-                            className="text-xs font-semibold text-gray-700 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-2.5 py-1.5 rounded-lg transition-colors"
-                          >
-                            {cotacao.status === 'rascunho' ? 'Detalhes' : 'Ver / Editar'}
-                          </Link>
-                        </div>
+                    <tr key={cotacao.id} className="hover:bg-[var(--bg)]">
+                      <td data-label="Cliente" className="border-b border-[var(--border)] px-4 py-3 align-middle">
+                        <Link href={detalhe} className="block font-medium text-[var(--text)] hover:underline">{cotacao.client_name}</Link>
+                        <span className="block text-xs text-[var(--text-secondary)] tabular-nums">{formatarDocumento(cotacao.client_cpf_cnpj)}</span>
                       </td>
+                      <td data-label="Cobertura" className="border-b border-[var(--border)] px-4 py-3 align-middle">
+                        <span className="block whitespace-nowrap">{coberturaCurta(cotacao.importancia_segurada) || '—'}</span>
+                        <span className="block text-xs text-[var(--text-secondary)]">{cotacao.product_name}</span>
+                      </td>
+                      <td data-label="Situação" className="border-b border-[var(--border)] px-4 py-3 align-middle"><StatusSelo status={status} apoio={apoioAssinatura} /></td>
+                      <td data-label="Prêmio" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right tabular-nums">
+                        <span className="block font-medium">{formatCurrency(cotacao.premio_final ?? cotacao.premio_calculado ?? (cotacao.client_data as any)?.valor ?? null)}</span>
+                        <span className="block text-xs text-[var(--text-secondary)]">{formatDate(cotacao.created_at)}</span>
+                      </td>
+                      {isCorretora && <td data-label="Corretor" className="border-b border-[var(--border)] px-4 py-3 align-middle">{cotacao.partner_name || 'Corretora'}</td>}
+                      <td data-label="Próximo passo" className="border-b border-[var(--border)] px-4 py-3 align-middle text-right">{proximo}</td>
                     </tr>
-                    );
+                  );
                   })}
                 </tbody>
               </table>
-            </TableScrollContainer>
+            </div>
 
             <PortalCotacoesPagination
               currentPage={safePage}

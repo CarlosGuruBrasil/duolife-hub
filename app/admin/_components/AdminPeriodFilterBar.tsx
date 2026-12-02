@@ -96,8 +96,8 @@ function AdminPeriodFilterBarInner({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         {/* Lado Esquerdo: Atalhos Rápidos */}
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-[#0e4a5a] flex items-center gap-1.5 mr-2">
-            <Filter className="h-3.5 w-3.5 text-[#00d4e0]" /> Período:
+          <span className="text-xs font-extrabold uppercase tracking-wider text-[#003848] flex items-center gap-1.5 mr-2">
+            <Filter className="h-3.5 w-3.5 text-[#78a8a8]" /> Período:
           </span>
 
           <button
@@ -105,7 +105,7 @@ function AdminPeriodFilterBarInner({
             onClick={() => handleSelectPeriod(currentMonthValue)}
             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
               isCurrentMonthActive
-                ? 'bg-[#072a33] text-[#00d4e0] shadow-xs'
+                ? 'bg-[#00252f] text-[#78a8a8] shadow-xs'
                 : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200/60'
             }`}
           >
@@ -117,7 +117,7 @@ function AdminPeriodFilterBarInner({
             onClick={() => handleSelectPeriod(previousMonthValue)}
             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
               isPreviousMonthActive
-                ? 'bg-[#072a33] text-[#00d4e0] shadow-xs'
+                ? 'bg-[#00252f] text-[#78a8a8] shadow-xs'
                 : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200/60'
             }`}
           >
@@ -129,7 +129,7 @@ function AdminPeriodFilterBarInner({
             onClick={() => handleSelectPeriod('last-3-months')}
             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
               isPredefinedActive && currentMonthParam === 'last-3-months'
-                ? 'bg-[#072a33] text-[#00d4e0] shadow-xs'
+                ? 'bg-[#00252f] text-[#78a8a8] shadow-xs'
                 : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200/60'
             }`}
           >
@@ -141,7 +141,7 @@ function AdminPeriodFilterBarInner({
             onClick={() => handleSelectPeriod(`year-${currentYear}`)}
             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
               isPredefinedActive && currentMonthParam === `year-${currentYear}`
-                ? 'bg-[#072a33] text-[#00d4e0] shadow-xs'
+                ? 'bg-[#00252f] text-[#78a8a8] shadow-xs'
                 : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200/60'
             }`}
           >
@@ -153,11 +153,11 @@ function AdminPeriodFilterBarInner({
             onClick={() => setShowCustomRange((v) => !v)}
             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1 ${
               showCustomRange || isCustomActive
-                ? 'bg-cyan-50 border border-cyan-200 text-[#0e4a5a]'
+                ? 'bg-[#eaf0f0] border border-[#dde7e7] text-[#003848]'
                 : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200/60'
             }`}
           >
-            <Calendar className="h-3.5 w-3.5 text-[#00d4e0]" />
+            <Calendar className="h-3.5 w-3.5 text-[#78a8a8]" />
             Intervalo Customizado
           </button>
         </div>
@@ -168,7 +168,7 @@ function AdminPeriodFilterBarInner({
             <select
               value={showCustomRange || isCustomActive ? '' : currentMonthParam}
               onChange={(e) => handleSelectPeriod(e.target.value)}
-              className="appearance-none bg-gray-50 border border-gray-200 rounded-xl pl-3.5 pr-8 py-1.5 text-xs font-extrabold text-gray-800 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none cursor-pointer transition-all"
+              className="appearance-none bg-gray-50 border border-gray-200 rounded-xl pl-3.5 pr-8 py-1.5 text-xs font-extrabold text-gray-800 focus:bg-white focus:border-[#78a8a8] focus:ring-2 focus:ring-[#78a8a8]/20 focus:outline-none cursor-pointer transition-all"
             >
               {(showCustomRange || isCustomActive) && (
                 <option value="" disabled hidden>
@@ -191,7 +191,7 @@ function AdminPeriodFilterBarInner({
             <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400 pointer-events-none" />
           </div>
 
-          {isPending && <RefreshCw className="h-4 w-4 text-[#00d4e0] animate-spin" />}
+          {isPending && <RefreshCw className="h-4 w-4 text-[#78a8a8] animate-spin" />}
         </div>
       </div>
 
@@ -208,7 +208,7 @@ function AdminPeriodFilterBarInner({
               required
               value={customStart}
               onChange={(e) => setCustomStart(e.target.value)}
-              className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-bold text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:outline-none"
+              className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-bold text-gray-900 focus:bg-white focus:border-[#78a8a8] focus:outline-none"
             />
           </div>
 
@@ -219,13 +219,13 @@ function AdminPeriodFilterBarInner({
               required
               value={customEnd}
               onChange={(e) => setCustomEnd(e.target.value)}
-              className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-bold text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:outline-none"
+              className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-bold text-gray-900 focus:bg-white focus:border-[#78a8a8] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
-            className="inline-flex items-center gap-1 rounded-xl bg-[#072a33] px-4 py-1.5 text-xs font-extrabold text-[#00d4e0] hover:bg-[#0e4a5a] transition-all shadow-xs"
+            className="inline-flex items-center gap-1 rounded-xl bg-[#00252f] px-4 py-1.5 text-xs font-extrabold text-[#78a8a8] hover:bg-[#003848] transition-all shadow-xs"
           >
             <Check className="h-3.5 w-3.5" /> Filtrar Período
           </button>

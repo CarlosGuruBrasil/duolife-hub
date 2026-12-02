@@ -30,7 +30,7 @@ export default function PartnerSaleLinkCard({ directUrl, refUrl, partnerCode }: 
     <div className="card bg-gradient-to-br from-white via-gray-50 to-emerald-50/20 border border-gray-200 rounded-2xl p-6 shadow-sm mb-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-gray-100">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#0e4a5a] text-white flex items-center justify-center shadow-xs">
+          <div className="w-10 h-10 rounded-xl bg-[#003848] text-white flex items-center justify-center shadow-xs">
             <Share2 size={20} />
           </div>
           <div>
@@ -58,14 +58,14 @@ export default function PartnerSaleLinkCard({ directUrl, refUrl, partnerCode }: 
         {/* Link 1: Contratação Direta */}
         <div className="bg-white p-4 rounded-xl border border-gray-200 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#003848]">
               Link Direto de Contratação
             </span>
             <a
               href={directUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-[#0e4a5a] hover:underline inline-flex items-center gap-1 font-medium"
+              className="text-xs text-[#003848] hover:underline inline-flex items-center gap-1 font-medium"
             >
               Abrir <ExternalLink size={12} />
             </a>

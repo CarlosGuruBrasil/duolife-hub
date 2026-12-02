@@ -147,7 +147,7 @@ export default function ContratosPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-gray-200">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-gray-900 flex items-center gap-2.5">
-            <FileText className="w-7 h-7 text-[#0e4a5a]" />
+            <FileText className="w-7 h-7 text-[#003848]" />
             Contratos & Minutas Dinâmicas
           </h1>
           <p className="text-sm text-gray-500 mt-1">
@@ -224,7 +224,7 @@ export default function ContratosPage() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 text-sm font-semibold text-white bg-[#0e4a5a] hover:bg-[#0c3f4d] rounded-lg shadow-sm transition disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 text-sm font-semibold text-white bg-[#003848] hover:bg-[#0c3f4d] rounded-lg shadow-sm transition disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
                 {saving ? 'Salvando...' : 'Salvar Alterações'}
@@ -237,7 +237,7 @@ export default function ContratosPage() {
             {/* Painel Esquerdo: Formulário de Edição */}
             <div className="lg:col-span-5 bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-5">
               <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <Edit3 className="w-4 h-4 text-[#0e4a5a]" />
+                <Edit3 className="w-4 h-4 text-[#003848]" />
                 Campos e Textos do Contrato
               </h2>
 
@@ -250,7 +250,7 @@ export default function ContratosPage() {
                     type="text"
                     value={titulo}
                     onChange={(e) => setTitulo(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0e4a5a]/20 focus:border-[#0e4a5a]"
+                    className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#003848]/20 focus:border-[#003848]"
                     placeholder="Ex: Seguro de Responsabilidade Civil para Advogado"
                   />
                 </div>
@@ -263,7 +263,7 @@ export default function ContratosPage() {
                     type="text"
                     value={subtitulo}
                     onChange={(e) => setSubtitulo(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0e4a5a]/20 focus:border-[#0e4a5a]"
+                    className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#003848]/20 focus:border-[#003848]"
                     placeholder="Ex: Termo de Adesão por parte do Advogado"
                   />
                 </div>
@@ -281,7 +281,7 @@ export default function ContratosPage() {
                     rows={8}
                     value={declaracaoTexto}
                     onChange={(e) => setDeclaracaoTexto(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0e4a5a]/20 focus:border-[#0e4a5a] font-sans leading-relaxed"
+                    className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#003848]/20 focus:border-[#003848] font-sans leading-relaxed"
                     placeholder="Insira as cláusulas e declarações do segurado..."
                   />
                   <p className="text-xs text-gray-500 mt-1">
@@ -311,7 +311,7 @@ export default function ContratosPage() {
                         key={tag}
                         type="button"
                         onClick={() => setDeclaracaoTexto((prev) => `${prev} ${tag}`)}
-                        className="text-xs bg-white border border-gray-300 text-gray-700 hover:border-[#0e4a5a] hover:text-[#0e4a5a] px-2 py-0.5 rounded font-mono transition"
+                        className="text-xs bg-white border border-gray-300 text-gray-700 hover:border-[#003848] hover:text-[#003848] px-2 py-0.5 rounded font-mono transition"
                         title="Clique para adicionar ao final do texto"
                       >
                         {tag}
@@ -373,7 +373,7 @@ export default function ContratosPage() {
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#003848] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
                       {tmpl.ramoId}
                     </span>
                     <span className="text-xs font-mono font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md">
@@ -397,7 +397,7 @@ export default function ContratosPage() {
                   <button
                     type="button"
                     onClick={() => handleStartEdit(tmpl)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0e4a5a] bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#003848] bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     Editar Conteúdo

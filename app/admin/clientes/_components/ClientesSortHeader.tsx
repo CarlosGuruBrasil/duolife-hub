@@ -59,13 +59,13 @@ export function ClientesSortHeader({
   return (
     <th
       scope="col"
-      className={`px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider select-none ${className}`}
+      className={`border-b border-[var(--border)] px-4 py-3 text-xs font-medium text-[var(--text-secondary)] select-none ${className}`}
     >
       <button
         type="button"
         onClick={handleSort}
-        className={`group inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00d4e0] rounded-md ${alignmentClass} ${
-          isActive ? 'text-[#0e4a5a] font-bold' : 'hover:text-gray-900 text-gray-500'
+        className={`group inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#78a8a8] rounded-md ${alignmentClass} ${
+          isActive ? 'text-[#003848] font-bold' : 'hover:text-gray-900 text-gray-500'
         }`}
         aria-sort={isActive ? (activeDir === 'asc' ? 'ascending' : 'descending') : 'none'}
         title={`Ordenar por ${typeof children === 'string' ? children : field}`}
@@ -74,9 +74,9 @@ export function ClientesSortHeader({
         <span className="shrink-0 transition-transform">
           {isActive ? (
             activeDir === 'asc' ? (
-              <ArrowUp size={13} className="text-[#0e4a5a] stroke-[2.5]" />
+              <ArrowUp size={13} className="text-[#003848] stroke-[2.5]" />
             ) : (
-              <ArrowDown size={13} className="text-[#0e4a5a] stroke-[2.5]" />
+              <ArrowDown size={13} className="text-[#003848] stroke-[2.5]" />
             )
           ) : (
             <ChevronsUpDown size={13} className="text-gray-400 opacity-60 group-hover:opacity-100 group-hover:text-gray-600" />

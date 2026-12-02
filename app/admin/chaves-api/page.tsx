@@ -35,7 +35,7 @@ export default async function DevApiKeysPage() {
           </p>
           <a
             href="/admin"
-            className="inline-flex items-center px-6 py-2.5 rounded-xl bg-[#0e4a5a] text-white font-bold text-sm shadow-md hover:bg-[#072a33] transition-all"
+            className="inline-flex items-center px-6 py-2.5 rounded-xl bg-[#003848] text-white font-bold text-sm shadow-md hover:bg-[#00252f] transition-all"
           >
             Voltar para o Painel Principal
           </a>

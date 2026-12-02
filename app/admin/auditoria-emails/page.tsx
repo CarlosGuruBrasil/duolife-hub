@@ -218,7 +218,7 @@ export default function AuditoriaEmailsPage() {
           subject: testSubject,
           htmlContent: `
             <div style="font-family: sans-serif; padding: 24px; color: #1e293b; background: #ffffff; border-radius: 8px;">
-              <h2 style="color: #0e4a5a; margin-top: 0;">Diagnóstico de Conectividade do DuoLife Hub</h2>
+              <h2 style="color: #003848; margin-top: 0;">Diagnóstico de Conectividade do DuoLife Hub</h2>
               <p>Este é um e-mail oficial de teste disparado pelo painel de <strong>Auditoria de Desenvolvimento</strong>.</p>
               <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 6px; margin: 16px 0;">
                 <p style="margin: 4px 0;"><strong>Timestamp:</strong> ${new Date().toLocaleString('pt-BR')}</p>

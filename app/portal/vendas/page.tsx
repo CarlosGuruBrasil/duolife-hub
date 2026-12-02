@@ -8,8 +8,9 @@ import { PortalVendasFilterSection } from './_components/PortalVendasFilterSecti
 import { PortalVendasPagination } from './_components/PortalVendasPagination';
 import { PeriodPreset, resolveDateRange, getPeriodLabel } from '@/lib/date-filters';
 import { formatCurrency, formatDate, formatStatusLabel, formatPlanLabel, formatPolicyValidity, formatarDocumento } from '@/lib/format';
-import { TableScrollContainer } from '@/components/ui/TableScrollContainer';
-import { MatrixStatusBadge } from '@/components/common/MatrixStatusBadge';
+import { StatusSelo } from '@/components/common/StatusSelo';
+import { STATUS_UNICO, statusDaCotacao, coberturaCurta } from '@/lib/status-unico';
+import { CopiarLinkAssinaturaButton } from '@/components/cotacao/CopiarLinkAssinaturaButton';
 import { calculateMatrixStatus, getSaleMatrixFilterSql } from '@/lib/status-matrix';
 
 export const dynamic = 'force-dynamic';
@@ -347,12 +348,12 @@ export default async function PortalVendasPage({
         </div>
         <div className="flex items-center gap-3">
           {isCorretora && (
-            <Link href="/portal/equipe" className="btn-outline text-xs py-2">
-              Ver Vendedores
+            <Link href="/portal/equipe" className="act act-secondary">
+              Ver vendedores
             </Link>
           )}
-          <Link href="/portal/cotacoes/nova" className="btn-primary">
-            <Plus size={16} /> Nova Cotação
+          <Link href="/portal/cotacoes/nova" className="act act-primary">
+            <Plus size={16} /> Nova cotação
           </Link>
         </div>
       </div>
@@ -361,14 +362,14 @@ export default async function PortalVendasPage({
       <div className="grid gap-4 md:grid-cols-3">
         <div className="card bg-white border border-gray-200 shadow-2xs">
           <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">Apólices</div>
-          <div className="mt-2 text-2xl font-black text-[#0e4a5a]">{totalRecords}</div>
+          <div className="mt-2 text-2xl font-black text-[#003848]">{totalRecords}</div>
           <div className="mt-1 text-xs text-gray-400">
             {isFilteredPeriod ? `apólices (${periodLabel.toLowerCase()})` : 'acumulado total'}
           </div>
         </div>
         <div className="card bg-white border border-gray-200 shadow-2xs">
           <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">Volume em Prêmios</div>
-          <div className="mt-2 text-2xl font-black text-[#0e4a5a]">{formatCurrency(totalPremios)}</div>
+          <div className="mt-2 text-2xl font-black text-[#003848]">{formatCurrency(totalPremios)}</div>
           <div className="mt-1 text-xs text-gray-400">
             {isFilteredPeriod ? `emitido (${periodLabel.toLowerCase()})` : 'acumulado total'}
           </div>
@@ -390,7 +391,7 @@ export default async function PortalVendasPage({
       />
 
       {/* Tabela de Vendas */}
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
+      <div className="rounded-[14px] border border-[var(--border)] bg-white">
         {vendas.length === 0 ? (
           <div className="px-6 py-16 text-center">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100 text-gray-400">
@@ -415,21 +416,19 @@ export default async function PortalVendasPage({
           </div>
         ) : (
           <>
-            <TableScrollContainer minWidth="860px">
-              <table className="table-cards w-full min-w-[860px] text-left text-sm border-separate border-spacing-0">
-                <thead className="table-sticky-head bg-gray-50/95 text-xs font-semibold uppercase tracking-wider text-gray-600">
+            <div>
+              <table className="table-cards w-full text-left text-sm">
+                <thead className="text-xs text-[var(--text-secondary)]">
                   <tr>
-                    <th className="px-5 py-3.5 table-sticky-col-head rounded-tl-2xl">Cliente</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200 text-center">Situação / Status</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200">Plano</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200">Prêmio</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200">Comissão</th>
-                    <th className="px-5 py-3.5 border-b border-gray-200">Vigência</th>
-                    {isCorretora && <th className="px-5 py-3.5 border-b border-gray-200">Corretor</th>}
-                    <th className="px-5 py-3.5 border-b border-gray-200 text-right rounded-tr-2xl">Ação</th>
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Cliente</th>
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Cobertura</th>
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Situação</th>
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium text-right">Prêmio</th>
+                    {isCorretora && <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Corretor</th>}
+                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium text-right">Próximo passo</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 bg-white">
+                <tbody>
                   {vendas.map((venda) => {
                     const expiryDays = Math.round(
                       (new Date(venda.expiry_date + 'T00:00:00').getTime() - Date.now()) /
@@ -447,71 +446,42 @@ export default async function PortalVendasPage({
                       hasCotacao: Boolean(venda.cotacao_id),
                       cotacaoStatus: 'emitida',
                     });
-
+                    const detalhe = venda.cotacao_id ? `/portal/cotacoes/${venda.cotacao_id}?from=vendas` : `/portal/vendas/${venda.id}`;
                     return (
-                      <tr key={venda.id} className="group hover:bg-gray-50/75 transition-colors">
-                        <td data-label="Cliente" className="px-5 py-4 table-sticky-col-cell">
+                    <tr key={venda.id} className="hover:bg-[var(--bg)]">
+                      <td data-label="Cliente" className="border-b border-[var(--border)] px-4 py-3 align-middle">
+                        <Link href={detalhe} className="block font-medium text-[var(--text)] hover:underline">{venda.client_name}</Link>
+                        {venda.client_cpf_cnpj && <span className="block text-xs text-[var(--text-secondary)] tabular-nums">{formatarDocumento(venda.client_cpf_cnpj)}</span>}
+                      </td>
+                      <td data-label="Cobertura" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap">
+                        <span className="block">{coberturaCurta(venda.importancia_segurada) || formatPlanLabel(venda.importancia_segurada, venda.client_data, venda.product_name)}</span>
+                        <span className="block text-xs text-[var(--text-secondary)] tabular-nums">{formatPolicyValidity(venda.issue_date, venda.expiry_date)}</span>
+                      </td>
+                      <td data-label="Situação" className="border-b border-[var(--border)] px-4 py-3 align-middle"><StatusSelo status={STATUS_UNICO[matrixStatus.ruleId]} apoio={isExpiringSoon ? (expiryDays <= 0 ? 'vence hoje' : `vence em ${expiryDays} dias`) : undefined} /></td>
+                      <td data-label="Prêmio" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right tabular-nums">
+                        <span className="block font-medium">{formatCurrency(venda.premio_total)}</span>
+                        <span className="block text-xs text-[var(--text-secondary)]">comissão {formatCurrency(venda.commission_amount)}{venda.commission_rate ? ` (${Number(venda.commission_rate)}%)` : ''}</span>
+                      </td>
+                      {isCorretora && <td data-label="Corretor" className="border-b border-[var(--border)] px-4 py-3 align-middle">{venda.partner_name || 'Corretora'}</td>}
+                      <td data-label="Próximo passo" className="border-b border-[var(--border)] px-4 py-3 align-middle text-right">
+                        {isExpiringSoon ? (
                           <Link
-                            href={venda.cotacao_id ? `/portal/cotacoes/${venda.cotacao_id}?from=vendas` : `/portal/vendas/${venda.id}`}
-                            className="font-semibold text-gray-900 hover:text-[#0e4a5a] hover:underline transition-colors inline-flex items-center gap-1.5 group/name"
-                            title="Ver detalhes completos da venda, contrato e cobrança"
+                            href={`/portal/cotacoes/nova?product=${encodeURIComponent(venda.product_id)}&cpf=${encodeURIComponent((venda.client_cpf_cnpj || '').replace(/\D/g, ''))}&renovacao=true&origemSaleId=${encodeURIComponent(venda.id)}`}
+                            className="act act-primary act-sm w-32"
+                            title={`Apólice expira em ${expiryDays} dias`}
                           >
-                            <span>{venda.client_name}</span>
-                            <ExternalLink size={12} className="text-gray-400 opacity-0 group-hover/name:opacity-100 transition-opacity shrink-0" />
+                            Renovar
                           </Link>
-                          {venda.client_cpf_cnpj && (
-                            <div className="text-xs text-gray-500">{formatarDocumento(venda.client_cpf_cnpj)}</div>
-                          )}
-                        </td>
-                        <td data-label="Situação" className="px-5 py-4 border-b border-gray-100 text-center">
-                          <MatrixStatusBadge result={matrixStatus} variant="table-cell" />
-                        </td>
-                        <td data-label="Plano" className="px-5 py-4 border-b border-gray-100">
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-gray-100 text-gray-800 border border-gray-200">
-                            {formatPlanLabel(venda.importancia_segurada, venda.client_data, venda.product_name)}
-                          </span>
-                        </td>
-                        <td data-label="Prêmio" className="px-5 py-4 text-gray-900 font-semibold border-b border-gray-100">{formatCurrency(venda.premio_total)}</td>
-                        <td data-label="Comissão" className="px-5 py-4 text-gray-600 border-b border-gray-100">
-                          <div className="font-semibold text-gray-900">{formatCurrency(venda.commission_amount)}</div>
-                          {venda.commission_rate && (
-                            <span className="block text-xs text-gray-400">
-                              {Number(venda.commission_rate)}%
-                            </span>
-                          )}
-                        </td>
-                        <td data-label="Vigência" className="px-5 py-4 text-xs text-gray-500 border-b border-gray-100">
-                          {formatPolicyValidity(venda.issue_date, venda.expiry_date)}
-                        </td>
-                        {isCorretora && (
-                          <td data-label="Corretor" className="px-5 py-4 text-xs font-semibold text-gray-700 border-b border-gray-100">
-                            {venda.partner_name || 'Corretora'}
-                          </td>
+                        ) : (
+                          <Link href={detalhe} className="act act-secondary act-sm w-32">Ver</Link>
                         )}
-                        <td data-label="Ação" className="px-5 py-4 text-right border-b border-gray-100">
-                          {isExpiringSoon ? (
-                            <Link
-                              href={`/portal/cotacoes/nova?product=${encodeURIComponent(
-                                venda.product_id
-                              )}&cpf=${encodeURIComponent(
-                                (venda.client_cpf_cnpj || '').replace(/\D/g, '')
-                              )}&renovacao=true&origemSaleId=${encodeURIComponent(venda.id)}`}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100 transition-colors shadow-2xs"
-                              title={`Apólice expira em ${expiryDays} dias. Clique para iniciar a renovação.`}
-                            >
-                              <RefreshCw size={12} className="text-emerald-600" />
-                              Renovar {expiryDays <= 0 ? '(Hoje)' : `(D-${expiryDays})`}
-                            </Link>
-                          ) : (
-                            <span className="text-xs text-gray-400">—</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
+                      </td>
+                    </tr>
+                  );
                   })}
                 </tbody>
               </table>
-            </TableScrollContainer>
+            </div>
 
             <PortalVendasPagination
               currentPage={safePage}

@@ -303,7 +303,7 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
                           variant="ghost"
                           size="sm"
                         >
-                          <span className="text-xs text-[#0e4a5a] font-semibold hover:underline">Editar</span>
+                          <span className="text-xs text-[#003848] font-semibold hover:underline">Editar</span>
                         </EditarPropostaButton>
                         <Link
                           href={`/admin/cotacoes/${quote.id}`}

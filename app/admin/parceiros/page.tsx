@@ -157,7 +157,7 @@ function AdminParceirosInner() {
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#00d4e0] text-[#072a33] font-black rounded-xl shadow-xs hover:bg-[#00b8c4] transition-all text-xs uppercase tracking-wider shrink-0"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#78a8a8] text-[#00252f] font-black rounded-xl shadow-xs hover:bg-[#628f8f] transition-all text-xs uppercase tracking-wider shrink-0"
           >
             <Plus size={16} strokeWidth={2.5} /> {showForm ? 'Fechar' : 'Novo Parceiro'}
           </button>
@@ -182,7 +182,7 @@ function AdminParceirosInner() {
                 onClick={() => setField('person_type', tipo)}
                 className="px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all border"
                 style={form.person_type === tipo
-                  ? { background: '#072a33', color: '#00d4e0', borderColor: '#072a33' }
+                  ? { background: '#00252f', color: '#78a8a8', borderColor: '#00252f' }
                   : { background: 'var(--bg-gray)', color: '#4a6771', borderColor: 'var(--border)' }}
               >
                 {tipo === 'pj' ? 'Corretora / PJ' : 'Corretor independente (PF)'}
