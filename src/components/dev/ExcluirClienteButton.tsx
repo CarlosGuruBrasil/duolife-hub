@@ -162,7 +162,7 @@ export function ExcluirClienteButton({
           title="Excluir cliente, cotações e cobranças (Dev)"
         >
           <Trash2 size={14} />
-          <span>Excluir Cliente</span>
+          <span>Excluir</span>
         </button>
         {modal}
       </>

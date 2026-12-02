@@ -10,7 +10,7 @@ interface CopiarLinkAssinaturaButtonProps {
   className?: string;
 }
 
-export function CopiarLinkAssinaturaButton({ signUrl, label = 'Copiar Link de Assinatura', className = 'act act-primary' }: CopiarLinkAssinaturaButtonProps) {
+export function CopiarLinkAssinaturaButton({ signUrl, label = 'Copiar link', className = 'act act-primary' }: CopiarLinkAssinaturaButtonProps) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {

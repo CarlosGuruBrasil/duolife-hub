@@ -10,7 +10,7 @@ import {
   CheckCircle2,
   Calendar,
 } from 'lucide-react';
-import { formatCurrency, formatDate } from '@/lib/format';
+import { formatCurrency, formatDate, apoliceLegivel } from '@/lib/format';
 import type { ParcelaDetalhe } from '@/types/pendencias-cancelamentos';
 
 export interface ParcelasAcordeaoProps {
@@ -100,7 +100,7 @@ export function ParcelasAcordeao({
             </span>
           </h4>
         </div>
-        {policyNumber && (
+        {apoliceLegivel(policyNumber) && (
           <span className="text-xs text-gray-600 bg-white border border-gray-200 px-2 py-0.5 rounded font-mono">
             Apólice #{policyNumber}
           </span>

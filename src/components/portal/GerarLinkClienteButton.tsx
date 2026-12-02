@@ -51,7 +51,7 @@ export default function GerarLinkClienteButton({
             className="btn btn-primary text-xs py-2 px-4 whitespace-nowrap flex items-center gap-2 cursor-pointer shadow-sm self-end sm:self-auto"
           >
             <Sparkles size={14} className="text-emerald-300" />
-            <span>Gerar Link Exclusivo</span>
+            <span>Gerar link</span>
           </button>
         </div>
 

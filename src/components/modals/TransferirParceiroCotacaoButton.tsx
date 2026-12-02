@@ -50,7 +50,7 @@ export default function TransferirParceiroCotacaoButton({
         ) : (
           <>
             <ArrowRightLeft className="w-4 h-4 text-gray-500" />
-            <span>Mudar Parceiro</span>
+            <span>Mudar parceiro</span>
           </>
         )}
       </button>

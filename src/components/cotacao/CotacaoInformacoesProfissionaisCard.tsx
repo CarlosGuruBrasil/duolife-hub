@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import EditarPropostaButton from '@/components/modals/EditarPropostaButton';
 import { formatAtuacao, parseAtuacaoList } from '@/lib/format';
+import { ocorrenciasDeRisco, dataDaResposta } from '@/lib/risco-proposta';
 import { getRamoConfig, rcAdvogadosConfig, isHealthQuote } from '@/lib/product-schemas';
 
 export interface CotacaoInformacoesProfissionaisCardProps {
@@ -34,12 +35,16 @@ export interface CotacaoInformacoesProfissionaisCardProps {
   };
   clientData: Record<string, any>;
   readOnlyFinancials?: boolean;
+  titulo?: string;
+  somenteLeitura?: boolean;
 }
 
 export default function CotacaoInformacoesProfissionaisCard({
   cotacao,
   clientData,
   readOnlyFinancials,
+  titulo = 'Respostas da proposta',
+  somenteLeitura = false,
 }: CotacaoInformacoesProfissionaisCardProps) {
   const cd = clientData || {};
 
@@ -59,9 +64,14 @@ export default function CotacaoInformacoesProfissionaisCard({
       cd.escritorioAssociado !== 'Não associado' &&
       cd.escritorioAssociado !== 'Não');
 
-  const nomeEscritorio =
-    cd.nomeEscritorio ||
-    (isAssociado ? cd.escritorioAssociado || cd.escritorio : null);
+  // importação antiga gravou "Sim. Escritório próprio" no nome e "Não" na titularidade
+  const nomeEscritorio = String(cd.nomeEscritorio || (isAssociado ? cd.escritorioAssociado || cd.escritorio : '') || '')
+    .replace(/^sim\b[\s.,:;-]*/i, '')
+    .trim();
+  const titularidade = [cd.titularidade, cd.titularidadeTipo, cd.titularidadeOutro]
+    .map((v) => String(v || '').trim())
+    .filter((v, i, todos) => v && !/^(sim|n[aã]o|outro)$/i.test(v) && todos.indexOf(v) === i)
+    .join(' · ');
 
   // Áreas de atuação
   const especialidadesKeys = Array.isArray(cd.especialidades)
@@ -84,25 +94,7 @@ export default function CotacaoInformacoesProfissionaisCard({
     }
   }
 
-  // Declarações de Risco do Questionário
-  const questoesRisco = ramoConfig?.questionarioRisco || rcAdvogadosConfig.questionarioRisco;
-  const ocorrenciasRisco: {
-    pergunta: string;
-    resposta: string;
-    detalhe: string;
-  }[] = [];
-
-  questoesRisco.forEach((q) => {
-    const resp = String(cd[q.id] || 'Não');
-    const det = String(cd[q.detailKey] || '').trim();
-    if (resp === 'Sim' || det !== '') {
-      ocorrenciasRisco.push({
-        pergunta: q.question,
-        resposta: resp,
-        detalhe: det || 'Sem detalhamento adicional informado.',
-      });
-    }
-  });
+  const ocorrenciasRisco = ocorrenciasDeRisco(cotacao, cd);
 
   const temRiscoDeclarado = ocorrenciasRisco.length > 0;
 
@@ -121,16 +113,16 @@ export default function CotacaoInformacoesProfissionaisCard({
     cd.ppeRepresenta === true;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-5">
+    <div id="respostas" className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-5">
       {/* Header com Ação de Edição */}
       <div className="flex items-center justify-between border-b border-slate-100 pb-3 gap-2 flex-wrap">
         <h2 className="card-title">
           <Briefcase size={16} className="text-primary" />
-          Escritório e risco
+          {titulo}
         </h2>
 
         <div className="flex items-center gap-2">
-          <EditarPropostaButton
+          {!somenteLeitura && (<EditarPropostaButton
             cotacao={{
               id: cotacao.id,
               status: cotacao.status,
@@ -157,7 +149,7 @@ export default function CotacaoInformacoesProfissionaisCard({
             <span className="text-xs text-[var(--primary)] font-semibold hover:underline">
               Editar
             </span>
-          </EditarPropostaButton>
+          </EditarPropostaButton>)}
         </div>
       </div>
 
@@ -167,7 +159,7 @@ export default function CotacaoInformacoesProfissionaisCard({
           Escritório
         </span>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 text-xs">
           <div className="border-t border-slate-100 pt-3 space-y-1">
             <span className="text-gray-500 font-medium block flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5 text-[var(--primary)]" />
@@ -191,16 +183,17 @@ export default function CotacaoInformacoesProfissionaisCard({
             </div>
           </div>
 
+          {titularidade && (
           <div className="border-t border-slate-100 pt-3 space-y-1">
             <span className="text-gray-500 font-medium block flex items-center gap-1.5">
               <UserCheck className="w-3.5 h-3.5 text-[var(--primary)]" />
               Titularidade
             </span>
             <span className="font-bold text-gray-900 block pt-0.5">
-              {String(cd.titularidade || cd.titularidadeTipo || 'Individual / Bacharel')}
-              {cd.titularidadeOutro ? ` (${cd.titularidadeOutro})` : ''}
+              {titularidade}
             </span>
           </div>
+          )}
 
           {/* Faturamentos (se preenchidos) */}
           {(Boolean(cd.faturamentoAntes) || Boolean(cd.faturamentoDepois)) && (
@@ -256,7 +249,7 @@ export default function CotacaoInformacoesProfissionaisCard({
           <span className="block text-sm font-medium text-[var(--text)]">
             Questionário de risco
           </span>
-          <EditarPropostaButton
+          {!somenteLeitura && (<EditarPropostaButton
             cotacao={{
               id: cotacao.id,
               status: cotacao.status,
@@ -281,9 +274,9 @@ export default function CotacaoInformacoesProfissionaisCard({
             size="sm"
           >
             <span className="text-xs text-[var(--primary)] font-semibold hover:underline">
-              Corrigir respostas
+              Corrigir
             </span>
-          </EditarPropostaButton>
+          </EditarPropostaButton>)}
         </div>
 
         {!temRiscoDeclarado ? (
@@ -330,7 +323,7 @@ export default function CotacaoInformacoesProfissionaisCard({
       {isRenovacao && (
         <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
           <span className="block text-sm font-medium text-[var(--text)]">
-            Histórico de Seguro Anterior (Renovação)
+            Seguro anterior
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 border-t border-slate-100 pt-3">
             <div>
@@ -347,7 +340,7 @@ export default function CotacaoInformacoesProfissionaisCard({
             </div>
             <div>
               <span className="text-gray-500 block text-xs">Data Retroativa</span>
-              <strong className="text-gray-900 block">{cd.dataRetroativa || 'Início de vigência'}</strong>
+              <strong className="text-gray-900 block">{dataDaResposta(cd.dataRetroativa) || 'Início de vigência'}</strong>
             </div>
           </div>
         </div>

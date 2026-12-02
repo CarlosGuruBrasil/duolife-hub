@@ -71,10 +71,10 @@ export function EnviarFaturaEmailButton({
 
   // Formatação de valor e vencimento para o modal
   const valorFormatado = valor
-    ? typeof valor === 'number'
-      ? valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-      : valor.startsWith('R$')
+    ? typeof valor === 'string' && valor.startsWith('R$')
       ? valor
+      : /^\d+(\.\d+)?$/.test(String(valor))
+      ? Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
       : `R$ ${valor}`
     : null;
 
@@ -111,7 +111,7 @@ export function EnviarFaturaEmailButton({
           ) : (
             <>
               <Mail size={13} />
-              <span>Enviar Fatura por E-mail</span>
+              <span>Enviar</span>
             </>
           )}
         </button>
@@ -133,7 +133,7 @@ export function EnviarFaturaEmailButton({
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 leading-tight">
-                    Confirmar Envio de Fatura
+                    Enviar fatura
                   </h3>
                   <p className="text-xs text-gray-500">
                     Disparo oficial via gatilho de fatura gerada
@@ -159,30 +159,26 @@ export function EnviarFaturaEmailButton({
 
               {/* Caixa de dados do cliente */}
               <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 space-y-1.5 text-xs text-gray-800">
-                <div className="flex justify-between py-0.5 border-b border-gray-200/60">
-                  <span className="text-gray-500">Cliente:</span>
-                  <span className="font-semibold text-gray-900">{clientName || 'Não informado'}</span>
+                <div className="flex justify-between gap-3 py-0.5 border-b border-gray-200/60">
+                  <span className="shrink-0 text-gray-500">Cliente:</span>
+                  <span className="min-w-0 text-right font-semibold text-gray-900 [overflow-wrap:anywhere]">{clientName || 'Não informado'}</span>
                 </div>
-                <div className="flex justify-between py-0.5 border-b border-gray-200/60">
-                  <span className="text-gray-500">E-mail:</span>
-                  <span className="font-semibold text-primary">{clientEmail || 'Não informado'}</span>
+                <div className="flex justify-between gap-3 py-0.5 border-b border-gray-200/60">
+                  <span className="shrink-0 text-gray-500">E-mail:</span>
+                  <span className="min-w-0 text-right font-semibold text-primary [overflow-wrap:anywhere]">{clientEmail || 'Não informado'}</span>
                 </div>
                 {valorFormatado && (
-                  <div className="flex justify-between py-0.5 border-b border-gray-200/60">
-                    <span className="text-gray-500">Valor da Fatura:</span>
+                  <div className="flex justify-between gap-3 py-0.5 border-b border-gray-200/60">
+                    <span className="shrink-0 text-gray-500">Valor da Fatura:</span>
                     <span className="font-bold text-gray-900">{valorFormatado}</span>
                   </div>
                 )}
                 {vencimentoFormatado && (
-                  <div className="flex justify-between py-0.5 border-b border-gray-200/60">
-                    <span className="text-gray-500">Vencimento:</span>
+                  <div className="flex justify-between gap-3 py-0.5 border-b border-gray-200/60">
+                    <span className="shrink-0 text-gray-500">Vencimento:</span>
                     <span className="font-semibold text-gray-800">{vencimentoFormatado}</span>
                   </div>
                 )}
-                <div className="flex justify-between py-0.5">
-                  <span className="text-gray-500">Proposta / Cotação:</span>
-                  <span className="font-mono text-gray-700 text-xs">{cotacaoId}</span>
-                </div>
               </div>
 
               <p className="text-amber-800 bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-xs">
@@ -205,7 +201,7 @@ export function EnviarFaturaEmailButton({
                 className="act act-primary"
               >
                 <Mail size={13} />
-                <span>Sim, Enviar Agora</span>
+                <span>Enviar</span>
               </button>
             </div>
           </div>

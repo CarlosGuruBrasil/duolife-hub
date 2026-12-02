@@ -52,7 +52,7 @@ export default function TransferirParceiroClienteButton({
         ) : (
           <>
             <ArrowRightLeft className="w-4 h-4 text-gray-500" />
-            <span>Mudar Parceiro da Carteira</span>
+            <span>Mudar parceiro</span>
           </>
         )}
       </button>

@@ -88,6 +88,7 @@ Um sistema só: classe base `act` + variante + tamanho. `btn-primary`, `btn-outl
 | `act-lg` | 48 px | Avançar ou concluir no formulário |
 
 Em tela de toque, a altura mínima é 44 px em todos.
+Botões lado a lado têm sempre a mesma altura. A raiz (`app/globals.css`) força 40 px (32 em tabela) mesmo nos botões ainda montados à mão.
 
 | Variante | Aparência | Uso |
 |---|---|---|
@@ -206,3 +207,8 @@ Regras na raiz (`app/globals.css`); a tela não declara animação própria.
 | Hover e linha de tabela | só cor, 150 ms |
 
 Curva `--ease-out`. Só `opacity` e `transform`. Sem escalonar itens de lista. Com "reduzir movimento", sobra o esmaecimento.
+
+## 12. Textos de botão
+
+- Uma ou duas palavras, com ícone à esquerda: "Editar", "Cliente", "Baixar", "Ver", "Atualizar", "Enviar", "Excluir".
+- O contexto vem do cartão; a frase completa vai no `title`.

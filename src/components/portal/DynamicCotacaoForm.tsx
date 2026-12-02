@@ -3846,7 +3846,7 @@ export default function DynamicCotacaoForm({
                         className="btn btn-secondary text-xs py-2 px-3.5 flex items-center justify-center gap-1.5 font-bold cursor-pointer shrink-0"
                       >
                         <Building2 size={14} className="text-primary" />
-                        <span>Assinar pela Corretora (ZapSign)</span>
+                        <span>Assinar</span>
                         <ExternalLink size={12} />
                       </a>
                     </div>
@@ -4192,7 +4192,7 @@ export default function DynamicCotacaoForm({
                                     className="btn btn-secondary text-xs py-2 px-3.5 inline-flex items-center justify-center gap-1.5 font-bold shrink-0 cursor-pointer shadow-2xs border border-amber-300 min-h-[44px]"
                                   >
                                     <Building2 size={14} className="text-primary" />
-                                    <span>Assinar pela Corretora (ZapSign)</span>
+                                    <span>Assinar</span>
                                     <ExternalLink size={13} />
                                   </a>
                                 )}

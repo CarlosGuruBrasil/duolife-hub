@@ -1869,3 +1869,21 @@ textarea.form-input {
   .console .fixed.inset-0 > .bg-white, .console [role='dialog'] > .bg-white { animation-name: esmaecer; }
   .console .act:active, .console button:active, .console a.act:active { transform: none; }
 }
+
+/* Cartões lado a lado (contrato e pagamento): a caixa de situação preenche a mesma altura e as ações ficam na base. */
+.console .par-caixa { display: flex; flex-direction: column; }
+.console .par-caixa > .space-y-4:last-child,
+.console .par-caixa > .space-y-4:last-child > div:only-child { display: flex; flex: 1; flex-direction: column; }
+.console .par-caixa > .space-y-4:last-child > div:only-child > div:last-child { margin-top: auto; }
+
+/* Altura única dos botões montados à mão: 40 px na tela, 32 px dentro de tabela. Chips (py-0.x) ficam fora. */
+.console button[class*='px-'][class*='py-']:not(.act):not([class*='py-0']):not([class*='flex-col']):not([class*='text-left']):not([role='tab']):not([class*='border-b-2']),
+.console a[class*='rounded'][class*='px-'][class*='py-'][class*='flex']:not(.act):not(.selo):not([class*='py-0']):not([class*='flex-col']):not([class*='text-left']):not([class*='justify-between']) { min-height: 2.5rem; }
+.console table button[class*='px-'][class*='py-']:not(.act):not([class*='py-0']):not([class*='flex-col']):not([class*='text-left']):not([role='tab']):not([class*='border-b-2']),
+.console table a[class*='rounded'][class*='px-'][class*='py-'][class*='flex']:not(.act):not(.selo):not([class*='py-0']):not([class*='flex-col']):not([class*='text-left']):not([class*='justify-between']) { min-height: 2rem; }
+.console main button[class~='p-1.5'][class*='border'] { min-height: 2.5rem; min-width: 2.5rem; }
+.console main div:not(td) > select { min-height: 2.5rem; }
+.console main table select { min-height: 2rem; }
+
+/* Cabeçalho de janela: o botão de fechar fica ao lado do título, nunca em linha própria. */
+.console main .fixed.inset-0 .flex.justify-between:has(> button) { flex-wrap: nowrap; }

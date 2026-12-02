@@ -210,7 +210,7 @@ export function PagamentosPanel({
                 cotacaoId={cotacaoId}
                 mode="edit"
                 variant="outline"
-                label="Editar Cobrança"
+                label="Editar"
                 onSuccess={refreshData}
               />
             )}
@@ -219,7 +219,7 @@ export function PagamentosPanel({
                 id={cotacaoId}
                 isAdmin={liveAsaas}
                 variant="compact"
-                label="Sincronizar Asaas"
+                label="Atualizar"
                 onSuccess={refreshData}
               />
             )}
@@ -236,9 +236,6 @@ export function PagamentosPanel({
               </h3>
               <p className="text-xs text-gray-500 mt-0.5">
                 Consulta em tempo real — os links abaixo são gerados agora e não expiram como os importados.
-                {asaas && asaas.customerIds.length > 0 && (
-                  <> Cliente: <span className="font-mono">{asaas.customerIds.join(', ')}</span></>
-                )}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -246,7 +243,7 @@ export function PagamentosPanel({
                 id={cotacaoId}
                 isAdmin={true}
                 variant="outline"
-                label="Sincronizar com Banco"
+                label="Sincronizar"
                 onSuccess={refreshData}
               />
               <button
@@ -304,7 +301,6 @@ export function PagamentosPanel({
                                 esta cotação
                               </span>
                             )}
-                            <span className="block font-mono text-xs text-gray-400">{charge.id}</span>
                           </td>
                           <td className="py-2 pr-3 text-gray-700">
                             {billingTypeLabel[charge.billingType] || charge.billingType}

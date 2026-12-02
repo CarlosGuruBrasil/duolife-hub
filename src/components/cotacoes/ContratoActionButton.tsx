@@ -237,7 +237,7 @@ export function ContratoActionButton({
           title="Baixar Contrato Assinado (PDF)"
         >
           <FileText size={16} className="text-emerald-700" />
-          <span>Baixar Contrato Assinado (PDF)</span>
+          <span>Baixar</span>
           <ExternalLink size={14} className="opacity-70" />
         </a>
       );

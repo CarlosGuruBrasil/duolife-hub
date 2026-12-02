@@ -451,5 +451,8 @@ export {
 /** Número de apólice só quando é legível: identificadores internos (UUID, importado do Wix) não vão para a tela. */
 export function apoliceLegivel(numero: string | null | undefined): string | null {
   if (!numero) return null;
-  return /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(numero) ? null : numero;
+  const interno = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(numero)
+    // gerado pelo sistema: prefixo do produto + início do código da cotação, ou importado do Wix
+    || /^DL-RC(-[A-Z]{3})?-([0-9A-F]{8}|WIX-.+)$/i.test(numero);
+  return interno ? null : numero;
 }

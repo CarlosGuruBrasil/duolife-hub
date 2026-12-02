@@ -63,7 +63,7 @@ export function GerarBoletoButton({ id, clientName, variant = 'table' }: GerarBo
         ) : (
           <>
             <Receipt size={14} />
-            <span>Gerar Fatura Asaas</span>
+            <span>Gerar fatura</span>
           </>
         )}
       </button>

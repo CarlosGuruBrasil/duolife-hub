@@ -503,7 +503,7 @@ export function ModalAssinaturasContrato({
               {isContratoAssinado ? (
                 <>
                   <Download size={15} className="text-emerald-700" />
-                  <span>Baixar Contrato Assinado (PDF)</span>
+                  <span>Baixar</span>
                 </>
               ) : (
                 <>
