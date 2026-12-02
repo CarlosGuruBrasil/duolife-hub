@@ -105,16 +105,16 @@ export default function ExportarVendasCsvButton({
       disabled={isDownloading}
       title="Gerar e baixar relatório das vendas filtradas em CSV"
       aria-label="Gerar relatório de vendas em formato CSV"
-      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white h-[38px] px-3.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-gray-900 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${className}`}
+      className={`act act-secondary ${className}`}
     >
       {isDownloading ? (
         <>
-          <Loader2 size={14} className="animate-spin text-gray-500" />
+          <Loader2 size={14} className="animate-spin" />
           <span>Gerando...</span>
         </>
       ) : (
         <>
-          <FileSpreadsheet size={14} className="text-[var(--primary)]" />
+          <FileSpreadsheet size={14} />
           <span>{label}</span>
         </>
       )}

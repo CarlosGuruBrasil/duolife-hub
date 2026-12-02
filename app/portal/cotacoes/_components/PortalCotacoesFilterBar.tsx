@@ -152,16 +152,12 @@ export function PortalCotacoesFilterBar({
           <button
             type="button"
             onClick={onToggleAdvanced}
-            className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-sm font-semibold transition-all ${
-              isOpenAdvanced || activeFiltersCount > 0
-                ? 'bg-[var(--primary)]/10 border-[var(--primary)] text-[var(--primary)]'
-                : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100 hover:border-gray-300'
-            }`}
+            className={`act ${isOpenAdvanced || activeFiltersCount > 0 ? 'act-primary' : 'act-secondary'}`}
           >
             <SlidersHorizontal size={15} />
             <span>Filtros</span>
             {activeFiltersCount > 0 && (
-              <span className="flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--primary)] text-white text-xs font-bold">
+              <span className="flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-white text-[var(--primary)] text-xs font-bold">
                 {activeFiltersCount}
               </span>
             )}
@@ -177,7 +173,7 @@ export function PortalCotacoesFilterBar({
               type="button"
               onClick={handleClearAll}
               title="Limpar todos os filtros e busca"
-              className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-rose-200 bg-rose-50/80 text-rose-700 hover:bg-rose-100 hover:border-rose-300 text-xs font-bold transition-colors cursor-pointer shadow-2xs"
+              className="act act-link"
             >
               <RotateCcw size={13} />
               <span>Limpar filtros</span>

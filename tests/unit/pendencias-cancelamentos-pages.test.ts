@@ -133,7 +133,7 @@ describe('Páginas de Pendências e Cancelamentos & Navegação', () => {
       expect(mockGetPendenciasCancelamentosList).toHaveBeenCalledWith(
         mockPartnerAccess,
         expect.objectContaining({
-          tab: undefined,
+          tab: 'em_atraso',
           page: 1,
           pageSize: 25,
         })
@@ -221,7 +221,7 @@ describe('Páginas de Pendências e Cancelamentos & Navegação', () => {
       expect(mockGetPendenciasCancelamentosList).toHaveBeenCalledWith(
         expectedAdminAccess,
         expect.objectContaining({
-          tab: undefined,
+          tab: 'em_atraso',
           page: 1,
           pageSize: 25,
         })

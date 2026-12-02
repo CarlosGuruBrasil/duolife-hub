@@ -180,7 +180,7 @@ export function VendasFilterBar({
             value={currentPreset}
             onChange={(e) => handlePeriodPresetChange(e.target.value)}
             aria-label="Selecionar período"
-            className="h-[38px] appearance-none rounded-xl border border-gray-200 bg-white pl-8.5 pr-8 text-xs font-semibold text-gray-800 shadow-2xs hover:border-[var(--primary)] focus:border-[var(--primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/15 cursor-pointer transition-all"
+            className="h-10 appearance-none rounded-xl border border-gray-200 bg-white pl-8.5 pr-8 text-xs font-semibold text-gray-800 shadow-2xs hover:border-[var(--primary)] focus:border-[var(--primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/15 cursor-pointer transition-all"
           >
             {DATE_PRESET_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -197,16 +197,12 @@ export function VendasFilterBar({
         <button
           type="button"
           onClick={onToggleAdvanced}
-          className={`inline-flex items-center gap-2 rounded-xl border h-[38px] px-3.5 text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
-            isOpenAdvanced || activeFiltersCount > 0
-              ? 'border-[var(--primary)] bg-[var(--primary)]/5 text-[var(--primary)]'
-              : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
-          }`}
+          className={`act ${isOpenAdvanced || activeFiltersCount > 0 ? 'act-primary' : 'act-secondary'}`}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
           <span>Filtros</span>
           {activeFiltersCount > 0 && (
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-bold text-white">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-xs font-bold text-[var(--primary)]">
               {activeFiltersCount}
             </span>
           )}
@@ -220,7 +216,7 @@ export function VendasFilterBar({
           <button
             type="button"
             onClick={handleClearAll}
-            className="act act-danger"
+            className="act act-link"
             title="Voltar para a visualização padrão dos últimos 30 dias"
           >
             <X className="h-3.5 w-3.5" />
@@ -234,7 +230,7 @@ export function VendasFilterBar({
           <select
             value={pageSize}
             onChange={(e) => handlePageSizeChange(e.target.value)}
-            className="h-[38px] rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-700 font-medium focus:border-[var(--primary)] focus:outline-hidden cursor-pointer"
+            className="h-10 rounded-lg border border-gray-200 bg-white px-2 text-xs text-gray-700 font-medium focus:border-[var(--primary)] focus:outline-hidden cursor-pointer"
           >
             <option value="10">10</option>
             <option value="25">25</option>

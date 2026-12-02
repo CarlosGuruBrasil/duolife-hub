@@ -1744,10 +1744,16 @@ tr:hover .table-sticky-col-cell {
 .console .btn-primary:hover, .console .btn-accent:hover { background: var(--primary-dark); box-shadow: none; transform: none; }
 .console .btn-outline, .console .btn-ghost, .console .btn-white { background: #e2eef0; color: var(--primary); }
 .console .btn-outline:hover, .console .btn-ghost:hover, .console .btn-white:hover { background: #d0e3e7; transform: none; }
-.console main :is(button, a)[class*='rounded'][class*='px-'][class*='py-']:not([class*='flex-col']):not([class*='text-left']) { border-radius: 9999px; }
 .console .mais .mais-itens { border-radius: 1.125rem; }
 .console .mais.mais .mais-itens > button, .console .mais.mais .mais-itens > a { border-radius: 9999px; }
-.console .form-input, .console input:not([type='checkbox']):not([type='radio']):not([type='range']), .console select { border-radius: 0.875rem; }
+/* Uma forma só: todo controle é pílula, sem depender das classes escritas na tela.
+   24px arredonda por inteiro qualquer controle de até 48px; bloco alto clicável fica com cantos de 24px. */
+.console button:not([role='tab']):not([class*='border-b-2']),
+.console a[class*='rounded'][class*='px-'],
+.console select,
+.console .form-input:not(textarea),
+.console input:not([type='checkbox']):not([type='radio']):not([type='range']) { border-radius: 1.5rem; }
+.console textarea { border-radius: 0.875rem; }
 
 /* Paginação: mesma pílula dos demais botões */
 .console [aria-label='Página anterior'], .console [aria-label='Próxima página'],

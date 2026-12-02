@@ -76,7 +76,7 @@ export function PortalCotacoesPagination({
             <span className="hidden sm:inline">Anterior</span>
           </Link>
         ) : (
-          <span className="inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] px-3 rounded-full border border-gray-100 bg-gray-50 text-xs font-bold text-gray-400 cursor-not-allowed">
+          <span className="inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] sm:min-h-10 sm:min-w-[38px] px-3 rounded-full border border-gray-100 bg-gray-50 text-xs font-bold text-gray-400 cursor-not-allowed">
             <ChevronLeft size={15} />
             <span className="hidden sm:inline">Anterior</span>
           </span>
@@ -96,7 +96,7 @@ export function PortalCotacoesPagination({
               <Link
                 key={`page-${pageItem}`}
                 href={createPageUrl(Number(pageItem))}
-                className={`min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center rounded-full text-xs font-bold transition-colors ${
+                className={`min-h-[44px] min-w-[44px] sm:min-h-10 sm:min-w-[38px] flex items-center justify-center rounded-full text-xs font-bold transition-colors ${
                   isCurrent
                     ? 'bg-[var(--primary)] text-white shadow-2xs'
                     : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-300'
@@ -123,7 +123,7 @@ export function PortalCotacoesPagination({
             <ChevronRight size={15} />
           </Link>
         ) : (
-          <span className="inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] px-3 rounded-full border border-gray-100 bg-gray-50 text-xs font-bold text-gray-400 cursor-not-allowed">
+          <span className="inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] sm:min-h-10 sm:min-w-[38px] px-3 rounded-full border border-gray-100 bg-gray-50 text-xs font-bold text-gray-400 cursor-not-allowed">
             <span className="hidden sm:inline">Próxima</span>
             <ChevronRight size={15} />
           </span>

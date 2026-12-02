@@ -2,9 +2,6 @@
 
 import React, { useState, useCallback, useTransition } from 'react';
 import {
-  ClockAlert,
-  FileText,
-  Layers,
   RefreshCw,
   AlertCircle,
   ChevronLeft,
@@ -214,43 +211,23 @@ export function PendenciasCancelamentosView({
   const fimRegistro = Math.min(data.page * data.pageSize, data.total);
 
   return (
-    <div
-      className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6"
-      data-testid="pendencias-cancelamentos-view"
-    >
-      {/* Cabeçalho da Central */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200 pb-5">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-            Central de Pendências e Cancelamentos
-          </h1>
-          <p className="text-sm text-gray-600 mt-1">
-            Monitore inadimplência, prazos de tolerância BR-031 e histórico de contratos cancelados.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleAtualizarComAsaas}
-            disabled={isLoading || isSyncingAsaas}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold rounded-full text-primary bg-primary/10 border border-primary/20 hover:bg-primary/15 transition-all focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed shadow-xs"
-            data-testid="btn-atualizar-dados"
-            title="Sincronizar com o Asaas e atualizar dados da central"
-          >
-            <RefreshCw
-              className={`w-4 h-4 ${isSyncingAsaas || isLoading ? 'animate-spin' : ''}`}
-              aria-hidden="true"
-            />
-            <span>
-              {isSyncingAsaas
-                ? 'Sincronizando Asaas...'
-                : isLoading
-                ? 'Atualizando...'
-                : 'Atualizar Dados'}
-            </span>
-          </button>
-        </div>
+    <div className="space-y-4" data-testid="pendencias-cancelamentos-view">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <h1 className="text-[1.375rem] font-bold text-gray-900">Inadimplência</h1>
+        <button
+          type="button"
+          onClick={handleAtualizarComAsaas}
+          disabled={isLoading || isSyncingAsaas}
+          className="act act-secondary self-start"
+          data-testid="btn-atualizar-dados"
+          title="Sincronizar com o Asaas e atualizar os dados"
+        >
+          <RefreshCw
+            className={`w-4 h-4 ${isSyncingAsaas || isLoading ? 'animate-spin' : ''}`}
+            aria-hidden="true"
+          />
+          <span>{isSyncingAsaas ? 'Sincronizando...' : isLoading ? 'Atualizando...' : 'Atualizar'}</span>
+        </button>
       </div>
 
       {/* Alerta de Erro se houver */}
@@ -277,92 +254,26 @@ export function PendenciasCancelamentosView({
         </div>
       )}
 
-      {/* KPIs Cards Consolidados */}
-      <section aria-label="Indicadores Consolidados da Central">
-        <PendenciasKpiCards
-          kpis={data.kpis}
-          activeTab={tab}
-          onSelectTab={handleTabChange}
-          isLoading={isLoading && !data.items.length}
-        />
-      </section>
+      <PendenciasKpiCards kpis={data.kpis} isLoading={isLoading && !data.items.length} />
 
-      {/* Abas Superiores Navegáveis */}
-      <nav
-        aria-label="Abas da Central de Pendências"
-        className="border-b border-gray-200 flex space-x-2 sm:space-x-6 overflow-x-auto custom-scrollbar"
-      >
-        {/* Aba 1: Em Atraso */}
-        <button
-          type="button"
-          onClick={() => handleTabChange('em_atraso')}
-          aria-selected={tab === 'em_atraso'}
-          role="tab"
-          className={`flex items-center gap-2 py-3 px-3 text-sm font-semibold border-b-2 whitespace-nowrap min-h-[44px] transition-colors focus:outline-none ${
-            tab === 'em_atraso'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
-          }`}
-          data-testid="tab-em-atraso"
-        >
-          <ClockAlert className="w-4 h-4" />
-          <span>Em Atraso</span>
-          <span
-            className={`rounded-full text-xs font-bold px-2 py-0.5 border ${
-              tab === 'em_atraso'
-                ? 'bg-amber-100 border-amber-300 text-amber-900'
-                : 'bg-gray-100 border-gray-200 text-gray-700'
-            }`}
+      <nav aria-label="Abas de inadimplência" role="tablist" className="flex flex-wrap gap-2">
+        {([
+          ['em_atraso', 'tab-em-atraso', 'Em atraso', data.kpis.totalContratacoesEmAtraso],
+          ['canceladas', 'tab-canceladas', 'Canceladas', data.kpis.totalContratacoesCanceladas],
+          ['visao_geral', 'tab-visao-geral', 'Todas', data.kpis.totalContratacoesEmAtraso + data.kpis.totalContratacoesCanceladas],
+        ] as const).map(([id, testId, rotulo, total]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => handleTabChange(id)}
+            className={`act ${tab === id ? 'act-primary' : 'act-secondary'}`}
+            data-testid={testId}
           >
-            {data.kpis.totalContratacoesEmAtraso}
-          </span>
-        </button>
-
-        {/* Aba 2: Canceladas */}
-        <button
-          type="button"
-          onClick={() => handleTabChange('canceladas')}
-          aria-selected={tab === 'canceladas'}
-          role="tab"
-          className={`flex items-center gap-2 py-3 px-3 text-sm font-semibold border-b-2 whitespace-nowrap min-h-[44px] transition-colors focus:outline-none ${
-            tab === 'canceladas'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
-          }`}
-          data-testid="tab-canceladas"
-        >
-          <FileText className="w-4 h-4" />
-          <span>Canceladas</span>
-          <span
-            className={`rounded-full text-xs font-bold px-2 py-0.5 border ${
-              tab === 'canceladas'
-                ? 'bg-red-100 border-red-300 text-red-900'
-                : 'bg-gray-100 border-gray-200 text-gray-700'
-            }`}
-          >
-            {data.kpis.totalContratacoesCanceladas}
-          </span>
-        </button>
-
-        {/* Aba 3: Visão Geral */}
-        <button
-          type="button"
-          onClick={() => handleTabChange('visao_geral')}
-          aria-selected={tab === 'visao_geral'}
-          role="tab"
-          className={`flex items-center gap-2 py-3 px-3 text-sm font-semibold border-b-2 whitespace-nowrap min-h-[44px] transition-colors focus:outline-none ${
-            tab === 'visao_geral'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
-          }`}
-          data-testid="tab-visao-geral"
-        >
-          <Layers className="w-4 h-4" />
-          <span>Visão Geral</span>
-          <span className="selo selo-neutro">
-            {data.kpis.totalContratacoesEmAtraso + data.kpis.totalContratacoesCanceladas}
-          </span>
-        </button>
+            {rotulo} <span className="tabular-nums opacity-80">{total}</span>
+          </button>
+        ))}
       </nav>
 
       {/* Barra de Filtros */}
@@ -392,7 +303,7 @@ export function PendenciasCancelamentosView({
       {/* Rodapé e Paginação Completa */}
       {data.total > 0 && (
         <div
-          className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm"
+          className="flex flex-col sm:flex-row items-center justify-between gap-3"
           data-testid="pendencias-paginacao"
         >
           {/* Indicador de registros e Seletor de PageSize */}

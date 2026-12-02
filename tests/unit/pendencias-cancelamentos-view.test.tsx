@@ -180,60 +180,14 @@ describe('Central de Pendências e Cancelamentos — Componentes de Interface', 
   // 1. PendenciasKpiCards
   // =========================================================================
   describe('PendenciasKpiCards', () => {
-    it('deve renderizar os 4 cards de KPIs com valores e textos formatados', () => {
+    it('deve mostrar os dois valores, sem repetir as quantidades das abas', () => {
       act(() => {
-        root.render(<PendenciasKpiCards kpis={mockKpis} activeTab="em_atraso" />);
+        root.render(<PendenciasKpiCards kpis={mockKpis} />);
       });
-
-      const cardsContainer = container.querySelector('[data-testid="kpis-grid"]');
-      expect(cardsContainer).not.toBeNull();
-
-      // Card 1
-      const cardAtraso = container.querySelector('[data-testid="kpi-contratacoes-em-atraso"]');
-      expect(cardAtraso?.textContent).toContain('Contratações em Atraso');
-      expect(cardAtraso?.textContent).toContain('5');
-      expect(cardAtraso?.textContent).toContain('Atenção');
-
-      // Card 2
-      const cardTotalAtraso = container.querySelector('[data-testid="kpi-total-em-atraso"]');
-      expect(cardTotalAtraso?.textContent).toContain('Total em Atraso');
-      expect(cardTotalAtraso?.textContent).toContain('4.250,75');
-
-      // Card 3
-      const cardCanceladas = container.querySelector('[data-testid="kpi-contratacoes-canceladas"]');
-      expect(cardCanceladas?.textContent).toContain('Contratações Canceladas');
-      expect(cardCanceladas?.textContent).toContain('2');
-
-      // Card 4
-      const cardValorCancelado = container.querySelector('[data-testid="kpi-valor-original-cancelado"]');
-      expect(cardValorCancelado?.textContent).toContain('Valor Original Cancelado');
-      expect(cardValorCancelado?.textContent).toContain('18.000,00');
-      expect(cardValorCancelado?.textContent).toContain('não representa prejuízo líquido efetivo');
-    });
-
-    it('deve disparar onSelectTab ao clicar nos cards de atraso ou canceladas', () => {
-      const handleSelectTab = vi.fn();
-      act(() => {
-        root.render(
-          <PendenciasKpiCards
-            kpis={mockKpis}
-            activeTab="visao_geral"
-            onSelectTab={handleSelectTab}
-          />
-        );
-      });
-
-      const cardAtraso = container.querySelector('[data-testid="kpi-contratacoes-em-atraso"]') as HTMLElement;
-      act(() => {
-        cardAtraso.click();
-      });
-      expect(handleSelectTab).toHaveBeenCalledWith('em_atraso');
-
-      const cardCanceladas = container.querySelector('[data-testid="kpi-contratacoes-canceladas"]') as HTMLElement;
-      act(() => {
-        cardCanceladas.click();
-      });
-      expect(handleSelectTab).toHaveBeenCalledWith('canceladas');
+      expect(container.querySelector('[data-testid="kpi-total-em-atraso"]')?.textContent).toContain('4.250,75');
+      const cancelado = container.querySelector('[data-testid="kpi-valor-original-cancelado"]')?.textContent;
+      expect(cancelado).toContain('18.000,00');
+      expect(cancelado).toContain('não é prejuízo líquido');
     });
 
     it('deve renderizar skeleton quando isLoading for verdadeiro', () => {
@@ -559,7 +513,7 @@ describe('Central de Pendências e Cancelamentos — Componentes de Interface', 
         );
       });
 
-      expect(container.textContent).toContain('Central de Pendências e Cancelamentos');
+      expect(container.textContent).toContain('Inadimplência');
       expect(container.querySelector('[data-testid="tab-em-atraso"]')).not.toBeNull();
       expect(container.querySelector('[data-testid="tab-canceladas"]')).not.toBeNull();
       expect(container.querySelector('[data-testid="tab-visao-geral"]')).not.toBeNull();
@@ -596,7 +550,7 @@ describe('Central de Pendências e Cancelamentos — Componentes de Interface', 
       );
     });
 
-    it('deve disparar sincronização com Asaas e recarregar dados ao clicar em Atualizar Dados', async () => {
+    it('deve disparar sincronização com Asaas e recarregar dados ao clicar em Atualizar', async () => {
       const fetchCalls: string[] = [];
       vi.spyOn(globalThis, 'fetch').mockImplementation(async (url: any, opts: any) => {
         const urlStr = String(url);

@@ -3070,7 +3070,7 @@ export default function DynamicCotacaoForm({
                       <button
                         type="button"
                         onClick={() => updateField('assinamConsentimento', 'Não')}
-                        className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                        className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                           form.assinamConsentimento === 'Não' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900'
                         }`}
                       >
@@ -3079,7 +3079,7 @@ export default function DynamicCotacaoForm({
                       <button
                         type="button"
                         onClick={() => updateField('assinamConsentimento', 'Sim')}
-                        className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                        className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                           form.assinamConsentimento !== 'Não' ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'text-gray-600 hover:text-emerald-700'
                         }`}
                       >
@@ -3097,7 +3097,7 @@ export default function DynamicCotacaoForm({
                       <button
                         type="button"
                         onClick={() => updateField('prestacaoDomicilio', 'Não')}
-                        className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                        className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                           form.prestacaoDomicilio !== 'Sim' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900'
                         }`}
                       >
@@ -3106,7 +3106,7 @@ export default function DynamicCotacaoForm({
                       <button
                         type="button"
                         onClick={() => updateField('prestacaoDomicilio', 'Sim')}
-                        className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                        className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                           form.prestacaoDomicilio === 'Sim' ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'text-gray-600 hover:text-emerald-700'
                         }`}
                       >
@@ -3124,7 +3124,7 @@ export default function DynamicCotacaoForm({
                       <button
                         type="button"
                         onClick={() => updateField('auditoriaRisco', 'Não')}
-                        className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                        className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                           form.auditoriaRisco === 'Não' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900'
                         }`}
                       >
@@ -3133,7 +3133,7 @@ export default function DynamicCotacaoForm({
                       <button
                         type="button"
                         onClick={() => updateField('auditoriaRisco', 'Sim')}
-                        className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                        className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                           form.auditoriaRisco !== 'Não' ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'text-gray-600 hover:text-emerald-700'
                         }`}
                       >
@@ -3196,7 +3196,7 @@ export default function DynamicCotacaoForm({
                         <button
                           type="button"
                           onClick={() => updateField('houveReclamacao', 'Não')}
-                          className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                          className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                             form.houveReclamacao !== 'Sim' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900'
                           }`}
                         >
@@ -3205,7 +3205,7 @@ export default function DynamicCotacaoForm({
                         <button
                           type="button"
                           onClick={() => updateField('houveReclamacao', 'Sim')}
-                          className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                          className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                             form.houveReclamacao === 'Sim' ? 'bg-rose-600 text-white shadow-xs font-bold' : 'text-gray-600 hover:text-rose-600'
                           }`}
                         >
@@ -3270,7 +3270,7 @@ export default function DynamicCotacaoForm({
                         <button
                           type="button"
                           onClick={() => updateField('conhecimentoFato', 'Não')}
-                          className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                          className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                             form.conhecimentoFato !== 'Sim' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900'
                           }`}
                         >
@@ -3279,7 +3279,7 @@ export default function DynamicCotacaoForm({
                         <button
                           type="button"
                           onClick={() => updateField('conhecimentoFato', 'Sim')}
-                          className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                          className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                             form.conhecimentoFato === 'Sim' ? 'bg-rose-600 text-white shadow-xs font-bold' : 'text-gray-600 hover:text-rose-600'
                           }`}
                         >

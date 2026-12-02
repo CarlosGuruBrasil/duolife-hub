@@ -3,6 +3,7 @@ import { statusDoCliente } from '@/lib/status-unico';
 import { calculateMatrixStatus } from '@/lib/status-matrix';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { temPesquisaDeCliente } from '@/lib/clientes-pesquisa';
 import { ArrowRight, Users, UserCheck } from 'lucide-react';
 import { getPartnerAccessContext, verifyPartnerAuth } from '@/lib/auth';
 import { ensureSchema } from '@/lib/schema';
@@ -113,7 +114,10 @@ export default async function PortalClientesPage({
     endDate,
   });
 
-  const { items: clients, pagination, filters } = result;
+  const { pagination, filters } = result;
+  // Sem pesquisa nenhum cliente sai do servidor
+  const pesquisou = temPesquisaDeCliente(rawParams);
+  const clients = pesquisou ? result.items : [];
   const hasActiveFilters = Boolean(
     q ||
     productId ||
@@ -128,9 +132,6 @@ export default async function PortalClientesPage({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="admin-page-title">Clientes</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Acompanhe sua carteira de segurados, produtos contratados, assinaturas e parcelas.
-          </p>
         </div>
       </div>
 
@@ -142,7 +143,12 @@ export default async function PortalClientesPage({
 
       {/* Container de Resultados: Tabela Desktop e Cards Mobile */}
       <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden">
-        {clients.length === 0 ? (
+        {!pesquisou ? (
+          <div className="px-6 py-16 text-center">
+            <h2 className="text-base font-bold text-gray-900">Pesquise para ver clientes</h2>
+            <p className="mt-1 text-xs text-gray-500">Digite ao menos 3 caracteres do nome, CPF/CNPJ, e-mail ou telefone, ou aplique um filtro.</p>
+          </div>
+        ) : clients.length === 0 ? (
           <div className="px-6 py-16 text-center flex flex-col items-center justify-center space-y-3">
             <div className="w-14 h-14 bg-gray-50 rounded-2xl flex items-center justify-center text-gray-400">
               <Users size={26} />
@@ -152,7 +158,7 @@ export default async function PortalClientesPage({
             </h2>
             <p className="text-gray-500 mx-auto max-w-md text-xs font-medium">
               {hasActiveFilters
-                ? 'Nenhum registro corresponde aos filtros e buscas aplicados. Ajuste os filtros ou limpe para ver toda a carteira.'
+                ? 'Nenhum registro corresponde aos filtros e buscas aplicados. Ajuste a pesquisa ou os filtros.'
                 : 'Quando as cotações forem criadas, os clientes aparecerão aqui com histórico de assinatura e pagamento.'}
             </p>
             {hasActiveFilters && (

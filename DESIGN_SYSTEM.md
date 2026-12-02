@@ -72,7 +72,7 @@ Uma família: **Plus Jakarta Sans**. Três pesos: **400** (texto), **500** (rót
 
 - Escala: **4, 8, 12, 16, 24, 32 px**.
 - Dentro de um grupo 8; entre grupos 16; entre cartões 24; margem da página 24 (16 no celular).
-- Cantos: **botões e selos em pílula, campos e cartões com 14 px.** Nada além disso.
+- Cantos: **todo controle de uma linha (botão, campo, select, selo) em pílula; cartões, tabelas e áreas de texto com 14 px.** A regra está na raiz (`app/globals.css`), então vale mesmo que a tela escreva outra classe.
 - Cartão tem borda `--divider` **ou** sombra, nunca os dois. Padrão: borda.
 - Sem cartão dentro de cartão: separar com título e divisor.
 - Cartão só se move no hover quando o cartão inteiro é clicável.

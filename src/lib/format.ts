@@ -410,3 +410,9 @@ export {
 } from './documento';
 
 
+
+/** Número de apólice só quando é legível: identificadores internos (UUID, importado do Wix) não vão para a tela. */
+export function apoliceLegivel(numero: string | null | undefined): string | null {
+  if (!numero) return null;
+  return /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(numero) ? null : numero;
+}
