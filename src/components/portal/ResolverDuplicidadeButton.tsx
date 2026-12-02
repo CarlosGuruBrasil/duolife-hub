@@ -22,7 +22,7 @@ export default function ResolverDuplicidadeButton({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="btn bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-2 px-3.5 rounded-xl shadow-xs flex items-center gap-2 cursor-pointer transition-all"
+        className="act act-secondary"
       >
         <ShieldAlert className="w-4 h-4 text-amber-100" />
         <span>Resolver Duplicidade de Cadastro</span>

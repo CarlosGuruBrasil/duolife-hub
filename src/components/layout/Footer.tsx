@@ -19,7 +19,7 @@ const socials = [
 export default function Footer() {
   return (
     <>
-      <footer className="bg-[#072a33] text-white/70 py-20 border-t border-white/5 relative z-10">
+      <footer className="bg-[var(--primary-dark)] text-white/70 py-20 border-t border-white/5 relative z-10">
         <div className="w-[min(92%,1800px)] mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
             
@@ -37,7 +37,7 @@ export default function Footer() {
               <div className="mt-6 flex flex-wrap gap-3">
                 {socials.map((social) => (
                   <a
-                    className="bg-white/5 hover:bg-[#00d4e0]/20 text-white/80 hover:text-[#00d4e0] rounded-full px-5 py-2 text-xs font-black transition-colors border border-white/5"
+                    className="bg-white/5 hover:bg-[var(--brand-sage)]/20 text-white/80 hover:text-[var(--brand-sage)] rounded-full px-5 py-2 text-xs font-black transition-colors border border-white/5"
                     href={social.href}
                     key={social.href}
                     target="_blank"
@@ -54,7 +54,7 @@ export default function Footer() {
               <ul className="space-y-3 text-sm">
                 {links.map(([label, href]) => (
                   <li key={href}>
-                    <Link className="hover:text-[#00d4e0] transition-colors" href={href}>
+                    <Link className="hover:text-[var(--brand-sage)] transition-colors" href={href}>
                       {label}
                     </Link>
                   </li>
@@ -69,13 +69,13 @@ export default function Footer() {
               </p>
               <ul className="space-y-3 text-sm">
                 <li>
-                  <a className="flex items-center gap-2.5 hover:text-[#00d4e0] transition-colors" href="tel:+5547996486081">
-                    <Phone size={14} className="text-[#00d4e0]" /> (47) 99648-6081
+                  <a className="flex items-center gap-2.5 hover:text-[var(--brand-sage)] transition-colors" href="tel:+5547996486081">
+                    <Phone size={14} className="text-[var(--brand-sage)]" /> (47) 99648-6081
                   </a>
                 </li>
                 <li>
-                  <a className="flex items-center gap-2.5 hover:text-[#00d4e0] transition-colors" href="mailto:comercial@duolife.net.br">
-                    <Mail size={14} className="text-[#00d4e0]" /> comercial@duolife.net.br
+                  <a className="flex items-center gap-2.5 hover:text-[var(--brand-sage)] transition-colors" href="mailto:comercial@duolife.net.br">
+                    <Mail size={14} className="text-[var(--brand-sage)]" /> comercial@duolife.net.br
                   </a>
                 </li>
                 <li className="flex items-center gap-2.5 text-[#7fa8b2]">

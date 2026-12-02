@@ -4,19 +4,20 @@ import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { getAccessibleQuoteById } from '@/lib/access';
 import { parseJsonbField } from '@/lib/json-safe';
-import { determinarTemplateZapSignNet4Life } from '@/lib/zapsign-template-service';
+import {
+  determinarTemplateZapSignNet4Life,
+  montarVariaveisTemplateZapSign,
+  formatarDataBr,
+} from '@/lib/zapsign-template-service';
 import { calcularPrecoServidor } from '@/lib/pricing';
 import { ESTADOS_TERMINAIS } from '@/lib/cotacao-status';
 import { getZapSignConfig, sanitizeApiToken } from '@/lib/system-settings';
-import { parseAtuacaoList } from '@/lib/atuacao';
 import { rateLimit, rateLimitResponse } from '@/lib/rate-limit';
-import { determinarTipoContrato } from '@/lib/pdf-contract-generator';
 import { gerarContratoPdfGotenberg } from '@/lib/gotenberg-contract-generator';
 import { getCorretoraParaContrato, isNet4LifeCorretora } from '@/lib/corretora-resolver';
 import { GRUPOS_TARIFARIOS_SAUDE } from '@/lib/product-schemas';
 import { criarDocumentoZapSignDireto, cancelarDocumentoZapSign } from '@/lib/zapsign-direct-docs';
 import { dispatchDomainEvent } from '@/lib/triggers/dispatcher';
-import { calculatePolicyExpiryDate } from '@/lib/format';
 import {
   isContratoAssinadoPeloCliente,
   normalizarMotivoCorrecao,
@@ -26,7 +27,6 @@ import {
   STATUS_PEDIDO_INATIVO,
   type RegistroCorrecaoContrato,
 } from '@/lib/contrato-correcao';
-import { parseVigenciaDate } from '@/lib/insurance-ops';
 
 export async function POST(
   req: NextRequest,
@@ -344,30 +344,11 @@ export async function POST(
       }
     }
 
-    // 4. Formata áreas de atuação
-    const areaAtuacao = parseAtuacaoList(clientData.atuacao);
-    const checkArea = (name: string) => areaAtuacao.includes(name) ? 'X' : ' ';
-
     // Formatadores locais de data e moeda
     const formatMoeda = (val: any) => {
       const num = Number(val) || 0;
       return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     };
-
-    const formatData = (val: any) => {
-      if (!val) return '';
-      const d = new Date(val);
-      if (isNaN(d.getTime())) return String(val);
-      const dia = String(d.getDate()).padStart(2, '0');
-      const mes = String(d.getMonth() + 1).padStart(2, '0');
-      const ano = d.getFullYear();
-      return `${dia}/${mes}/${ano}`;
-    };
-
-    const hoje = new Date();
-    const dia = String(hoje.getDate());
-    const mes = hoje.toLocaleString('pt-BR', { month: 'long' });
-    const ano = String(hoje.getFullYear());
 
     const questionarioRisco = (clientData.questionarioRisco && typeof clientData.questionarioRisco === 'object'
       ? clientData.questionarioRisco
@@ -446,139 +427,30 @@ export async function POST(
       questionarioRisco.fatoTerceiros
     );
 
-    // 5. Monta o dicionário de variáveis para o template do ZapSign
-    // Mapeia tanto as tags novas dos contratos atualizados (100k, 300k+ e Renovação)
-    // quanto as tags legadas para retrocompatibilidade total.
-    const enderecoFormatadoProponente = clientData.endereco || [
-      clientData.logradouro,
-      clientData.numero ? `nº ${clientData.numero}` : null,
-      clientData.complemento ? `(${clientData.complemento})` : null,
-      clientData.bairro,
-      clientData.cidade && clientData.uf ? `${clientData.cidade}/${clientData.uf}` : (clientData.cidade || clientData.uf),
-      clientData.cep ? `CEP: ${clientData.cep}` : null,
-    ].filter(Boolean).join(', ') || 'Não informado';
-
-    const valorFranquiaPlano = clientData.planoFranquia || clientData.franquia || 'R$ 1.000,00';
-
-    const rawInicioVigencia =
-      clientData.dataInicioVigencia ||
-      clientData.dataVigencia ||
-      clientData.inicioVigencia ||
-      (cotacao.created_at ? new Date(cotacao.created_at).toISOString().slice(0, 10) : null);
-    const inicioVigenciaIso = parseVigenciaDate(rawInicioVigencia) || (cotacao.created_at ? new Date(cotacao.created_at).toISOString().slice(0, 10) : hoje.toISOString().slice(0, 10));
-    const fimVigenciaIso = calculatePolicyExpiryDate(inicioVigenciaIso);
-    const vigenciaPeriodoTexto = inicioVigenciaIso && fimVigenciaIso
-      ? `${formatData(inicioVigenciaIso)} a ${formatData(fimVigenciaIso)} (1 ano)`
-      : '1 ano';
-    const isRenovacaoBool = Boolean(cotacao.is_renewal || clientData.isRenovacao === 'Sim' || clientData.renovacao === true);
+    // 5. Monta o dicionário de variáveis para o template do ZapSign.
+    // Os tokens comuns vêm do serviço único (montarVariaveisTemplateZapSign), compartilhado com
+    // a integração Wix e o MCP, para que a mesma cotação gere o mesmo contrato em qualquer canal.
+    // Aqui ficam apenas os tokens exclusivos deste route (legado/Saúde) e o total parcelado.
+    const { variaveis: variaveisComuns } = montarVariaveisTemplateZapSign(clientData, cotacao as any, {
+      valorTotal,
+      // Parcelamento calculado no servidor (o clientData.parcela/valorParcela é forjável).
+      qtdParcelas: qtdParcelasContrato,
+      valorParcela: valorParcelaContrato,
+      ppeDescricao,
+      corretoraInfo,
+      templateId,
+    });
 
     const variaveis: Record<string, string> = {
-      // Dados Pessoais / Proponente (Novas tags + Legadas)
-      "nome": cotacao.client_name,
-      "nome_cliente": cotacao.client_name,
-      "email": cotacao.client_email || '',
-      "celular": cotacao.client_phone || '',
-      "cpf": cotacao.client_cpf_cnpj,
-      "oab": clientData.oab || clientData.registroProfissionalNumero || '',
-      "dataNascto": formatData(clientData.dataNascto || clientData.nascimento),
-      "nascimento": formatData(clientData.dataNascto || clientData.nascimento),
+      ...variaveisComuns,
 
-      // Endereço (Tag unificada e tags decompostas)
-      "endereco": enderecoFormatadoProponente,
-      "endereco_completo": enderecoFormatadoProponente,
-      "logradouro": clientData.logradouro || '',
-      "numero": String(clientData.numero || ''),
-      "complemento": clientData.complemento || '',
-      "cep": clientData.cep || '',
-      "bairro": clientData.bairro || '',
-      "cidade": clientData.cidade || '',
-      "uf": clientData.uf || '',
-      "lgpd": "X",
-
-      // Dados Profissionais (Novas tags + Legadas)
-      "inicioProfissional": formatData(clientData.dataAtividade || clientData.inicioProfissional),
-      "inicio_profissional": formatData(clientData.dataAtividade || clientData.inicioProfissional),
-      "escritorio": clientData.associadoEscritorio === 'Sim'
-        ? (clientData.nomeEscritorio || clientData.escritorioAssociado || clientData.escritorio || '')
-        : (clientData.escritorioAssociado && clientData.escritorioAssociado !== 'Não associado' && clientData.escritorioAssociado !== 'Não'
-            ? clientData.escritorioAssociado
-            : 'Não associado'),
-      "escritorio_associado": clientData.associadoEscritorio === 'Sim'
-        ? (clientData.nomeEscritorio || clientData.escritorioAssociado || clientData.escritorio || '')
-        : (clientData.escritorioAssociado && clientData.escritorioAssociado !== 'Não associado' && clientData.escritorioAssociado !== 'Não'
-            ? clientData.escritorioAssociado
-            : 'Não associado'),
-      "titularidade": clientData.titularidade || '',
-      "faturamentoAntes": clientData.faturamentoAntes || clientData.faturamento_ultimos || 'Não informado',
-      "faturamentoDepois": clientData.faturamentoDepois || clientData.faturamento_proximos || 'Não informado',
-      "faturamento_ultimos": clientData.faturamentoAntes || clientData.faturamento_ultimos || 'Não informado',
-      "faturamento_proximos": clientData.faturamentoDepois || clientData.faturamento_proximos || 'Não informado',
-
-      // Áreas de Atuação (Suporta chaves completas e encurtadas dos novos PDFs)
-      "civil": checkArea("civil"),
-      "propriedadeIndustrial": checkArea("propriedadeIndustrial"),
-      "industrial": checkArea("propriedadeIndustrial"),
-      "bancarioFinanceiro": checkArea("bancarioFinanceiro"),
-      "financeiro": checkArea("bancarioFinanceiro"),
-      "criminal": checkArea("criminal"),
-      "tributaria": checkArea("tributaria"),
-      "tributario": checkArea("tributaria"),
-      "previdenciario": checkArea("previdenciario"),
-      "direitoInternacional": checkArea("direitoInternacional"),
-      "internacional": checkArea("direitoInternacional"),
-      "fusoesAquisicoes": checkArea("fusoesAquisicoes"),
-      "fusoes": checkArea("fusoesAquisicoes"),
-      "direitoEmpresarial": checkArea("direitoEmpresarial"),
-      "empresarial": checkArea("direitoEmpresarial"),
-      "trabalhista": checkArea("trabalhista"),
-      "societario": checkArea("societario"),
-      "outros": checkArea("outros"),
-
-      // PPE - Pessoa Politicamente Exposta (Novas tags + Legadas)
-      "ppeCargos": resolveSimNao(clientData.ppeCargos, clientData.ppe, clientData.tem_cargos),
-      "tem_cargos": resolveSimNao(clientData.ppeCargos, clientData.ppe, clientData.tem_cargos),
-      "ppeRepresenta": resolveSimNao(clientData.ppeRepresenta, clientData.ppeRelacionado, clientData.representante_legal),
-      "representante_legal": resolveSimNao(clientData.ppeRepresenta, clientData.ppeRelacionado, clientData.representante_legal),
-      "ppeCargoSelect": ppeDescricao || ' ',
-      "cargos_ppe": ppeDescricao || ' ',
-
-      // Vigência do Seguro Contratado
-      "vigencia": vigenciaPeriodoTexto,
-      "vigencia_seguro": vigenciaPeriodoTexto,
-      "vigencia_periodo": vigenciaPeriodoTexto,
-      "inicio_vigencia": formatData(inicioVigenciaIso),
-      "fim_vigencia": formatData(fimVigenciaIso),
-
-      // Informações do Seguro de Responsabilidade Civil Anterior (Renovação)
-      "seguradora": isRenovacaoBool ? (clientData.seguradora || 'Não informada') : 'Não se aplica',
-      "limite": isRenovacaoBool ? (clientData.limite || clientData.lmiAnterior || 'Não informado') : 'Não se aplica',
-      "vigencia_anterior": isRenovacaoBool ? (formatData(clientData.vigenciaAnterior || (clientData.vigencia !== clientData.dataInicioVigencia ? clientData.vigencia : null)) || 'Não informada') : 'Não se aplica',
-      "vigencia_apolice_atual": isRenovacaoBool ? (formatData(clientData.vigenciaAnterior || (clientData.vigencia !== clientData.dataInicioVigencia ? clientData.vigencia : null)) || 'Não informada') : 'Não se aplica',
-      "premio": isRenovacaoBool ? (clientData.premio || 'Não informado') : 'Não se aplica',
-      "dataRetroativa": isRenovacaoBool ? (clientData.dataRetroativa ? formatData(clientData.dataRetroativa) : formatData(hoje)) : 'Início de Vigência',
-      "franquiaAnterior": isRenovacaoBool ? (clientData.franquiaAnterior || 'Não informada') : 'Não se aplica',
-
-      // Questionário de Risco / Histórico de Reclamação (Novas tags + Legadas)
-      "propostaRecusada": propostaRecusada,
-      "proposta_recusada": propostaRecusada,
-      "propostaDetalhe": resolveDetalhe(propostaRecusada, clientData.propostaDetalhe, questionarioRisco.propostaDetalhe),
-      "reclamacaoProfissional": reclamacaoProfissional,
-      "reclamacoes": reclamacaoProfissional,
-      "reclamacaoDetalhe": resolveDetalhe(reclamacaoProfissional, clientData.reclamacaoDetalhe, questionarioRisco.reclamacaoDetalhe),
-      "investigacaoAutoridade": investigacaoAutoridade,
-      "acao_disciplinar": investigacaoAutoridade,
-      "investigacaoDetalhe": resolveDetalhe(investigacaoAutoridade, clientData.investigacaoDetalhe, questionarioRisco.investigacaoDetalhe),
-      "fatoTerceiros": fatoTerceiros,
-      "reclamacao_terceiros": fatoTerceiros,
-      "fatoDetalhe": resolveDetalhe(fatoTerceiros, clientData.fatoDetalhe, questionarioRisco.fatoDetalhe),
-      "pagouReclamacao": pagouReclamacao,
-      "fundos_proprios": pagouReclamacao,
-      "pagouDetalhe": resolveDetalhe(pagouReclamacao, clientData.pagouDetalhe, questionarioRisco.pagouDetalhe),
+      // Total efetivamente cobrado (com juros embutidos na parcela)
+      "valorTotalParcelado": formatMoeda(valorTotalComJuros),
 
       // Termo de Adesão da Saúde (Tags Oficiais do Documento do Usuário)
       "website": clientData.website || clientData.site || 'Não informado',
       "cpf-cnpj": formatCpf(cotacao.client_cpf_cnpj),
-      "data_atividades": formatData(clientData.dataAtividade),
+      "data_atividades": formatarDataBr(clientData.dataAtividade),
       "registro_profissional": clientData.crm || clientData.cro || clientData.registroProfissionalNumero || clientData.oab || 'Não informado',
 
       // Processos Internos e Atendimento
@@ -601,7 +473,7 @@ export async function POST(
       // Histórico de Reclamações (Página 1 Saúde)
       "houve_reclamacao": houveReclamacaoSaude === 'Sim' ? 'X' : ' ',
       "nao_houve_reclamacao": houveReclamacaoSaude === 'Sim' ? ' ' : 'X',
-      "data_ocorrencia": houveReclamacaoSaude === 'Sim' ? (clientData.dataOcorrenciaReclamacao || formatData(clientData.dataOcorrencia) || 'Não informada') : 'Não se aplica',
+      "data_ocorrencia": houveReclamacaoSaude === 'Sim' ? (clientData.dataOcorrenciaReclamacao || formatarDataBr(clientData.dataOcorrencia) || 'Não informada') : 'Não se aplica',
       "data_reclamacao": houveReclamacaoSaude === 'Sim' ? (clientData.dataReclamacao || 'Não informada') : 'Não se aplica',
       "detalhes_reclamacao": houveReclamacaoSaude === 'Sim' ? (clientData.detalhesReclamacao || clientData.reclamacaoErroMedicoDetalhe || clientData.reclamacaoDetalhe || 'Não informado') : 'Sem histórico de reclamações',
       "valor_indenizado": houveReclamacaoSaude === 'Sim' ? (clientData.valorIndenizado ? (String(clientData.valorIndenizado).startsWith('R$') ? clientData.valorIndenizado : formatMoeda(clientData.valorIndenizado)) : 'R$ 0,00') : 'R$ 0,00',
@@ -615,31 +487,15 @@ export async function POST(
       "detalhes_reclamacao_conhecimento": conhecimentoFatoSaude === 'Sim' ? (clientData.detalhesFato || clientData.fatoPotencialDetalhe || clientData.fatoDetalhe || 'Não informado') : 'Sem fatos conhecidos',
       "valor_indenizado_conhecimento": conhecimentoFatoSaude === 'Sim' ? (clientData.valorEstimadoFato ? (String(clientData.valorEstimadoFato).startsWith('R$') ? clientData.valorEstimadoFato : formatMoeda(clientData.valorEstimadoFato)) : 'R$ 0,00') : 'R$ 0,00',
       "status_atual_conhecimento": conhecimentoFatoSaude === 'Sim' ? (clientData.statusFato || 'Regular') : 'Regular',
-
-      // Corretora e Cidade
-      "cidadeCorretora": corretoraInfo.cidade || 'São Paulo',
-      "corretora": corretoraInfo.nomeFantasia || corretoraInfo.razaoSocial,
-
-      // Variáveis do Plano / Parcelamento / Condições Comerciais
-      "tipo": clientData.valorCobertura || 'Plano Padrão',
-      "valor": formatMoeda(valorTotal),
-      "valorTotalParcelado": formatMoeda(valorTotalComJuros),
-      "planoParcela": clientData.parcela && Number(clientData.parcela) > 1 ? `${clientData.parcela} parcelas` : '1x',
-      "planoValorParcela": formatMoeda(clientData.valorParcela || valorTotal),
-      "franquia": valorFranquiaPlano,
-      "planoFranquia": valorFranquiaPlano,
-
-      // Variáveis de data
-      "dia": dia,
-      "mes": mes,
-      "ano": ano
     };
 
-    // Limpa undefined/null para um espaço
-    const dataArray = Object.entries(variaveis).map(([de, para]) => ({
-      de,
-      para: para === undefined || para === null || para === '' ? ' ' : String(para)
-    }));
+    // Limpa undefined/null/strings inválidas para um espaço
+    const dataArray = Object.entries(variaveis).map(([de, para]) => {
+      const texto = para === undefined || para === null ? '' : String(para);
+      const minusculo = texto.trim().toLowerCase();
+      const invalido = !texto || minusculo === 'null' || minusculo === 'undefined' || minusculo === 'nan';
+      return { de, para: invalido ? ' ' : texto };
+    });
 
     let docToken = '';
     let signUrl = '';

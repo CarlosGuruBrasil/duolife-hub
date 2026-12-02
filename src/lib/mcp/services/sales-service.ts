@@ -1008,6 +1008,7 @@ export async function createContract(saleSessionId: string) {
           valorTotal: Number(cotacao.premio_final || clientData.valor || 0),
           qtdParcelas: Math.max(1, Number(clientData.parcela || clientData.parcelas || 1)),
           valorParcela: Number(clientData.valorParcela || cotacao.premio_final || 0),
+          templateId: templateRes.templateId,
         });
 
         const docResult = await criarDocumentoZapSignPorModelo({

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import type { ClienteProfile } from '@/lib/cliente-busca-profile';
 import { Search, User, X, Loader2, CheckCircle, RefreshCw, ShieldCheck, Phone, Mail, MapPin } from 'lucide-react';
 
 export interface RenewalData {
@@ -25,6 +26,8 @@ export interface RenewalData {
   previousSaleId?: string | null;
 }
 
+import type { ClientePerfil } from '@/lib/client-perfil';
+
 export interface ClienteBuscaResult {
   id: string;
   fullName: string;
@@ -34,12 +37,15 @@ export interface ClienteBuscaResult {
   phone: string;
   birthDate: string;
   oab?: string;
+  oabUf?: string;
   crm?: string;
   crmUf?: string;
   cro?: string;
   croUf?: string;
   crea?: string;
   creaUf?: string;
+  creaCau?: string;
+  creaCauUf?: string;
   crc?: string;
   crcUf?: string;
   dataAtividade: string;
@@ -52,7 +58,9 @@ export interface ClienteBuscaResult {
     cidade: string;
     uf: string;
   };
+  perfil?: ClientePerfil;
   renewalData: RenewalData;
+  profile?: ClienteProfile;
 }
 
 interface ClienteSearchSelectorProps {
@@ -277,7 +285,7 @@ export default function ClienteSearchSelector({
                   )}
                   {selectedCliente.oab && (!ramoId || ramoId === 'rc-advogados') && (
                     <span className="font-medium text-emerald-800">
-                      OAB: {selectedCliente.oab}
+                      OAB: {selectedCliente.oab}{selectedCliente.oabUf ? `/${selectedCliente.oabUf}` : ''}
                     </span>
                   )}
                   {selectedCliente.address?.cidade && (
@@ -327,7 +335,7 @@ export default function ClienteSearchSelector({
                   <button
                     type="button"
                     onClick={() => onApplyRenewal(selectedCliente.renewalData)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg text-white shadow-sm transition hover:opacity-95 cursor-pointer bg-emerald-700 hover:bg-emerald-800"
+                    className="act act-secondary"
                   >
                     <RefreshCw size={13} />
                     <span>Sim, carregar como Renovação</span>
@@ -341,7 +349,7 @@ export default function ClienteSearchSelector({
                       Modo <strong>Renovação de Apólice</strong> ativado. Os dados do seguro anterior e perfil profissional foram importados.
                     </span>
                   </div>
-                  <span className="text-[11px] text-emerald-700 font-bold bg-white px-2 py-0.5 rounded border border-emerald-200">
+                  <span className="text-xs text-emerald-700 font-bold bg-white px-2 py-0.5 rounded border border-emerald-200">
                     Apólice: {selectedCliente.renewalData.policyNumber || 'DL-RC'}
                   </span>
                 </div>
@@ -357,7 +365,7 @@ export default function ClienteSearchSelector({
               <Search size={14} className="text-primary" />
               <span>Pesquisar Segurado Cadastrado ou Renovação</span>
             </label>
-            <span className="text-[11px] text-gray-500 font-medium">
+            <span className="text-xs text-gray-500 font-medium">
               Autopreencha os dados de clientes já existentes
             </span>
           </div>
@@ -417,7 +425,7 @@ export default function ClienteSearchSelector({
                           {cliente.documentFormatted || cliente.documentNumber}
                         </span>
                         {cliente.renewalData?.hasPreviousPolicy && (!ramoId || !cliente.renewalData.ramoId || cliente.renewalData.ramoId === ramoId) && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                             <ShieldCheck size={11} className="text-amber-600" />
                             Apólice anterior disponível
                           </span>
@@ -431,7 +439,7 @@ export default function ClienteSearchSelector({
                         {cliente.cro && ramoId === 'rc-odonto' && <span>• CRO: {cliente.cro}{cliente.croUf ? `/${cliente.croUf}` : ''}</span>}
                         {cliente.crea && ramoId === 'rc-engenheiros' && <span>• CREA: {cliente.crea}{cliente.creaUf ? `/${cliente.creaUf}` : ''}</span>}
                         {cliente.crc && ramoId === 'rc-contadores' && <span>• CRC: {cliente.crc}{cliente.crcUf ? `/${cliente.crcUf}` : ''}</span>}
-                        {cliente.oab && (!ramoId || ramoId === 'rc-advogados') && <span>• OAB: {cliente.oab}</span>}
+                        {cliente.oab && (!ramoId || ramoId === 'rc-advogados') && <span>• OAB: {cliente.oab}{cliente.oabUf ? `/${cliente.oabUf}` : ''}</span>}
                         {cliente.address?.cidade && (
                           <span>• {cliente.address.cidade}/{cliente.address.uf}</span>
                         )}

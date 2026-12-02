@@ -21,14 +21,14 @@ export default function PortalError({ error, reset }: { error: Error & { digest?
         A operação falhou no servidor. Tente novamente — se persistir, envie o código abaixo para o suporte da DuoLife.
       </p>
       {error.digest && (
-        <code className="mt-3 rounded-lg bg-gray-50 border border-gray-200 px-3 py-1.5 text-[11px] font-mono text-gray-600">
+        <code className="mt-3 rounded-lg bg-gray-50 border border-gray-200 px-3 py-1.5 text-xs font-mono text-gray-600">
           {error.digest}
         </code>
       )}
       <div className="mt-6 flex items-center gap-2">
         <button
           onClick={reset}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#072a33] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#00d4e0] hover:bg-[#0e4a5a] transition-all shadow-xs"
+          className="act act-primary"
         >
           <RefreshCw size={14} /> Tentar novamente
         </button>

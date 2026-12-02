@@ -176,4 +176,9 @@ export interface TriggerEvaluationContext {
     tipo?: 'partner' | 'admin' | string;
   };
   dados?: Record<string, any>;
+  /**
+   * Tipos de destinatário que NÃO devem receber e-mail neste disparo, mesmo que a árvore
+   * os configure (ex.: vendedor que desabilitou avisos de fatura em Minha Equipe).
+   */
+  suprimirDestinatarios?: ReadonlyArray<DestinatarioConfig['destinatario_tipo']>;
 }

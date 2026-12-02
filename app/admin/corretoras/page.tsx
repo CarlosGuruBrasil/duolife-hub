@@ -4,16 +4,12 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
-  Building, CheckCircle, Clock, XCircle, Plus, Users, Briefcase, ExternalLink,
-  ShieldCheck, Phone, Mail, MapPin, Copy, Check, Eye, EyeOff, Upload, Trash2,
-  Image as ImageIcon, Landmark, FileText, FileCheck, Download, UserCheck, CreditCard,
-  AlertCircle
+  Building, Plus, ShieldCheck, Eye, EyeOff, Upload, Trash2, Image as ImageIcon, Landmark, FileText, FileCheck, UserCheck,
 } from 'lucide-react';
 import { formatDate } from '@/lib/format';
 import { formatarCpf, formatarCnpj } from '@/lib/documento';
 import { maskCnpj, maskPhone, maskCpfCnpj } from '@/components/modals/masks';
 import type { WhiteLabelConfig } from '@/lib/white-label';
-import { TableScrollContainer } from '@/components/ui/TableScrollContainer';
 import { toast } from '@/components/ui/toast';
 
 export const BANCOS_BRASILEIROS = [
@@ -136,10 +132,10 @@ const FORM_VAZIO = {
   send_invite_email: true,
 };
 
-const STATUS_LABELS: Record<string, { label: string; color: string; icon: typeof CheckCircle }> = {
-  active:    { label: 'Ativa',     color: '#417572', icon: CheckCircle },
-  pending:   { label: 'Pendente',  color: '#b45309', icon: Clock },
-  suspended: { label: 'Suspensa',  color: '#b91c1c', icon: XCircle },
+const STATUS: Record<string, { label: string; selo: string }> = {
+  active: { label: 'Ativa', selo: 'selo-sucesso' },
+  pending: { label: 'Pendente', selo: 'selo-atencao' },
+  suspended: { label: 'Suspensa', selo: 'selo-perigo' },
 };
 
 export default function AdminCorretorasPage() {
@@ -585,11 +581,11 @@ export default function AdminCorretorasPage() {
           <span className="text-xs font-bold text-gray-800 uppercase flex items-center gap-1.5">
             <FileText size={14} className="text-primary" /> {label}
           </span>
-          <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+          <span className="selo selo-perigo">
             Obrigatório *
           </span>
         </div>
-        <p className="text-[11px] text-gray-500 mb-2.5">{descricao}</p>
+        <p className="text-xs text-gray-500 mb-2.5">{descricao}</p>
 
         {fileState ? (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-lg border border-emerald-200 shadow-xs">
@@ -600,11 +596,11 @@ export default function AdminCorretorasPage() {
               <div className="min-w-0">
                 <div className="font-semibold text-xs text-gray-900 truncate flex items-center gap-1.5" title={fileState.name}>
                   <span className="truncate">{fileState.name}</span>
-                  <span className="text-[9px] font-bold text-emerald-700 bg-emerald-100 px-1 py-0.2 rounded uppercase shrink-0">
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-1 py-0.2 rounded uppercase shrink-0">
                     Anexado
                   </span>
                 </div>
-                <div className="text-[11px] text-gray-500 mt-0.5">
+                <div className="text-xs text-gray-500 mt-0.5">
                   Tamanho: <strong className="text-gray-700">{fileState.size}</strong>
                 </div>
               </div>
@@ -634,10 +630,10 @@ export default function AdminCorretorasPage() {
             <div className="text-xs font-semibold text-gray-800">
               Clique para selecionar o arquivo
             </div>
-            <p className="text-[10px] text-gray-400 mt-0.5 mb-2.5">
+            <p className="text-xs text-gray-400 mt-0.5 mb-2.5">
               Formatos aceitos: PDF, PNG, JPEG ou WEBP (máx 10MB)
             </p>
-            <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0e4a5a] hover:bg-[#072a33] text-white rounded-lg text-xs font-bold shadow-xs transition-all">
+            <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--primary)] hover:bg-[var(--primary-dark)] text-white rounded-lg text-xs font-bold shadow-xs transition-all">
               <Upload size={13} /> Selecionar Arquivo
               <input
                 type="file"
@@ -655,22 +651,12 @@ export default function AdminCorretorasPage() {
 
   return (
     <div className="space-y-6">
-      {/* Topo / Hero */}
-      <div className="admin-hero-card flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <span className="admin-eyebrow">REDE & CORRETORAS MASTER</span>
-          <h1 className="page-title text-2xl font-bold text-gray-900 mt-1">Corretoras da Plataforma</h1>
-          <p className="admin-hero-copy text-sm text-gray-600 mt-1">
-            Gestão de empresas corretoras que utilizam o DuoLife Hub para distribuir seguros e gerenciar seus parceiros.
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <h1 className="admin-page-title">Corretoras</h1>
         {canManage && (
-          <button
-            onClick={() => setShowForm(!showForm)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0e4a5a] hover:bg-[#072a33] text-white font-semibold text-sm shadow-sm hover:shadow-md transition-all cursor-pointer"
-          >
-            <Plus size={16} strokeWidth={2.5} />
-            {showForm ? 'Fechar Cadastro' : 'Nova Corretora'}
+          <button type="button" onClick={() => setShowForm(!showForm)} className="act act-primary self-start">
+            <Plus size={16} />
+            {showForm ? 'Fechar cadastro' : 'Nova corretora'}
           </button>
         )}
       </div>
@@ -688,14 +674,14 @@ export default function AdminCorretorasPage() {
                 Preencha os dados institucionais, societários, bancários e anexe os documentos obrigatórios.
               </p>
             </div>
-            <span className="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded border border-rose-200">
+            <span className="selo selo-perigo">
               * Campos Obrigatórios
             </span>
           </div>
 
           {/* BLOCO 1: DADOS INSTITUCIONAIS DA EMPRESA */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a] flex items-center gap-1.5 border-b border-gray-100 pb-1.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5 border-b border-gray-100 pb-1.5">
               <Building size={15} className="text-primary" /> 1. Dados da Corretora & Contatos
             </h3>
 
@@ -824,10 +810,10 @@ export default function AdminCorretorasPage() {
           {/* BLOCO 2: QUADRO SOCIETÁRIO & SÓCIOS */}
           <div className="border-t border-gray-200/80 pt-4 space-y-3">
             <div className="flex items-center justify-between mb-0.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a] flex items-center gap-1.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
                 <UserCheck size={16} className="text-primary" /> 2. Quadro Societário & Sócio Administrador
               </h3>
-              <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+              <span className="selo selo-sucesso">
                 Identificação & Documento Obrigatórios
               </span>
             </div>
@@ -883,7 +869,7 @@ export default function AdminCorretorasPage() {
                   placeholder="socio@corretora.com.br"
                   className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-primary"
                 />
-                <span className="text-[11px] text-gray-400 mt-1 block">E-mail nominal direto para avisos societários e acesso</span>
+                <span className="text-xs text-gray-400 mt-1 block">E-mail nominal direto para avisos societários e acesso</span>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Telefone / WhatsApp do Sócio</label>
@@ -913,10 +899,10 @@ export default function AdminCorretorasPage() {
           {/* BLOCO 3: INFORMAÇÕES BANCÁRIAS, PIX & COMPROVANTE */}
           <div className="border-t border-gray-200/80 pt-4 space-y-3">
             <div className="flex items-center justify-between mb-0.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a] flex items-center gap-1.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
                 <Landmark size={16} className="text-primary" /> 3. Informações Bancárias, Chave PIX & Comprovante
               </h3>
-              <span className="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+              <span className="selo selo-perigo">
                 Obrigatório *
               </span>
             </div>
@@ -1010,7 +996,7 @@ export default function AdminCorretorasPage() {
                       <button
                         type="button"
                         onClick={() => handlePreencherPix('cnpj')}
-                        className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                        className="text-xs font-medium text-primary hover:underline cursor-pointer"
                       >
                         Usar CNPJ da corretora
                       </button>
@@ -1019,7 +1005,7 @@ export default function AdminCorretorasPage() {
                       <button
                         type="button"
                         onClick={() => handlePreencherPix('cpf')}
-                        className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                        className="text-xs font-medium text-primary hover:underline cursor-pointer"
                       >
                         Usar CPF do sócio
                       </button>
@@ -1030,7 +1016,7 @@ export default function AdminCorretorasPage() {
                           <button
                             type="button"
                             onClick={() => handlePreencherPix('socio_email')}
-                            className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                            className="text-xs font-medium text-primary hover:underline cursor-pointer"
                           >
                             Usar e-mail nominal
                           </button>
@@ -1039,7 +1025,7 @@ export default function AdminCorretorasPage() {
                           <button
                             type="button"
                             onClick={() => handlePreencherPix('email')}
-                            className="text-[11px] font-medium text-gray-500 hover:underline cursor-pointer"
+                            className="text-xs font-medium text-gray-500 hover:underline cursor-pointer"
                           >
                             Usar e-mail institucional
                           </button>
@@ -1052,7 +1038,7 @@ export default function AdminCorretorasPage() {
                           <button
                             type="button"
                             onClick={() => handlePreencherPix('telefone_cadastro')}
-                            className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                            className="text-xs font-medium text-primary hover:underline cursor-pointer"
                           >
                             Usar tel. cadastro
                           </button>
@@ -1061,7 +1047,7 @@ export default function AdminCorretorasPage() {
                           <button
                             type="button"
                             onClick={() => handlePreencherPix('phone')}
-                            className="text-[11px] font-medium text-gray-500 hover:underline cursor-pointer"
+                            className="text-xs font-medium text-gray-500 hover:underline cursor-pointer"
                           >
                             Usar tel. corretora
                           </button>
@@ -1109,10 +1095,10 @@ export default function AdminCorretorasPage() {
           {/* BLOCO 4: DOCUMENTOS SOCIETÁRIOS (PJ) */}
           <div className="border-t border-gray-200/80 pt-4 space-y-3">
             <div className="flex items-center justify-between mb-0.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a] flex items-center gap-1.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
                 <FileText size={16} className="text-primary" /> 4. Documentos da Empresa (Pessoa Jurídica)
               </h3>
-              <span className="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+              <span className="selo selo-perigo">
                 Obrigatório *
               </span>
             </div>
@@ -1142,10 +1128,10 @@ export default function AdminCorretorasPage() {
           {/* BLOCO 5: LOGOTIPO E IDENTIDADE VISUAL */}
           <div className="border-t border-gray-200/80 pt-4 space-y-2">
             <div className="flex items-center justify-between mb-0.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a] flex items-center gap-1.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
                 <ImageIcon size={16} className="text-primary" /> 5. Logotipo da Corretora (PDF e Proposta)
               </h3>
-              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+              <span className="selo selo-sucesso">
                 Máximo 2MB • PNG ou JPEG
               </span>
             </div>
@@ -1160,7 +1146,7 @@ export default function AdminCorretorasPage() {
                 ) : (
                   <div className="text-center px-2">
                     <ImageIcon size={20} className="mx-auto text-gray-300 mb-0.5" />
-                    <span className="text-[10px] text-gray-400 font-medium">Sem Logotipo</span>
+                    <span className="text-xs text-gray-400 font-medium">Sem Logotipo</span>
                   </div>
                 )}
               </div>
@@ -1186,7 +1172,7 @@ export default function AdminCorretorasPage() {
                     </button>
                   )}
                 </div>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-xs text-gray-500">
                   O arquivo é salvo de forma definitiva e segura diretamente no banco de dados da plataforma.
                 </p>
               </div>
@@ -1195,7 +1181,7 @@ export default function AdminCorretorasPage() {
 
           {/* BLOCO 6: ACESSO DO ADMINISTRADOR MASTER */}
           <div className="border-t border-gray-200/80 pt-4 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a] flex items-center gap-1.5 mb-1">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5 mb-1">
               <ShieldCheck size={16} className="text-emerald-600" /> 6. Acesso do Administrador Master da Corretora
             </h3>
             <p className="text-xs text-gray-500 mb-2">
@@ -1276,7 +1262,7 @@ export default function AdminCorretorasPage() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#0e4a5a] hover:bg-[#072a33] text-white font-bold text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 cursor-pointer"
+              className="act act-primary"
             >
               {saving ? 'Cadastrando e Validando...' : 'Confirmar Cadastro'}
             </button>
@@ -1285,236 +1271,114 @@ export default function AdminCorretorasPage() {
       )}
 
       {/* Tabela de Corretoras */}
-      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+      <div className="bg-white border border-gray-200 rounded-[0.875rem]">
         {loading ? (
           <div className="p-12 text-center text-sm text-gray-500">Carregando corretoras...</div>
         ) : corretoras.length === 0 ? (
           <div className="p-12 text-center text-sm text-gray-500">Nenhuma corretora cadastrada.</div>
         ) : (
-          <TableScrollContainer minWidth="1080px">
-            <table className="w-full min-w-[1080px] text-left text-sm text-gray-700 border-separate border-spacing-0">
-              <thead className="table-sticky-head bg-gray-50/95 text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                <tr>
-                  <th className="py-3.5 px-4 table-sticky-col-head rounded-tl-xl">Corretora</th>
-                  <th className="py-3.5 px-4 border-b border-gray-200">CNPJ & SUSEP</th>
-                  <th className="py-3.5 px-4 border-b border-gray-200">Sócio & Contatos</th>
-                  <th className="py-3.5 px-4 border-b border-gray-200">Bancário & PIX</th>
-                  <th className="py-3.5 px-4 border-b border-gray-200">Documentos Anexados</th>
-                  <th className="py-3.5 px-4 text-center border-b border-gray-200">Parceiros</th>
-                  <th className="py-3.5 px-4 text-center border-b border-gray-200">Cotações</th>
-                  <th className="py-3.5 px-4 text-center border-b border-gray-200">Status</th>
-                  <th className="py-3.5 px-4 text-right border-b border-gray-200 rounded-tr-xl">Ações</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 bg-white">
-                {corretoras.map((c) => {
-                  const statusInfo = STATUS_LABELS[c.status] || STATUS_LABELS.active;
-                  const Icon = statusInfo.icon;
-                  const isNet4Life = c.id === 'corretora_net4life_001';
-                  const iconSrc = (c.logo_base64 && c.logo_mime_type)
-                    ? `data:${c.logo_mime_type};base64,${c.logo_base64}`
-                    : (c.whiteLabel?.iconUrl || (isNet4Life ? '/images/corretoras/net4life-icon.png' : c.whiteLabel?.logoUrl));
+          <table className="table-cards w-full text-left text-sm">
+            <thead className="border-b border-gray-200 text-xs text-gray-600">
+              <tr>
+                <th className="px-4 py-3 font-medium">Corretora</th>
+                <th className="px-4 py-3 font-medium">Contato</th>
+                <th className="px-4 py-3 font-medium">Banco</th>
+                <th className="px-4 py-3 font-medium">Documentos</th>
+                <th className="px-4 py-3 font-medium text-right">Carteira</th>
+                <th className="px-4 py-3 font-medium">Situação</th>
+                <th className="px-4 py-3"><span className="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {corretoras.map((c) => {
+                const status = STATUS[c.status] || STATUS.active;
+                const isNet4Life = c.id === 'corretora_net4life_001';
+                const iconSrc = (c.logo_base64 && c.logo_mime_type)
+                  ? `data:${c.logo_mime_type};base64,${c.logo_base64}`
+                  : (c.whiteLabel?.iconUrl || (isNet4Life ? '/images/corretoras/net4life-icon.png' : c.whiteLabel?.logoUrl));
+                const documentos = [
+                  ['contrato-social', 'Contrato social', c.has_contrato_social],
+                  ['cartao-cnpj', 'Cartão CNPJ', c.has_cartao_cnpj],
+                  ['socio-documento', 'Documento do sócio', c.has_socio_documento],
+                  ['comprovante-bancario', 'Comprovante bancário', c.has_comprovante_bancario],
+                ] as const;
+                const anexados = documentos.filter(([, , tem]) => tem);
+                const faltam = documentos.length - anexados.length;
+                const telefone = c.telefone_cadastro || c.phone;
 
-                  return (
-                    <tr key={c.id} className="group hover:bg-gray-50/75 transition-colors">
-                      <td className="py-4 px-4 table-sticky-col-cell">
-                        <div className="flex items-center gap-3">
-                          {iconSrc ? (
-                            <div className="w-10 h-10 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-center p-1 overflow-hidden shrink-0">
-                              <img src={iconSrc} alt={c.nome_fantasia} className="max-w-full max-h-full object-contain" />
-                            </div>
-                          ) : (
-                            <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-sm shrink-0">
-                              {c.nome_fantasia.slice(0, 2).toUpperCase()}
-                            </div>
-                          )}
-                          <div>
-                            <div className="font-semibold text-gray-900 flex items-center gap-2">
-                              {c.nome_fantasia}
-                              {isNet4Life && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full uppercase">
-                                  <ShieldCheck size={11} /> Matriz #1
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-xs text-gray-500 mt-0.5">{c.razao_social}</div>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="py-4 px-4 font-mono text-xs text-gray-600 border-b border-gray-100">
-                        <div>{formatarCnpj(c.cnpj)}</div>
-                        {c.susep && (
-                          <div className="text-[11px] text-gray-500 mt-0.5">SUSEP: <span className="font-medium text-gray-700">{c.susep}</span></div>
-                        )}
-                      </td>
-
-                      {/* Sócio & Contatos */}
-                      <td className="py-4 px-4 text-xs text-gray-600 border-b border-gray-100">
-                        {c.socio_nome ? (
-                          <div className="font-medium text-gray-900 flex items-center gap-1">
-                            <UserCheck size={12} className="text-primary shrink-0" />
-                            <span className="truncate max-w-[170px]" title={c.socio_nome}>{c.socio_nome}</span>
-                          </div>
-                        ) : null}
-                        {c.socio_cpf && (
-                          <div className="text-[11px] font-mono text-gray-500 mt-0.5">
-                            CPF: {formatarCpf(c.socio_cpf)}
-                          </div>
-                        )}
-                        <div className="flex items-center gap-1 text-gray-700 mt-1">
-                          <Mail size={11} className="text-gray-400" />
-                          <span className="truncate max-w-[170px]" title={c.socio_email || c.email}>{c.socio_email || c.email}</span>
-                        </div>
-                        {(c.telefone_cadastro || c.phone) && (
-                          <div className="flex items-center gap-1 text-gray-500 mt-0.5">
-                            <Phone size={11} className="text-gray-400" />
-                            <span>{c.telefone_cadastro || c.phone}</span>
-                            {c.telefone_cadastro && (
-                              <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1 py-0.2 rounded uppercase">Cad</span>
-                            )}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Bancário & PIX */}
-                      <td className="py-4 px-4 text-xs border-b border-gray-100">
-                        {c.banco ? (
-                          <div className="font-medium text-gray-900 flex items-center gap-1">
-                            <Landmark size={12} className="text-primary shrink-0" />
-                            <span className="truncate max-w-[160px]" title={c.banco}>{c.banco}</span>
-                          </div>
+                return (
+                  <tr key={c.id} className="align-top hover:bg-gray-50">
+                    <td data-label="Corretora" className="px-4 py-3">
+                      <div className="flex !items-start !justify-start gap-3 text-left">
+                        {iconSrc ? (
+                          <img src={iconSrc} alt="" className="w-9 h-9 shrink-0 object-contain" />
                         ) : (
-                          <span className="text-gray-400 text-[11px]">Não informado</span>
+                          <span className="w-9 h-9 shrink-0 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold">
+                            {c.nome_fantasia.slice(0, 2).toUpperCase()}
+                          </span>
                         )}
-                        {c.agencia && c.conta && (
-                          <div className="text-[11px] text-gray-500 font-mono mt-0.5">
-                            Ag {c.agencia} • Cc {c.conta}
-                          </div>
-                        )}
-                        {c.pix_tipo_chave && (
-                          <div className="mt-1 flex items-center gap-1">
-                            <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 truncate max-w-[160px]" title={`Chave: ${c.pix_chave || '-'}`}>
-                              PIX ({c.pix_tipo_chave}): {c.pix_chave}
-                            </span>
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Documentos Anexados (Contrato Social, Cartão CNPJ, Sócio, Comprovante) */}
-                      <td className="py-4 px-4 text-xs border-b border-gray-100">
-                        <div className="flex flex-col gap-1">
-                          {/* Contrato Social */}
-                          {c.has_contrato_social ? (
-                            <a
-                              href={`/api/admin/corretoras/${c.id}/contrato-social`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 transition-colors"
-                              title="Visualizar Contrato Social"
-                            >
-                              <FileCheck size={11} /> Contrato Social
-                            </a>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-                              Sem Contrato
-                            </span>
-                          )}
-
-                          {/* Cartão CNPJ */}
-                          {c.has_cartao_cnpj ? (
-                            <a
-                              href={`/api/admin/corretoras/${c.id}/cartao-cnpj`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 px-2 py-0.5 rounded border border-sky-200 transition-colors"
-                              title="Visualizar Cartão CNPJ"
-                            >
-                              <FileCheck size={11} /> Cartão CNPJ
-                            </a>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-200">
-                              Sem Cartão CNPJ
-                            </span>
-                          )}
-
-                          {/* RG/CPF Sócio */}
-                          {c.has_socio_documento ? (
-                            <a
-                              href={`/api/admin/corretoras/${c.id}/socio-documento`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 px-2 py-0.5 rounded border border-purple-200 transition-colors"
-                              title="Visualizar Documento do Sócio"
-                            >
-                              <UserCheck size={11} /> Doc. Sócios
-                            </a>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-200">
-                              Sem Doc. Sócios
-                            </span>
-                          )}
-
-                          {/* Comprovante Bancário */}
-                          {c.has_comprovante_bancario ? (
-                            <a
-                              href={`/api/admin/corretoras/${c.id}/comprovante-bancario`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded border border-indigo-200 transition-colors"
-                              title="Visualizar Comprovante Bancário & PIX"
-                            >
-                              <CreditCard size={11} /> Comp. Bancário
-                            </a>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-gray-500 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-200">
-                              Sem Comp. Bancário
-                            </span>
-                          )}
+                        <div className="min-w-0">
+                          <Link href={`/admin/corretoras/${c.id}`} className="block font-medium text-gray-900 hover:underline break-words">
+                            {c.nome_fantasia}
+                          </Link>
+                          <span className="block text-xs text-gray-500">{c.razao_social}{isNet4Life && ' · Matriz'}</span>
+                          <span className="block text-xs text-gray-500 tabular-nums">
+                            {formatarCnpj(c.cnpj)}{c.susep && ` · SUSEP ${c.susep}`}
+                          </span>
                         </div>
-                      </td>
-
-                      <td className="py-4 px-4 text-center border-b border-gray-100">
-                        <span className="inline-flex items-center gap-1 font-semibold text-gray-900 bg-gray-100 px-2.5 py-1 rounded-full text-xs">
-                          <Users size={12} className="text-gray-500" />
-                          {c.partners_count}
-                        </span>
-                      </td>
-
-                      <td className="py-4 px-4 text-center border-b border-gray-100">
-                        <span className="inline-flex items-center gap-1 font-semibold text-gray-900 bg-gray-100 px-2.5 py-1 rounded-full text-xs">
-                          <Briefcase size={12} className="text-gray-500" />
-                          {c.cotacoes_count}
-                        </span>
-                      </td>
-
-                      <td className="py-4 px-4 text-center border-b border-gray-100">
-                        <span
-                          className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full"
-                          style={{
-                            backgroundColor: `${statusInfo.color}15`,
-                            color: statusInfo.color,
-                          }}
-                        >
-                          <Icon size={12} />
-                          {statusInfo.label}
-                        </span>
-                      </td>
-
-                      <td className="py-4 px-4 text-right border-b border-gray-100">
-                        <Link
-                          href={`/admin/corretoras/${c.id}`}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary/80 bg-primary/10 hover:bg-primary/20 px-3 py-1.5 rounded-lg transition-colors"
-                        >
-                          Gerenciar <ExternalLink size={12} />
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </TableScrollContainer>
+                      </div>
+                    </td>
+                    <td data-label="Contato" className="px-4 py-3">
+                      <div>
+                        {c.socio_nome && <span className="block text-gray-900">{c.socio_nome}</span>}
+                        <span className="block text-xs text-gray-500 break-all">{c.socio_email || c.email}</span>
+                        {telefone && <span className="block text-xs text-gray-500 tabular-nums">{telefone}</span>}
+                      </div>
+                    </td>
+                    <td data-label="Banco" className="px-4 py-3">
+                      {c.banco ? (
+                        <div>
+                          <span className="block text-gray-900">{c.banco}</span>
+                          {c.agencia && c.conta && <span className="block text-xs text-gray-500 tabular-nums">Ag. {c.agencia} · Conta {c.conta}</span>}
+                        </div>
+                      ) : (
+                        <span className="text-gray-500">—</span>
+                      )}
+                    </td>
+                    <td data-label="Documentos" className="px-4 py-3">
+                      <div>
+                        {anexados.map(([rota, rotulo]) => (
+                          <a key={rota} href={`/api/admin/corretoras/${c.id}/${rota}`} target="_blank" rel="noopener noreferrer" className="block text-xs text-[var(--primary)] underline">
+                            {rotulo}
+                          </a>
+                        ))}
+                        {faltam > 0 && (
+                          <span
+                            className="selo selo-atencao"
+                            title={`Falta: ${documentos.filter(([, , tem]) => !tem).map(([, rotulo]) => rotulo).join(', ')}`}
+                          >
+                            {faltam === 1 ? 'Falta 1' : `Faltam ${faltam}`}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td data-label="Carteira" className="px-4 py-3 text-right whitespace-nowrap tabular-nums">
+                      <div>
+                        <span className="block text-gray-900">{c.partners_count} {Number(c.partners_count) === 1 ? 'parceiro' : 'parceiros'}</span>
+                        <span className="block text-xs text-gray-500">{c.cotacoes_count} {Number(c.cotacoes_count) === 1 ? 'cotação' : 'cotações'}</span>
+                      </div>
+                    </td>
+                    <td data-label="Situação" className="px-4 py-3">
+                      <span className={`selo ${status.selo}`}>{status.label}</span>
+                    </td>
+                    <td data-label="" className="px-4 py-3 text-right">
+                      <Link href={`/admin/corretoras/${c.id}`} className="act act-sm act-secondary">Gerenciar</Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         )}
       </div>
     </div>

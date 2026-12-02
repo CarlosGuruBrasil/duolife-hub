@@ -83,14 +83,14 @@ export function MatrixStatusBadge({
         {showSecondary && (
           <>
             <span
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${geralBadge.bgClass} ${geralBadge.borderClass} ${geralBadge.textClass}`}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border ${geralBadge.bgClass} ${geralBadge.borderClass} ${geralBadge.textClass}`}
             >
               <span className={`w-1.5 h-1.5 rounded-full ${geralBadge.dotClass}`} />
               {computed.statusGeral}
             </span>
 
             <span
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${pagamentoBadge.bgClass} ${pagamentoBadge.borderClass} ${pagamentoBadge.textClass}`}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border ${pagamentoBadge.bgClass} ${pagamentoBadge.borderClass} ${pagamentoBadge.textClass}`}
             >
               <span className={`w-1.5 h-1.5 rounded-full ${pagamentoBadge.dotClass}`} />
               {computed.statusPagamento}
@@ -124,7 +124,7 @@ export function MatrixStatusBadge({
             <div className="flex items-center justify-between text-xs p-2 rounded-lg bg-gray-50 border border-gray-100">
               <span className="text-gray-500 font-medium">Status Geral:</span>
               <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold border text-[11px] ${geralBadge.bgClass} ${geralBadge.borderClass} ${geralBadge.textClass}`}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold border text-xs ${geralBadge.bgClass} ${geralBadge.borderClass} ${geralBadge.textClass}`}
               >
                 {computed.statusGeral}
               </span>
@@ -132,7 +132,7 @@ export function MatrixStatusBadge({
             <div className="flex items-center justify-between text-xs p-2 rounded-lg bg-gray-50 border border-gray-100">
               <span className="text-gray-500 font-medium">Pagamento:</span>
               <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold border text-[11px] ${pagamentoBadge.bgClass} ${pagamentoBadge.borderClass} ${pagamentoBadge.textClass}`}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold border text-xs ${pagamentoBadge.bgClass} ${pagamentoBadge.borderClass} ${pagamentoBadge.textClass}`}
               >
                 {computed.statusPagamento}
               </span>
@@ -141,7 +141,7 @@ export function MatrixStatusBadge({
         )}
 
         {computed.descricao && (
-          <p className="text-[11px] text-gray-500 font-normal leading-relaxed">
+          <p className="text-xs text-gray-500 font-normal leading-relaxed">
             {computed.descricao}
           </p>
         )}
@@ -161,23 +161,14 @@ export function MatrixStatusBadge({
         <span className="whitespace-nowrap">{computed.statusCliente}</span>
       </span>
 
-      {/* 2. Status Secundários: Status Geral + Pagamento */}
+      {/* 2. Secundários numa linha de texto: menos selos empilhados */}
       {showSecondary && (
-        <div className="flex items-center justify-center flex-wrap gap-1 mt-0.5 max-w-[200px]">
-          <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${geralBadge.bgClass} ${geralBadge.borderClass} ${geralBadge.textClass}`}
-            title={`Status Geral: ${computed.statusGeral}`}
-          >
-            <span className="whitespace-nowrap">{computed.statusGeral}</span>
-          </span>
-
-          <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${pagamentoBadge.bgClass} ${pagamentoBadge.borderClass} ${pagamentoBadge.textClass}`}
-            title={`Status de Pagamento: ${computed.statusPagamento}`}
-          >
-            <span className="whitespace-nowrap">{computed.statusPagamento}</span>
-          </span>
-        </div>
+        <span
+          className="text-xs font-medium text-gray-600"
+          title={`Status Geral: ${computed.statusGeral}\nStatus de Pagamento: ${computed.statusPagamento}`}
+        >
+          {computed.statusGeral} · {computed.statusPagamento}
+        </span>
       )}
     </div>
   );

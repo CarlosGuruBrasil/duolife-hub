@@ -84,7 +84,7 @@ export function ExcluirClienteButton({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-gray-900">Excluir Cliente e Dependências</h3>
-                <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-1.5 py-0.5 rounded border border-amber-200">
+                <span className="bg-amber-100 text-amber-800 text-xs font-extrabold px-1.5 py-0.5 rounded border border-amber-200">
                   DEV
                 </span>
               </div>
@@ -96,7 +96,7 @@ export function ExcluirClienteButton({
 
           <div className="bg-rose-50/80 border border-rose-200/80 rounded-xl p-3 text-xs text-rose-950 space-y-1.5">
             <p className="font-bold text-rose-900">Exclusão Completa em Cascata (Irreversível):</p>
-            <ul className="list-disc list-inside space-y-1 text-rose-800 text-[11px]">
+            <ul className="list-disc list-inside space-y-1 text-rose-800 text-xs">
               <li>O cadastro do cliente será permanentemente apagado.</li>
               <li><strong>Todas as cotações</strong> vinculadas a este cliente serão excluídas.</li>
               <li><strong>Todas as cobranças e ordens financeiras</strong> serão excluídas (as cobranças não pagas serão canceladas no Asaas).</li>
@@ -117,7 +117,7 @@ export function ExcluirClienteButton({
               type="button"
               disabled={loading}
               onClick={handleConfirm}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors disabled:opacity-50"
+              className="act act-danger"
             >
               {loading ? (
                 <>
@@ -158,14 +158,11 @@ export function ExcluirClienteButton({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs transition-colors shadow-2xs"
+          className="act act-danger"
           title="Excluir cliente, cotações e cobranças (Dev)"
         >
           <Trash2 size={14} />
           <span>Excluir Cliente</span>
-          <span className="text-[10px] font-extrabold bg-rose-200/60 text-rose-800 px-1 py-0.2 rounded">
-            DEV
-          </span>
         </button>
         {modal}
       </>
@@ -177,7 +174,7 @@ export function ExcluirClienteButton({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition-colors"
+        className="item-perigo inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition-colors"
         title="Excluir cliente, cotações e cobranças (Dev)"
       >
         <Trash2 size={12} /> Excluir

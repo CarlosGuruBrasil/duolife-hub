@@ -162,7 +162,7 @@ function getModuleBadge(moduleName: string) {
     case 'parceiros':
       return {
         label: 'Parceiros',
-        color: 'bg-cyan-50 text-cyan-800 border-cyan-200',
+        color: 'bg-[var(--bg-gray)] text-primary border-[var(--border)]',
       };
     case 'vendas':
       return {
@@ -211,28 +211,28 @@ function getStatusBadge(status: string) {
   switch (status) {
     case 'success':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <span className="selo selo-sucesso inline-flex items-center gap-1.5">
           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
           Sucesso
         </span>
       );
     case 'failure':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+        <span className="selo selo-perigo inline-flex items-center gap-1.5">
           <XCircle className="h-3.5 w-3.5 text-rose-600" />
           Falha
         </span>
       );
     case 'warning':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+        <span className="selo selo-atencao inline-flex items-center gap-1.5">
           <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
           Alerta
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200">
+        <span className="selo selo-neutro inline-flex items-center gap-1.5">
           {status}
         </span>
       );
@@ -413,15 +413,15 @@ export default function AuditoriaAcoesPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-black text-gray-900 tracking-tight">
+            <h1 className="admin-page-title">
               Auditoria de Ações
             </h1>
-            <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <span className="selo selo-sucesso inline-flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
               LGPD & Sanitização Ativa
             </span>
-            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-cyan-50 text-[#0e4a5a] border border-cyan-200">
-              <Activity className="h-3.5 w-3.5 text-[#00d4e0]" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[var(--bg-gray)] text-[var(--primary)] border border-[var(--border)]">
+              <Activity className="h-3.5 w-3.5 text-[var(--brand-sage)]" />
               Auditoria em Tempo Real
             </span>
           </div>
@@ -436,17 +436,17 @@ export default function AuditoriaAcoesPage() {
             type="button"
             onClick={() => loadLogs(true)}
             disabled={refreshing || loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-bold text-gray-700 shadow-xs transition-all hover:bg-gray-50 hover:text-gray-900 disabled:opacity-60"
+            className="act act-secondary"
             title="Atualizar lista de ações"
           >
-            <RefreshCw className={`h-4 w-4 text-[#0e4a5a] ${refreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 text-[var(--primary)] ${refreshing ? 'animate-spin' : ''}`} />
             <span>Atualizar</span>
           </button>
 
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800 shadow-xs transition-all hover:bg-emerald-100"
+            className="act act-secondary"
             title="Exportar registros filtrados para CSV"
           >
             <FileSpreadsheet className="h-4 w-4 text-emerald-700" />
@@ -463,7 +463,7 @@ export default function AuditoriaAcoesPage() {
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
               Total Registrado
             </span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-[#0e4a5a] border border-teal-200">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-[var(--primary)] border border-teal-200">
               <Activity className="h-5 w-5" />
             </div>
           </div>
@@ -555,7 +555,7 @@ export default function AuditoriaAcoesPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por usuário, e-mail, ação, alvo..."
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 pl-10 pr-4 py-2 text-xs font-medium text-gray-900 placeholder-gray-400 focus:border-[#0e4a5a] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0e4a5a]"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 pl-10 pr-4 py-2 text-xs font-medium text-gray-900 placeholder-gray-400 focus:border-[var(--primary)] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
             />
             {search && (
               <button
@@ -577,7 +577,7 @@ export default function AuditoriaAcoesPage() {
                 setModuleFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-[#0e4a5a] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0e4a5a]"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-[var(--primary)] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
             >
               <option value="all">Todos os Módulos</option>
               <option value="usuarios">Usuários</option>
@@ -601,7 +601,7 @@ export default function AuditoriaAcoesPage() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-[#0e4a5a] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0e4a5a]"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-[var(--primary)] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
             >
               <option value="all">Todos os Status</option>
               <option value="success">Sucesso</option>
@@ -618,7 +618,7 @@ export default function AuditoriaAcoesPage() {
                 setPeriodFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-[#0e4a5a] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0e4a5a]"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-[var(--primary)] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
             >
               <option value="all">Todo o Período</option>
               <option value="24h">Últimas 24h</option>
@@ -632,7 +632,7 @@ export default function AuditoriaAcoesPage() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 py-2 px-3 text-xs font-bold text-gray-600 transition-all hover:bg-gray-100 hover:text-gray-900"
+              className="act act-secondary w-full"
               title="Redefinir filtros para o padrão"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -644,8 +644,8 @@ export default function AuditoriaAcoesPage() {
 
       {/* 4. Tabela de Registros com TableScrollContainer */}
       <div className="rounded-2xl border border-gray-200 bg-white shadow-xs overflow-hidden">
-        <TableScrollContainer maxHeight="max-h-[calc(100vh-360px)] min-h-[380px]">
-          <table className="w-full text-left border-collapse text-xs">
+        <TableScrollContainer>
+          <table className="table-cards w-full text-left border-collapse text-xs">
             <thead className="sticky top-0 z-10 bg-gray-50/95 backdrop-blur-xs border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4 w-[160px]">Data / Hora</th>
@@ -659,9 +659,9 @@ export default function AuditoriaAcoesPage() {
             <tbody className="divide-y divide-gray-100 font-medium text-gray-700">
               {loading && logs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-16 text-center text-gray-400">
+                  <td data-label="Data / Hora" colSpan={6} className="py-16 text-center text-gray-400">
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <RefreshCw className="h-6 w-6 animate-spin text-[#0e4a5a]" />
+                      <RefreshCw className="h-6 w-6 animate-spin text-[var(--primary)]" />
                       <span className="text-xs font-semibold text-gray-600">
                         Carregando registros de auditoria...
                       </span>
@@ -670,7 +670,7 @@ export default function AuditoriaAcoesPage() {
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-16 text-center text-gray-400">
+                  <td data-label="Data / Hora" colSpan={6} className="py-16 text-center text-gray-400">
                     <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
                       <Activity className="h-8 w-8 text-gray-500" />
                       <span className="text-sm font-bold text-gray-800">
@@ -682,7 +682,7 @@ export default function AuditoriaAcoesPage() {
                       <button
                         type="button"
                         onClick={handleClearFilters}
-                        className="mt-2 text-xs font-bold text-[#0e4a5a] hover:underline"
+                        className="mt-2 text-xs font-bold text-[var(--primary)] hover:underline"
                       >
                         Limpar filtros de busca
                       </button>
@@ -712,31 +712,31 @@ export default function AuditoriaAcoesPage() {
                       className="hover:bg-teal-50/30 transition-colors"
                     >
                       {/* Data / Hora */}
-                      <td className="py-3 px-4 align-top">
+                      <td data-label="Data / Hora" className="py-3 px-4 align-top">
                         <div className="font-bold text-gray-900 leading-tight">
                           {formatRelativeTime(log.created_at)}
                         </div>
-                        <div className="text-[11px] text-gray-500 font-normal mt-0.5" title={log.created_at}>
+                        <div className="text-xs text-gray-500 font-normal mt-0.5" title={log.created_at}>
                           {formatFullDateTime(log.created_at)}
                         </div>
                       </td>
 
                       {/* Usuário / Autor */}
-                      <td className="py-3 px-4 align-top">
+                      <td data-label="Usuário / Autor" className="py-3 px-4 align-top">
                         <div className="flex items-start gap-2.5">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0e4a5a] text-[10px] font-extrabold text-[#00d4e0] shadow-xs">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-extrabold text-[var(--brand-sage)] shadow-xs">
                             {initials}
                           </div>
                           <div className="min-w-0">
                             <div className="font-bold text-gray-900 truncate max-w-[180px]">
                               {log.user_name}
                             </div>
-                            <div className="text-[11px] text-gray-500 truncate max-w-[180px]">
+                            <div className="text-xs text-gray-500 truncate max-w-[180px]">
                               {log.user_email}
                             </div>
                             <div className="mt-1">
                               <span
-                                className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold border ${roleInfo.badgeClass}`}
+                                className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold border ${roleInfo.badgeClass}`}
                               >
                                 {roleInfo.label}
                               </span>
@@ -746,14 +746,14 @@ export default function AuditoriaAcoesPage() {
                       </td>
 
                       {/* Módulo & Ação */}
-                      <td className="py-3 px-4 align-top">
+                      <td data-label="Módulo & Ação" className="py-3 px-4 align-top">
                         <div className="flex flex-wrap items-center gap-1.5 mb-1">
                           <span
-                            className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-bold border ${moduleInfo.color}`}
+                            className={`inline-block rounded-md px-2 py-0.5 text-xs font-bold border ${moduleInfo.color}`}
                           >
                             {moduleInfo.label}
                           </span>
-                          <span className="font-mono text-[11px] font-bold text-gray-800">
+                          <span className="font-mono text-xs font-bold text-gray-800">
                             {log.action}
                           </span>
                         </div>
@@ -763,17 +763,17 @@ export default function AuditoriaAcoesPage() {
                       </td>
 
                       {/* Alvo da Ação */}
-                      <td className="py-3 px-4 align-top">
+                      <td data-label="Alvo da Ação" className="py-3 px-4 align-top">
                         {log.target_type ? (
                           <div>
-                            <span className="inline-block rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-700 uppercase">
+                            <span className="selo selo-neutro">
                               {log.target_type}
                             </span>
                             <div className="mt-1 font-semibold text-gray-900 truncate max-w-[180px]" title={log.target_name || log.target_id || ''}>
                               {log.target_name || log.target_id || '—'}
                             </div>
                             {log.target_id && log.target_name && (
-                              <div className="text-[10px] font-mono text-gray-400 truncate max-w-[180px]">
+                              <div className="text-xs font-mono text-gray-400 truncate max-w-[180px]">
                                 ID: {log.target_id}
                               </div>
                             )}
@@ -784,17 +784,17 @@ export default function AuditoriaAcoesPage() {
                       </td>
 
                       {/* Status */}
-                      <td className="py-3 px-4 align-top text-center">
+                      <td data-label="Status" className="py-3 px-4 align-top text-center">
                         {getStatusBadge(log.status)}
                         {log.status === 'failure' && log.error_message && (
-                          <div className="text-[10px] text-red-600 font-mono mt-1 truncate max-w-[100px]" title={log.error_message}>
+                          <div className="text-xs text-red-600 font-mono mt-1 truncate max-w-[100px]" title={log.error_message}>
                             {log.error_message}
                           </div>
                         )}
                       </td>
 
                       {/* Ações (Inspecionar/Diff) */}
-                      <td className="py-3 px-4 align-top text-right">
+                      <td data-label="Ações" className="py-3 px-4 align-top text-right">
                         <div className="flex flex-col items-end gap-1">
                           <button
                             type="button"
@@ -802,14 +802,14 @@ export default function AuditoriaAcoesPage() {
                               setSelectedLog(log);
                               setActiveTab('diff');
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-bold text-[#0e4a5a] shadow-xs transition-all hover:bg-teal-50 hover:border-teal-300"
+                            className="act act-secondary"
                             title="Ver detalhes da mutação e diff comparativo"
                           >
-                            <Eye className="h-3.5 w-3.5 text-[#00d4e0]" />
+                            <Eye className="h-3.5 w-3.5 text-[var(--brand-sage)]" />
                             <span>Inspecionar</span>
                           </button>
                           {diffCount > 0 && (
-                            <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                            <span className="selo selo-sucesso">
                               {diffCount} {diffCount === 1 ? 'campo alterado' : 'campos alterados'}
                             </span>
                           )}
@@ -840,7 +840,7 @@ export default function AuditoriaAcoesPage() {
                   setLimit(Number(e.target.value));
                   setPage(1);
                 }}
-                className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-semibold text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#0e4a5a]"
+                className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-semibold text-gray-700 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
               >
                 <option value={25}>25</option>
                 <option value={50}>50</option>
@@ -917,18 +917,18 @@ export default function AuditoriaAcoesPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                 {/* Autor */}
                 <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
                     Autor
                   </span>
                   <div className="font-bold text-gray-900 mt-1 truncate">
                     {selectedLog.user_name}
                   </div>
-                  <div className="text-[11px] text-gray-500 truncate">
+                  <div className="text-xs text-gray-500 truncate">
                     {selectedLog.user_email}
                   </div>
                   <div className="mt-1">
                     <span
-                      className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-bold border ${getRoleLabel(selectedLog.user_role).badgeClass}`}
+                      className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold border ${getRoleLabel(selectedLog.user_role).badgeClass}`}
                     >
                       {getRoleLabel(selectedLog.user_role).label}
                     </span>
@@ -937,37 +937,37 @@ export default function AuditoriaAcoesPage() {
 
                 {/* IP & Conexão */}
                 <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
                     Endereço IP
                   </span>
                   <div className="flex items-center gap-1.5 font-mono font-bold text-gray-800 mt-1">
                     <Globe className="h-3.5 w-3.5 text-gray-400" />
                     <span>{selectedLog.ip_address || '127.0.0.1 (Local)'}</span>
                   </div>
-                  <div className="text-[11px] text-gray-400 mt-1 truncate" title={selectedLog.user_agent || ''}>
+                  <div className="text-xs text-gray-400 mt-1 truncate" title={selectedLog.user_agent || ''}>
                     {selectedLog.user_agent || 'User-Agent não fornecido'}
                   </div>
                 </div>
 
                 {/* Alvo */}
                 <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
                     Alvo da Operação
                   </span>
                   <div className="font-bold text-gray-900 mt-1 truncate">
                     {selectedLog.target_name || selectedLog.target_id || 'Global'}
                   </div>
-                  <div className="text-[11px] text-gray-500 mt-0.5 font-mono truncate">
+                  <div className="text-xs text-gray-500 mt-0.5 font-mono truncate">
                     {selectedLog.target_type ? `Tipo: ${selectedLog.target_type}` : 'Sem alvo específico'}
                   </div>
                 </div>
 
                 {/* ID do Log */}
                 <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
                     ID do Registro
                   </span>
-                  <div className="font-mono text-[11px] text-gray-800 font-bold truncate mt-1">
+                  <div className="font-mono text-xs text-gray-800 font-bold truncate mt-1">
                     {selectedLog.id}
                   </div>
                   <button
@@ -976,7 +976,7 @@ export default function AuditoriaAcoesPage() {
                       navigator.clipboard.writeText(selectedLog.id);
                       toast.success('ID copiado com sucesso');
                     }}
-                    className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-[#0e4a5a] hover:underline"
+                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)] hover:underline"
                   >
                     <Copy className="h-3 w-3" />
                     <span>Copiar ID</span>
@@ -991,7 +991,7 @@ export default function AuditoriaAcoesPage() {
                     <XCircle className="h-4 w-4 text-rose-600" />
                     <span>Falha na Execução da Ação</span>
                   </div>
-                  <pre className="font-mono text-[11px] whitespace-pre-wrap">
+                  <pre className="font-mono text-xs whitespace-pre-wrap">
                     {selectedLog.error_message}
                   </pre>
                 </div>
@@ -1005,14 +1005,14 @@ export default function AuditoriaAcoesPage() {
                 onClick={() => setActiveTab('diff')}
                 className={`py-3 px-3 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
                   activeTab === 'diff'
-                    ? 'border-[#0e4a5a] text-[#0e4a5a]'
+                    ? 'border-[var(--primary)] text-[var(--primary)]'
                     : 'border-transparent text-gray-500 hover:text-gray-900'
                 }`}
               >
                 <Layers className="h-3.5 w-3.5" />
                 <span>Comparativo (Diff)</span>
                 {Array.isArray(selectedLog.diff) && selectedLog.diff.length > 0 && (
-                  <span className="rounded-full bg-emerald-100 text-emerald-800 px-1.5 py-0.5 text-[10px]">
+                  <span className="selo selo-sucesso">
                     {selectedLog.diff.length}
                   </span>
                 )}
@@ -1023,7 +1023,7 @@ export default function AuditoriaAcoesPage() {
                 onClick={() => setActiveTab('old_state')}
                 className={`py-3 px-3 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
                   activeTab === 'old_state'
-                    ? 'border-[#0e4a5a] text-[#0e4a5a]'
+                    ? 'border-[var(--primary)] text-[var(--primary)]'
                     : 'border-transparent text-gray-500 hover:text-gray-900'
                 }`}
               >
@@ -1036,7 +1036,7 @@ export default function AuditoriaAcoesPage() {
                 onClick={() => setActiveTab('new_state')}
                 className={`py-3 px-3 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
                   activeTab === 'new_state'
-                    ? 'border-[#0e4a5a] text-[#0e4a5a]'
+                    ? 'border-[var(--primary)] text-[var(--primary)]'
                     : 'border-transparent text-gray-500 hover:text-gray-900'
                 }`}
               >
@@ -1049,7 +1049,7 @@ export default function AuditoriaAcoesPage() {
                 onClick={() => setActiveTab('metadata')}
                 className={`py-3 px-3 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
                   activeTab === 'metadata'
-                    ? 'border-[#0e4a5a] text-[#0e4a5a]'
+                    ? 'border-[var(--primary)] text-[var(--primary)]'
                     : 'border-transparent text-gray-500 hover:text-gray-900'
                 }`}
               >
@@ -1073,11 +1073,11 @@ export default function AuditoriaAcoesPage() {
                         {selectedLog.diff.map((item, idx) => (
                           <div key={idx} className="p-4 hover:bg-gray-50/50 transition-colors">
                             <div className="flex items-center justify-between mb-2">
-                              <span className="font-mono text-xs font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded">
+                              <span className="selo selo-neutro font-mono">
                                 {item.field}
                               </span>
                               <span
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                                className={`text-xs font-bold px-2 py-0.5 rounded-full uppercase ${
                                   item.type === 'changed'
                                     ? 'bg-amber-100 text-amber-800'
                                     : item.type === 'added'
@@ -1098,7 +1098,7 @@ export default function AuditoriaAcoesPage() {
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
                                 {/* Antes */}
                                 <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-3">
-                                  <div className="text-[10px] font-bold uppercase tracking-wider text-rose-700 mb-1">
+                                  <div className="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1">
                                     Antes
                                   </div>
                                   <pre className="font-mono text-xs text-rose-900 break-words whitespace-pre-wrap line-through">
@@ -1108,7 +1108,7 @@ export default function AuditoriaAcoesPage() {
 
                                 {/* Depois */}
                                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3">
-                                  <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 mb-1">
+                                  <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">
                                     Depois
                                   </div>
                                   <pre className="font-mono text-xs text-emerald-900 font-bold break-words whitespace-pre-wrap">
@@ -1120,7 +1120,7 @@ export default function AuditoriaAcoesPage() {
 
                             {item.type === 'added' && (
                               <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3">
-                                <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 mb-1">
+                                <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">
                                   Novo Valor Inserido
                                 </div>
                                 <pre className="font-mono text-xs text-emerald-900 font-bold break-words whitespace-pre-wrap">
@@ -1131,7 +1131,7 @@ export default function AuditoriaAcoesPage() {
 
                             {item.type === 'removed' && (
                               <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-3">
-                                <div className="text-[10px] font-bold uppercase tracking-wider text-rose-700 mb-1">
+                                <div className="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1">
                                   Valor Anterior Removido
                                 </div>
                                 <pre className="font-mono text-xs text-rose-900 break-words whitespace-pre-wrap line-through">
@@ -1172,7 +1172,7 @@ export default function AuditoriaAcoesPage() {
                           'old'
                         )
                       }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-bold text-gray-700 hover:bg-gray-50"
+                      className="act act-secondary"
                     >
                       {copiedOldState ? (
                         <>
@@ -1213,7 +1213,7 @@ export default function AuditoriaAcoesPage() {
                           'new'
                         )
                       }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-bold text-gray-700 hover:bg-gray-50"
+                      className="act act-secondary"
                     >
                       {copiedNewState ? (
                         <>
@@ -1254,7 +1254,7 @@ export default function AuditoriaAcoesPage() {
                           'meta'
                         )
                       }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-bold text-gray-700 hover:bg-gray-50"
+                      className="act act-secondary"
                     >
                       {copiedMetadata ? (
                         <>
@@ -1288,7 +1288,7 @@ export default function AuditoriaAcoesPage() {
                 onClick={() =>
                   copyToClipboard(JSON.stringify(selectedLog, null, 2), 'all')
                 }
-                className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-bold text-gray-700 shadow-xs hover:bg-gray-50"
+                className="act act-secondary"
               >
                 {copiedFullJson ? (
                   <>
@@ -1306,7 +1306,7 @@ export default function AuditoriaAcoesPage() {
               <button
                 type="button"
                 onClick={() => setSelectedLog(null)}
-                className="rounded-xl bg-[#0e4a5a] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#093540] transition-colors"
+                className="act act-primary"
               >
                 Fechar
               </button>

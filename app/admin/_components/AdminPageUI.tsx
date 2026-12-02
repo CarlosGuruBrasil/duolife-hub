@@ -38,7 +38,7 @@ export function AdminPageHeader({ category, title, subtitle, action, children }:
         {action && (
           <Link
             href={action.href}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00d4e0] px-5 py-2.5 text-xs font-black text-[#072a33] shadow-xs hover:bg-[#00b8c4] transition-all shrink-0 uppercase tracking-wider"
+            className="act act-primary"
           >
             {action.icon}
             <span>{action.label}</span>
@@ -106,7 +106,7 @@ export function AdminTableContainer({
 export function AdminTableHeader({ columns }: { columns: string[] }) {
   return (
     <thead>
-      <tr className="border-b border-gray-100 bg-gray-50/70 text-[11px] font-black uppercase tracking-wider text-[#0e4a5a]">
+      <tr className="border-b border-gray-100 bg-gray-50/70 text-xs font-black uppercase tracking-wider text-[var(--primary)]">
         {columns.map((col, idx) => (
           <th key={idx} className={`px-5 py-3.5 ${idx === columns.length - 1 ? 'text-right' : ''}`}>
             {col}

@@ -67,7 +67,7 @@ export function VerificarZapSignButton({
       <button
         onClick={handleVerificar}
         disabled={loading}
-        className="inline-flex items-center gap-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition-colors shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        className="act act-secondary"
         title="Consultar status atualizado no ZapSign"
       >
         {loading ? (
@@ -90,7 +90,7 @@ export function VerificarZapSignButton({
       <button
         onClick={handleVerificar}
         disabled={loading}
-        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 hover:text-purple-700 bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 px-2.5 py-1 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs"
+        className="act act-link"
         title="Sincronizar status com o ZapSign"
       >
         {loading ? (
@@ -112,7 +112,7 @@ export function VerificarZapSignButton({
     <button
       onClick={handleVerificar}
       disabled={loading}
-      className="inline-flex items-center gap-1.5 border border-purple-300 text-purple-700 hover:bg-purple-50 hover:border-purple-400 font-semibold px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs"
+      className="act act-secondary"
       title="Sincronizar status com o ZapSign"
     >
       {loading ? (

@@ -50,6 +50,8 @@ interface Vendedor {
   last_login_at: string | null;
   manager_user_id: string | null;
   manager_name: string | null;
+  notify_invoice_due_soon: boolean | null;
+  notify_invoice_overdue: boolean | null;
   total_vendas: number;
   volume_vendas: number;
   total_cotacoes: number;
@@ -166,6 +168,38 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
         loadData();
       } else {
         toast.error(data.error || 'Erro ao atualizar status');
+      }
+    } catch {
+      toast.error('Falha de comunicação');
+    } finally {
+      setActionLoadingId(null);
+    }
+  }
+
+  // Habilitar/desabilitar avisos de fatura (a vencer / vencida) para o vendedor
+  async function handleToggleInvoiceAlert(vendedor: Vendedor, kind: 'dueSoon' | 'overdue') {
+    if (!vendedor.user_id) {
+      toast.error('Este vendedor ainda não possui usuário de acesso.');
+      return;
+    }
+    const current = kind === 'dueSoon' ? vendedor.notify_invoice_due_soon : vendedor.notify_invoice_overdue;
+    const novoValor = current === false;
+    const field = kind === 'dueSoon' ? 'notifyInvoiceDueSoon' : 'notifyInvoiceOverdue';
+    const label = kind === 'dueSoon' ? 'fatura a vencer' : 'fatura vencida';
+
+    setActionLoadingId(vendedor.partner_id);
+    try {
+      const res = await fetch(`/api/portal/equipe/${vendedor.partner_id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: vendedor.user_id, [field]: novoValor }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast.success(`Aviso de ${label} ${novoValor ? 'habilitado' : 'desabilitado'} para ${vendedor.razao_social}.`);
+        loadData();
+      } else {
+        toast.error(data.error || 'Erro ao atualizar avisos');
       }
     } catch {
       toast.error('Falha de comunicação');
@@ -293,9 +327,9 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
           onClick={() => {
             setShowModal(true);
           }}
-          className="inline-flex items-center justify-center gap-2 bg-[#0e4a5a] text-white hover:bg-[#072a33] px-5 py-2.5 rounded-xl font-bold text-sm shadow-md transition-all hover:scale-[1.01]"
+          className="act act-primary"
         >
-          <Plus className="h-4 w-4 text-[#00d4e0]" />
+          <Plus className="h-4 w-4 text-[var(--brand-sage)]" />
           Cadastrar Novo Vendedor
         </button>
       </div>
@@ -305,8 +339,8 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
         <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">Equipe Total</span>
-            <div className="p-2 rounded-xl bg-cyan-50 text-[#0e4a5a]">
-              <Users className="h-5 w-5 text-[#00d4e0]" />
+            <div className="p-2 rounded-xl bg-[var(--bg-gray)] text-[var(--primary)]">
+              <Users className="h-5 w-5 text-[var(--brand-sage)]" />
             </div>
           </div>
           <div className="mt-2 text-2xl font-black text-gray-900">{stats?.totalVendedores ?? 0}</div>
@@ -360,7 +394,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
             placeholder="Buscar por nome, e-mail, telefone..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-9 pr-4 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#0e4a5a] focus:bg-white transition-all"
+            className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-9 pr-4 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--primary)] focus:bg-white transition-all"
           />
         </div>
 
@@ -369,7 +403,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
             onClick={() => setStatusFilter('all')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
               statusFilter === 'all'
-                ? 'bg-[#0e4a5a] text-white shadow-xs'
+                ? 'bg-[var(--primary)] text-white shadow-xs'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
@@ -402,7 +436,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
       <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-xs">
         {loading ? (
           <div className="p-16 text-center text-gray-500 space-y-2">
-            <Loader2 className="h-6 w-6 animate-spin mx-auto text-[#0e4a5a]" />
+            <Loader2 className="h-6 w-6 animate-spin mx-auto text-[var(--primary)]" />
             <p className="text-sm">Carregando corretores da sua equipe...</p>
           </div>
         ) : filteredVendedores.length === 0 ? (
@@ -417,7 +451,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
             {!searchTerm && (
               <button
                 onClick={() => setShowModal(true)}
-                className="mt-2 inline-flex items-center gap-1.5 bg-[#0e4a5a] text-white px-4 py-2 rounded-xl text-xs font-bold"
+                className="act act-primary mt-2"
               >
                 <Plus className="h-4 w-4" /> Cadastrar Primeiro Vendedor
               </button>
@@ -425,7 +459,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-700">
+            <table className="table-cards w-full text-left text-sm text-gray-700">
               <thead className="bg-gray-50/80 border-b border-gray-200 text-xs font-bold text-gray-600 uppercase tracking-wider">
                 <tr>
                   <th className="py-3.5 px-4">Corretor / Vendedor</th>
@@ -433,6 +467,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                   <th className="py-3.5 px-4">Papel & Gestor</th>
                   <th className="py-3.5 px-4 text-center">Produção</th>
                   <th className="py-3.5 px-4 text-center">Status</th>
+                  <th className="py-3.5 px-4 text-center">Avisos de Fatura</th>
                   <th className="py-3.5 px-4 text-right">Ações</th>
                 </tr>
               </thead>
@@ -443,9 +478,9 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                   return (
                     <tr key={v.partner_id} className="hover:bg-gray-50/60 transition-colors">
                       {/* Corretor / Vendedor */}
-                      <td className="py-4 px-4">
+                      <td data-label="Corretor / Vendedor" className="py-4 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center font-bold text-xs text-[#0e4a5a] shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center font-bold text-xs text-[var(--primary)] shrink-0">
                             {v.razao_social.slice(0, 2).toUpperCase()}
                           </div>
                           <div>
@@ -460,7 +495,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                       </td>
 
                       {/* Contato & Documento */}
-                      <td className="py-4 px-4 text-xs">
+                      <td data-label="Contato & Documento" className="py-4 px-4 text-xs">
                         <div className="flex items-center gap-1.5 text-gray-900 font-medium">
                           <Mail className="h-3.5 w-3.5 text-gray-400" />
                           <span>{v.email}</span>
@@ -472,36 +507,36 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                           </div>
                         )}
                         {(v.cpf || v.cnpj) && (
-                          <div className="text-[11px] font-mono text-gray-500 mt-0.5">
+                          <div className="text-xs font-mono text-gray-500 mt-0.5">
                             Doc: {formatarDocumento(v.cpf || v.cnpj)}
                           </div>
                         )}
                       </td>
 
                       {/* Papel & Gestor */}
-                      <td className="py-4 px-4 text-xs">
-                        <span className="inline-block px-2 py-0.5 rounded-full font-bold bg-gray-100 text-gray-700 text-[11px]">
+                      <td data-label="Papel & Gestor" className="py-4 px-4 text-xs">
+                        <span className="selo selo-neutro">
                           {v.user_role === 'manager' ? 'Gestor Comercial' : 'Vendedor'}
                         </span>
                         {v.manager_name && (
-                          <div className="text-[11px] text-gray-500 mt-1">
+                          <div className="text-xs text-gray-500 mt-1">
                             Líder: <strong className="text-gray-700">{v.manager_name}</strong>
                           </div>
                         )}
                       </td>
 
                       {/* Produção */}
-                      <td className="py-4 px-4 text-center">
+                      <td data-label="Produção" className="py-4 px-4 text-center">
                         <div className="text-xs font-bold text-gray-900">
                           {v.total_vendas} apólices
                         </div>
-                        <div className="text-[11px] text-gray-500">
+                        <div className="text-xs text-gray-500">
                           {v.total_cotacoes} cotações
                         </div>
                       </td>
 
                       {/* Status */}
-                      <td className="py-4 px-4 text-center">
+                      <td data-label="Status" className="py-4 px-4 text-center">
                         <button
                           onClick={() => handleToggleStatus(v)}
                           disabled={isActionLoading}
@@ -524,8 +559,46 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                         </button>
                       </td>
 
+                      {/* Avisos de Fatura (por vendedor) */}
+                      <td data-label="Avisos de Fatura" className="py-4 px-4 text-center">
+                        <div className="inline-flex flex-col items-stretch gap-1">
+                          {([
+                            { kind: 'dueSoon', label: 'A vencer', enabled: v.notify_invoice_due_soon !== false },
+                            { kind: 'overdue', label: 'Vencida', enabled: v.notify_invoice_overdue !== false },
+                          ] as const).map((opt) => (
+                            <button
+                              key={opt.kind}
+                              type="button"
+                              role="switch"
+                              aria-checked={opt.enabled}
+                              onClick={() => handleToggleInvoiceAlert(v, opt.kind)}
+                              disabled={isActionLoading || !v.user_id}
+                              title={
+                                !v.user_id
+                                  ? 'Vendedor sem usuário de acesso'
+                                  : opt.enabled
+                                    ? `Clique para parar de enviar o aviso de fatura ${opt.label.toLowerCase()} a este vendedor`
+                                    : `Clique para voltar a enviar o aviso de fatura ${opt.label.toLowerCase()} a este vendedor`
+                              }
+                              className={`inline-flex items-center justify-between gap-2 whitespace-nowrap text-xs font-bold px-2.5 py-1 rounded-full border transition-all disabled:opacity-50 ${
+                                opt.enabled
+                                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                                  : 'bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100'
+                              }`}
+                            >
+                              <span>{opt.label}</span>
+                              {opt.enabled ? (
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                              ) : (
+                                <XCircle className="h-3.5 w-3.5 text-gray-400" />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      </td>
+
                       {/* Ações Rápidas */}
-                      <td className="py-4 px-4 text-right">
+                      <td data-label="Ações" className="py-4 px-4 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => handleResendInvite(v)}
@@ -563,7 +636,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
           <div className="bg-white border border-gray-200 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-[#0e4a5a]" />
+                <Users className="h-5 w-5 text-[var(--primary)]" />
                 <h3 className="text-base font-black text-gray-900">Cadastrar Novo Vendedor</h3>
               </div>
               <button
@@ -585,7 +658,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                   placeholder="Ex: João Silva ou Silva Seguros"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[#0e4a5a] focus:bg-white"
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[var(--primary)] focus:bg-white"
                 />
               </div>
 
@@ -600,7 +673,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                     placeholder="vendedor@email.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[#0e4a5a] focus:bg-white"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[var(--primary)] focus:bg-white"
                   />
                 </div>
 
@@ -613,7 +686,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                     placeholder="(00) 00000-0000"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[#0e4a5a] focus:bg-white"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[var(--primary)] focus:bg-white"
                   />
                 </div>
               </div>
@@ -628,7 +701,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                     placeholder="000.000.000-00"
                     value={formData.cpfCnpj}
                     onChange={(e) => setFormData({ ...formData, cpfCnpj: maskCpfCnpj(e.target.value) })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[#0e4a5a] focus:bg-white"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[var(--primary)] focus:bg-white"
                   />
                 </div>
 
@@ -639,7 +712,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                   <select
                     value={formData.role}
                     onChange={(e) => setFormData({ ...formData, role: e.target.value as 'broker' | 'manager' })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[#0e4a5a] focus:bg-white"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[var(--primary)] focus:bg-white"
                   >
                     <option value="broker">Vendedor (Corretor)</option>
                     <option value="manager">Gestor Comercial</option>
@@ -653,17 +726,17 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                     type="checkbox"
                     checked={formData.sendInviteEmail}
                     onChange={(e) => setFormData({ ...formData, sendInviteEmail: e.target.checked })}
-                    className="rounded border-gray-300 text-[#0e4a5a] focus:ring-[#0e4a5a]"
+                    className="rounded border-gray-300 text-[var(--primary)] focus:ring-[var(--primary)]"
                   />
                   <span>Enviar dados de acesso por e-mail automaticamente</span>
                 </label>
-                <p className="text-[11px] text-gray-500 pl-5">
+                <p className="text-xs text-gray-500 pl-5">
                   O corretor receberá uma senha provisória e instruções para login no Portal DuoLife Hub.
                 </p>
 
                 {!formData.sendInviteEmail && (
                   <div className="pt-2 pl-5">
-                    <label className="block text-[10px] font-bold text-gray-700 uppercase mb-1">
+                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
                       Definir Senha Manualmente (Mínimo 6 dígitos)
                     </label>
                     <input
@@ -688,7 +761,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="bg-[#0e4a5a] text-white hover:bg-[#072a33] px-5 py-2 rounded-xl text-xs font-bold shadow-sm transition-all disabled:opacity-50"
+                  className="act act-primary"
                 >
                   {submitting ? 'Cadastrando...' : 'Confirmar Cadastro'}
                 </button>
@@ -704,7 +777,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
           <div className="bg-white border border-gray-200 rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div className="flex items-center gap-2">
-                <KeyRound className="h-5 w-5 text-[#0e4a5a]" />
+                <KeyRound className="h-5 w-5 text-[var(--primary)]" />
                 <h3 className="text-base font-black text-gray-900">Redefinir Senha</h3>
               </div>
               <button
@@ -731,7 +804,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                   placeholder="Mínimo 6 caracteres"
                   value={newPasswordInput}
                   onChange={(e) => setNewPasswordInput(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[#0e4a5a] focus:bg-white"
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[var(--primary)] focus:bg-white"
                 />
               </div>
 
@@ -746,7 +819,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                 <button
                   type="submit"
                   disabled={passwordSubmitting}
-                  className="bg-[#0e4a5a] text-white hover:bg-[#072a33] px-5 py-2 rounded-xl text-xs font-bold shadow-sm transition-all disabled:opacity-50"
+                  className="act act-primary"
                 >
                   {passwordSubmitting ? 'Salvando...' : 'Salvar Nova Senha'}
                 </button>

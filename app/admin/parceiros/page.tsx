@@ -3,9 +3,8 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Building2, CheckCircle, Clock, XCircle, Plus, UserPlus } from 'lucide-react';
+import { MoreHorizontal, Plus, UserPlus } from 'lucide-react';
 import { formatDate, formatarDocumento } from '@/lib/format';
-import { TableScrollContainer } from '@/components/ui/TableScrollContainer';
 import { toast } from '@/components/ui/toast';
 
 interface Parceiro {
@@ -44,10 +43,10 @@ const FORM_VAZIO = {
   director_email: '',
 };
 
-const STATUS_LABELS: Record<string, { label: string; color: string; icon: typeof CheckCircle }> = {
-  active:    { label: 'Ativo',     color: '#417572', icon: CheckCircle },
-  pending:   { label: 'Pendente',  color: '#b45309', icon: Clock },
-  suspended: { label: 'Suspenso',  color: '#b91c1c', icon: XCircle },
+const STATUS: Record<string, { label: string; selo: string }> = {
+  active:    { label: 'Ativo',    selo: 'selo-sucesso' },
+  pending:   { label: 'Pendente', selo: 'selo-atencao' },
+  suspended: { label: 'Suspenso', selo: 'selo-perigo' },
 };
 
 function AdminParceirosInner() {
@@ -144,25 +143,16 @@ function AdminParceirosInner() {
 
   return (
     <div className="space-y-6">
-      {/* Header no Container Oficial admin-hero-card */}
-      <section className="admin-hero-card flex-row items-center justify-between">
-        <div>
-          <span className="admin-eyebrow">REDE & CORRETORAS</span>
-          <h1 className="admin-page-title">Parceiros</h1>
-          <p className="admin-page-copy">
-            {statusFilter ? `Filtro: ${STATUS_LABELS[statusFilter]?.label ?? statusFilter}` : 'Gestão de parceiros e corretores habilitados.'}
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <h1 className="admin-page-title">
+          Parceiros{statusFilter && `: ${STATUS[statusFilter]?.label ?? statusFilter}`}
+        </h1>
         {canManageStatus && (
-          <button
-            type="button"
-            onClick={() => setShowForm((v) => !v)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#00d4e0] text-[#072a33] font-black rounded-xl shadow-xs hover:bg-[#00b8c4] transition-all text-xs uppercase tracking-wider shrink-0"
-          >
-            <Plus size={16} strokeWidth={2.5} /> {showForm ? 'Fechar' : 'Novo Parceiro'}
+          <button type="button" onClick={() => setShowForm((v) => !v)} className="act act-primary self-start">
+            <Plus size={16} /> {showForm ? 'Fechar' : 'Novo parceiro'}
           </button>
         )}
-      </section>
+      </div>
 
       {showForm && canManageStatus && (
         <form onSubmit={criarParceiro} className="card space-y-5">
@@ -182,7 +172,7 @@ function AdminParceirosInner() {
                 onClick={() => setField('person_type', tipo)}
                 className="px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all border"
                 style={form.person_type === tipo
-                  ? { background: '#072a33', color: '#00d4e0', borderColor: '#072a33' }
+                  ? { background: '#00252f', color: '#7fa9ae', borderColor: '#00252f' }
                   : { background: 'var(--bg-gray)', color: '#4a6771', borderColor: 'var(--border)' }}
               >
                 {tipo === 'pj' ? 'Corretora / PJ' : 'Corretor independente (PF)'}
@@ -204,7 +194,7 @@ function AdminParceirosInner() {
                   </option>
                 ))}
               </select>
-              <span className="text-[11px] text-gray-500 mt-1 block">
+              <span className="text-xs text-gray-500 mt-1 block">
                 Corretora à qual este parceiro/corretor pertence. Herda as regras de produto e comissionamento.
               </span>
             </label>
@@ -335,100 +325,90 @@ function AdminParceirosInner() {
         </form>
       )}
 
-      <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-[0.875rem] border border-gray-200">
         {loading ? (
-          <div className="p-8 text-center text-gray-400">Carregando...</div>
+          <div className="p-8 text-center text-gray-500">Carregando...</div>
         ) : parceiros.length === 0 ? (
-          <div className="p-8 text-center text-gray-400">Nenhum parceiro encontrado.</div>
+          <div className="p-8 text-center text-gray-500">Nenhum parceiro encontrado.</div>
         ) : (
-          <TableScrollContainer minWidth="920px">
-            <table className="w-full min-w-[920px] text-sm border-separate border-spacing-0">
-            <thead className="table-sticky-head bg-gray-50/95 text-xs font-semibold uppercase tracking-wider text-gray-600">
+          <table className="table-cards w-full text-left text-sm">
+            <thead className="border-b border-gray-200 text-xs text-gray-600">
               <tr>
-                <th className="text-left px-6 py-3.5 table-sticky-col-head rounded-tl-2xl">Empresa</th>
-                <th className="text-left px-6 py-3.5 border-b border-gray-200">Corretora</th>
-                <th className="text-left px-6 py-3.5 border-b border-gray-200">CNPJ / CPF</th>
-                <th className="text-left px-6 py-3.5 border-b border-gray-200">E-mail</th>
-                <th className="text-left px-6 py-3.5 border-b border-gray-200">Status</th>
-                <th className="text-left px-6 py-3.5 border-b border-gray-200">Cadastro</th>
-                <th className="px-6 py-3.5 border-b border-gray-200 rounded-tr-2xl text-right">Ações</th>
+                <th className="px-4 py-3 font-medium">Parceiro</th>
+                <th className="px-4 py-3 font-medium">Corretora</th>
+                <th className="px-4 py-3 font-medium">Contato</th>
+                <th className="px-4 py-3 font-medium">Situação</th>
+                <th className="px-4 py-3 font-medium">Cadastro</th>
+                <th className="px-4 py-3"><span className="sr-only">Ações</span></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 bg-white">
+            <tbody className="divide-y divide-gray-100">
               {parceiros.map((p) => {
-                const s = STATUS_LABELS[p.status] ?? { label: p.status, color: '#666', icon: Clock };
-                const Icon = s.icon;
+                const s = STATUS[p.status] ?? { label: p.status, selo: 'selo-neutro' };
+                const documento = formatarDocumento(p);
+                const fantasia = p.nome_fantasia && p.nome_fantasia !== p.razao_social ? p.nome_fantasia : '';
+                const ativar = canManageStatus && p.status !== 'active';
+                const suspender = canManageStatus && p.status !== 'suspended';
                 return (
-                  <tr key={p.id} className="group hover:bg-gray-50/75 transition-colors">
-                    <td className="px-6 py-4 table-sticky-col-cell">
-                      <div className="font-semibold text-gray-900">{p.razao_social}</div>
-                      {p.nome_fantasia && p.nome_fantasia !== p.razao_social && (
-                        <div className="text-xs text-gray-500 mt-0.5">{p.nome_fantasia}</div>
-                      )}
+                  <tr key={p.id} className="hover:bg-gray-50">
+                    <td data-label="Parceiro" className="px-4 py-3">
+                      <Link href={`/admin/parceiros/${p.id}`} className="block font-medium text-gray-900 hover:underline break-words">
+                        {p.razao_social}
+                      </Link>
+                      <span className="block text-xs text-gray-500 tabular-nums">
+                        {[fantasia, documento].filter(Boolean).join(' · ')}
+                      </span>
                     </td>
-                    <td className="px-6 py-4 border-b border-gray-100">
+                    <td data-label="Corretora" className="px-4 py-3">
                       {p.corretora_id ? (
-                        <Link
-                          href={`/admin/corretoras/${p.corretora_id}`}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 border border-teal-200 text-teal-800 hover:bg-teal-100 transition-colors"
-                          title="Ver corretora mãe"
-                        >
-                          <Building2 size={12} className="text-teal-600" />
+                        <Link href={`/admin/corretoras/${p.corretora_id}`} className="text-[var(--primary)] hover:underline">
                           {p.corretora_nome || 'NET4Life'}
                         </Link>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-50 border border-gray-200 text-gray-600">
-                          <Building2 size={12} className="text-gray-400" />
-                          NET4Life
-                        </span>
+                        'NET4Life'
                       )}
                     </td>
-                    <td className="px-6 py-4 text-gray-600 border-b border-gray-100">{formatarDocumento(p)}</td>
-                    <td className="px-6 py-4 text-gray-600 border-b border-gray-100">{p.email}</td>
-                    <td className="px-6 py-4 border-b border-gray-100">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
-                        style={{ background: `${s.color}18`, color: s.color }}>
-                        <Icon size={12} /> {s.label}
-                      </span>
+                    <td data-label="Contato" className="px-4 py-3">
+                      <div>
+                        <span className="block break-all">{p.email}</span>
+                        {p.phone && <span className="block text-xs text-gray-500 tabular-nums">{p.phone}</span>}
+                      </div>
                     </td>
-                    <td className="px-6 py-4 text-gray-500 text-xs border-b border-gray-100">
-                      {formatDate(p.created_at)}
+                    <td data-label="Situação" className="px-4 py-3">
+                      <span className={`selo ${s.selo}`}>{s.label}</span>
                     </td>
-                    <td className="px-6 py-4 border-b border-gray-100 text-right">
-                      <div className="flex gap-2 justify-end">
-                        <Link
-                          href={`/admin/parceiros/${p.id}`}
-                          className="btn-outline text-xs px-3 py-1.5 min-h-0"
-                        >
-                          Gerenciar
-                        </Link>
-                        {canManageStatus && p.status !== 'active' && (
-                          <button
-                            onClick={() => updateStatus(p.id, 'active')}
-                            disabled={updating === p.id}
-                            className="btn-primary text-xs px-3 py-1.5 min-h-0"
-                          >
-                            Ativar
-                          </button>
-                        )}
-                        {canManageStatus && p.status !== 'suspended' && (
-                          <button
-                            onClick={() => updateStatus(p.id, 'suspended')}
-                            disabled={updating === p.id}
-                            className="btn-outline text-xs px-3 py-1.5 min-h-0"
-                            style={{ color: '#b91c1c', borderColor: '#b91c1c' }}
-                          >
-                            Suspender
-                          </button>
-                        )}
+                    <td data-label="Cadastro" className="px-4 py-3 whitespace-nowrap tabular-nums">{formatDate(p.created_at)}</td>
+                    <td data-label="" className="px-4 py-3 whitespace-nowrap text-right">
+                      <div className="flex items-center justify-end gap-1">
+                      {/* Um botão com o próximo passo; o resto fica em "mais" */}
+                      {ativar && p.status === 'pending' ? (
+                        <button type="button" onClick={() => updateStatus(p.id, 'active')} disabled={updating === p.id} className="act act-sm act-primary">
+                          Ativar
+                        </button>
+                      ) : (
+                        <Link href={`/admin/parceiros/${p.id}`} className="act act-sm act-secondary">Gerenciar</Link>
+                      )}
+                      {(ativar || suspender) && (
+                        <details className="mais">
+                          <summary className="act act-sm act-link" aria-label={`Mais ações de ${p.razao_social}`}><MoreHorizontal size={18} /></summary>
+                          <div className="mais-itens">
+                            {ativar && p.status !== 'pending' && (
+                              <button type="button" onClick={() => updateStatus(p.id, 'active')} disabled={updating === p.id}>Ativar</button>
+                            )}
+                            {p.status === 'pending' && <Link href={`/admin/parceiros/${p.id}`}>Gerenciar</Link>}
+                            {suspender && (
+                              <button type="button" className="item-perigo" onClick={() => updateStatus(p.id, 'suspended')} disabled={updating === p.id}>Suspender</button>
+                            )}
+                          </div>
+                        </details>
+                      )}
                       </div>
                     </td>
                   </tr>
                 );
               })}
             </tbody>
-            </table>
-          </TableScrollContainer>
+          </table>
         )}
       </div>
     </div>

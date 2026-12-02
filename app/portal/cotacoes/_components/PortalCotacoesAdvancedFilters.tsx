@@ -139,8 +139,8 @@ export function PortalCotacoesAdvancedFilters({
     <div className="bg-gray-50/95 backdrop-blur-sm rounded-2xl border border-gray-200/90 p-5 shadow-xs space-y-4">
       <div className="flex items-center justify-between border-b border-gray-200 pb-3">
         <div className="flex items-center gap-2">
-          <Filter size={15} className="text-[#0e4a5a]" />
-          <span className="text-xs font-extrabold uppercase tracking-wider text-[#0e4a5a]">
+          <Filter size={15} className="text-[var(--primary)]" />
+          <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--primary)]">
             Filtros Avançados
           </span>
         </div>
@@ -156,7 +156,7 @@ export function PortalCotacoesAdvancedFilters({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
         {/* 1. Status do Cliente / Cotação */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Status do Cliente / Cotação
           </label>
           <select
@@ -165,7 +165,7 @@ export function PortalCotacoesAdvancedFilters({
               setStatus(e.target.value);
               updateSingleFilter('status', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todas as situações</option>
             {groupedStatusOptions.clientOptions.length > 0 && (
@@ -191,7 +191,7 @@ export function PortalCotacoesAdvancedFilters({
 
         {/* 2. Status Geral */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Status Geral
           </label>
           <select
@@ -200,7 +200,7 @@ export function PortalCotacoesAdvancedFilters({
               setStatusGeral(e.target.value);
               updateSingleFilter('statusGeral', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todos os status gerais</option>
             {STATUS_GERAL_OPTIONS.map((opt) => (
@@ -213,7 +213,7 @@ export function PortalCotacoesAdvancedFilters({
 
         {/* 3. Status de Pagamento */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Status de Pagamento
           </label>
           <select
@@ -222,7 +222,7 @@ export function PortalCotacoesAdvancedFilters({
               setStatusPagamento(e.target.value);
               updateSingleFilter('statusPagamento', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todos os status de pagamento</option>
             {STATUS_PAGAMENTO_OPTIONS.map((opt) => (
@@ -235,7 +235,7 @@ export function PortalCotacoesAdvancedFilters({
 
         {/* 4. Status de Assinatura */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Status de Assinatura
           </label>
           <select
@@ -244,7 +244,7 @@ export function PortalCotacoesAdvancedFilters({
               setStatusAssinatura(e.target.value);
               updateSingleFilter('statusAssinatura', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todas as assinaturas</option>
             {STATUS_ASSINATURA_FILTER_OPTIONS.map((opt) => (
@@ -257,7 +257,7 @@ export function PortalCotacoesAdvancedFilters({
 
         {/* 5. Produto */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
             Produto
           </label>
           <select
@@ -266,7 +266,7 @@ export function PortalCotacoesAdvancedFilters({
               setProductId(e.target.value);
               updateSingleFilter('productId', e.target.value);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none cursor-pointer"
+            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none cursor-pointer"
           >
             <option value="">Todos os produtos</option>
             {products.map((p) => (
@@ -281,7 +281,7 @@ export function PortalCotacoesAdvancedFilters({
       {/* Linha Secundária: Presets de Datas */}
       <div className="pt-2 border-t border-gray-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-gray-600 mr-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-gray-600 mr-1">
             Data:
           </span>
           {[
@@ -301,7 +301,7 @@ export function PortalCotacoesAdvancedFilters({
               }}
               className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 periodPreset === item.key
-                  ? 'bg-[#0e4a5a] text-white shadow-2xs'
+                  ? 'bg-[var(--primary)] text-white shadow-2xs'
                   : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-100'
               }`}
             >
@@ -317,7 +317,7 @@ export function PortalCotacoesAdvancedFilters({
               value={startDate}
               onChange={(e) => handleDateChange('startDate', e.target.value)}
               aria-label="Data inicial"
-              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#00d4e0]/20"
+              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[var(--brand-sage)]/20"
             />
             <span className="text-xs text-gray-400">até</span>
             <input
@@ -325,22 +325,22 @@ export function PortalCotacoesAdvancedFilters({
               value={endDate}
               onChange={(e) => handleDateChange('endDate', e.target.value)}
               aria-label="Data final"
-              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#00d4e0]/20"
+              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[var(--brand-sage)]/20"
             />
           </div>
         )}
 
         <div className="flex items-center gap-3 ml-auto">
           {isPending && (
-            <span className="text-xs text-[#0e4a5a] font-semibold flex items-center gap-1.5 animate-pulse">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#00d4e0]" />
+            <span className="text-xs text-[var(--primary)] font-semibold flex items-center gap-1.5 animate-pulse">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--brand-sage)]" />
               Atualizando...
             </span>
           )}
           <button
             type="button"
             onClick={handleClear}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-gray-600 text-xs font-bold hover:bg-gray-100 hover:text-gray-900 transition-all cursor-pointer"
+            className="act act-secondary"
           >
             <RotateCcw size={12} />
             Limpar campos

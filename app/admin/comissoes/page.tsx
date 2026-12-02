@@ -103,7 +103,7 @@ export default async function AdminComissoesPage() {
           <div className="px-6 py-16 text-center text-xs font-bold text-gray-400">Nenhuma comissão lançada.</div>
         ) : (
           <TableScrollContainer minWidth="1180px">
-            <table className="w-full min-w-[1180px] text-left text-sm border-separate border-spacing-0">
+            <table className="table-cards w-full text-left text-sm border-separate border-spacing-0">
               <thead className="table-sticky-head bg-gray-50/95 text-gray-600 text-xs font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="px-5 py-3.5 table-sticky-col-head rounded-tl-2xl">Parceiro</th>
@@ -119,17 +119,17 @@ export default async function AdminComissoesPage() {
               <tbody className="divide-y divide-gray-100">
                 {comissoes.map((comissao) => (
                   <tr key={comissao.id} className="group hover:bg-gray-50/75 transition-colors">
-                    <td className="px-5 py-4 table-sticky-col-cell text-xs font-semibold text-gray-700">{comissao.partner_name}</td>
-                    <td className="px-5 py-4 font-semibold border-b border-gray-100" style={{ color: 'var(--primary)' }}>{comissao.client_name}</td>
-                    <td className="px-5 py-4 text-gray-600 border-b border-gray-100">{comissao.policy_number || '-'}</td>
-                    <td className="px-5 py-4 text-gray-600 border-b border-gray-100">{comissao.product_name}</td>
-                    <td className="px-5 py-4 text-gray-600 border-b border-gray-100">{comissao.reference_month || '-'}</td>
-                    <td className="px-5 py-4 text-gray-600 border-b border-gray-100">
+                    <td data-label="Parceiro" className="px-5 py-4 table-sticky-col-cell text-xs font-semibold text-gray-700">{comissao.partner_name}</td>
+                    <td data-label="Cliente" className="px-5 py-4 font-semibold border-b border-gray-100" style={{ color: 'var(--primary)' }}>{comissao.client_name}</td>
+                    <td data-label="Apólice" className="px-5 py-4 text-gray-600 border-b border-gray-100">{comissao.policy_number || '-'}</td>
+                    <td data-label="Produto" className="px-5 py-4 text-gray-600 border-b border-gray-100">{comissao.product_name}</td>
+                    <td data-label="Referência" className="px-5 py-4 text-gray-600 border-b border-gray-100">{comissao.reference_month || '-'}</td>
+                    <td data-label="Valor" className="px-5 py-4 text-gray-600 border-b border-gray-100">
                       {formatCurrency(comissao.amount)}
                       <span className="block text-xs text-gray-400">{Number(comissao.rate)}%</span>
                     </td>
-                    <td className="px-5 py-4 text-gray-500 border-b border-gray-100">{formatDate(comissao.payment_date)}</td>
-                    <td className="px-5 py-4 border-b border-gray-100">
+                    <td data-label="Pagamento" className="px-5 py-4 text-gray-500 border-b border-gray-100">{formatDate(comissao.payment_date)}</td>
+                    <td data-label="Status" className="px-5 py-4 border-b border-gray-100">
                       <span className="status-pill">{formatStatusLabel(comissao.status)}</span>
                     </td>
                   </tr>

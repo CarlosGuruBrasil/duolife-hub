@@ -397,15 +397,15 @@ export default function Home() {
               {/* Cards de Missão, Visão e Valores */}
               <div className="grid sm:grid-cols-3 gap-6 mt-4">
                 <div className="bg-white border border-border rounded-2xl p-5 shadow-sm text-left">
-                  <span className="text-[10px] font-black text-accent uppercase tracking-wider block mb-2">Missão</span>
+                  <span className="text-xs font-black text-accent uppercase tracking-wider block mb-2">Missão</span>
                   <p className="text-xs text-[#4d686f] font-light leading-relaxed">Impulsionar corretores com assessoria estratégica, tecnológica e acolhedora na jornada.</p>
                 </div>
                 <div className="bg-white border border-border rounded-2xl p-5 shadow-sm text-left">
-                  <span className="text-[10px] font-black text-secondary uppercase tracking-wider block mb-2">Visão</span>
+                  <span className="text-xs font-black text-secondary uppercase tracking-wider block mb-2">Visão</span>
                   <p className="text-xs text-[#4d686f] font-light leading-relaxed">Ser referência nacional unindo inovação, tecnologia e acolhimento no setor.</p>
                 </div>
                 <div className="bg-white border border-border rounded-2xl p-5 shadow-sm text-left">
-                  <span className="text-[10px] font-black text-primary uppercase tracking-wider block mb-2">Valores</span>
+                  <span className="text-xs font-black text-primary uppercase tracking-wider block mb-2">Valores</span>
                   <p className="text-xs text-[#4d686f] font-light leading-relaxed">Ética inabalável, respeito mútuo, qualidade de entrega e inovação constante.</p>
                 </div>
               </div>
@@ -592,7 +592,7 @@ export default function Home() {
 
                   {/* Fluxo / Etapas */}
                   <div className="space-y-3 text-left">
-                    <span className="text-[10px] font-black tracking-widest text-white/60 uppercase">Demandas Recentes</span>
+                    <span className="text-xs font-black tracking-widest text-white/60 uppercase">Demandas Recentes</span>
                     <div className="space-y-2">
                       {[
                         { title: 'Estudo Técnico de Saúde PME', state: 'Concluído', color: '#00d4e0' },
@@ -693,7 +693,7 @@ export default function Home() {
                     </div>
                     <div>
                       <h4 className="text-sm font-black text-primary">{t.author}</h4>
-                      <span className="text-[10px] text-[#7c959c] font-bold uppercase tracking-wider">{t.role}</span>
+                      <span className="text-xs text-[#7c959c] font-bold uppercase tracking-wider">{t.role}</span>
                     </div>
                   </div>
                 </Card3D>
@@ -726,7 +726,7 @@ export default function Home() {
                     <div className="w-10 h-10 rounded-xl bg-primary/5 text-primary flex items-center justify-center mb-6">
                       <MapPin size={20} />
                     </div>
-                    <span className="text-[10px] font-black uppercase text-secondary tracking-wider mb-2 block">{unit.city}</span>
+                    <span className="text-xs font-black uppercase text-secondary tracking-wider mb-2 block">{unit.city}</span>
                     <h3 className="text-lg font-black text-primary uppercase leading-tight mb-4">{unit.title}</h3>
                     <p className="text-xs text-[#4d686f] leading-relaxed font-light mb-6">{unit.address}</p>
                   </div>
@@ -801,28 +801,28 @@ export default function Home() {
                   <form onSubmit={handleLeadSubmit} className="space-y-4 text-left">
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-[9px] font-black text-primary uppercase tracking-wider mb-1.5">Seu Nome *</label>
+                        <label className="block text-xs font-black text-primary uppercase tracking-wider mb-1.5">Seu Nome *</label>
                         <input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-xs text-primary placeholder-secondary/60 focus:outline-none focus:border-accent transition-colors" placeholder="Ex: Carlos Santos" />
                       </div>
                       <div>
-                        <label className="block text-[9px] font-black text-primary uppercase tracking-wider mb-1.5">E-mail Corporativo *</label>
+                        <label className="block text-xs font-black text-primary uppercase tracking-wider mb-1.5">E-mail Corporativo *</label>
                         <input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-xs text-primary placeholder-secondary/60 focus:outline-none focus:border-accent transition-colors" placeholder="joao@empresa.com" />
                       </div>
                     </div>
 
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-[9px] font-black text-primary uppercase tracking-wider mb-1.5">WhatsApp *</label>
+                        <label className="block text-xs font-black text-primary uppercase tracking-wider mb-1.5">WhatsApp *</label>
                         <input required value={form.phone} onChange={e => setForm({ ...form, phone: maskPhone(e.target.value) })} className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-xs text-primary placeholder-secondary/60 focus:outline-none focus:border-accent transition-colors" placeholder="(47) 99999-9999" />
                       </div>
                       <div>
-                        <label className="block text-[9px] font-black text-primary uppercase tracking-wider mb-1.5">Nome da Corretora *</label>
+                        <label className="block text-xs font-black text-primary uppercase tracking-wider mb-1.5">Nome da Corretora *</label>
                         <input required value={form.company} onChange={e => setForm({ ...form, company: e.target.value })} className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-xs text-primary placeholder-secondary/60 focus:outline-none focus:border-accent transition-colors" placeholder="Silva Seguros" />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[9px] font-black text-primary uppercase tracking-wider mb-1.5">Mensagem / Dúvida</label>
+                      <label className="block text-xs font-black text-primary uppercase tracking-wider mb-1.5">Mensagem / Dúvida</label>
                       <textarea value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} className="w-full bg-surface border border-border rounded-xl px-4 py-3 text-xs text-primary placeholder-secondary/60 focus:outline-none focus:border-accent transition-colors" rows={3} placeholder="Descreva brevemente sua necessidade..." />
                     </div>
 

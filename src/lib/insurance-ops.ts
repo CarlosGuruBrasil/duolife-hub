@@ -701,14 +701,14 @@ export async function cancelSaleAndQuoteForDelinquency(
         FROM payment_installments
         WHERE id = ${params.installmentId}
           AND cotacao_id = ${cleanId}
-          AND status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled')
+          AND status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled', 'canceled', 'deleted')
       `;
     } else {
       targetInstallments = await sql<TargetRow[]>`
         SELECT id, external_payment_id, installment_number, status
         FROM payment_installments
         WHERE cotacao_id = ${cleanId}
-          AND status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled')
+          AND status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled', 'canceled', 'deleted')
           AND due_date < CURRENT_DATE
       `;
     }
@@ -813,7 +813,7 @@ export async function cancelSaleAndQuoteForDelinquency(
             updated_at = NOW()
         WHERE cotacao_id = ${cleanId}
           AND due_date < CURRENT_DATE
-          AND LOWER(COALESCE(status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'cancelled', 'refunded')
+          AND LOWER(COALESCE(status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'cancelled', 'canceled', 'deleted', 'refunded')
       `;
       await tx`
         UPDATE payment_installments
@@ -824,7 +824,7 @@ export async function cancelSaleAndQuoteForDelinquency(
             updated_at = NOW()
         WHERE cotacao_id = ${cleanId}
           AND (due_date IS NULL OR due_date >= CURRENT_DATE)
-          AND LOWER(COALESCE(status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'cancelled', 'refunded')
+          AND LOWER(COALESCE(status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'cancelled', 'canceled', 'deleted', 'refunded')
       `;
 
       if (isRecurring) {

@@ -1,6 +1,9 @@
 import Link from 'next/link';
+import { StatusSelo } from '@/components/common/StatusSelo';
+import { statusDaCotacao } from '@/lib/status-unico';
+import { calculateMatrixStatus } from '@/lib/status-matrix';
 import { notFound, redirect } from 'next/navigation';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { MoreHorizontal } from 'lucide-react';
 import { verifyAuth, isInternalUser, isDevUser } from '@/lib/auth';
 import { ensureSchema } from '@/lib/schema';
 import { sql } from '@/lib/pg';
@@ -42,6 +45,8 @@ const statusLabel: Record<string, string> = {
   confirmed: 'Confirmado',
   received: 'Recebido',
   cancelled: 'Cancelado',
+  canceled: 'Cancelado',
+  deleted: 'Removida',
 };
 
 export default async function AdminClienteDetalhePage({ params }: { params: Promise<{ id: string }> }) {
@@ -146,53 +151,25 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
       };
 
   return (
-    <div className="bg-[#F9FAFB] min-h-screen -m-6 p-6 sm:p-10 font-sans">
-      <div className="space-y-8">
+    <div>
+      <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <Link href="/admin/clientes" className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-gray-700">
-              <ArrowLeft size={16} /> Voltar para clientes
-            </Link>
-            <h1 className="text-3xl font-bold text-gray-900 tracking-tight">{client.full_name}</h1>
+            <h1 className="admin-page-title">{client.full_name}</h1>
             <p className="text-sm text-gray-500 mt-2">
               {formatDocument(client.document_number)} • {client.email || '-'} • {client.phone || '-'}
               {client.birth_date ? ` • Nasc: ${new Date(client.birth_date).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}` : ''}
             </p>
             {clientAddress.logradouro && (
               <p className="text-xs text-gray-500 mt-1">
-                📍 {clientAddress.logradouro}, {clientAddress.numero || 'S/N'} {clientAddress.bairro ? `· ${clientAddress.bairro}` : ''} {clientAddress.cidade ? `· ${clientAddress.cidade}/${clientAddress.uf}` : ''} {clientAddress.cep ? `· CEP: ${clientAddress.cep}` : ''}
+                {clientAddress.logradouro}, {clientAddress.numero || 'S/N'} {clientAddress.bairro ? `· ${clientAddress.bairro}` : ''} {clientAddress.cidade ? `· ${clientAddress.cidade}/${clientAddress.uf}` : ''} {clientAddress.cep ? `· CEP: ${clientAddress.cep}` : ''}
               </p>
             )}
 
-            {/* Badges de Dados Profissionais (OAB, Escritório, Asaas, ZapSign) */}
-            {(oab || escritorio || asaasCustomer || zapsignToken || dataAtividade) && (
-              <div className="flex flex-wrap items-center gap-2 mt-3 pt-2">
-                {dataAtividade && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
-                    📅 Início Profissional: {new Date(dataAtividade).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
-                  </span>
-                )}
-                {oab && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">
-                    ⚖️ OAB: {oab}
-                  </span>
-                )}
-                {escritorio && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 max-w-md truncate" title={escritorio}>
-                    🏢 {escritorio}
-                  </span>
-                )}
-                {asaasCustomer && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                    💳 Asaas: {asaasCustomer}
-                  </span>
-                )}
-                {zapsignToken && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200">
-                    ✍️ ZapSign: {zapsignToken}
-                  </span>
-                )}
-              </div>
+            {(oab || escritorio || dataAtividade) && (
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                {[oab && `OAB ${oab}`, escritorio, dataAtividade && `atua desde ${new Date(dataAtividade).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}`].filter(Boolean).join(' · ')}
+              </p>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -207,7 +184,7 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
                 dataAtividade: dataAtividade ? String(dataAtividade).slice(0, 10) : null,
                 address: clientAddress,
               }}
-              variant="primary"
+              variant="outline"
               size="md"
             />
             <TransferirParceiroClienteButton
@@ -239,55 +216,50 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
             <h2 className="text-lg font-semibold text-gray-900">Produtos e operações</h2>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1080px] text-left text-sm whitespace-nowrap">
-              <thead className="bg-gray-50/80 border-b border-gray-200">
+            <table className="table-cards w-full text-left text-sm">
+              <thead className="text-xs text-[var(--text-secondary)]">
                 <tr>
-                  <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs">Parceiro</th>
-                  <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs">Produto</th>
-                  <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs">Cotação</th>
-                  <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs">Assinatura</th>
-                  <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs">Pagamento</th>
-                  <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs text-right">Prêmio</th>
-                  <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs text-right">Data</th>
-                  <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs text-center">Ações</th>
+                  {['Produto', 'Situação', 'Pagamento', 'Prêmio', 'Criada em', ''].map((h, i) => (
+                    <th key={h || 'acoes'} className={`border-b border-[var(--border)] px-4 py-3 font-medium ${i >= 3 ? 'text-right' : ''}`}>{h}</th>
+                  ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {quotes.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="px-6 py-10 text-center text-sm text-gray-500">
-                      Nenhum produto ou proposta contratada para este cliente ainda.
+                  <tr><td data-label="" colSpan={6} className="px-4 py-10 text-center text-sm text-[var(--text-secondary)]">Nenhuma operação para este cliente.</td></tr>
+                ) : quotes.map((quote) => {
+                  const assinado = Boolean(quote.signed_file_url) || ['signed', 'completed', 'assinado'].includes(String(quote.signature_status || '').toLowerCase());
+                  const matriz = calculateMatrixStatus({
+                    hasCotacao: true,
+                    cotacaoStatus: quote.status,
+                    signatureStatus: quote.signature_status,
+                    isContractSigned: assinado,
+                    paymentStatus: quote.payment_status,
+                    paidInstallments: Number(quote.paid_installments || 0),
+                    totalInstallments: Number(quote.installment_count || 0),
+                    isFullyPaid: Number(quote.installment_count || 0) > 0 && Number(quote.paid_installments || 0) >= Number(quote.installment_count),
+                  });
+                  const detalhe = `/admin/cotacoes/${quote.id}`;
+                  return (
+                  <tr key={quote.id} className="hover:bg-[var(--bg)]">
+                    <td data-label="Produto" className="min-w-[220px] border-b border-[var(--border)] px-4 py-3 align-middle">
+                      <Link href={detalhe} className="block font-medium text-[var(--text)] hover:underline">{quote.product_name}</Link>
+                      <span className="block text-xs text-[var(--text-secondary)]">{quote.partner_name || 'DuoLife'}</span>
                     </td>
-                  </tr>
-                ) : quotes.map((quote) => (
-                  <tr key={quote.id} className="hover:bg-gray-50/80 transition-colors duration-150">
-                    <td className="px-6 py-4 font-medium text-gray-700">{quote.partner_name || 'DuoLife'}</td>
-                    <td className="px-6 py-4 font-medium text-gray-700">{quote.product_name}</td>
-                    <td className="px-6 py-4 text-gray-600">{formatStatusLabel(quote.status)}</td>
-                    <td className="px-6 py-4 text-gray-600">
-                      <div>{formatStatusLabel(quote.signature_status)}</div>
-                      {(quote.signed_file_url || ['signed', 'completed', 'assinado'].includes(String(quote.signature_status || '').toLowerCase())) ? (
-                        <a
-                          href={`/api/cotacoes/${quote.id}/contrato-pdf?download=false`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-xs font-medium text-purple-700 hover:text-purple-900 underline inline-flex items-center gap-1 mt-0.5"
-                          title="Abrir contrato em nova aba"
-                        >
-                          Abrir contrato
-                        </a>
-                      ) : null}
-                    </td>
-                    <td className="px-6 py-4 text-gray-600">
-                      {quote.installment_count
-                        ? `${quote.paid_installments || 0}/${quote.installment_count} • ${formatStatusLabel(quote.payment_status)}`
-                        : '-'}
-                    </td>
-                    <td className="px-6 py-4 text-right font-semibold text-gray-900">{formatCurrency(quote.premio_final)}</td>
-                    <td className="px-6 py-4 text-right text-xs text-gray-500">{formatDate(quote.created_at)}</td>
-                    <td className="px-6 py-4 text-center">
-                      <div className="flex items-center justify-center gap-2">
-                        <EditarPropostaButton
+                    <td data-label="Situação" className="border-b border-[var(--border)] px-4 py-3 align-middle"><StatusSelo status={statusDaCotacao(matriz.ruleId, quote.status)} /></td>
+                    <td data-label="Pagamento" className="border-b border-[var(--border)] px-4 py-3 align-middle tabular-nums">{quote.installment_count ? `${quote.paid_installments || 0} de ${quote.installment_count} pagas` : '—'}</td>
+                    <td data-label="Prêmio" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right tabular-nums font-medium">{formatCurrency(quote.premio_final)}</td>
+                    <td data-label="Criada em" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right tabular-nums">{formatDate(quote.created_at).split(',')[0]}</td>
+                    <td data-label="" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right">
+                      {assinado ? (
+                        <a href={`/api/cotacoes/${quote.id}/contrato-pdf?download=false`} target="_blank" rel="noreferrer" className="act act-secondary act-sm">Ver contrato</a>
+                      ) : (
+                        <Link href={detalhe} className="act act-secondary act-sm">Abrir</Link>
+                      )}
+                      <details className="mais ml-1 inline-block align-middle">
+                        <summary className="act act-link act-sm" aria-label="Mais ações"><MoreHorizontal size={18} /></summary>
+                        <div className="mais-itens">
+                              <EditarPropostaButton
                           cotacao={{
                             id: quote.id,
                             status: quote.status,
@@ -300,18 +272,13 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
                             notes: quote.notes,
                             client_data: parseJsonField(quote.client_data),
                           }}
-                          variant="ghost"
+                          variant="outline"
                           size="sm"
+                          className="act act-secondary act-sm"
                         >
-                          <span className="text-xs text-[#0e4a5a] font-semibold hover:underline">✏️ Editar</span>
+                          <span>Editar</span>
                         </EditarPropostaButton>
-                        <Link
-                          href={`/admin/cotacoes/${quote.id}`}
-                          className="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition-colors inline-flex items-center gap-1"
-                        >
-                          Ver <ExternalLink size={11} />
-                        </Link>
-                        <TransferirParceiroCotacaoButton
+                              <TransferirParceiroCotacaoButton
                           cotacaoId={quote.id}
                           cotacaoTitle={`Cotação #${quote.id.slice(0, 8)} · ${quote.product_name}`}
                           currentPartner={{
@@ -320,20 +287,17 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
                             userName: quote.partner_user_name,
                             isActive: quote.partner_status === 'active',
                           }}
-                          variant="icon"
+                          variant="outline"
+                          className="act act-secondary act-sm"
                           size="sm"
                         />
-                        {isDev && (
-                          <ExcluirCotacaoButton
-                            cotacaoId={quote.id}
-                            clientName={quote.client_name}
-                            variant="icon"
-                          />
-                        )}
-                      </div>
+                              {isDev && <ExcluirCotacaoButton cotacaoId={quote.id} clientName={quote.client_name} variant="table" />}
+                        </div>
+                      </details>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -344,7 +308,7 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
             <h2 className="text-lg font-semibold text-gray-900">Parcelas</h2>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1120px] text-left text-sm whitespace-nowrap">
+            <table className="table-cards w-full text-left text-sm whitespace-nowrap">
               <thead className="bg-gray-50/80 border-b border-gray-200">
                 <tr>
                   <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs">Parceiro</th>
@@ -369,14 +333,14 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
                   </tr>
                 ) : installments.map((item) => (
                   <tr key={item.id} className="hover:bg-gray-50/80 transition-colors duration-150">
-                    <td className="px-6 py-4 font-medium text-gray-700">{item.partner_name || 'DuoLife'}</td>
-                    <td className="px-6 py-4 font-medium text-gray-700">{item.product_name}</td>
-                    <td className="px-6 py-4 text-gray-600">{item.installment_number}</td>
-                    <td className="px-6 py-4 text-gray-600">{statusLabel[item.status] || item.status}</td>
-                    <td className="px-6 py-4 text-right font-semibold text-gray-900">{formatCurrency(item.amount)}</td>
-                    <td className="px-6 py-4 text-gray-600">{formatDate(item.due_date)}</td>
-                    <td className="px-6 py-4 text-gray-600">{formatDate(item.paid_at)}</td>
-                    <td className="px-6 py-4">
+                    <td data-label="Parceiro" className="px-6 py-4 font-medium text-gray-700">{item.partner_name || 'DuoLife'}</td>
+                    <td data-label="Produto" className="px-6 py-4 font-medium text-gray-700">{item.product_name}</td>
+                    <td data-label="Parcela" className="px-6 py-4 text-gray-600">{item.installment_number}</td>
+                    <td data-label="Status" className="px-6 py-4 text-gray-600">{statusLabel[item.status] || item.status}</td>
+                    <td data-label="Valor" className="px-6 py-4 text-right font-semibold text-gray-900">{formatCurrency(item.amount)}</td>
+                    <td data-label="Vencimento" className="px-6 py-4 text-gray-600">{formatDate(item.due_date)}</td>
+                    <td data-label="Pagamento" className="px-6 py-4 text-gray-600">{formatDate(item.paid_at)}</td>
+                    <td data-label="Boleto" className="px-6 py-4">
                       {safeExternalUrl(item.bank_slip_url || item.invoice_url) ? (
                         <a href={safeExternalUrl(item.bank_slip_url || item.invoice_url)} target="_blank" rel="noreferrer" className="text-sm font-semibold text-sky-700 underline">
                           Abrir boleto
@@ -384,7 +348,7 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
                       ) : '-'}
                     </td>
                     {isDev && (
-                      <td className="px-6 py-4 text-center">
+                      <td data-label="Ações" className="px-6 py-4 text-center">
                         <ExcluirBoletoButton
                           id={item.id}
                           variant="icon"

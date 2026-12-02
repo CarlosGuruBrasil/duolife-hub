@@ -70,7 +70,7 @@ export default function UnidadesClient() {
             ].map((item) => (
               <div key={item.label} className="rounded-[28px] border border-border bg-white p-6 shadow-[0_18px_50px_rgba(14,74,90,0.06)] text-left">
                 <div className="text-4xl font-black leading-none tracking-tight text-primary">{item.value}</div>
-                <div className="mt-3 text-[11px] font-black uppercase tracking-[0.16em] text-secondary">{item.label}</div>
+                <div className="mt-3 text-xs font-black uppercase tracking-[0.16em] text-secondary">{item.label}</div>
               </div>
             ))}
           </div>
@@ -95,7 +95,7 @@ export default function UnidadesClient() {
                       <div className="absolute top-4 right-4 w-10 h-10 rounded-xl bg-white/90 backdrop-blur-sm flex items-center justify-center text-primary shadow-sm">
                         <Icon size={20} />
                       </div>
-                      <div className="absolute left-4 bottom-4 inline-flex items-center rounded-full border border-white/40 bg-[#072a33]/75 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-white backdrop-blur-md">
+                      <div className="absolute left-4 bottom-4 inline-flex items-center rounded-full border border-white/40 bg-[#072a33]/75 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-white backdrop-blur-md">
                         {unit.type}
                       </div>
                     </div>
@@ -163,7 +163,7 @@ export default function UnidadesClient() {
                 className="object-cover"
               />
               <div className="absolute inset-x-5 bottom-5 rounded-2xl border border-white/15 bg-[#072a33]/72 p-4 text-white backdrop-blur-md">
-                <div className="text-[10px] font-black uppercase tracking-[0.18em] text-accent">Atendimento com presença regional</div>
+                <div className="text-xs font-black uppercase tracking-[0.18em] text-accent">Atendimento com presença regional</div>
                 <p className="mt-2 text-sm font-light leading-relaxed text-white/82">
                   Reuniões estratégicas, relacionamento com parceiros e retaguarda técnico-operacional sustentados por uma base física em Santa Catarina.
                 </p>

@@ -143,7 +143,7 @@ export default async function AdminUsuariosPage({ searchParams }: { searchParams
       </section>
 
       <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-xs">
-        <div className="mb-4 flex items-center gap-2 font-black text-[#072a33]">
+        <div className="mb-4 flex items-center gap-2 font-black text-[var(--primary-dark)]">
           <UserPlus size={18} className="text-primary" /> {editing ? 'Editar acesso interno' : 'Criar acesso interno'}
         </div>
         <form action={createOrUpdateAdmin} className="grid gap-4 md:grid-cols-4">
@@ -207,7 +207,7 @@ export default async function AdminUsuariosPage({ searchParams }: { searchParams
           <div className="p-8 text-center text-gray-400">Nenhum usuário admin encontrado.</div>
         ) : (
           <TableScrollContainer minWidth="900px">
-            <table className="w-full min-w-[900px] text-left text-sm border-separate border-spacing-0">
+            <table className="table-cards w-full text-left text-sm border-separate border-spacing-0">
               <thead className="table-sticky-head bg-gray-50/95 text-xs font-semibold uppercase tracking-wider text-gray-600">
                 <tr>
                   <th className="px-5 py-3.5 table-sticky-col-head rounded-tl-2xl">Nome</th>
@@ -221,16 +221,16 @@ export default async function AdminUsuariosPage({ searchParams }: { searchParams
               <tbody className="divide-y divide-gray-100 bg-white">
                 {admins.map((admin) => (
                   <tr key={admin.id} className="group hover:bg-gray-50/75 transition-colors">
-                    <td className="px-5 py-4 table-sticky-col-cell">
+                    <td data-label="Nome" className="px-5 py-4 table-sticky-col-cell">
                       <div className="font-semibold text-primary">{admin.name}</div>
                     </td>
-                    <td className="px-5 py-4 text-gray-600 border-b border-gray-100">{admin.email}</td>
-                    <td className="px-5 py-4 text-gray-600 border-b border-gray-100">{INTERNAL_ROLE_LABEL[admin.role] || admin.role}</td>
-                    <td className="px-5 py-4 border-b border-gray-100">
+                    <td data-label="E-mail" className="px-5 py-4 text-gray-600 border-b border-gray-100">{admin.email}</td>
+                    <td data-label="Perfil" className="px-5 py-4 text-gray-600 border-b border-gray-100">{INTERNAL_ROLE_LABEL[admin.role] || admin.role}</td>
+                    <td data-label="Status" className="px-5 py-4 border-b border-gray-100">
                       <span className="status-pill">{admin.is_active ? 'Ativo' : 'Inativo'}</span>
                     </td>
-                    <td className="px-5 py-4 text-gray-500 text-xs border-b border-gray-100">{formatDate(admin.created_at)}</td>
-                    <td className="px-5 py-4 text-right border-b border-gray-100">
+                    <td data-label="Cadastro" className="px-5 py-4 text-gray-500 text-xs border-b border-gray-100">{formatDate(admin.created_at)}</td>
+                    <td data-label="Ação" className="px-5 py-4 text-right border-b border-gray-100">
                       <div className="flex justify-end gap-2">
                         <Link href={`/admin/usuarios?edit=${admin.id}`} className="btn-outline text-xs px-3 py-1.5 min-h-[44px] sm:min-h-[36px] inline-flex items-center justify-center">
                           Editar

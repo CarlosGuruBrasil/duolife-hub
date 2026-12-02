@@ -105,19 +105,10 @@ export default function RegerarMinutaButton({
           disabled={isButtonDisabled}
           onClick={() => setIsOpen(true)}
           title={tooltipText}
-          className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl transition-all shrink-0 ${
-            isButtonDisabled
-              ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed opacity-60'
-              : isExpired
-              ? 'bg-rose-600 hover:bg-rose-700 text-white border border-rose-700 shadow-xs cursor-pointer animate-pulse'
-              : 'bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 shadow-xs cursor-pointer ring-2 ring-amber-300/60'
-          }`}
+          className={`act ${isButtonDisabled ? 'act-secondary' : isExpired ? 'act-danger' : 'act-warn'}`}
         >
-          <RotateCw size={13} className={`shrink-0 ${isActionRequired ? 'text-white' : 'text-slate-400'}`} />
+          <RotateCw size={13} className="shrink-0" />
           <span>Regerar Minuta</span>
-          {isActionRequired && (
-            <span className="w-2 h-2 rounded-full bg-white shrink-0 animate-ping" />
-          )}
         </button>
       </div>
 
@@ -217,7 +208,7 @@ export default function RegerarMinutaButton({
                     placeholder="Ex.: CPF do cliente digitado errado no contrato assinado."
                     className="w-full text-xs text-gray-900 bg-white border border-gray-300 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400"
                   />
-                  <p id={`${motivoId}-ajuda`} className="text-[11px] text-slate-600">
+                  <p id={`${motivoId}-ajuda`} className="text-xs text-slate-600">
                     Mínimo de {MOTIVO_MIN} caracteres. Fica registrado na auditoria.
                   </p>
                 </div>
@@ -252,7 +243,7 @@ export default function RegerarMinutaButton({
                 type="button"
                 onClick={() => setIsOpen(false)}
                 disabled={loading}
-                className="px-4 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl transition-colors cursor-pointer"
+                className="act act-secondary"
               >
                 Voltar / Cancelar
               </button>
@@ -260,7 +251,7 @@ export default function RegerarMinutaButton({
                 type="button"
                 onClick={handleRegerarMinuta}
                 disabled={loading || (isContratoAssinado && !motivoValido)}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                className="act act-secondary"
               >
                 {loading ? (
                   <>

@@ -281,7 +281,7 @@ export function ModalAssinaturasContrato({
           <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800 border border-gray-300">
-                <FileSignature size={13} className="text-[#0e4a5a] shrink-0" />
+                <FileSignature size={13} className="text-[var(--primary)] shrink-0" />
                 <span>Assinatura Digital ZapSign</span>
               </span>
 
@@ -337,7 +337,7 @@ export function ModalAssinaturasContrato({
           {/* Card explicativo de segurança e validade */}
           <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 sm:p-4 text-xs text-gray-700 space-y-1.5 leading-relaxed">
             <div className="flex items-center gap-1.5 font-bold text-gray-900">
-              <ShieldCheck size={16} className="text-[#0e4a5a] shrink-0" />
+              <ShieldCheck size={16} className="text-[var(--primary)] shrink-0" />
               <span>Assinatura Eletrônica com Validade Jurídica</span>
             </div>
             <p>
@@ -397,7 +397,7 @@ export function ModalAssinaturasContrato({
                             <span className="font-bold text-sm text-gray-900 truncate">
                               {signatario.nome}
                             </span>
-                            <span className="text-[11px] font-semibold text-gray-500">
+                            <span className="text-xs font-semibold text-gray-500">
                               ({signatario.tituloPapel})
                             </span>
                           </div>
@@ -416,7 +416,7 @@ export function ModalAssinaturasContrato({
                           )}
 
                           {isAssinado && signatario.assinadoEm && (
-                            <p className="text-[11px] text-emerald-700 font-medium">
+                            <p className="text-xs text-emerald-700 font-medium">
                               Assinado em {signatario.assinadoEm}
                             </p>
                           )}
@@ -469,7 +469,7 @@ export function ModalAssinaturasContrato({
                           href={signUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 bg-[#0e4a5a] hover:bg-[#0b3c49] text-white shadow-2xs transition-colors cursor-pointer"
+                          className="act act-primary"
                           title="Abrir página de assinatura ZapSign em nova aba"
                         >
                           <span>Abrir Assinatura</span>
@@ -480,7 +480,7 @@ export function ModalAssinaturasContrato({
 
                     {/* Se não houver signUrl direto cadastrado mas o status for pendente */}
                     {!isAssinado && !signUrl && (
-                      <div className="mt-2 pt-2 border-t border-gray-100 text-[11px] text-gray-500 italic">
+                      <div className="mt-2 pt-2 border-t border-gray-100 text-xs text-gray-500 italic">
                         Link de assinatura individual será gerado ou sincronizado automaticamente via ZapSign.
                       </div>
                     )}
@@ -498,7 +498,7 @@ export function ModalAssinaturasContrato({
               href={resolvedPdfUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-2 bg-white hover:bg-gray-100 text-gray-800 border border-gray-300 transition-colors cursor-pointer shadow-2xs"
+              className="act act-secondary"
             >
               {isContratoAssinado ? (
                 <>
@@ -507,7 +507,7 @@ export function ModalAssinaturasContrato({
                 </>
               ) : (
                 <>
-                  <FileText size={15} className="text-[#0e4a5a]" />
+                  <FileText size={15} className="text-[var(--primary)]" />
                   <span>Visualizar Minuta (PDF)</span>
                 </>
               )}

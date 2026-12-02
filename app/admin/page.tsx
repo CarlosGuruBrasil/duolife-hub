@@ -80,7 +80,7 @@ export default async function AdminDashboard({
         baseUrl="/admin"
       />
 
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <section className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {data.metricCards.map((card) => (
           <div key={card.title} className={`admin-metric-card tone-${card.tone}`}>
             <div className="admin-metric-label">{card.title}</div>
@@ -115,7 +115,7 @@ export default async function AdminDashboard({
         </div>
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[1fr_1fr]">
+      <section className="grid gap-6 xl:grid-cols-2">
         <div className="card no-hover">
           <div className="admin-section-header">
             <div>
@@ -124,7 +124,7 @@ export default async function AdminDashboard({
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-sm">
+            <table className="w-full text-left text-sm">
               <thead className="table-head">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Produto</th>
@@ -152,7 +152,7 @@ export default async function AdminDashboard({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="admin-section-title">Parceiros em destaque</h2>
-                <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="text-xs font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                   {data.period.label}
                 </span>
               </div>
@@ -160,7 +160,7 @@ export default async function AdminDashboard({
             </div>
             <Link
               href={buildRankingHref(monthParam, startParam, endParam)}
-              className="text-xs font-bold text-[#0e4a5a] hover:text-[#00a0af] transition-colors flex items-center gap-1 shrink-0"
+              className="text-xs font-bold text-[var(--primary)] hover:text-[#00a0af] transition-colors flex items-center gap-1 shrink-0"
             >
               Ranking completo &rarr;
             </Link>
@@ -192,7 +192,7 @@ export default async function AdminDashboard({
                         className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs border ${badgeStyle} shrink-0`}
                         title={`${rank}º lugar em produção no período`}
                       >
-                        {rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}º`}
+                        {rank === 1 ? '' : rank === 2 ? '' : rank === 3 ? '' : `${rank}º`}
                       </span>
                       <div className="min-w-0">
                         {row.partnerId ? (
@@ -214,7 +214,7 @@ export default async function AdminDashboard({
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="admin-inline-stat-value font-black text-[#0e4a5a]">
+                      <div className="admin-inline-stat-value font-black text-[var(--primary)]">
                         {formatCurrency(row.premiumTotal)}
                       </div>
                       <div className="admin-inline-stat-copy">
@@ -229,7 +229,7 @@ export default async function AdminDashboard({
         </div>
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[1.08fr_0.92fr]">
+      <section className="grid gap-6 xl:grid-cols-2">
         <div className="card no-hover">
           <div className="admin-section-header">
             <div>

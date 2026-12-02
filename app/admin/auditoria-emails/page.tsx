@@ -218,7 +218,7 @@ export default function AuditoriaEmailsPage() {
           subject: testSubject,
           htmlContent: `
             <div style="font-family: sans-serif; padding: 24px; color: #1e293b; background: #ffffff; border-radius: 8px;">
-              <h2 style="color: #0e4a5a; margin-top: 0;">Diagnóstico de Conectividade do DuoLife Hub</h2>
+              <h2 style="color: #003848; margin-top: 0;">Diagnóstico de Conectividade do DuoLife Hub</h2>
               <p>Este é um e-mail oficial de teste disparado pelo painel de <strong>Auditoria de Desenvolvimento</strong>.</p>
               <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 6px; margin: 16px 0;">
                 <p style="margin: 4px 0;"><strong>Timestamp:</strong> ${new Date().toLocaleString('pt-BR')}</p>
@@ -280,7 +280,7 @@ export default function AuditoriaEmailsPage() {
               setTestResult(null);
               setTestModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition-colors"
+            className="act act-secondary"
           >
             <Send className="h-4 w-4 text-primary" />
             Disparo de Diagnóstico
@@ -290,7 +290,7 @@ export default function AuditoriaEmailsPage() {
             type="button"
             onClick={loadAuditoriaData}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="act act-primary"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Atualizar Auditoria
@@ -368,7 +368,7 @@ export default function AuditoriaEmailsPage() {
             </div>
           </div>
           <div className="mt-3 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold capitalize bg-purple-100 text-purple-800">
+            <span className="selo selo-info inline-flex items-center gap-1.5">
               {systemStatus?.activeProvider === 'net4life_api' && 'Net4Life Info (API)'}
               {systemStatus?.activeProvider === 'nodemailer_smtp' && 'Nodemailer (SMTP)'}
               {systemStatus?.activeProvider === 'mock' && 'Simulação (Dev Mock)'}
@@ -461,8 +461,8 @@ export default function AuditoriaEmailsPage() {
 
       {/* Tabela de Auditoria (Enterprise Bounded Viewport) */}
       <div className="rounded-xl border border-gray-200 bg-white shadow-xs overflow-hidden">
-        <TableScrollContainer minWidth="980px" maxHeight="max-h-[calc(100vh-340px)] min-h-[380px]">
-          <table className="w-full text-left text-xs border-collapse">
+        <TableScrollContainer minWidth="980px">
+          <table className="table-cards w-full text-left text-xs border-collapse">
             <thead className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 text-gray-600 font-semibold uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4">Data & Hora</th>
@@ -476,14 +476,14 @@ export default function AuditoriaEmailsPage() {
             <tbody className="divide-y divide-gray-200 text-gray-700">
               {loading && logs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-gray-500">
+                  <td data-label="Data & Hora" colSpan={6} className="py-12 text-center text-gray-500">
                     <RefreshCw className="h-6 w-6 animate-spin mx-auto text-primary mb-2" />
                     Carregando registros de auditoria de e-mails...
                   </td>
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-gray-500">
+                  <td data-label="Data & Hora" colSpan={6} className="py-12 text-center text-gray-500">
                     <MailCheck className="h-8 w-8 mx-auto text-gray-400 mb-2" />
                     Nenhum disparo de e-mail localizado para os filtros informados.
                   </td>
@@ -504,34 +504,34 @@ export default function AuditoriaEmailsPage() {
                   return (
                     <tr key={log.id} className="hover:bg-gray-50 transition-colors">
                       {/* Data & Hora */}
-                      <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-gray-500">
+                      <td data-label="Data & Hora" className="py-3 px-4 whitespace-nowrap font-mono text-xs text-gray-500">
                         {dataFormatada}
                       </td>
 
                       {/* Destinatário */}
-                      <td className="py-3 px-4">
+                      <td data-label="Destinatário" className="py-3 px-4">
                         <div className="font-semibold text-gray-900">
                           {log.recipient_name || 'Sem nome registrado'}
                         </div>
-                        <div className="text-gray-500 font-mono text-[11px]">{log.recipient_email}</div>
+                        <div className="text-gray-500 font-mono text-xs">{log.recipient_email}</div>
                         {log.metadata?.variables?.parceiro_nome && (
-                          <div className="text-[10px] text-gray-400 mt-0.5">
+                          <div className="text-xs text-gray-400 mt-0.5">
                             Parceiro: {log.metadata.variables.parceiro_nome}
                           </div>
                         )}
                       </td>
 
                       {/* Assunto & Template */}
-                      <td className="py-3 px-4 max-w-xs">
+                      <td data-label="Assunto & Template" className="py-3 px-4 max-w-xs">
                         <div className="font-medium text-gray-900 truncate" title={log.subject}>
                           {log.subject}
                         </div>
                         <div className="mt-0.5">
-                          <span className="inline-flex items-center rounded-md bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-700 font-mono">
+                          <span className="selo selo-neutro font-mono">
                             {log.template_code || 'personalizado'}
                           </span>
                           {log.metadata?.eventType && (
-                            <span className="ml-1.5 inline-flex items-center rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">
+                            <span className="selo selo-info ml-1.5">
                               {log.metadata.eventType}
                             </span>
                           )}
@@ -539,8 +539,8 @@ export default function AuditoriaEmailsPage() {
                       </td>
 
                       {/* Provedor */}
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium bg-gray-100 text-gray-800">
+                      <td data-label="Provedor" className="py-3 px-4 whitespace-nowrap">
+                        <span className="selo selo-neutro inline-flex items-center gap-1">
                           <Server className="h-3 w-3 text-gray-500" />
                           {log.provider === 'net4life_api' && 'Net4Life API'}
                           {log.provider === 'nodemailer_smtp' && 'Nodemailer SMTP'}
@@ -550,21 +550,21 @@ export default function AuditoriaEmailsPage() {
                       </td>
 
                       {/* Status */}
-                      <td className="py-3 px-4 text-center whitespace-nowrap">
+                      <td data-label="Status" className="py-3 px-4 text-center whitespace-nowrap">
                         {log.status === 'sent' && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
+                          <span className="selo selo-sucesso inline-flex items-center gap-1">
                             <CheckCircle2 className="h-3 w-3" />
                             Enviado
                           </span>
                         )}
                         {log.status === 'failed' && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 border border-rose-200" title={log.error_message || ''}>
+                          <span className="selo selo-perigo inline-flex items-center gap-1" title={log.error_message || ''}>
                             <XCircle className="h-3 w-3" />
                             Falha
                           </span>
                         )}
                         {log.status === 'mocked' && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 border border-blue-200">
+                          <span className="selo selo-info inline-flex items-center gap-1">
                             <Clock className="h-3 w-3" />
                             Simulado
                           </span>
@@ -572,11 +572,11 @@ export default function AuditoriaEmailsPage() {
                       </td>
 
                       {/* Ações */}
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <td data-label="Inspeção" className="py-3 px-4 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => setSelectedLog(log)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-primary transition-colors"
+                          className="act act-secondary"
                         >
                           <Eye className="h-3.5 w-3.5" />
                           Inspecionar
@@ -600,7 +600,7 @@ export default function AuditoriaEmailsPage() {
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || loading}
-              className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="act act-secondary"
             >
               <ChevronLeft className="h-4 w-4" />
               Anterior
@@ -609,7 +609,7 @@ export default function AuditoriaEmailsPage() {
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages || loading}
-              className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="act act-secondary"
             >
               Próxima
               <ChevronRight className="h-4 w-4" />
@@ -633,7 +633,7 @@ export default function AuditoriaEmailsPage() {
                     <h3 className="font-bold text-gray-900 text-base leading-tight">
                       Inspeção do Disparo de E-mail
                     </h3>
-                    <p className="text-[11px] text-gray-500 font-mono">Log ID: {selectedLog.id}</p>
+                    <p className="text-xs text-gray-500 font-mono">Log ID: {selectedLog.id}</p>
                   </div>
                 </div>
                 <button
@@ -738,7 +738,7 @@ export default function AuditoriaEmailsPage() {
                         type="button"
                         onClick={handleOpenInNewWindow}
                         disabled={!previewHtml || previewLoading}
-                        className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors disabled:opacity-50"
+                        className="act act-secondary"
                         title="Abrir e-mail em tela inteira"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -767,7 +767,7 @@ export default function AuditoriaEmailsPage() {
                         {/* Simulação de Cabeçalho do Cliente de E-mail */}
                         <div className="border-b border-gray-200 bg-gray-50 px-4 py-3 text-xs">
                           <div className="font-bold text-gray-900 text-sm">{selectedLog.subject}</div>
-                          <div className="mt-1 flex flex-wrap items-center justify-between text-gray-500 text-[11px] gap-2">
+                          <div className="mt-1 flex flex-wrap items-center justify-between text-gray-500 text-xs gap-2">
                             <div>
                               <span>De: </span>
                               <strong className="text-gray-700">DuoLife Hub</strong> &lt;noreply@duolife.com.br&gt;
@@ -791,9 +791,9 @@ export default function AuditoriaEmailsPage() {
                           <div className="h-3.5 w-24 bg-gray-300 rounded-full" />
                         </div>
                         <div className="rounded-[24px] overflow-hidden bg-white flex flex-col">
-                          <div className="border-b border-gray-200 bg-gray-50 px-3 py-2 text-[11px]">
+                          <div className="border-b border-gray-200 bg-gray-50 px-3 py-2 text-xs">
                             <div className="font-bold text-gray-900 line-clamp-1">{selectedLog.subject}</div>
-                            <div className="text-gray-500 truncate text-[10px]">De: DuoLife Hub</div>
+                            <div className="text-gray-500 truncate text-xs">De: DuoLife Hub</div>
                           </div>
                           <iframe
                             srcDoc={previewHtml}
@@ -818,7 +818,7 @@ export default function AuditoriaEmailsPage() {
                         <XCircle className="h-4 w-4 text-rose-600" />
                         Motivo da Falha / Exceção
                       </div>
-                      <pre className="mt-2 whitespace-pre-wrap font-mono text-[11px] text-rose-900 bg-rose-100/50 p-3 rounded-lg border border-rose-200">
+                      <pre className="mt-2 whitespace-pre-wrap font-mono text-xs text-rose-900 bg-rose-100/50 p-3 rounded-lg border border-rose-200">
                         {selectedLog.error_message}
                       </pre>
                     </div>
@@ -827,7 +827,7 @@ export default function AuditoriaEmailsPage() {
                   {/* Informações Principais */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="rounded-xl border border-gray-200 bg-gray-50 p-3.5 space-y-2">
-                      <div className="text-gray-500 font-semibold uppercase text-[10px] tracking-wider">
+                      <div className="text-gray-500 font-semibold uppercase text-xs tracking-wider">
                         Dados do Destinatário
                       </div>
                       <div>
@@ -845,7 +845,7 @@ export default function AuditoriaEmailsPage() {
                     </div>
 
                     <div className="rounded-xl border border-gray-200 bg-gray-50 p-3.5 space-y-2">
-                      <div className="text-gray-500 font-semibold uppercase text-[10px] tracking-wider">
+                      <div className="text-gray-500 font-semibold uppercase text-xs tracking-wider">
                         Transmissão & Provedor
                       </div>
                       <div>
@@ -867,7 +867,7 @@ export default function AuditoriaEmailsPage() {
 
                   {/* Assunto Completo */}
                   <div className="rounded-xl border border-gray-200 bg-white p-3.5">
-                    <span className="text-gray-500 font-semibold uppercase text-[10px] tracking-wider block mb-1">
+                    <span className="text-gray-500 font-semibold uppercase text-xs tracking-wider block mb-1">
                       Assunto Renderizado
                     </span>
                     <p className="font-semibold text-gray-900 text-sm">{selectedLog.subject}</p>
@@ -875,10 +875,10 @@ export default function AuditoriaEmailsPage() {
 
                   {/* Metadata / Variáveis do Template */}
                   <div className="rounded-xl border border-gray-200 bg-white p-3.5">
-                    <span className="text-gray-500 font-semibold uppercase text-[10px] tracking-wider block mb-2">
+                    <span className="text-gray-500 font-semibold uppercase text-xs tracking-wider block mb-2">
                       Metadados, Variáveis & Contexto da Automação
                     </span>
-                    <pre className="max-h-60 overflow-auto rounded-lg bg-gray-50 border border-gray-200 p-3 font-mono text-[11px] text-gray-800">
+                    <pre className="max-h-60 overflow-auto rounded-lg bg-gray-50 border border-gray-200 p-3 font-mono text-xs text-gray-800">
                       {JSON.stringify(selectedLog.metadata, null, 2)}
                     </pre>
                   </div>
@@ -896,7 +896,7 @@ export default function AuditoriaEmailsPage() {
                       type="button"
                       onClick={handleCopyHtml}
                       disabled={!previewHtml || previewLoading}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-primary transition-colors disabled:opacity-50"
+                      className="act act-secondary"
                     >
                       {copiedHtml ? (
                         <>
@@ -913,7 +913,7 @@ export default function AuditoriaEmailsPage() {
                   </div>
 
                   <div className="flex-1 overflow-hidden rounded-xl border border-gray-200 bg-white">
-                    <pre className="h-full overflow-auto p-4 font-mono text-[11px] text-gray-800 select-all whitespace-pre-wrap">
+                    <pre className="h-full overflow-auto p-4 font-mono text-xs text-gray-800 select-all whitespace-pre-wrap">
                       {previewHtml || 'Nenhum código HTML disponível para este disparo.'}
                     </pre>
                   </div>
@@ -991,7 +991,7 @@ export default function AuditoriaEmailsPage() {
               <button
                 type="button"
                 onClick={() => setTestModalOpen(false)}
-                className="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
+                className="act act-secondary"
               >
                 Fechar
               </button>
@@ -999,7 +999,7 @@ export default function AuditoriaEmailsPage() {
                 type="button"
                 onClick={handleSendDiagnostics}
                 disabled={testSending}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:bg-primary/90 text-xs disabled:opacity-50"
+                className="act act-primary"
               >
                 {testSending ? (
                   <>

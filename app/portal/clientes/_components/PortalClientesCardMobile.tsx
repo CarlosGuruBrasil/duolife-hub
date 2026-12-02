@@ -84,7 +84,7 @@ export function PortalClientesCardMobile({ client }: { client: PortalClientRow }
       {/* Topo do Card: Avatar, Nome, CPF e Status Principal */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0e4a5a]/10 text-xs font-extrabold text-[#0e4a5a]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--primary)]/10 text-xs font-extrabold text-[var(--primary)]">
             {initials || <UserCheck size={16} />}
           </div>
           <div className="min-w-0">
@@ -96,7 +96,7 @@ export function PortalClientesCardMobile({ client }: { client: PortalClientRow }
         {/* Badge de Status */}
         {sigStatus && (
           <span
-            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
+            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border shrink-0 ${
               statusBadgeColor[sigStatus.toLowerCase()] || statusBadgeColor[sigStatus] || 'bg-gray-50 text-gray-700 border-gray-200'
             }`}
           >
@@ -108,11 +108,11 @@ export function PortalClientesCardMobile({ client }: { client: PortalClientRow }
       {/* Contato */}
       <div className="grid grid-cols-2 gap-2 pt-2 text-xs text-gray-600 border-t border-gray-100">
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">E-mail</span>
+          <span className="block text-xs font-bold uppercase tracking-wider text-gray-400">E-mail</span>
           <div className="truncate mt-0.5">{client.email || '-'}</div>
         </div>
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Telefone</span>
+          <span className="block text-xs font-bold uppercase tracking-wider text-gray-400">Telefone</span>
           <div className="truncate mt-0.5 font-medium">{client.phone || '-'}</div>
         </div>
       </div>
@@ -120,15 +120,15 @@ export function PortalClientesCardMobile({ client }: { client: PortalClientRow }
       {/* Métricas: Produtos, Cotações e Parcelas */}
       <div className="grid grid-cols-3 gap-2 pt-2 text-xs text-gray-600 border-t border-gray-100">
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Produtos</span>
+          <span className="block text-xs font-bold uppercase tracking-wider text-gray-400">Produtos</span>
           <span className="font-bold text-gray-900 text-sm mt-0.5 block">{client.products_count}</span>
         </div>
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Cotações</span>
+          <span className="block text-xs font-bold uppercase tracking-wider text-gray-400">Cotações</span>
           <span className="font-bold text-gray-900 text-sm mt-0.5 block">{client.cotacoes_count}</span>
         </div>
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Parcelas</span>
+          <span className="block text-xs font-bold uppercase tracking-wider text-gray-400">Parcelas</span>
           <span className="font-semibold text-gray-700 text-xs mt-0.5 block truncate">
             {client.total_installments > 0
               ? `${client.paid_installments}/${client.total_installments}`
@@ -139,12 +139,12 @@ export function PortalClientesCardMobile({ client }: { client: PortalClientRow }
 
       {/* Rodapé: Data e Link de Ação */}
       <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
-        <span className="text-gray-400 text-[11px]">
+        <span className="text-gray-400 text-xs">
           {client.updated_at ? formatDate(client.updated_at) : formatDate(client.created_at)}
         </span>
         <Link
           href={`/portal/clientes/${client.id}`}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0e4a5a]/5 text-[#0e4a5a] font-bold text-xs hover:bg-[#0e4a5a]/10 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--primary)]/5 text-[var(--primary)] font-bold text-xs hover:bg-[var(--primary)]/10 transition-colors"
         >
           <span>Ver operação</span>
           <ArrowRight size={13} />

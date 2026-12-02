@@ -83,28 +83,28 @@ function getProviderBadge(provider: string) {
   switch (p) {
     case 'asaas':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200">
+        <span className="selo selo-info inline-flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-sky-600" />
           Asaas
         </span>
       );
     case 'zapsign':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200">
+        <span className="selo selo-info inline-flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-purple-600" />
           ZapSign
         </span>
       );
     case 'wix':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+        <span className="selo selo-atencao inline-flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-amber-600" />
           Wix
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold bg-gray-100 text-gray-800 border border-gray-200">
+        <span className="selo selo-neutro inline-flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-gray-500" />
           {provider || 'Indefinido'}
         </span>
@@ -286,13 +286,13 @@ export default function AuditoriaWebhooksPage() {
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
-            <ShieldCheck className="h-4 w-4 text-[#00d4e0]" />
+            <ShieldCheck className="h-4 w-4 text-[var(--brand-sage)]" />
             Painel de Desenvolvimento & Auditoria
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-gray-900 flex items-center gap-2.5">
             <Webhook className="h-6 w-6 text-primary" />
             Auditoria de Webhooks
-            <span className="rounded-full bg-cyan-50 px-2.5 py-0.5 text-xs font-semibold text-[#0e4a5a] border border-cyan-200">
+            <span className="rounded-full bg-[var(--bg-gray)] px-2.5 py-0.5 text-xs font-semibold text-[var(--primary)] border border-[var(--border)]">
               Tempo Real
             </span>
           </h1>
@@ -307,7 +307,7 @@ export default function AuditoriaWebhooksPage() {
             type="button"
             onClick={() => loadData()}
             disabled={loading}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="act act-primary"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Atualizar
@@ -417,13 +417,13 @@ export default function AuditoriaWebhooksPage() {
             </div>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200">
+            <span className="selo selo-info inline-flex items-center gap-1">
               Asaas: {stats?.byProvider.asaas ?? 0}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold bg-purple-50 text-purple-800 border border-purple-200">
+            <span className="selo selo-info inline-flex items-center gap-1">
               ZapSign: {stats?.byProvider.zapsign ?? 0}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+            <span className="selo selo-atencao inline-flex items-center gap-1">
               Wix: {stats?.byProvider.wix ?? 0}
             </span>
           </div>
@@ -521,9 +521,9 @@ export default function AuditoriaWebhooksPage() {
 
       {/* 4. Tabela de Webhooks com Scroll Seguro */}
       <div className="rounded-xl border border-gray-200 bg-white shadow-xs overflow-hidden">
-        <TableScrollContainer minWidth="950px" maxHeight="max-h-[calc(100vh-340px)] min-h-[380px]">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 text-gray-600 font-semibold uppercase tracking-wider text-[11px]">
+        <TableScrollContainer minWidth="950px">
+          <table className="table-cards w-full text-left text-xs border-collapse">
+            <thead className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 text-gray-600 font-semibold uppercase tracking-wider text-xs">
               <tr>
                 <th className="py-3 px-4">Data & Hora</th>
                 <th className="py-3 px-4">Provedor</th>
@@ -537,14 +537,14 @@ export default function AuditoriaWebhooksPage() {
             <tbody className="divide-y divide-gray-200 text-gray-700">
               {loading && logs.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-gray-500">
+                  <td data-label="Data & Hora" colSpan={7} className="py-12 text-center text-gray-500">
                     <RefreshCw className="h-6 w-6 animate-spin mx-auto text-primary mb-2" />
                     Carregando registros de webhooks...
                   </td>
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-gray-500">
+                  <td data-label="Data & Hora" colSpan={7} className="py-12 text-center text-gray-500">
                     <Webhook className="h-8 w-8 mx-auto text-gray-400 mb-2" />
                     <p className="font-semibold text-gray-700">Nenhum webhook localizado.</p>
                     <p className="text-xs text-gray-400 mt-1">
@@ -571,34 +571,34 @@ export default function AuditoriaWebhooksPage() {
                   return (
                     <tr key={log.id} className="hover:bg-gray-50/80 transition-colors">
                       {/* Data & Hora */}
-                      <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-gray-600">
+                      <td data-label="Data & Hora" className="py-3 px-4 whitespace-nowrap font-mono text-xs text-gray-600">
                         <div className="font-semibold text-gray-900">
                           {dataFormatada} {horaFormatada}
                         </div>
-                        <div className="text-[10px] text-gray-400 font-sans">{relativeTime}</div>
+                        <div className="text-xs text-gray-400 font-sans">{relativeTime}</div>
                       </td>
 
                       {/* Provedor */}
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td data-label="Provedor" className="py-3 px-4 whitespace-nowrap">
                         {getProviderBadge(log.provider)}
                       </td>
 
                       {/* Evento */}
-                      <td className="py-3 px-4">
-                        <div className="font-bold text-gray-900 font-mono text-[11px]">
+                      <td data-label="Evento" className="py-3 px-4">
+                        <div className="font-bold text-gray-900 font-mono text-xs">
                           {log.event_type}
                         </div>
                         {log.signature_valid === false && (
-                          <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 mt-0.5 border border-rose-200">
+                          <span className="selo selo-perigo inline-flex items-center gap-1 mt-0.5">
                             Assinatura Inválida
                           </span>
                         )}
                       </td>
 
                       {/* Identificador / ID Externo */}
-                      <td className="py-3 px-4 font-mono text-[11px] text-gray-600 max-w-[200px] truncate">
+                      <td data-label="Identificador / ID Externo" className="py-3 px-4 font-mono text-xs text-gray-600 max-w-[200px] truncate">
                         {log.external_id ? (
-                          <span className="bg-gray-100 text-gray-800 px-2 py-0.5 rounded font-mono text-[11px]" title={log.external_id}>
+                          <span className="selo selo-neutro font-mono" title={log.external_id}>
                             {log.external_id}
                           </span>
                         ) : (
@@ -607,16 +607,16 @@ export default function AuditoriaWebhooksPage() {
                       </td>
 
                       {/* Status */}
-                      <td className="py-3 px-4 text-center whitespace-nowrap">
+                      <td data-label="Status" className="py-3 px-4 text-center whitespace-nowrap">
                         {isSuccess && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 border border-emerald-200">
+                          <span className="selo selo-sucesso inline-flex items-center gap-1.5">
                             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                             Sucesso
                           </span>
                         )}
                         {isFailed && (
                           <span
-                            className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-800 border border-rose-200 cursor-pointer"
+                            className="selo selo-perigo inline-flex items-center gap-1.5"
                             title={log.error_message || 'Falha de processamento'}
                             onClick={() => setSelectedLog(log)}
                           >
@@ -625,7 +625,7 @@ export default function AuditoriaWebhooksPage() {
                           </span>
                         )}
                         {!isSuccess && !isFailed && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 border border-amber-200">
+                          <span className="selo selo-atencao inline-flex items-center gap-1.5">
                             <Clock className="h-3.5 w-3.5 text-amber-600" />
                             Pendente
                           </span>
@@ -633,30 +633,30 @@ export default function AuditoriaWebhooksPage() {
                       </td>
 
                       {/* Retentativas */}
-                      <td className="py-3 px-4 text-center whitespace-nowrap">
+                      <td data-label="Retentativas" className="py-3 px-4 text-center whitespace-nowrap">
                         {log.retry_count > 0 ? (
                           <div>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700 border border-purple-200">
+                            <span className="selo selo-info inline-flex items-center gap-1">
                               {log.retry_count} {log.retry_count === 1 ? 'tentativa' : 'tentativas'}
                             </span>
                             {log.last_retried_at && (
-                              <div className="text-[10px] text-gray-400 mt-0.5">
+                              <div className="text-xs text-gray-400 mt-0.5">
                                 {formatRelativeTime(log.last_retried_at)}
                               </div>
                             )}
                           </div>
                         ) : (
-                          <span className="text-gray-400 font-mono text-[11px]">0</span>
+                          <span className="text-gray-400 font-mono text-xs">0</span>
                         )}
                       </td>
 
                       {/* Ações */}
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <td data-label="Ações" className="py-3 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => setSelectedLog(log)}
-                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-primary transition-colors"
+                            className="act act-secondary"
                             title="Inspecionar Payload e Headers"
                           >
                             <Eye className="h-3.5 w-3.5" />
@@ -667,7 +667,7 @@ export default function AuditoriaWebhooksPage() {
                             type="button"
                             onClick={() => openReprocessConfirm(log)}
                             disabled={isReprocessing}
-                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-primary transition-colors disabled:opacity-50"
+                            className="act act-secondary"
                             title="Executar manualmente (somente administrador)"
                           >
                             <RotateCw
@@ -695,7 +695,7 @@ export default function AuditoriaWebhooksPage() {
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || loading}
-              className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="act act-secondary"
             >
               <ChevronLeft className="h-4 w-4" />
               Anterior
@@ -704,7 +704,7 @@ export default function AuditoriaWebhooksPage() {
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages || loading}
-              className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="act act-secondary"
             >
               Próxima
               <ChevronRight className="h-4 w-4" />
@@ -731,7 +731,7 @@ export default function AuditoriaWebhooksPage() {
                       </h3>
                       {getProviderBadge(selectedLog.provider)}
                     </div>
-                    <p className="text-[11px] text-gray-500 font-mono mt-0.5">
+                    <p className="text-xs text-gray-500 font-mono mt-0.5">
                       Evento: <span className="font-bold text-gray-800">{selectedLog.event_type}</span> | ID:{' '}
                       {selectedLog.external_id || selectedLog.id}
                     </p>
@@ -801,12 +801,12 @@ export default function AuditoriaWebhooksPage() {
                       Falha Registrada no Processamento
                     </div>
                     {selectedLog.last_retried_at && (
-                      <span className="text-[11px] text-rose-600 font-medium">
+                      <span className="text-xs text-rose-600 font-medium">
                         Última tentativa: {new Date(selectedLog.last_retried_at).toLocaleString('pt-BR')}
                       </span>
                     )}
                   </div>
-                  <pre className="mt-2 whitespace-pre-wrap font-mono text-[11px] text-rose-950 bg-rose-100/60 p-3 rounded-lg border border-rose-200 overflow-x-auto">
+                  <pre className="mt-2 whitespace-pre-wrap font-mono text-xs text-rose-950 bg-rose-100/60 p-3 rounded-lg border border-rose-200 overflow-x-auto">
                     {selectedLog.error_message}
                   </pre>
                 </div>
@@ -822,7 +822,7 @@ export default function AuditoriaWebhooksPage() {
                     <button
                       type="button"
                       onClick={handleCopyPayload}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-primary transition-colors"
+                      className="act act-secondary"
                     >
                       {copiedPayload ? (
                         <>
@@ -859,7 +859,7 @@ export default function AuditoriaWebhooksPage() {
                       <button
                         type="button"
                         onClick={handleCopyHeaders}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-primary transition-colors"
+                        className="act act-secondary"
                       >
                         {copiedHeaders ? (
                           <>
@@ -898,7 +898,7 @@ export default function AuditoriaWebhooksPage() {
               {activeTab === 'metadata' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
-                    <span className="text-gray-500 font-semibold uppercase text-[10px] tracking-wider block">
+                    <span className="text-gray-500 font-semibold uppercase text-xs tracking-wider block">
                       Identificação & Origem
                     </span>
                     <div>
@@ -922,7 +922,7 @@ export default function AuditoriaWebhooksPage() {
                   </div>
 
                   <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
-                    <span className="text-gray-500 font-semibold uppercase text-[10px] tracking-wider block">
+                    <span className="text-gray-500 font-semibold uppercase text-xs tracking-wider block">
                       Processamento & Ciclo de Vida
                     </span>
                     <div>
@@ -973,7 +973,7 @@ export default function AuditoriaWebhooksPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedLog(null)}
-                  className="min-h-[44px] rounded-xl border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
+                  className="act act-secondary"
                 >
                   Fechar
                 </button>
@@ -981,7 +981,7 @@ export default function AuditoriaWebhooksPage() {
                   type="button"
                   onClick={() => openReprocessConfirm(selectedLog)}
                   disabled={reprocessingId === selectedLog.id}
-                  className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90 transition-colors disabled:opacity-50"
+                  className="act act-primary"
                 >
                   <RotateCw
                     className={`h-4 w-4 ${reprocessingId === selectedLog.id ? 'animate-spin' : ''}`}
@@ -1057,7 +1057,7 @@ export default function AuditoriaWebhooksPage() {
                 type="button"
                 onClick={() => setConfirmTarget(null)}
                 disabled={!!reprocessingId}
-                className="min-h-[44px] rounded-xl border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 text-xs"
+                className="act act-secondary"
               >
                 Cancelar
               </button>
@@ -1069,7 +1069,7 @@ export default function AuditoriaWebhooksPage() {
                   confirmReason.trim().length < 10 ||
                   (confirmTarget.processed && !confirmAlreadyProcessed)
                 }
-                className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 font-bold text-white hover:bg-rose-700 text-xs disabled:opacity-50"
+                className="act act-danger"
               >
                 {reprocessingId === confirmTarget.id ? (
                   <>

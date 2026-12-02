@@ -438,6 +438,8 @@ export async function runDelinquencyScan(options?: {
         partner_user_name: string | null;
         partner_user_email: string | null;
         policy_number: string | null;
+        broker_notify_due_soon: boolean;
+        broker_notify_overdue: boolean;
       }[]
     >`
       SELECT
@@ -463,12 +465,24 @@ export async function runDelinquencyScan(options?: {
         p.email AS partner_email,
         pu.name AS partner_user_name,
         pu.email AS partner_user_email,
-        s.policy_number
+        s.policy_number,
+        -- Preferência do vendedor que recebe o aviso: o vendedor da proposta ou, sem ele,
+        -- a conta cujo e-mail é o e-mail principal do parceiro (destinatário de fallback).
+        COALESCE(pu.notify_invoice_due_soon, ppu.notify_invoice_due_soon, true) AS broker_notify_due_soon,
+        COALESCE(pu.notify_invoice_overdue, ppu.notify_invoice_overdue, true) AS broker_notify_overdue
       FROM payment_installments pi
       JOIN payment_orders po ON po.id = pi.payment_order_id
       JOIN cotacoes c ON c.id = pi.cotacao_id
       JOIN partners p ON p.id = po.partner_id
       LEFT JOIN partner_users pu ON pu.id = c.partner_user_id
+      LEFT JOIN LATERAL (
+        SELECT fpu.notify_invoice_due_soon, fpu.notify_invoice_overdue
+        FROM partner_users fpu
+        WHERE pu.id IS NULL
+          AND fpu.partner_id = p.id
+          AND LOWER(fpu.email) = LOWER(p.email)
+        LIMIT 1
+      ) ppu ON true
       LEFT JOIN sales s ON s.cotacao_id = c.id
       WHERE pi.status IN ('pending', 'overdue')
         AND pi.due_date IS NOT NULL
@@ -544,6 +558,13 @@ export async function runDelinquencyScan(options?: {
           'Corretor'
         ).trim();
 
+        // Preferência individual do vendedor (Minha Equipe). Desabilitado → ninguém da equipe
+        // (vendedor ou e-mail da corretora) recebe o aviso desta parcela; o cliente continua.
+        const brokerOptedOut =
+          notificationType === 'a_vencer'
+            ? inst.broker_notify_due_soon === false
+            : inst.broker_notify_overdue === false;
+
         // 3. Link da Fatura Asaas
         const faturaUrl =
           inst.invoice_url ||
@@ -596,6 +617,8 @@ export async function runDelinquencyScan(options?: {
               status: inst.installment_status,
             },
             dados: templateVariables,
+            // Gatilhos não enviam para VENDEDOR/PARCEIRO quando o vendedor desabilitou o aviso
+            ...(brokerOptedOut ? { suprimirDestinatarios: ['VENDEDOR', 'PARCEIRO'] as const } : {}),
           });
 
           const emailSent = dispatchRes.emailsSent > 0;
@@ -603,7 +626,8 @@ export async function runDelinquencyScan(options?: {
           const dispatchError = emailSent
             ? null
             : dispatchRes.errors.join('; ') || `Nenhum gatilho ativo enviou e-mail para ${domainEvent}`;
-          if (!emailSent) {
+          // Vendedor que desabilitou o aviso: a equipe não receber e-mail é o esperado, não erro.
+          if (!emailSent && !brokerOptedOut) {
             result.errors.push(
               `Alerta da parcela ${inst.installment_id} não enviado: ${dispatchError}`
             );
@@ -626,13 +650,14 @@ export async function runDelinquencyScan(options?: {
               ${inst.due_date}::date,
               ${brokerEmail},
               'broker',
-              ${emailSent ? 'sent' : 'failed'},
+              ${brokerOptedOut ? 'opted_out' : emailSent ? 'sent' : 'failed'},
               ${emailLogId || null},
               ${sql.json({
                 diffDays,
                 parcelaInfo,
                 policyNumber: inst.policy_number,
                 dispatchError,
+                brokerOptedOut,
               })}
             )
             ON CONFLICT (installment_id, notification_type, trigger_day) DO NOTHING
@@ -646,6 +671,7 @@ export async function runDelinquencyScan(options?: {
             type: notificationType,
             triggerDay,
             recipient: brokerEmail,
+            brokerOptedOut,
             dryRun,
           },
           'Alerta de inadimplência processado'
@@ -709,7 +735,7 @@ export async function runDelinquencyCancellationScan(options?: {
       JOIN cotacoes c ON c.id = pi.cotacao_id
       LEFT JOIN sales s ON s.cotacao_id = c.id
       LEFT JOIN payment_orders po ON po.id = pi.payment_order_id
-      WHERE pi.status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled')
+      WHERE pi.status NOT IN ('paid', 'received', 'confirmed', 'RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'cancelled', 'canceled', 'deleted')
         AND pi.admin_cancelled_at IS NULL
         -- Estornos, chargebacks e análises antifraude não são inadimplência: seguem para análise.
         AND LOWER(COALESCE(pi.status, '')) NOT IN ('refunded', 'awaiting_risk_analysis', 'authorized', 'chargeback_requested', 'chargeback_dispute', 'awaiting_chargeback_reversal')

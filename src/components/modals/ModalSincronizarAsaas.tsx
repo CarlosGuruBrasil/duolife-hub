@@ -154,7 +154,7 @@ export function ModalSincronizarAsaas({
         {/* Cabeçalho */}
         <div className="flex items-start justify-between gap-3 p-5 sm:p-6 border-b border-gray-200 bg-white">
           <div className="space-y-1 min-w-0">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide uppercase bg-emerald-50 text-emerald-800 border border-emerald-200">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
               Sincronização Silenciosa
             </div>
@@ -201,15 +201,15 @@ export function ModalSincronizarAsaas({
                     onClick={() => setOnlyPending(true)}
                     className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer min-h-[44px] ${
                       onlyPending
-                        ? 'border-[#0e4a5a] bg-teal-50/30 text-gray-900 ring-1 ring-[#0e4a5a]'
+                        ? 'border-[var(--primary)] bg-teal-50/30 text-gray-900 ring-1 ring-[var(--primary)]'
                         : 'border-gray-200 bg-gray-50/50 text-gray-600 hover:bg-gray-50'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-bold text-xs text-gray-900">Apenas Pendentes</span>
-                      {onlyPending && <Check className="h-4 w-4 text-[#0e4a5a]" />}
+                      {onlyPending && <Check className="h-4 w-4 text-[var(--primary)]" />}
                     </div>
-                    <p className="text-[11px] text-gray-500 leading-normal">
+                    <p className="text-xs text-gray-500 leading-normal">
                       Cotações aguardando pagamento ou com parcelas em aberto (Recomendado).
                     </p>
                   </button>
@@ -219,15 +219,15 @@ export function ModalSincronizarAsaas({
                     onClick={() => setOnlyPending(false)}
                     className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer min-h-[44px] ${
                       !onlyPending
-                        ? 'border-[#0e4a5a] bg-teal-50/30 text-gray-900 ring-1 ring-[#0e4a5a]'
+                        ? 'border-[var(--primary)] bg-teal-50/30 text-gray-900 ring-1 ring-[var(--primary)]'
                         : 'border-gray-200 bg-gray-50/50 text-gray-600 hover:bg-gray-50'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-bold text-xs text-gray-900">Todas as Cotações</span>
-                      {!onlyPending && <Check className="h-4 w-4 text-[#0e4a5a]" />}
+                      {!onlyPending && <Check className="h-4 w-4 text-[var(--primary)]" />}
                     </div>
-                    <p className="text-[11px] text-gray-500 leading-normal">
+                    <p className="text-xs text-gray-500 leading-normal">
                       Varredura integral de todas as cotações ativas da tabela.
                     </p>
                   </button>
@@ -240,7 +240,7 @@ export function ModalSincronizarAsaas({
                   <label htmlFor="limit-select" className="text-xs font-bold text-gray-800">
                     Quantidade de Cadastros para Sincronização
                   </label>
-                  <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                  <span className="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                     Mais recentes primeiro
                   </span>
                 </div>
@@ -248,7 +248,7 @@ export function ModalSincronizarAsaas({
                   id="limit-select"
                   value={limit}
                   onChange={(e) => setLimit(Number(e.target.value))}
-                  className="w-full h-11 px-3 text-xs bg-white border border-gray-300 rounded-xl focus:outline-hidden focus:border-[#0e4a5a] focus:ring-1 focus:ring-[#0e4a5a] cursor-pointer"
+                  className="w-full h-11 px-3 text-xs bg-white border border-gray-300 rounded-xl focus:outline-hidden focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] cursor-pointer"
                 >
                   <option value={5}>5 cadastros (Teste rápido)</option>
                   <option value={10}>10 cadastros (Rápido)</option>
@@ -258,7 +258,7 @@ export function ModalSincronizarAsaas({
                   <option value={200}>200 cadastros</option>
                   <option value={500}>500 cadastros (Completo)</option>
                 </select>
-                <p className="text-[11px] text-gray-500 mt-1.5 flex items-center gap-1">
+                <p className="text-xs text-gray-500 mt-1.5 flex items-center gap-1">
                   <Clock className="h-3.5 w-3.5 text-gray-400 shrink-0" />
                   Ordenado por data de vigência decrescente (começando com os cadastros mais recentes).
                 </p>
@@ -269,7 +269,7 @@ export function ModalSincronizarAsaas({
           {/* Estado de Carregamento */}
           {isLoading && (
             <div className="py-8 flex flex-col items-center justify-center text-center space-y-3">
-              <RefreshCw className="h-8 w-8 text-[#0e4a5a] animate-spin" />
+              <RefreshCw className="h-8 w-8 text-[var(--primary)] animate-spin" />
               <div className="space-y-1">
                 <p className="text-sm font-bold text-gray-900">Sincronizando com o Asaas...</p>
                 <p className="text-xs text-gray-500 max-w-xs mx-auto">
@@ -284,37 +284,37 @@ export function ModalSincronizarAsaas({
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl text-center">
-                  <span className="block text-[11px] text-gray-500 font-medium">Processadas</span>
+                  <span className="block text-xs text-gray-500 font-medium">Processadas</span>
                   <span className="text-lg font-bold text-gray-900">{result.totalProcessed}</span>
                 </div>
 
                 <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-center">
-                  <span className="block text-[11px] text-emerald-700 font-medium">Atualizadas (Pago)</span>
+                  <span className="block text-xs text-emerald-700 font-medium">Atualizadas (Pago)</span>
                   <span className="text-lg font-bold text-emerald-800">{result.updatedToPaid}</span>
                 </div>
 
                 <div className="p-3 bg-violet-50 border border-violet-200 rounded-xl text-center">
-                  <span className="block text-[11px] text-violet-800 font-medium">Com Alteração</span>
+                  <span className="block text-xs text-violet-800 font-medium">Com Alteração</span>
                   <span className="text-lg font-bold text-violet-900">{result.changed}</span>
                 </div>
 
                 <div className="p-3 bg-sky-50 border border-sky-200 rounded-xl text-center">
-                  <span className="block text-[11px] text-sky-700 font-medium">Já Quitadas</span>
+                  <span className="block text-xs text-sky-700 font-medium">Já Quitadas</span>
                   <span className="text-lg font-bold text-sky-800">{result.alreadyPaid}</span>
                 </div>
 
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-center">
-                  <span className="block text-[11px] text-amber-700 font-medium">Ainda Pendentes</span>
+                  <span className="block text-xs text-amber-700 font-medium">Ainda Pendentes</span>
                   <span className="text-lg font-bold text-amber-800">{result.stillPending}</span>
                 </div>
 
                 <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-center">
-                  <span className="block text-[11px] text-red-700 font-medium">Erros</span>
+                  <span className="block text-xs text-red-700 font-medium">Erros</span>
                   <span className="text-lg font-bold text-red-800">{result.errors}</span>
                 </div>
 
                 <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl text-center">
-                  <span className="block text-[11px] text-gray-500 font-medium">Tempo Total</span>
+                  <span className="block text-xs text-gray-500 font-medium">Tempo Total</span>
                   <span className="text-lg font-bold text-gray-700">
                     {(result.durationMs / 1000).toFixed(1)}s
                   </span>
@@ -357,7 +357,7 @@ export function ModalSincronizarAsaas({
                 </Link>
               )}
 
-              <p className="text-[11px] text-gray-500 text-center">
+              <p className="text-xs text-gray-500 text-center">
                 Nenhum e-mail, aviso ou cobrança foi enviado. Os dados da tabela foram atualizados automaticamente.
               </p>
             </div>
@@ -372,7 +372,7 @@ export function ModalSincronizarAsaas({
                 type="button"
                 onClick={onClose}
                 disabled={isLoading}
-                className="px-4 py-2.5 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer min-h-[44px]"
+                className="act act-secondary"
               >
                 Cancelar
               </button>
@@ -380,7 +380,7 @@ export function ModalSincronizarAsaas({
                 type="button"
                 onClick={handleStartSync}
                 disabled={isLoading}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-[#0e4a5a] rounded-xl hover:bg-[#072a33] transition-colors shadow-xs disabled:opacity-50 cursor-pointer min-h-[44px]"
+                className="act act-primary"
               >
                 <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
                 {isLoading ? 'Sincronizando...' : 'Iniciar Sincronização'}
@@ -390,7 +390,7 @@ export function ModalSincronizarAsaas({
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2.5 text-xs font-bold text-white bg-[#0e4a5a] rounded-xl hover:bg-[#072a33] transition-colors shadow-xs cursor-pointer min-h-[44px]"
+              className="act act-primary"
             >
               Concluir
             </button>

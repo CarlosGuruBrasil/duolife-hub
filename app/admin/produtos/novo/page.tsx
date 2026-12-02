@@ -108,13 +108,13 @@ export default function NovoProdutoPage() {
         <div>
           <Link
             href="/admin/produtos"
-            className="inline-flex items-center gap-2 text-xs font-bold text-[#0e4a5a] hover:text-[#00d4e0] transition-colors mb-2"
+            className="inline-flex items-center gap-2 text-xs font-bold text-[var(--primary)] hover:text-[var(--brand-sage)] transition-colors mb-2"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Voltar para Catálogo de Produtos</span>
           </Link>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0e4a5a] text-[#00d4e0] shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--primary)] text-[var(--brand-sage)] shadow-sm">
               <PackagePlus className="h-5 w-5" />
             </div>
             <div>
@@ -130,7 +130,7 @@ export default function NovoProdutoPage() {
         {/* Seção 1: Identificação Básica */}
         <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-xs space-y-5">
           <div className="flex items-center gap-2.5 border-b border-gray-100 pb-3">
-            <Building2 className="h-4 w-4 text-[#00d4e0]" />
+            <Building2 className="h-4 w-4 text-[var(--brand-sage)]" />
             <h2 className="text-base font-extrabold text-gray-900 uppercase tracking-wide">1. Identificação Básica da Oferta</h2>
           </div>
 
@@ -141,7 +141,7 @@ export default function NovoProdutoPage() {
               </label>
               <input
                 required
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Ex.: RC Profissional — Médicos"
@@ -154,7 +154,7 @@ export default function NovoProdutoPage() {
               </label>
               <input
                 required
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-bold text-gray-900 uppercase focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-bold text-gray-900 uppercase focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
                 placeholder="RC-MED-001"
@@ -167,7 +167,7 @@ export default function NovoProdutoPage() {
               </label>
               <input
                 required
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
                 placeholder="Responsabilidade civil"
@@ -179,7 +179,7 @@ export default function NovoProdutoPage() {
                 Tipo da Oferta <span className="text-red-500">*</span>
               </label>
               <select
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-bold text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-bold text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
                 value={form.productType}
                 onChange={(e) => setForm({ ...form, productType: e.target.value })}
               >
@@ -193,7 +193,7 @@ export default function NovoProdutoPage() {
                 Seguradora ou Prestador
               </label>
               <input
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
                 value={form.providerName}
                 onChange={(e) => setForm({ ...form, providerName: e.target.value })}
                 placeholder="Ex.: Akad Seguros (Opcional)"
@@ -205,7 +205,7 @@ export default function NovoProdutoPage() {
                 CNPJ do Fornecedor
               </label>
               <input
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
                 value={form.insurerCnpj}
                 onChange={(e) => setForm({ ...form, insurerCnpj: e.target.value })}
                 placeholder="00.000.000/0001-00 (Opcional)"
@@ -217,7 +217,7 @@ export default function NovoProdutoPage() {
         {/* Seção 2: Regras Financeiras e Comerciais */}
         <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-xs space-y-5">
           <div className="flex items-center gap-2.5 border-b border-gray-100 pb-3">
-            <Sparkles className="h-4 w-4 text-[#00d4e0]" />
+            <Sparkles className="h-4 w-4 text-[var(--brand-sage)]" />
             <h2 className="text-base font-extrabold text-gray-900 uppercase tracking-wide">2. Parâmetros Comerciais & Comissões</h2>
           </div>
 
@@ -231,7 +231,7 @@ export default function NovoProdutoPage() {
                 min="0"
                 max="100"
                 step="0.01"
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-bold text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-bold text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
                 value={form.commissionRate}
                 onChange={(e) => setForm({ ...form, commissionRate: e.target.value })}
                 placeholder="Ex.: 15"
@@ -246,7 +246,7 @@ export default function NovoProdutoPage() {
                 type="number"
                 min="0"
                 step="0.01"
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-bold text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-bold text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
                 value={form.minPremium}
                 onChange={(e) => setForm({ ...form, minPremium: e.target.value })}
                 placeholder="Ex.: 1500.00"
@@ -258,7 +258,7 @@ export default function NovoProdutoPage() {
                 Reconhecimento de Venda
               </label>
               <select
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-bold text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-bold text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
                 value={form.saleRecognition}
                 onChange={(e) => setForm({ ...form, saleRecognition: e.target.value })}
               >
@@ -282,7 +282,7 @@ export default function NovoProdutoPage() {
                 Título Público
               </label>
               <input
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
                 value={form.publicTitle}
                 onChange={(e) => setForm({ ...form, publicTitle: e.target.value })}
                 placeholder="Como a oferta aparecerá ao parceiro"
@@ -294,7 +294,7 @@ export default function NovoProdutoPage() {
                 Público Elegível / Alvo
               </label>
               <input
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
                 value={form.targetAudience}
                 onChange={(e) => setForm({ ...form, targetAudience: e.target.value })}
                 placeholder="Ex.: Médicos, dentistas e clínicas"
@@ -307,7 +307,7 @@ export default function NovoProdutoPage() {
               </label>
               <textarea
                 rows={3}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 placeholder="Resumo explicativo para o catálogo do parceiro"
@@ -319,7 +319,7 @@ export default function NovoProdutoPage() {
         {/* Seção 4: Modalidade de Operação & Jornada */}
         <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-xs space-y-5">
           <div className="flex items-center gap-2.5 border-b border-gray-100 pb-3">
-            <ShieldCheck className="h-4 w-4 text-[#00d4e0]" />
+            <ShieldCheck className="h-4 w-4 text-[var(--brand-sage)]" />
             <h2 className="text-base font-extrabold text-gray-900 uppercase tracking-wide">4. Modalidade de Operação & Jornada</h2>
           </div>
 
@@ -329,7 +329,7 @@ export default function NovoProdutoPage() {
               onClick={() => setForm({ ...form, integrationType: 'full_journey' })}
               className={`p-4 rounded-2xl border cursor-pointer transition-all ${
                 form.integrationType === 'full_journey'
-                  ? 'border-[#00d4e0] bg-cyan-50/40 ring-2 ring-[#00d4e0]/20'
+                  ? 'border-[var(--brand-sage)] bg-[var(--bg-gray)]/40 ring-2 ring-[var(--brand-sage)]/20'
                   : 'border-gray-200 bg-gray-50/50 hover:bg-gray-100/50'
               }`}
             >
@@ -339,7 +339,7 @@ export default function NovoProdutoPage() {
                   name="integrationType"
                   checked={form.integrationType === 'full_journey'}
                   onChange={() => setForm({ ...form, integrationType: 'full_journey' })}
-                  className="h-4 w-4 text-[#00d4e0] focus:ring-[#00d4e0]"
+                  className="h-4 w-4 text-[var(--brand-sage)] focus:ring-[var(--brand-sage)]"
                 />
                 <span className="text-sm font-extrabold text-gray-900">Jornada Completa DuoLife (Full Digital)</span>
               </div>
@@ -397,7 +397,7 @@ export default function NovoProdutoPage() {
               </label>
               <input
                 disabled={!rcFlow}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-bold text-gray-900 uppercase disabled:opacity-50 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-bold text-gray-900 uppercase disabled:opacity-50 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
                 value={form.policyPrefix}
                 onChange={(e) => setForm({ ...form, policyPrefix: e.target.value.toUpperCase() })}
                 placeholder="DL-RC"
@@ -412,7 +412,7 @@ export default function NovoProdutoPage() {
                 type="number"
                 min="1"
                 max="3650"
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-bold text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-bold text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
                 value={form.validityDays}
                 onChange={(e) => setForm({ ...form, validityDays: e.target.value })}
               />
@@ -422,7 +422,7 @@ export default function NovoProdutoPage() {
               <input
                 type="checkbox"
                 id="renewalEnabled"
-                className="h-4 w-4 rounded border-gray-300 text-[#00d4e0] focus:ring-[#00d4e0]"
+                className="h-4 w-4 rounded border-gray-300 text-[var(--brand-sage)] focus:ring-[var(--brand-sage)]"
                 checked={form.renewalEnabled}
                 onChange={(e) => setForm({ ...form, renewalEnabled: e.target.checked })}
               />
@@ -435,7 +435,7 @@ export default function NovoProdutoPage() {
               <input
                 type="checkbox"
                 id="requiresUnderwriting"
-                className="h-4 w-4 rounded border-gray-300 text-[#00d4e0] focus:ring-[#00d4e0]"
+                className="h-4 w-4 rounded border-gray-300 text-[var(--brand-sage)] focus:ring-[var(--brand-sage)]"
                 checked={form.requiresUnderwriting}
                 onChange={(e) => setForm({ ...form, requiresUnderwriting: e.target.checked })}
               />
@@ -451,7 +451,7 @@ export default function NovoProdutoPage() {
             </label>
             <textarea
               rows={3}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[#00d4e0] focus:ring-2 focus:ring-[#00d4e0]/20 focus:outline-none transition-all"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
               value={form.requiredDocumentsText}
               onChange={(e) => setForm({ ...form, requiredDocumentsText: e.target.value })}
               placeholder={'Comprovante de Inscrição CRM\nDocumento de Identidade\nFicha de Declaração de Saúde'}
@@ -470,7 +470,7 @@ export default function NovoProdutoPage() {
               <input
                 type="radio"
                 name="availability"
-                className="h-4 w-4 text-[#00d4e0] focus:ring-[#00d4e0]"
+                className="h-4 w-4 text-[var(--brand-sage)] focus:ring-[var(--brand-sage)]"
                 checked={form.availability === 'all_active'}
                 onChange={() => setForm({ ...form, availability: 'all_active' })}
               />
@@ -481,7 +481,7 @@ export default function NovoProdutoPage() {
               <input
                 type="radio"
                 name="availability"
-                className="h-4 w-4 text-[#00d4e0] focus:ring-[#00d4e0]"
+                className="h-4 w-4 text-[var(--brand-sage)] focus:ring-[var(--brand-sage)]"
                 checked={form.availability === 'selected'}
                 onChange={() => setForm({ ...form, availability: 'selected' })}
               />
@@ -495,7 +495,7 @@ export default function NovoProdutoPage() {
                 <label key={partner.id} className="flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer hover:text-gray-900">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 rounded border-gray-300 text-[#00d4e0] focus:ring-[#00d4e0]"
+                    className="h-4 w-4 rounded border-gray-300 text-[var(--brand-sage)] focus:ring-[var(--brand-sage)]"
                     checked={form.partnerIds.includes(partner.id)}
                     onChange={() => togglePartner(partner.id)}
                   />
@@ -518,7 +518,7 @@ export default function NovoProdutoPage() {
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 rounded-xl bg-[#0e4a5a] px-6 py-2.5 text-xs font-extrabold text-[#00d4e0] shadow-sm hover:bg-[#072a33] hover:text-white transition-all disabled:opacity-50"
+            className="act act-primary"
           >
             {saving ? 'Cadastrando Produto...' : 'Salvar Novo Produto'}
           </button>

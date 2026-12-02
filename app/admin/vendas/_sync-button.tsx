@@ -47,7 +47,7 @@ export default function WixSalesSyncButton() {
         type="button"
         onClick={handleSync}
         disabled={loading}
-        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-teal-600 text-white hover:bg-teal-700 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+        className="act act-secondary"
       >
         <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
         {loading ? 'Sincronizando...' : 'Sincronizar Vendas do Wix'}

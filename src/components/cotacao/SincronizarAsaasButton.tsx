@@ -83,7 +83,7 @@ export function SincronizarAsaasButton({
         type="button"
         onClick={handleSincronizar}
         disabled={loading}
-        className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-dark text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition-colors shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        className="act act-secondary"
         title="Consultar pagamentos e cartão de crédito no Asaas"
       >
         {loading ? (
@@ -107,7 +107,7 @@ export function SincronizarAsaasButton({
         type="button"
         onClick={handleSincronizar}
         disabled={loading}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-dark bg-white hover:bg-gray-50 border border-gray-200 hover:border-gray-300 px-2.5 py-1 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
+        className="act act-link"
         title="Sincronizar situação de pagamento com o Asaas"
       >
         {loading ? (
@@ -130,7 +130,7 @@ export function SincronizarAsaasButton({
       type="button"
       onClick={handleSincronizar}
       disabled={loading}
-      className="inline-flex items-center gap-1.5 border border-primary/30 text-primary hover:bg-primary/5 font-semibold px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
+      className="act act-secondary"
       title="Sincronizar pagamentos e cartão de crédito no Asaas"
     >
       {loading ? (

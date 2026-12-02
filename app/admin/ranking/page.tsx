@@ -85,14 +85,14 @@ export default async function AdminRankingPage({
       <div className="bg-white rounded-2xl border border-gray-200 p-3 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs font-bold uppercase tracking-wider text-gray-500 mr-1 flex items-center gap-1.5">
-            <Database size={14} className="text-[#0e4a5a]" /> Origem:
+            <Database size={14} className="text-[var(--primary)]" /> Origem:
           </span>
-          <div className="inline-flex rounded-xl bg-gray-100 p-1 border border-gray-200 text-xs font-medium">
+          <div className="flex max-w-full flex-wrap rounded-xl bg-gray-100 p-1 border border-gray-200 text-xs font-medium">
             <Link
               href={buildUrlWithSource('duolife')}
               className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
                 source === 'duolife'
-                  ? 'bg-white text-[#0e4a5a] font-bold shadow-xs'
+                  ? 'bg-white text-[var(--primary)] font-bold shadow-xs'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -103,7 +103,7 @@ export default async function AdminRankingPage({
               href={buildUrlWithSource('wix')}
               className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
                 source === 'wix'
-                  ? 'bg-white text-[#0e4a5a] font-bold shadow-xs'
+                  ? 'bg-white text-[var(--primary)] font-bold shadow-xs'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -114,7 +114,7 @@ export default async function AdminRankingPage({
               href={buildUrlWithSource('consolidated')}
               className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
                 source === 'consolidated'
-                  ? 'bg-white text-[#0e4a5a] font-bold shadow-xs'
+                  ? 'bg-white text-[var(--primary)] font-bold shadow-xs'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -168,7 +168,7 @@ export default async function AdminRankingPage({
             <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
               {source === 'duolife' ? 'Apólices Emitidas' : 'Negócios Fechados'}
             </span>
-            <div className="w-8 h-8 rounded-lg bg-[#0e4a5a]/10 text-[#0e4a5a] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[var(--primary)]/10 text-[var(--primary)] flex items-center justify-center">
               <Shield size={18} />
             </div>
           </div>
@@ -235,15 +235,15 @@ export default async function AdminRankingPage({
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black tracking-wider uppercase">
-                      1º Lugar 🥇
+                      1º Lugar 
                     </span>
                     {podium[0].partnerCode && (
-                      <span className="text-[11px] font-mono text-amber-900 bg-amber-100 px-2 py-0.5 rounded">
+                      <span className="selo selo-atencao font-mono">
                         ref:{podium[0].partnerCode}
                       </span>
                     )}
                     {!podium[0].isLinkedToDuoLife && (
-                      <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-semibold">
+                      <span className="selo selo-atencao">
                         Wix
                       </span>
                     )}
@@ -253,11 +253,11 @@ export default async function AdminRankingPage({
 
                   <div className="mt-4 pt-4 border-t border-amber-200/60 grid grid-cols-2 gap-3">
                     <div>
-                      <span className="text-[11px] text-gray-500 block">Volume Total</span>
+                      <span className="text-xs text-gray-500 block">Volume Total</span>
                       <span className="text-base font-black text-gray-900">{formatCurrency(podium[0].premiumTotal)}</span>
                     </div>
                     <div>
-                      <span className="text-[11px] text-gray-500 block">Negócios Fechados</span>
+                      <span className="text-xs text-gray-500 block">Negócios Fechados</span>
                       <span className="text-base font-black text-gray-900">{podium[0].salesCount}</span>
                     </div>
                   </div>
@@ -268,12 +268,12 @@ export default async function AdminRankingPage({
                   {podium[0].partnerId ? (
                     <Link
                       href={`/admin/parceiros/${podium[0].partnerId}`}
-                      className="text-[#0e4a5a] font-semibold hover:underline inline-flex items-center gap-1"
+                      className="text-[var(--primary)] font-semibold hover:underline inline-flex items-center gap-1"
                     >
                       Ver Corretora <ArrowUpRight size={13} />
                     </Link>
                   ) : (
-                    <span className="text-gray-400 text-[11px]">Origem Wix Import1</span>
+                    <span className="text-gray-400 text-xs">Origem Wix Import1</span>
                   )}
                 </div>
               </div>
@@ -288,15 +288,15 @@ export default async function AdminRankingPage({
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-2.5 py-0.5 rounded-full bg-slate-600 text-white text-xs font-black tracking-wider uppercase">
-                      2º Lugar 🥈
+                      2º Lugar 
                     </span>
                     {podium[1].partnerCode && (
-                      <span className="text-[11px] font-mono text-slate-800 bg-slate-100 px-2 py-0.5 rounded">
+                      <span className="selo selo-neutro font-mono">
                         ref:{podium[1].partnerCode}
                       </span>
                     )}
                     {!podium[1].isLinkedToDuoLife && (
-                      <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-semibold">
+                      <span className="selo selo-atencao">
                         Wix
                       </span>
                     )}
@@ -306,11 +306,11 @@ export default async function AdminRankingPage({
 
                   <div className="mt-4 pt-4 border-t border-slate-200 grid grid-cols-2 gap-3">
                     <div>
-                      <span className="text-[11px] text-gray-500 block">Volume Total</span>
+                      <span className="text-xs text-gray-500 block">Volume Total</span>
                       <span className="text-base font-black text-gray-900">{formatCurrency(podium[1].premiumTotal)}</span>
                     </div>
                     <div>
-                      <span className="text-[11px] text-gray-500 block">Negócios Fechados</span>
+                      <span className="text-xs text-gray-500 block">Negócios Fechados</span>
                       <span className="text-base font-black text-gray-900">{podium[1].salesCount}</span>
                     </div>
                   </div>
@@ -321,12 +321,12 @@ export default async function AdminRankingPage({
                   {podium[1].partnerId ? (
                     <Link
                       href={`/admin/parceiros/${podium[1].partnerId}`}
-                      className="text-[#0e4a5a] font-semibold hover:underline inline-flex items-center gap-1"
+                      className="text-[var(--primary)] font-semibold hover:underline inline-flex items-center gap-1"
                     >
                       Ver Corretora <ArrowUpRight size={13} />
                     </Link>
                   ) : (
-                    <span className="text-gray-400 text-[11px]">Origem Wix Import1</span>
+                    <span className="text-gray-400 text-xs">Origem Wix Import1</span>
                   )}
                 </div>
               </div>
@@ -341,15 +341,15 @@ export default async function AdminRankingPage({
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-2.5 py-0.5 rounded-full bg-amber-700 text-white text-xs font-black tracking-wider uppercase">
-                      3º Lugar 🥉
+                      3º Lugar 
                     </span>
                     {podium[2].partnerCode && (
-                      <span className="text-[11px] font-mono text-amber-900 bg-orange-100 px-2 py-0.5 rounded">
+                      <span className="selo selo-atencao font-mono">
                         ref:{podium[2].partnerCode}
                       </span>
                     )}
                     {!podium[2].isLinkedToDuoLife && (
-                      <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-semibold">
+                      <span className="selo selo-atencao">
                         Wix
                       </span>
                     )}
@@ -359,11 +359,11 @@ export default async function AdminRankingPage({
 
                   <div className="mt-4 pt-4 border-t border-orange-200 grid grid-cols-2 gap-3">
                     <div>
-                      <span className="text-[11px] text-gray-500 block">Volume Total</span>
+                      <span className="text-xs text-gray-500 block">Volume Total</span>
                       <span className="text-base font-black text-gray-900">{formatCurrency(podium[2].premiumTotal)}</span>
                     </div>
                     <div>
-                      <span className="text-[11px] text-gray-500 block">Negócios Fechados</span>
+                      <span className="text-xs text-gray-500 block">Negócios Fechados</span>
                       <span className="text-base font-black text-gray-900">{podium[2].salesCount}</span>
                     </div>
                   </div>
@@ -374,12 +374,12 @@ export default async function AdminRankingPage({
                   {podium[2].partnerId ? (
                     <Link
                       href={`/admin/parceiros/${podium[2].partnerId}`}
-                      className="text-[#0e4a5a] font-semibold hover:underline inline-flex items-center gap-1"
+                      className="text-[var(--primary)] font-semibold hover:underline inline-flex items-center gap-1"
                     >
                       Ver Corretora <ArrowUpRight size={13} />
                     </Link>
                   ) : (
-                    <span className="text-gray-400 text-[11px]">Origem Wix Import1</span>
+                    <span className="text-gray-400 text-xs">Origem Wix Import1</span>
                   )}
                 </div>
               </div>
@@ -413,7 +413,7 @@ export default async function AdminRankingPage({
           </div>
         ) : (
           <TableScrollContainer minWidth="1050px">
-            <table className="w-full min-w-[1050px] text-left text-sm border-separate border-spacing-0">
+            <table className="table-cards w-full text-left text-sm border-separate border-spacing-0">
               <thead className="table-sticky-head bg-gray-50/95 text-xs font-semibold uppercase tracking-wider text-gray-600">
                 <tr>
                   <th className="px-4 py-3.5 font-semibold text-center w-14 table-sticky-col-head rounded-tl-2xl">#</th>
@@ -452,7 +452,7 @@ export default async function AdminRankingPage({
                           : ''
                       }`}
                     >
-                      <td className={`px-4 py-3.5 text-center table-sticky-col-cell ${
+                      <td data-label="#" className={`px-4 py-3.5 text-center table-sticky-col-cell ${
                         isTop1
                           ? '!bg-amber-50/80'
                           : isTop2
@@ -478,20 +478,20 @@ export default async function AdminRankingPage({
                         )}
                       </td>
 
-                      <td className="px-4 py-3.5 border-b border-gray-100">
+                      <td data-label="Parceiro / CodigoVenda" className="px-4 py-3.5 border-b border-gray-100">
                         <div className="font-bold text-gray-900 flex items-center gap-2 flex-wrap">
                           <span>{row.partnerName}</span>
                           {row.isLinkedToDuoLife ? (
-                            <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            <span className="selo selo-sucesso">
                               DuoLife
                             </span>
                           ) : (
-                            <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                            <span className="selo selo-atencao">
                               Wix Import
                             </span>
                           )}
                           {row.partnerCode && (
-                            <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 border border-gray-200">
+                            <span className="selo selo-neutro font-mono">
                               ref:{row.partnerCode}
                             </span>
                           )}
@@ -499,11 +499,11 @@ export default async function AdminRankingPage({
                         <div className="text-xs text-gray-500 line-clamp-1">{row.razaoSocial}</div>
                       </td>
 
-                      <td className="px-4 py-3.5 text-center font-medium text-gray-700 border-b border-gray-100">
+                      <td data-label="Cotações / Propostas" className="px-4 py-3.5 text-center font-medium text-gray-700 border-b border-gray-100">
                         {row.quotesCount}
                       </td>
 
-                      <td className="px-4 py-3.5 text-center border-b border-gray-100">
+                      <td data-label="Fechados" className="px-4 py-3.5 text-center border-b border-gray-100">
                         <span
                           className={`inline-flex px-2 py-0.5 rounded-full text-xs font-bold ${
                             row.salesCount > 0
@@ -515,9 +515,9 @@ export default async function AdminRankingPage({
                         </span>
                       </td>
 
-                      <td className="px-4 py-3.5 text-center text-xs font-medium text-gray-600 border-b border-gray-100">
+                      <td data-label="Pendentes" className="px-4 py-3.5 text-center text-xs font-medium text-gray-600 border-b border-gray-100">
                         {row.pendingCount > 0 ? (
-                          <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                          <span className="selo selo-atencao">
                             {row.pendingCount}
                           </span>
                         ) : (
@@ -525,22 +525,22 @@ export default async function AdminRankingPage({
                         )}
                       </td>
 
-                      <td className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 border-b border-gray-100">
+                      <td data-label="Conversão" className="px-4 py-3.5 text-center text-xs font-semibold text-gray-600 border-b border-gray-100">
                         {formatPercent(row.conversionRate)}
                       </td>
 
-                      <td className="px-4 py-3.5 text-right font-bold text-gray-900 border-b border-gray-100">
+                      <td data-label="Volume Emitido" className="px-4 py-3.5 text-right font-bold text-gray-900 border-b border-gray-100">
                         {formatCurrency(row.premiumTotal)}
                       </td>
 
                       {source === 'duolife' && (
-                        <td className="px-4 py-3.5 text-right text-xs font-medium text-gray-600 border-b border-gray-100">
+                        <td data-label="Comissões" className="px-4 py-3.5 text-right text-xs font-medium text-gray-600 border-b border-gray-100">
                           {formatCurrency(row.commissionTotal)}
                         </td>
                       )}
 
                       {source === 'consolidated' && (
-                        <td className="px-4 py-3.5 text-center text-[11px] text-gray-500 border-b border-gray-100">
+                        <td data-label="Detalhamento" className="px-4 py-3.5 text-center text-xs text-gray-500 border-b border-gray-100">
                           <div className="inline-flex flex-col text-left">
                             <span>DuoLife: <strong>{row.duolifeSalesCount || 0}</strong> ({formatCurrency(row.duolifePremiumTotal || 0)})</span>
                             <span>Wix: <strong>{row.wixSalesCount || 0}</strong> ({formatCurrency(row.wixPremiumTotal || 0)})</span>
@@ -548,11 +548,11 @@ export default async function AdminRankingPage({
                         </td>
                       )}
 
-                      <td className="px-4 py-3.5 text-right text-xs text-gray-600 border-b border-gray-100">
+                      <td data-label="Ticket Médio" className="px-4 py-3.5 text-right text-xs text-gray-600 border-b border-gray-100">
                         {formatCurrency(row.ticketMedio)}
                       </td>
 
-                      <td className="px-4 py-3.5 text-center border-b border-gray-100">
+                      <td data-label="Ações" className="px-4 py-3.5 text-center border-b border-gray-100">
                         {row.partnerId ? (
                           <Link
                             href={`/admin/parceiros/${row.partnerId}`}
@@ -563,7 +563,7 @@ export default async function AdminRankingPage({
                         ) : (
                           <Link
                             href={`/admin/parceiros?novo=1&codigo=${encodeURIComponent(row.partnerCode)}`}
-                            className="btn btn-outline py-1 px-2.5 text-xs inline-flex items-center gap-1 text-[#0e4a5a]"
+                            className="btn btn-outline py-1 px-2.5 text-xs inline-flex items-center gap-1 text-[var(--primary)]"
                             title="Cadastrar corretora no DuoLife com este código de indicação"
                           >
                             <PlusCircle size={12} /> Cadastrar

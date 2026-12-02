@@ -96,7 +96,7 @@ export function DesvincularCobrancaButton({
               type="button"
               disabled={loading}
               onClick={handleDesvincular}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors disabled:opacity-50"
+              className="act act-primary"
             >
               {loading ? (
                 <>

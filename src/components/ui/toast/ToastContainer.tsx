@@ -115,7 +115,7 @@ function ToastCard({ toast }: { toast: ToastItem }) {
         {/* Conteúdo do Toast */}
         <div className="min-w-0 flex-1 pt-0.5">
           <div className="flex items-center gap-2">
-            <span className={`text-[10px] font-extrabold uppercase tracking-wider ${style.titleColor}`}>
+            <span className={`text-xs font-extrabold uppercase tracking-wider ${style.titleColor}`}>
               {toast.title || style.badgeLabel}
             </span>
           </div>
@@ -137,7 +137,7 @@ function ToastCard({ toast }: { toast: ToastItem }) {
                 onClick={() => {
                   toast.action?.onClick();
                 }}
-                className="inline-flex items-center justify-center rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-primary/90 transition-colors cursor-pointer"
+                className="act act-primary"
               >
                 {toast.action.label}
               </button>

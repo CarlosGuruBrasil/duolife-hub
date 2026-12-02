@@ -119,7 +119,7 @@ export default async function PortalPendenciasCancelamentosPage({
   const resolvedParams = searchParams ? await Promise.resolve(searchParams) : {};
   const filtros = parsePendenciasFiltros(resolvedParams);
 
-  const initialData = await getPendenciasCancelamentosList(access, filtros);
+  const initialData = await getPendenciasCancelamentosList(access, { ...filtros, tab: filtros.tab || 'em_atraso' });
 
   return (
     <PortalShell user={user}>

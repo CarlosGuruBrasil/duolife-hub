@@ -24,6 +24,8 @@ const updateVendedorSchema = z.object({
   isActive: z.boolean().optional(),
   managerUserId: z.string().trim().optional().nullable(),
   newPassword: z.string().min(6, 'Senha mínima de 6 caracteres').optional().nullable(),
+  notifyInvoiceDueSoon: z.boolean().optional(),
+  notifyInvoiceOverdue: z.boolean().optional(),
 });
 
 async function resolveTargetMemberOrPartner(id: string, corretoraId: string, preferredUserId?: string | null) {
@@ -132,7 +134,18 @@ export async function PATCH(
       return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Dados inválidos' }, { status: 400 });
     }
 
-    const { type, userId, name, phone, role, isActive, managerUserId, newPassword } = parsed.data;
+    const {
+      type,
+      userId,
+      name,
+      phone,
+      role,
+      isActive,
+      managerUserId,
+      newPassword,
+      notifyInvoiceDueSoon,
+      notifyInvoiceOverdue,
+    } = parsed.data;
 
     // Bloqueia edição de outro parceiro quando o usuário é diretor/gerente de um parceiro individual
     if (isPartnerManager && type === 'partner' && id !== user.partnerId) {
@@ -163,6 +176,13 @@ export async function PATCH(
           { status: 403 }
         );
       }
+    }
+
+    if ((notifyInvoiceDueSoon !== undefined || notifyInvoiceOverdue !== undefined) && !target.user_id) {
+      return NextResponse.json(
+        { error: 'Este vendedor ainda não possui usuário de acesso para configurar avisos' },
+        { status: 400 }
+      );
     }
 
     if (managerUserId) {
@@ -212,6 +232,8 @@ export async function PATCH(
           is_active = COALESCE(${isActive ?? null}, is_active),
           manager_user_id = ${managerUserId === undefined ? sql`manager_user_id` : managerUserId},
           password_hash = COALESCE(${passwordHash}, password_hash),
+          notify_invoice_due_soon = COALESCE(${notifyInvoiceDueSoon ?? null}, notify_invoice_due_soon),
+          notify_invoice_overdue = COALESCE(${notifyInvoiceOverdue ?? null}, notify_invoice_overdue),
           updated_at = NOW()
         WHERE id = ${target.user_id}
           AND partner_id = ${target.partner_id}

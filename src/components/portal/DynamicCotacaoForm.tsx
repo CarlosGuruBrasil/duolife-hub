@@ -28,7 +28,14 @@ import {
 } from 'lucide-react';
 import { ModalAssinaturaParcial } from '@/components/portal/ModalAssinaturaParcial';
 import { parseAtuacaoList } from '@/lib/atuacao';
-import { sanitizePlanFinancials, calculatePolicyExpiryDate, formatDate } from '@/lib/format';
+import {
+  sanitizePlanFinancials,
+  calculatePolicyExpiryDate,
+  formatDate,
+  addDaysIso,
+  resolveDataInicioVigencia,
+} from '@/lib/format';
+import { buildProfilePrefill, PROFILE_PREFILL_DEFAULTS } from '@/lib/cliente-busca-profile';
 import ClienteSearchSelector, { type ClienteBuscaResult, type RenewalData } from '@/components/portal/ClienteSearchSelector';
 import DescontoDrawer from '@/components/portal/DescontoDrawer';
 import { EnviarPropostaEmailButton } from '@/components/cotacao/EnviarPropostaEmailButton';
@@ -172,6 +179,14 @@ function getTodayIsoDate(): string {
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+// Data de input type=date só vale completa (AAAA-MM-DD) e em faixa realista: durante a digitação o
+// navegador emite vazio/ano parcial, e isso nunca pode virar "hoje" por baixo do usuário.
+function isVigenciaValida(value: string | undefined): boolean {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const year = Number(value.slice(0, 4));
+  return year >= 2000 && year <= 2100 && !Number.isNaN(new Date(`${value}T12:00:00`).getTime());
 }
 
 const initialFormState: DynamicFormState = {
@@ -556,6 +571,8 @@ export default function DynamicCotacaoForm({
 
   // Cliente pesquisado e renovação
   const [selectedCliente, setSelectedCliente] = useState<ClienteBuscaResult | null>(null);
+  const [perfilDoCadastro, setPerfilDoCadastro] = useState(false);
+  const cpfBuscadoRef = useRef('');
   const [isRenovacaoAtiva, setIsRenovacaoAtiva] = useState(false);
 
   // Helper para headers públicos
@@ -973,7 +990,7 @@ export default function DynamicCotacaoForm({
       celular: cliente.phone ? maskPhone(cliente.phone) : prev.celular,
       registroProfissionalNumero: regVal || prev.registroProfissionalNumero,
       [regKey]: regVal || (prev as any)[regKey],
-      ...(regUfKey && regUfVal ? { [regUfKey]: regUfVal } : {}),
+      ...(regUfKey && regUfVal ? { [regUfKey]: regUfVal, registroProfissionalUf: regUfVal } : {}),
       oab: isAdvogado ? (cliente.oab || prev.oab) : prev.oab,
       dataNascto: cliente.birthDate || prev.dataNascto,
       dataAtividade: cliente.dataAtividade || prev.dataAtividade,
@@ -984,10 +1001,79 @@ export default function DynamicCotacaoForm({
       bairro: cliente.address?.bairro || prev.bairro,
       cidade: cliente.address?.cidade || prev.cidade,
       uf: cliente.address?.uf || prev.uf,
+      ...buildProfilePrefill(cliente.profile),
     }));
     if (cliente.address?.cep) {
       lastSearchedCepRef.current = cliente.address.cep.replace(/\D/g, '');
       setCepStatus('success');
+    }
+    applyClientePerfil(cliente.perfil);
+  }
+
+  // Perfil profissional vindo do cadastro (qualquer cotação, nova ou renovação). Só preenche o que o cadastro tem.
+  function applyClientePerfil(perfil: ClienteBuscaResult['perfil']) {
+    if (!perfil || Object.keys(perfil).length === 0) {
+      setPerfilDoCadastro(false);
+      return;
+    }
+    const titulos = ['Graduação', 'Especialização', 'Mestrado', 'Doutorado', 'Pós-Doutorado'];
+    setForm((prev) => {
+      const next: any = { ...prev };
+      if (perfil.associadoEscritorio) {
+        next.associadoEscritorio = perfil.associadoEscritorio;
+        if (perfil.associadoEscritorio === 'Sim' && perfil.nomeEscritorio) {
+          next.nomeEscritorio = perfil.nomeEscritorio;
+          next.escritorioAssociado = perfil.nomeEscritorio;
+        } else if (perfil.associadoEscritorio === 'Não') {
+          next.nomeEscritorio = '';
+          next.escritorioAssociado = 'Não associado';
+        }
+      }
+      const titulo = perfil.titularidadeTipo || perfil.titularidade;
+      if (titulo) {
+        if (titulos.includes(titulo)) {
+          next.titularidadeTipo = titulo;
+          next.titularidade = titulo;
+        } else {
+          next.titularidadeTipo = 'Outro';
+          next.titularidadeOutro = perfil.titularidadeOutro || titulo;
+          next.titularidade = next.titularidadeOutro;
+        }
+      }
+      if (perfil.faturamentoAntes) next.faturamentoAntes = formatMoneyInput(perfil.faturamentoAntes);
+      if (perfil.faturamentoDepois) next.faturamentoDepois = formatMoneyInput(perfil.faturamentoDepois);
+      if (perfil.atuacao?.length) {
+        next.especialidades = perfil.atuacao;
+        next.atuacao = perfil.atuacao;
+      }
+      if (perfil.ppeCargos) next.ppeCargos = perfil.ppeCargos;
+      if (perfil.ppeRepresenta) next.ppeRepresenta = perfil.ppeRepresenta;
+      if (perfil.ppeCargoSelect?.length) next.ppeCargoSelect = perfil.ppeCargoSelect;
+      return next;
+    });
+    setPerfilDoCadastro(true);
+  }
+
+  // Documento completo e válido digitado direto no campo: consulta o cadastro e preenche, sem depender da caixa de busca.
+  async function buscarClientePorDocumento(masked: string) {
+    if (isClientRegistration || selectedCliente) return;
+    const digits = somenteDigitos(masked);
+    const valido = digits.length === 11 ? validarCpf(digits) : digits.length === 14 ? validarCnpj(digits) : false;
+    if (!valido || cpfBuscadoRef.current === digits) return;
+    cpfBuscadoRef.current = digits;
+    try {
+      const url = new URL('/api/clientes/busca', window.location.origin);
+      url.searchParams.set('q', digits);
+      if (adminSelectedPartnerId) url.searchParams.set('partnerId', adminSelectedPartnerId);
+      if (productId) url.searchParams.set('productId', productId);
+      if (resolvedRamoConfig.ramoId) url.searchParams.set('ramoId', resolvedRamoConfig.ramoId);
+      const res = await fetch(url.toString());
+      if (!res.ok) return;
+      const data = (await res.json()) as { clients?: ClienteBuscaResult[] };
+      const cliente = data.clients?.find((c) => somenteDigitos(c.documentNumber) === digits);
+      if (cliente) handleSelectCliente(cliente);
+    } catch (err) {
+      console.warn('Consulta ao cadastro pelo documento falhou:', err);
     }
   }
 
@@ -1002,7 +1088,8 @@ export default function DynamicCotacaoForm({
     setForm((prev) => ({
       ...prev,
       isRenovacao: 'Sim',
-      dataInicioVigencia: renewal.dataInicioVigenciaSugerida || prev.dataInicioVigencia,
+      dataInicioVigencia:
+        addDaysIso(renewal.vigenciaAnterior, 1) || renewal.dataInicioVigenciaSugerida || prev.dataInicioVigencia,
       seguradora: renewal.seguradora || prev.seguradora,
       vigencia: renewal.vigenciaAnterior || prev.vigencia,
       limite: renewal.limite || prev.limite,
@@ -1022,6 +1109,21 @@ export default function DynamicCotacaoForm({
   function handleClearClienteSelection() {
     setSelectedCliente(null);
     setIsRenovacaoAtiva(false);
+    setPerfilDoCadastro(false);
+    cpfBuscadoRef.current = '';
+    setForm((prev) => ({
+      ...prev,
+      ...PROFILE_PREFILL_DEFAULTS,
+      isRenovacao: 'Não',
+      seguradora: '',
+      vigencia: '',
+      limite: '',
+      franquiaAnterior: '',
+      premio: '',
+      dataRetroativa: '',
+      dataInicioVigencia: getTodayIsoDate(),
+      registroProfissionalUf: 'SP',
+    }));
     lastSearchedCepRef.current = '';
     setCepStatus('idle');
   }
@@ -1257,8 +1359,18 @@ export default function DynamicCotacaoForm({
 
     // Passo 3: Perfil e Atuação
     if (step === 3) {
-      if (!form.dataInicioVigencia) {
-        updateField('dataInicioVigencia', getTodayIsoDate());
+      if (form.isRenovacao === 'Sim') {
+        if (!form.seguradora || !form.vigencia || !form.limite || !form.dataRetroativa) {
+          setError('Preencha todas as informações do seguro anterior para a renovação.');
+          return;
+        }
+      }
+
+      if (!isVigenciaValida(resolveDataInicioVigencia(form, getTodayIsoDate()))) {
+        setError(form.isRenovacao === 'Sim'
+          ? 'Informe o término da vigência anterior completo (dia, mês e ano).'
+          : 'Informe a data de início da vigência completa (dia, mês e ano).');
+        return;
       }
 
       if (!isPlano100k) {
@@ -1300,13 +1412,6 @@ export default function DynamicCotacaoForm({
 
     // Passo 4: Declarações & Underwriting
     if (step === 4) {
-      if (form.isRenovacao === 'Sim') {
-        if (!form.seguradora || !form.vigencia || !form.limite || !form.dataRetroativa) {
-          setError('Preencha todas as informações do seguro anterior para a renovação.');
-          return;
-        }
-      }
-
       // Validação do questionário dinâmico do ramo
       if (!isPlano100k && resolvedRamoConfig.requiresUnderwriting !== false) {
         const isMed = resolvedRamoConfig.ramoId === 'rc-medicos' || (resolvedRamoConfig as any).key === 'rc-medicos';
@@ -1401,13 +1506,15 @@ export default function DynamicCotacaoForm({
       const regNumero = form.registroProfissionalNumero || (form as any)[regKey] || form.oab || '';
       const regUf = form.registroProfissionalUf || (form as any)[regUfKey] || form.croUf || form.crmUf || 'SP';
 
+      const inicioVigencia = resolveDataInicioVigencia(form, getTodayIsoDate());
+
       const payloadClientData: Record<string, any> = {
         ...form,
         cpf: docDigits,
         dataNascto: formatDateForIso(form.dataNascto),
         dataAtividade: formatDateForIso(form.dataAtividade),
-        dataInicioVigencia: formatDateForIso(form.dataInicioVigencia || getTodayIsoDate()),
-        fimVigencia: calculatePolicyExpiryDate(form.dataInicioVigencia || getTodayIsoDate()),
+        dataInicioVigencia: formatDateForIso(inicioVigencia),
+        fimVigencia: calculatePolicyExpiryDate(inicioVigencia),
         vigencia: form.isRenovacao === 'Sim' && form.vigencia ? formatDateForIso(form.vigencia) : null,
         vigenciaAnterior: form.isRenovacao === 'Sim' && form.vigencia ? formatDateForIso(form.vigencia) : null,
         dataRetroativa: form.isRenovacao === 'Sim' && form.dataRetroativa ? formatDateForIso(form.dataRetroativa) : null,
@@ -1758,6 +1865,8 @@ export default function DynamicCotacaoForm({
   // ------------------------------------------------------------------
   // RENDERIZAÇÃO PRINCIPAL DO COMPONENTE
   // ------------------------------------------------------------------
+  const inicioVigenciaEfetivo = resolveDataInicioVigencia(form, getTodayIsoDate());
+
   return (
     <div ref={formTopRef} className="w-full scroll-mt-24">
       {duplicatePendingAlert ? (
@@ -1790,7 +1899,7 @@ export default function DynamicCotacaoForm({
               <button
                 type="button"
                 onClick={handleClearDraft}
-                className="text-[11px] font-bold text-blue-700 hover:text-blue-900 underline underline-offset-2 self-start sm:self-auto cursor-pointer"
+                className="inline-flex min-h-11 items-center text-xs font-bold text-blue-700 hover:text-blue-900 underline underline-offset-2 self-start sm:self-auto cursor-pointer"
               >
                 Limpar rascunho e recomeçar
               </button>
@@ -1809,7 +1918,7 @@ export default function DynamicCotacaoForm({
               <button
                 type="button"
                 onClick={handleDiscardServerDraft}
-                className="text-[11px] font-bold text-gray-600 hover:text-red-700 underline underline-offset-2 self-start sm:self-auto cursor-pointer"
+                className="inline-flex min-h-11 items-center text-xs font-bold text-gray-600 hover:text-red-700 underline underline-offset-2 self-start sm:self-auto cursor-pointer"
               >
                 Descartar rascunho
               </button>
@@ -1817,60 +1926,80 @@ export default function DynamicCotacaoForm({
           )}
 
           {/* Indicador de Passos da Esteira */}
-      <div className="flex justify-between items-center mb-8 border-b border-gray-200 pb-4">
-        {[
+      {(() => {
+        const etapas = [
           { num: 1, label: 'Cobertura', icon: ShieldCheck },
           { num: 2, label: resolvedRamoConfig.registroProfissional ? 'Segurado' : 'Tomadora', icon: resolvedRamoConfig.registroProfissional ? FileText : Building2 },
           { num: 3, label: 'Perfil', icon: SlidersHorizontal },
           { num: 4, label: 'Declarações', icon: AlertCircle },
           { num: 5, label: 'Pagamento', icon: DollarSign },
           { num: 6, label: 'Assinatura', icon: CreditCard },
-        ].map((s) => {
-          const Icon = s.icon;
-          const isCurrent = step === s.num;
-          const isCompleted = step > s.num;
-
-          return (
-            <div
-              key={s.num}
-              onClick={() => {
-                if (isCompleted) {
-                  setError('');
-                  setStep(s.num);
-                  scrollToFormTop(formTopRef.current);
-                }
-              }}
-              className={`flex items-center space-x-2 select-none transition-all ${
-                isCompleted ? 'cursor-pointer group' : ''
-              }`}
-              title={isCompleted ? `Voltar para a etapa ${s.num}: ${s.label}` : undefined}
-            >
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-all ${
-                  isCurrent
-                    ? 'bg-primary text-white shadow-sm ring-2 ring-primary/20'
-                    : isCompleted
-                    ? 'bg-emerald-600 text-white group-hover:bg-emerald-700 group-hover:scale-105 shadow-2xs'
-                    : 'bg-gray-100 text-gray-400 border border-gray-200'
-                }`}
-              >
-                {isCompleted ? <Check className="w-4 h-4" /> : s.num}
-              </div>
-              <span
-                className={`hidden md:inline text-xs font-semibold ${
-                  isCurrent
-                    ? 'text-primary font-bold'
-                    : isCompleted
-                    ? 'text-emerald-700 font-medium group-hover:underline'
-                    : 'text-gray-500'
-                }`}
-              >
-                {s.label}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+        ];
+        const atual = etapas.find((e) => e.num === step) ?? etapas[0];
+        return (
+          <nav aria-label="Etapas da cotação" className="mb-8 border-b border-gray-200 pb-4">
+            <p className="md:hidden mb-3 text-sm font-bold text-primary">
+              Etapa {atual.num} de {etapas.length}: {atual.label}
+            </p>
+            <ol className="flex items-center">
+              {etapas.map((s, i) => {
+                const isCurrent = step === s.num;
+                const isCompleted = step > s.num;
+                const ultimo = i === etapas.length - 1;
+                const bolha = (
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors ${
+                      isCurrent
+                        ? 'bg-primary text-white ring-2 ring-primary/20'
+                        : isCompleted
+                        ? 'bg-emerald-600 text-white'
+                        : 'border border-gray-300 bg-gray-100 text-gray-600'
+                    }`}
+                  >
+                    {isCompleted ? <Check className="h-4 w-4" aria-hidden="true" /> : s.num}
+                  </span>
+                );
+                const rotulo = (
+                  <span
+                    className={`hidden md:inline text-sm ${
+                      isCurrent ? 'font-bold text-primary' : isCompleted ? 'font-medium text-emerald-800' : 'font-medium text-gray-600'
+                    }`}
+                  >
+                    {s.label}
+                  </span>
+                );
+                return (
+                  <li key={s.num} className={`flex items-center ${ultimo ? '' : 'flex-1'}`}>
+                    {isCompleted ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setError('');
+                          setStep(s.num);
+                          scrollToFormTop(formTopRef.current);
+                        }}
+                        className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg pr-1 hover:underline"
+                        aria-label={`Voltar para a etapa ${s.num}: ${s.label}`}
+                      >
+                        {bolha}
+                        {rotulo}
+                      </button>
+                    ) : (
+                      <span className="flex min-h-11 items-center gap-2" aria-current={isCurrent ? 'step' : undefined}>
+                        {bolha}
+                        {rotulo}
+                      </span>
+                    )}
+                    {!ultimo && (
+                      <span aria-hidden="true" className={`mx-2 h-px flex-1 md:mx-3 ${isCompleted ? 'bg-emerald-500' : 'bg-gray-200'}`} />
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+        );
+      })()}
 
       {/* ================================================================== */}
       {/* PASSO 1: PLANOS E COBERTURAS DO RAMO                               */}
@@ -1950,7 +2079,7 @@ export default function DynamicCotacaoForm({
                   <label className="text-xs font-bold uppercase tracking-wider text-primary block">
                     {resolvedRamoConfig.gruposTarifariosLabel || 'Categoria Profissional / Especialidade de Saúde'} *
                   </label>
-                  <span className="text-[11px] text-gray-500 font-medium">
+                  <span className="text-xs text-gray-500 font-medium">
                     Selecione a categoria de atuação para calcular a tabela de coberturas (250k, 500k e 1M).
                   </span>
                 </div>
@@ -1978,14 +2107,14 @@ export default function DynamicCotacaoForm({
                       <div>
                         <div className="flex items-center justify-between gap-1 mb-1">
                           <span
-                            className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded ${
+                            className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${
                               isSelected ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-700'
                             }`}
                           >
                             {grupo.id}
                           </span>
                           {grupo.isCirurgico && (
-                            <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
+                            <span className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
                               Cirúrgico
                             </span>
                           )}
@@ -1994,7 +2123,7 @@ export default function DynamicCotacaoForm({
                           {grupo.label.replace(/^G\d+:\s*/, '')}
                         </h5>
                         {grupo.description && (
-                          <p className="text-[11px] text-gray-500 mt-1 leading-tight line-clamp-2">
+                          <p className="text-xs text-gray-500 mt-1 leading-tight line-clamp-2">
                             {grupo.description}
                           </p>
                         )}
@@ -2048,7 +2177,7 @@ export default function DynamicCotacaoForm({
                       <div className="flex justify-between items-start">
                         <h4 className="font-bold text-base text-gray-900">{plano.nomeExibido}</h4>
                         {descontoPercentual > 0 && (
-                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 tracking-tight">
+                          <span className="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 tracking-tight">
                             -{descontoPercentual}%
                           </span>
                         )}
@@ -2081,7 +2210,7 @@ export default function DynamicCotacaoForm({
                       </div>
 
                       {String(plano.tipoDePlano || '').toLowerCase() !== '100k' && (
-                        <div className="text-[11px] text-gray-500 text-right font-medium">
+                        <div className="text-xs text-gray-500 text-right font-medium">
                           ou até 6x de aprox. {formatCurrencyBRL(vDescontado / 6)}
                         </div>
                       )}
@@ -2157,7 +2286,7 @@ export default function DynamicCotacaoForm({
 
           {/* Bloco D&O: Sociedade Tomadora PJ */}
           {!resolvedRamoConfig.registroProfissional && (
-            <div className="bg-gray-50 border border-gray-200 p-5 rounded-xl space-y-4">
+            <div className="border-t border-gray-200 pt-6 space-y-4">
               <div className="flex items-center space-x-2 border-b border-gray-200 pb-2">
                 <Building2 className="w-4 h-4 text-primary" />
                 <h4 className="font-bold text-sm text-gray-900">Dados da Sociedade Tomadora (Pessoa Jurídica)</h4>
@@ -2194,7 +2323,7 @@ export default function DynamicCotacaoForm({
                     className="form-input"
                     placeholder="R$ 0,00"
                   />
-                  <span className="text-[11px] text-gray-500 mt-1 block">Conforme último balanço encerrado</span>
+                  <span className="text-xs text-gray-500 mt-1 block">Conforme último balanço encerrado</span>
                 </label>
 
                 <label className="block">
@@ -2205,7 +2334,7 @@ export default function DynamicCotacaoForm({
                     className="form-input"
                     placeholder="R$ 0,00"
                   />
-                  <span className="text-[11px] text-gray-500 mt-1 block">Faturamento bruto anual acumulado</span>
+                  <span className="text-xs text-gray-500 mt-1 block">Faturamento bruto anual acumulado</span>
                 </label>
               </div>
             </div>
@@ -2230,7 +2359,11 @@ export default function DynamicCotacaoForm({
                 required
                 inputMode="numeric"
                 value={form.cpfCnpj}
-                onChange={(e) => updateField('cpfCnpj', maskCpfCnpj(e.target.value))}
+                onChange={(e) => {
+                  const masked = maskCpfCnpj(e.target.value);
+                  updateField('cpfCnpj', masked);
+                  void buscarClientePorDocumento(masked);
+                }}
                 className="form-input"
                 placeholder="000.000.000-00"
               />
@@ -2379,7 +2512,7 @@ export default function DynamicCotacaoForm({
             <h3 className="text-lg font-bold text-primary">Endereço de Contato / Comercial</h3>
             {loadingCep && (
               <span className="inline-flex items-center gap-1.5 text-xs text-primary font-medium animate-pulse">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00d4e0]" /> Buscando endereço...
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--brand-sage)]" /> Buscando endereço...
               </span>
             )}
             {cepStatus === 'success' && !loadingCep && (
@@ -2429,7 +2562,7 @@ export default function DynamicCotacaoForm({
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none flex items-center">
                   {loadingCep ? (
-                    <Loader2 className="w-4 h-4 animate-spin text-[#00d4e0]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[var(--brand-sage)]" />
                   ) : (
                     <Search className="w-4 h-4" />
                   )}
@@ -2531,16 +2664,28 @@ export default function DynamicCotacaoForm({
       {step === 3 && (
         <div className="card space-y-6">
           <h3 className="text-lg font-bold text-primary">3. Renovação & Perfil de Atuação</h3>
+          {perfilDoCadastro && (
+            <p className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-sm text-emerald-900" role="status">
+              Perfil preenchido com os dados já cadastrados deste cliente. Confira antes de continuar.
+            </p>
+          )}
 
           {/* Vigência e Renovação */}
-          <div className="bg-gray-50 border border-gray-200 p-5 rounded-xl mb-4 grid gap-5 md:grid-cols-2">
+          <div className={`border-t border-gray-200 pt-6 mb-4 grid gap-5 ${form.isRenovacao === 'Sim' ? 'md:grid-cols-1' : 'md:grid-cols-2'}`}>
             <label className="block">
               <span className="field-label text-gray-900">É uma renovação de apólice anterior?</span>
               <select
                 value={form.isRenovacao}
                 onChange={(e) => {
                   const val = e.target.value;
-                  updateField('isRenovacao', val);
+                  setForm((prev) => ({
+                    ...prev,
+                    isRenovacao: val,
+                    dataInicioVigencia:
+                      val === 'Sim'
+                        ? resolveDataInicioVigencia({ ...prev, isRenovacao: 'Sim' }, getTodayIsoDate())
+                        : getTodayIsoDate(),
+                  }));
                   if (val === 'Não') {
                     setIsRenovacaoAtiva(false);
                   } else if (selectedCliente?.renewalData?.hasPreviousPolicy) {
@@ -2554,27 +2699,97 @@ export default function DynamicCotacaoForm({
               </select>
             </label>
 
-            <label className="block">
-              <span className="field-label text-gray-900">Data de Início da Vigência</span>
-              <input
-                type="date"
-                required
-                value={form.dataInicioVigencia || getTodayIsoDate()}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  updateField('dataInicioVigencia', val);
-                }}
-                className="form-input mt-2"
-              />
-              <span className="text-[11px] text-gray-500 mt-1 block font-normal">
-                Vigência anual: a partir de {formatDate(form.dataInicioVigencia || getTodayIsoDate())} até{' '}
-                <strong className="text-gray-700 font-semibold">
-                  {formatDate(calculatePolicyExpiryDate(form.dataInicioVigencia || getTodayIsoDate()))}
-                </strong>{' '}
-                (dia anterior do próximo ano).
-              </span>
-            </label>
+            {form.isRenovacao !== 'Sim' && (
+              <label className="block">
+                <span className="field-label text-gray-900">Data de Início da Vigência</span>
+                <input
+                  type="date"
+                  required
+                  min="2000-01-01"
+                  max="2100-12-31"
+                  value={form.dataInicioVigencia}
+                  onChange={(e) => updateField('dataInicioVigencia', e.target.value)}
+                  className="form-input mt-2"
+                />
+                {isVigenciaValida(form.dataInicioVigencia) ? (
+                  <span className="text-xs text-gray-500 mt-1 block font-normal">
+                    Vigência anual: a partir de {formatDate(form.dataInicioVigencia)} até{' '}
+                    <strong className="text-gray-700 font-semibold">
+                      {formatDate(calculatePolicyExpiryDate(form.dataInicioVigencia))}
+                    </strong>{' '}
+                    (dia anterior do próximo ano).
+                  </span>
+                ) : (
+                  <span className="text-xs text-red-600 mt-1 block font-normal">Informe a data completa (dia, mês e ano).</span>
+                )}
+              </label>
+            )}
           </div>
+
+          {/* Dados de Seguro Anterior se for Renovação */}
+          {form.isRenovacao === 'Sim' && (
+            <div className="space-y-4 border-b border-gray-200 pb-6">
+              <h3 className="text-lg font-bold text-primary">Seguro Anterior (Últimos 2 anos)</h3>
+
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+                <label className="block">
+                  <span className="field-label">Seguradora Anterior *</span>
+                  <input
+                    required
+                    value={form.seguradora}
+                    onChange={(e) => updateField('seguradora', e.target.value)}
+                    className="form-input"
+                    placeholder="Ex: Porto Seguro, Kovr, Tokio Marine"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="field-label">Término da Vigência Anterior *</span>
+                  <input
+                    type="date"
+                    required
+                    value={form.vigencia}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setForm((prev) => ({
+                        ...prev,
+                        vigencia: val,
+                        dataInicioVigencia: addDaysIso(val, 1) || prev.dataInicioVigencia,
+                      }));
+                    }}
+                    className="form-input"
+                  />
+                  {form.vigencia && (
+                    <span className="text-xs text-gray-500 mt-1 block font-normal">
+                      Nova vigência: de {formatDate(inicioVigenciaEfetivo)} até {formatDate(calculatePolicyExpiryDate(inicioVigenciaEfetivo))}.
+                    </span>
+                  )}
+                </label>
+
+                <label className="block">
+                  <span className="field-label">Limite Segurado Anterior *</span>
+                  <input
+                    required
+                    value={form.limite}
+                    onChange={(e) => updateField('limite', formatMoneyInput(e.target.value))}
+                    className="form-input"
+                    placeholder="R$ 0,00"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="field-label">Data de Retroatividade *</span>
+                  <input
+                    type="date"
+                    required
+                    value={form.dataRetroativa}
+                    onChange={(e) => updateField('dataRetroativa', e.target.value)}
+                    className="form-input"
+                  />
+                </label>
+              </div>
+            </div>
+          )}
 
           {/* Card Informativo de Perfil Simplificado no Plano 100k */}
           {isPlano100k && (
@@ -2611,7 +2826,7 @@ export default function DynamicCotacaoForm({
             if (assoc.enabled === false) return null;
 
             return (
-              <div className="bg-gray-50 border border-gray-200 p-5 rounded-xl space-y-4">
+              <div className="border-t border-gray-200 pt-6 space-y-4">
                 <div>
                   <span className="field-label text-gray-900 block text-sm font-semibold">
                     {assoc.label || 'O profissional é associado a algum escritório? *'}
@@ -2620,40 +2835,26 @@ export default function DynamicCotacaoForm({
                     {assoc.sublabel || 'Esta informação constará no contrato emitido e na apólice de seguro.'}
                   </p>
 
-                  <div className="flex items-center space-x-6 pt-3">
-                    <label className="flex items-center space-x-2.5 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={form.associadoEscritorio === 'Sim'}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
-                          updateField('associadoEscritorio', checked ? 'Sim' : 'Não');
-                          if (!checked) {
-                            updateField('nomeEscritorio', '');
-                            updateField('escritorioAssociado', 'Não associado');
-                          }
-                        }}
-                        className="w-4 h-4 rounded text-primary focus:ring-primary border-gray-300 cursor-pointer"
-                      />
-                      <span className="text-sm font-medium text-gray-800">Sim</span>
-                    </label>
-
-                    <label className="flex items-center space-x-2.5 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={form.associadoEscritorio === 'Não'}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
-                          updateField('associadoEscritorio', checked ? 'Não' : 'Sim');
-                          if (checked) {
-                            updateField('nomeEscritorio', '');
-                            updateField('escritorioAssociado', 'Não associado');
-                          }
-                        }}
-                        className="w-4 h-4 rounded text-primary focus:ring-primary border-gray-300 cursor-pointer"
-                      />
-                      <span className="text-sm font-medium text-gray-800">Não</span>
-                    </label>
+                  <div role="radiogroup" aria-label={assoc.label || 'O profissional é associado a algum escritório?'} className="flex items-center gap-6 pt-3">
+                    {(['Sim', 'Não'] as const).map((opcao) => (
+                      <label key={opcao} className="flex min-h-11 cursor-pointer select-none items-center gap-2.5">
+                        <input
+                          type="radio"
+                          name="associadoEscritorio"
+                          value={opcao}
+                          checked={form.associadoEscritorio === opcao}
+                          onChange={() => {
+                            updateField('associadoEscritorio', opcao);
+                            if (opcao === 'Não') {
+                              updateField('nomeEscritorio', '');
+                              updateField('escritorioAssociado', 'Não associado');
+                            }
+                          }}
+                          className="h-5 w-5 cursor-pointer"
+                        />
+                        <span className="text-sm font-medium text-gray-800">{opcao}</span>
+                      </label>
+                    ))}
                   </div>
                 </div>
 
@@ -2675,7 +2876,7 @@ export default function DynamicCotacaoForm({
                         placeholder={assoc.inputPlaceholder || 'Ex: Albuquerque & Silveira Sociedade de Advogados'}
                         className="form-input"
                       />
-                      <span className="text-[11px] text-gray-500 mt-1 block font-normal">
+                      <span className="text-xs text-gray-500 mt-1 block font-normal">
                         {assoc.inputHelpText || 'Informe a razão social ou nome comercial do escritório parceiro ou associado.'}
                       </span>
                     </label>
@@ -2687,7 +2888,7 @@ export default function DynamicCotacaoForm({
 
           {/* Titularidade Profissional (Todos os planos, exceto 100k) */}
           {!isPlano100k && (
-            <div className="bg-gray-50 border border-gray-200 p-5 rounded-xl space-y-4">
+            <div className="border-t border-gray-200 pt-6 space-y-4">
               <label className="block">
                 <span className="field-label text-gray-900 block text-sm font-semibold">
                   Titularidade do Profissional *
@@ -2736,7 +2937,7 @@ export default function DynamicCotacaoForm({
                       placeholder="Ex: Residência Médica, MBA Executivo, etc."
                       className="form-input bg-white"
                     />
-                    <span className="text-[11px] text-gray-500 mt-1 block font-normal">
+                    <span className="text-xs text-gray-500 mt-1 block font-normal">
                       Descreva detalhadamente a formação, título ou especialidade complementar.
                     </span>
                   </label>
@@ -2802,7 +3003,7 @@ export default function DynamicCotacaoForm({
                         <div>
                           <span className="text-xs font-bold text-gray-900 block leading-snug">{esp.label}</span>
                           {esp.description && (
-                            <span className="text-[11px] text-gray-500 block mt-0.5 leading-tight">
+                            <span className="text-xs text-gray-500 block mt-0.5 leading-tight">
                               {esp.description}
                             </span>
                           )}
@@ -2893,59 +3094,6 @@ export default function DynamicCotacaoForm({
       {/* ================================================================== */}
       {step === 4 && (
         <div className="card space-y-6">
-          {/* Dados de Seguro Anterior se for Renovação */}
-          {form.isRenovacao === 'Sim' && (
-            <div className="space-y-4 border-b border-gray-200 pb-6">
-              <h3 className="text-lg font-bold text-primary">Seguro Anterior (Últimos 2 anos)</h3>
-
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-                <label className="block">
-                  <span className="field-label">Seguradora Anterior *</span>
-                  <input
-                    required
-                    value={form.seguradora}
-                    onChange={(e) => updateField('seguradora', e.target.value)}
-                    className="form-input"
-                    placeholder="Ex: Porto Seguro, Kovr, Tokio Marine"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="field-label">Vigência Anterior *</span>
-                  <input
-                    type="date"
-                    required
-                    value={form.vigencia}
-                    onChange={(e) => updateField('vigencia', e.target.value)}
-                    className="form-input"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="field-label">Limite Segurado Anterior *</span>
-                  <input
-                    required
-                    value={form.limite}
-                    onChange={(e) => updateField('limite', formatMoneyInput(e.target.value))}
-                    className="form-input"
-                    placeholder="R$ 0,00"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="field-label">Data de Retroatividade *</span>
-                  <input
-                    type="date"
-                    required
-                    value={form.dataRetroativa}
-                    onChange={(e) => updateField('dataRetroativa', e.target.value)}
-                    className="form-input"
-                  />
-                </label>
-              </div>
-            </div>
-          )}
-
           {/* Seção Exclusiva da Área da Saúde: Processos Internos e Histórico do Termo de Adesão */}
           {resolvedRamoConfig.ramoId === 'rc-medicos' && (
             <div className="space-y-6">
@@ -2971,7 +3119,7 @@ export default function DynamicCotacaoForm({
                       <button
                         type="button"
                         onClick={() => updateField('assinamConsentimento', 'Não')}
-                        className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                        className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                           form.assinamConsentimento === 'Não' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900'
                         }`}
                       >
@@ -2980,7 +3128,7 @@ export default function DynamicCotacaoForm({
                       <button
                         type="button"
                         onClick={() => updateField('assinamConsentimento', 'Sim')}
-                        className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                        className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                           form.assinamConsentimento !== 'Não' ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'text-gray-600 hover:text-emerald-700'
                         }`}
                       >
@@ -2998,7 +3146,7 @@ export default function DynamicCotacaoForm({
                       <button
                         type="button"
                         onClick={() => updateField('prestacaoDomicilio', 'Não')}
-                        className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                        className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                           form.prestacaoDomicilio !== 'Sim' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900'
                         }`}
                       >
@@ -3007,7 +3155,7 @@ export default function DynamicCotacaoForm({
                       <button
                         type="button"
                         onClick={() => updateField('prestacaoDomicilio', 'Sim')}
-                        className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                        className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                           form.prestacaoDomicilio === 'Sim' ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'text-gray-600 hover:text-emerald-700'
                         }`}
                       >
@@ -3025,7 +3173,7 @@ export default function DynamicCotacaoForm({
                       <button
                         type="button"
                         onClick={() => updateField('auditoriaRisco', 'Não')}
-                        className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                        className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                           form.auditoriaRisco === 'Não' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900'
                         }`}
                       >
@@ -3034,7 +3182,7 @@ export default function DynamicCotacaoForm({
                       <button
                         type="button"
                         onClick={() => updateField('auditoriaRisco', 'Sim')}
-                        className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                        className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                           form.auditoriaRisco !== 'Não' ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'text-gray-600 hover:text-emerald-700'
                         }`}
                       >
@@ -3097,7 +3245,7 @@ export default function DynamicCotacaoForm({
                         <button
                           type="button"
                           onClick={() => updateField('houveReclamacao', 'Não')}
-                          className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                          className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                             form.houveReclamacao !== 'Sim' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900'
                           }`}
                         >
@@ -3106,7 +3254,7 @@ export default function DynamicCotacaoForm({
                         <button
                           type="button"
                           onClick={() => updateField('houveReclamacao', 'Sim')}
-                          className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                          className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                             form.houveReclamacao === 'Sim' ? 'bg-rose-600 text-white shadow-xs font-bold' : 'text-gray-600 hover:text-rose-600'
                           }`}
                         >
@@ -3171,7 +3319,7 @@ export default function DynamicCotacaoForm({
                         <button
                           type="button"
                           onClick={() => updateField('conhecimentoFato', 'Não')}
-                          className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                          className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                             form.conhecimentoFato !== 'Sim' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900'
                           }`}
                         >
@@ -3180,7 +3328,7 @@ export default function DynamicCotacaoForm({
                         <button
                           type="button"
                           onClick={() => updateField('conhecimentoFato', 'Sim')}
-                          className={`min-w-[60px] min-h-[38px] px-3 text-xs font-semibold rounded-lg cursor-pointer ${
+                          className={`min-w-[60px] min-h-10 px-3 text-xs font-semibold rounded-lg cursor-pointer ${
                             form.conhecimentoFato === 'Sim' ? 'bg-rose-600 text-white shadow-xs font-bold' : 'text-gray-600 hover:text-rose-600'
                           }`}
                         >
@@ -3423,7 +3571,7 @@ export default function DynamicCotacaoForm({
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
                 Forma de Pagamento
               </label>
-              <span className="text-[11px] text-gray-500">
+              <span className="text-xs text-gray-500">
                 Se não escolhida, o cliente receberá a fatura por e-mail para escolher ao pagar
               </span>
             </div>
@@ -3443,17 +3591,17 @@ export default function DynamicCotacaoForm({
                     <div className="w-8 h-8 rounded-lg bg-emerald-100/80 text-emerald-800 flex items-center justify-center">
                       <FileText size={16} />
                     </div>
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                    <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                       Padrão
                     </span>
                   </div>
                   <div className="font-bold text-sm text-gray-900">Fatura por E-mail</div>
-                  <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
+                  <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                     O segurado recebe a fatura por e-mail e escolhe entre Cartão, Boleto ou PIX no checkout.
                   </p>
                 </div>
                 {formaPagamento === 'UNDEFINED' && (
-                  <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                  <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
                     <Check size={13} />
                     <span>Selecionado</span>
                   </div>
@@ -3474,12 +3622,12 @@ export default function DynamicCotacaoForm({
                     <FileText size={16} />
                   </div>
                   <div className="font-bold text-sm text-gray-900">Boleto / PIX</div>
-                  <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
+                  <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                     Boleto bancário registrado com código de barras e QR Code PIX incluso para pagamento.
                   </p>
                 </div>
                 {formaPagamento === 'BOLETO' && (
-                  <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                  <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
                     <Check size={13} />
                     <span>Selecionado</span>
                   </div>
@@ -3500,12 +3648,12 @@ export default function DynamicCotacaoForm({
                     <CheckCircle2 size={16} />
                   </div>
                   <div className="font-bold text-sm text-gray-900">PIX Direto</div>
-                  <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
+                  <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                     Pagamento instantâneo com geração direta de QR Code Pix e Chave Copia e Cola.
                   </p>
                 </div>
                 {formaPagamento === 'PIX' && (
-                  <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                  <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
                     <Check size={13} />
                     <span>Selecionado</span>
                   </div>
@@ -3526,12 +3674,12 @@ export default function DynamicCotacaoForm({
                     <CreditCard size={16} />
                   </div>
                   <div className="font-bold text-sm text-gray-900">Cartão de Crédito</div>
-                  <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
+                  <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                     O cliente acessa a fatura oficial para inserir os dados do cartão de crédito com segurança.
                   </p>
                 </div>
                 {formaPagamento === 'CREDIT_CARD' && (
-                  <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                  <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
                     <Check size={13} />
                     <span>Selecionado</span>
                   </div>
@@ -3657,12 +3805,12 @@ export default function DynamicCotacaoForm({
                           <span className="font-bold text-xs text-gray-900 block truncate">
                             {form.nome || 'Proponente / Segurado'}
                           </span>
-                          <span className="text-[10px] text-gray-500 block truncate">
+                          <span className="text-xs text-gray-500 block truncate">
                             {form.email || 'Proponente'}
                           </span>
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
                         <Check size={11} /> Assinado
                       </span>
                     </div>
@@ -3674,12 +3822,12 @@ export default function DynamicCotacaoForm({
                           <span className="font-bold text-xs text-gray-900 block truncate">
                             Net4Life Corretora
                           </span>
-                          <span className="text-[10px] text-gray-500 block truncate">
+                          <span className="text-xs text-gray-500 block truncate">
                             Estipulante Coletiva
                           </span>
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
                         <Clock size={11} /> Pendente
                       </span>
                     </div>
@@ -3800,17 +3948,17 @@ export default function DynamicCotacaoForm({
                             <div className="w-8 h-8 rounded-lg bg-emerald-100/80 text-emerald-800 flex items-center justify-center">
                               <FileText size={16} />
                             </div>
-                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                               Padrão
                             </span>
                           </div>
                           <div className="font-bold text-sm text-gray-900">Fatura por E-mail</div>
-                          <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
+                          <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                             Cliente escolhe no checkout ao abrir o link da fatura.
                           </p>
                         </div>
                         {formaPagamento === 'UNDEFINED' && (
-                          <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                          <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
                             <Check size={13} />
                             <span>Selecionado</span>
                           </div>
@@ -3831,12 +3979,12 @@ export default function DynamicCotacaoForm({
                             <FileText size={16} />
                           </div>
                           <div className="font-bold text-sm text-gray-900">Boleto / PIX</div>
-                          <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
+                          <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                             Boleto bancário registrado com QR Code PIX.
                           </p>
                         </div>
                         {formaPagamento === 'BOLETO' && (
-                          <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                          <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
                             <Check size={13} />
                             <span>Selecionado</span>
                           </div>
@@ -3857,12 +4005,12 @@ export default function DynamicCotacaoForm({
                             <CheckCircle2 size={16} />
                           </div>
                           <div className="font-bold text-sm text-gray-900">PIX Direto</div>
-                          <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
+                          <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                             Geração direta de QR Code PIX e Copia e Cola.
                           </p>
                         </div>
                         {formaPagamento === 'PIX' && (
-                          <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                          <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
                             <Check size={13} />
                             <span>Selecionado</span>
                           </div>
@@ -3883,12 +4031,12 @@ export default function DynamicCotacaoForm({
                             <CreditCard size={16} />
                           </div>
                           <div className="font-bold text-sm text-gray-900">Cartão de Crédito</div>
-                          <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
+                          <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                             Pagamento parcelado no cartão de crédito via checkout seguro.
                           </p>
                         </div>
                         {formaPagamento === 'CREDIT_CARD' && (
-                          <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                          <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
                             <Check size={13} />
                             <span>Selecionado</span>
                           </div>
@@ -3966,7 +4114,7 @@ export default function DynamicCotacaoForm({
                                     <span className="text-xs font-bold uppercase tracking-wider text-emerald-950 block">
                                       1. Assinatura do Proponente (Cliente / Segurado)
                                     </span>
-                                    <span className="text-[11px] text-emerald-800 block">
+                                    <span className="text-xs text-emerald-800 block">
                                       {form.nome || 'Proponente'} {form.email ? `· ${form.email}` : ''}
                                     </span>
                                   </div>
@@ -4031,7 +4179,7 @@ export default function DynamicCotacaoForm({
                                     <span className="text-xs font-bold uppercase tracking-wider text-amber-950 block">
                                       2. Assinatura da Corretora
                                     </span>
-                                    <span className="text-[11px] text-amber-800 block">
+                                    <span className="text-xs text-amber-800 block">
                                       Estipulante Coletiva / Corretora Responsável
                                     </span>
                                   </div>
@@ -4245,7 +4393,7 @@ export default function DynamicCotacaoForm({
                           <span>{copiedPaymentUrl ? 'Link Copiado!' : 'Copiar Link'}</span>
                         </button>
                       </div>
-                      <p className="text-[11px] text-gray-500">
+                      <p className="text-xs text-gray-500">
                         Você pode copiar e enviar este link diretamente ao segurado via WhatsApp ou e-mail.
                       </p>
                     </div>

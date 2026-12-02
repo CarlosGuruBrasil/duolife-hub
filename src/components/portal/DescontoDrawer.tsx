@@ -113,7 +113,7 @@ export default function DescontoDrawer({
               <div>
                 <div className="flex items-center space-x-2">
                   <h3 className="font-bold text-gray-900 text-base">Sistema de Descontos</h3>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 uppercase tracking-wide">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 uppercase tracking-wide">
                     Até 40%
                   </span>
                 </div>
@@ -156,7 +156,7 @@ export default function DescontoDrawer({
                         }`}
                       >
                         <div className="font-semibold truncate">{p.nomeExibido}</div>
-                        <div className="text-[11px] text-gray-500 font-normal mt-0.5">
+                        <div className="text-xs text-gray-500 font-normal mt-0.5">
                           {p.cobertura}
                         </div>
                       </button>
@@ -164,7 +164,7 @@ export default function DescontoDrawer({
                   })}
                 </div>
                 {!planoSel && (
-                  <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 p-2 rounded-lg flex items-center space-x-1.5 mt-1.5">
+                  <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 p-2 rounded-lg flex items-center space-x-1.5 mt-1.5">
                     <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
                     <span>Nenhum plano foi marcado no formulário ainda. O cálculo abaixo usa este plano como referência.</span>
                   </p>
@@ -202,7 +202,7 @@ export default function DescontoDrawer({
                   onChange={handleSliderChange}
                   className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
                 />
-                <div className="flex justify-between text-[10px] text-gray-400 font-semibold px-0.5">
+                <div className="flex justify-between text-xs text-gray-400 font-semibold px-0.5">
                   <span>0%</span>
                   <span>10%</span>
                   <span>20%</span>
@@ -213,7 +213,7 @@ export default function DescontoDrawer({
 
               {/* Atalhos Rápidos */}
               <div>
-                <span className="text-[11px] font-semibold text-gray-500 block mb-2">
+                <span className="text-xs font-semibold text-gray-500 block mb-2">
                   Atalhos Rápidos:
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -277,7 +277,7 @@ export default function DescontoDrawer({
                 </div>
 
                 {planoReferencia && planoReferencia.tipoDePlano !== '100k' && (
-                  <div className="text-[11px] text-gray-500 text-right">
+                  <div className="text-xs text-gray-500 text-right">
                     ou em até 6x de aprox. {formatCurrency(valorComDesconto / 6)}
                   </div>
                 )}
@@ -312,14 +312,14 @@ export default function DescontoDrawer({
                 </div>
 
                 {descontoValido > 0 && (
-                  <div className="flex justify-between text-[11px] text-gray-500 pt-0.5">
+                  <div className="flex justify-between text-xs text-gray-500 pt-0.5">
                     <span>Impacto na comissão:</span>
                     <span className="text-rose-600 font-semibold">- {formatCurrency(diferencaComissao)}</span>
                   </div>
                 )}
               </div>
 
-              <p className="text-[11px] text-blue-800/80 leading-relaxed pt-1">
+              <p className="text-xs text-blue-800/80 leading-relaxed pt-1">
                 * A comissão do parceiro é calculada proporcionalmente sobre o prêmio líquido efetivamente contratado pelo cliente.
               </p>
             </div>

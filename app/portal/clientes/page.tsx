@@ -1,3 +1,6 @@
+import { StatusSelo } from '@/components/common/StatusSelo';
+import { statusDoCliente } from '@/lib/status-unico';
+import { calculateMatrixStatus } from '@/lib/status-matrix';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ArrowRight, Users, UserCheck } from 'lucide-react';
@@ -14,8 +17,6 @@ import { formatStatusLabel, formatDocument } from '@/lib/format';
 import { PortalClientesFilterSection } from './_components/PortalClientesFilterSection';
 import { PortalClientesSortHeader } from './_components/PortalClientesSortHeader';
 import { PortalClientesPagination } from './_components/PortalClientesPagination';
-import { PortalClientesCardMobile } from './_components/PortalClientesCardMobile';
-import { TableScrollContainer } from '@/components/ui/TableScrollContainer';
 
 export const dynamic = 'force-dynamic';
 
@@ -126,7 +127,7 @@ export default async function PortalClientesPage({
       {/* Cabeçalho da Página */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-black text-gray-900 tracking-tight">Clientes</h1>
+          <h1 className="admin-page-title">Clientes</h1>
           <p className="text-sm text-gray-500 mt-1">
             Acompanhe sua carteira de segurados, produtos contratados, assinaturas e parcelas.
           </p>
@@ -157,7 +158,7 @@ export default async function PortalClientesPage({
             {hasActiveFilters && (
               <Link
                 href="/portal/clientes"
-                className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0e4a5a] text-white text-xs font-bold hover:bg-[#072a33] transition-colors shadow-xs"
+                className="act act-primary mt-2"
               >
                 Limpar todos os filtros
               </Link>
@@ -165,151 +166,58 @@ export default async function PortalClientesPage({
           </div>
         ) : (
           <>
-            {/* Visualização em Cartões Mobile (<= 768px) */}
-            <div className="md:hidden divide-y divide-gray-100 p-3 space-y-3">
-              {clients.map((client) => (
-                <PortalClientesCardMobile key={client.id} client={client} />
-              ))}
-            </div>
-
-            {/* Visualização em Tabela Desktop (>= 768px) */}
-            <div className="hidden md:block">
-              <TableScrollContainer minWidth="1080px">
-                <table className="w-full min-w-[1080px] text-left text-sm whitespace-nowrap border-separate border-spacing-0">
-                  <thead className="table-sticky-head bg-gray-50/95 backdrop-blur-sm">
-                    <tr>
-                      <PortalClientesSortHeader field="full_name" currentSort={sort} currentDirection={direction} className="table-sticky-col-head rounded-tl-2xl">
-                        Cliente
-                      </PortalClientesSortHeader>
-                      <PortalClientesSortHeader field="email" currentSort={sort} currentDirection={direction} className="border-b border-gray-200">
-                        Contato
-                      </PortalClientesSortHeader>
-                      <PortalClientesSortHeader field="products_count" currentSort={sort} currentDirection={direction} align="center" className="border-b border-gray-200">
-                        Produtos
-                      </PortalClientesSortHeader>
-                      <PortalClientesSortHeader field="cotacoes_count" currentSort={sort} currentDirection={direction} align="center" className="border-b border-gray-200">
-                        Cotações
-                      </PortalClientesSortHeader>
-                      <PortalClientesSortHeader field="last_signature_status" currentSort={sort} currentDirection={direction} className="border-b border-gray-200">
-                        Status
-                      </PortalClientesSortHeader>
-                      <PortalClientesSortHeader field="paid_installments" currentSort={sort} currentDirection={direction} className="border-b border-gray-200">
-                        Parcelas
-                      </PortalClientesSortHeader>
-                      <PortalClientesSortHeader field="updated_at" currentSort={sort} currentDirection={direction} className="border-b border-gray-200">
-                        Atualização
-                      </PortalClientesSortHeader>
-                      <th scope="col" className="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right border-b border-gray-200 rounded-tr-2xl">
-                        Ações
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
+          <div>
+            <table className="table-cards w-full text-left text-sm">
+              <thead>
+                <tr>
+                    <PortalClientesSortHeader field="full_name" currentSort={sort} currentDirection={direction}>Cliente</PortalClientesSortHeader>
+                    <PortalClientesSortHeader field="email" currentSort={sort} currentDirection={direction}>Contato</PortalClientesSortHeader>
+                    <PortalClientesSortHeader field="cotacoes_count" currentSort={sort} currentDirection={direction}>Carteira</PortalClientesSortHeader>
+                    <PortalClientesSortHeader field="last_signature_status" currentSort={sort} currentDirection={direction}>Situação</PortalClientesSortHeader>
+                    <PortalClientesSortHeader field="paid_installments" currentSort={sort} currentDirection={direction} align="right" className="text-right">Parcelas</PortalClientesSortHeader>
+                    <PortalClientesSortHeader field="updated_at" currentSort={sort} currentDirection={direction}>Atualização</PortalClientesSortHeader>
+                    <th className="border-b border-[var(--border)] px-4 py-3"><span className="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody>
                     {clients.map((client) => {
-                      const sigStatus = (() => {
-                        const quoteSt = String(client.last_quote_status || '').toLowerCase();
-                        const sigSt = String(client.last_signature_status || '').toLowerCase();
-                        const paySt = String(client.last_payment_status || '').toLowerCase();
-
-                        if (['emitida', 'ativa'].includes(quoteSt)) return 'emitida';
-                        if (['aprovada', 'approved'].includes(quoteSt)) return 'aprovada';
-                        if (['paid', 'confirmed', 'received'].includes(paySt) && (client.paid_installments ?? 0) >= (client.total_installments || 1)) {
-                          return 'aprovada';
-                        }
-                        if (['assinado', 'signed'].includes(sigSt) || ['assinado', 'signed'].includes(quoteSt)) {
-                          return 'assinado';
-                        }
-                        if (quoteSt === 'pagamento_gerado') return 'pagamento_gerado';
-                        if (['contrato_gerado', 'pending'].includes(sigSt) || quoteSt === 'contrato_gerado') {
-                          return 'contrato_gerado';
-                        }
-                        return client.last_quote_status || client.last_signature_status || null;
-                      })();
-                      const payStatus = client.last_payment_status;
-
+                      const assinado = ['assinado', 'signed', 'pagamento_gerado', 'aprovada', 'emitida'].includes(String(client.last_quote_status || '').toLowerCase()) || String(client.last_signature_status || '').toLowerCase() === 'signed';
+                      const matrixStatus = calculateMatrixStatus({
+                        hasCotacao: (client.cotacoes_count ?? 0) > 0,
+                        cotacaoStatus: client.last_quote_status,
+                        signatureStatus: client.last_signature_status,
+                        isContractSigned: assinado,
+                        hasSale: ['emitida', 'aprovada', 'ativa'].includes(String(client.last_quote_status || '').toLowerCase()),
+                        paymentStatus: client.last_payment_status,
+                        paidInstallments: client.paid_installments,
+                        totalInstallments: client.total_installments,
+                        isFullyPaid: (client.paid_installments ?? 0) >= (client.total_installments || 1) && (client.total_installments ?? 0) > 0,
+                      });
                       return (
-                        <tr key={client.id} className="group hover:bg-gray-50/80 transition-colors duration-150">
-                          {/* Cliente: Nome e Documento */}
-                          <td className="px-5 py-4 table-sticky-col-cell">
-                            <div className="font-semibold text-gray-900">{client.full_name}</div>
-                            <div className="text-xs text-gray-500 mt-0.5">{formatDocument(client.document_number)}</div>
+                        <tr key={client.id} className="hover:bg-[var(--bg)]">
+                          <td data-label="Cliente" className="border-b border-[var(--border)] px-4 py-3 align-middle">
+                            <Link href={`/portal/clientes/${client.id}`} className="block font-medium text-[var(--text)] hover:underline">{client.full_name}</Link>
+                            <span className="block text-xs text-[var(--text-secondary)] tabular-nums">{formatDocument(client.document_number)}</span>
                           </td>
-
-                          {/* Contato */}
-                          <td className="px-5 py-4 text-gray-600 border-b border-gray-100">
-                            <div className="text-gray-900 text-xs font-medium">{client.email || '-'}</div>
-                            <div className="text-xs text-gray-500 mt-0.5">{client.phone || '-'}</div>
+                          <td data-label="Contato" className="border-b border-[var(--border)] px-4 py-3 align-middle">
+                            <span className="block break-all">{client.email || '—'}</span>
+                            <span className="block text-xs text-[var(--text-secondary)] tabular-nums">{client.phone || ''}</span>
                           </td>
-
-                          {/* Produtos */}
-                          <td className="px-5 py-4 text-center border-b border-gray-100">
-                            <span className="inline-flex items-center justify-center h-6 min-w-[24px] px-1.5 rounded-full bg-gray-100 text-xs font-bold text-gray-700">
-                              {client.products_count}
-                            </span>
+                          <td data-label="Carteira" className="border-b border-[var(--border)] px-4 py-3 align-middle">
+                            <span className="block whitespace-nowrap">{client.cotacoes_count} {client.cotacoes_count === 1 ? 'cotação' : 'cotações'} · {client.products_count} {client.products_count === 1 ? 'produto' : 'produtos'}</span>
                           </td>
-
-                          {/* Cotações */}
-                          <td className="px-5 py-4 text-center border-b border-gray-100">
-                            <span className="inline-flex items-center justify-center h-6 min-w-[24px] px-1.5 rounded-full bg-gray-100 text-xs font-bold text-gray-700">
-                              {client.cotacoes_count}
-                            </span>
-                          </td>
-
-                          {/* Status */}
-                          <td className="px-5 py-4 border-b border-gray-100">
-                            {sigStatus ? (
-                              <span
-                                className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${
-                                  statusBadgeColor[sigStatus.toLowerCase()] || statusBadgeColor[sigStatus] || 'bg-gray-50 text-gray-700 border-gray-200'
-                                }`}
-                              >
-                                {formatStatusLabel(sigStatus)}
-                              </span>
-                            ) : (
-                              <span className="text-gray-400 text-xs">-</span>
-                            )}
-                          </td>
-
-                          {/* Parcelas / Pagamento */}
-                          <td className="px-5 py-4 text-gray-600 border-b border-gray-100">
-                            {client.total_installments > 0 ? (
-                              <div className="flex flex-col gap-0.5">
-                                <span className="font-bold text-gray-900 text-xs">
-                                  {client.paid_installments}/{client.total_installments} parcelas
-                                </span>
-                                {payStatus && (
-                                  <span className="text-[11px] text-gray-500">
-                                    {formatStatusLabel(payStatus)}
-                                  </span>
-                                )}
-                              </div>
-                            ) : (
-                              <span className="text-gray-400 text-xs">-</span>
-                            )}
-                          </td>
-
-                          {/* Última atualização */}
-                          <td className="px-5 py-4 text-gray-500 text-xs border-b border-gray-100">
-                            {client.updated_at ? formatDate(client.updated_at) : formatDate(client.created_at)}
-                          </td>
-
-                          {/* Link de Ação */}
-                          <td className="px-5 py-4 text-right border-b border-gray-100">
-                            <Link
-                              href={`/portal/clientes/${client.id}`}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0e4a5a]/5 text-[#0e4a5a] font-bold text-xs hover:bg-[#0e4a5a]/10 transition-colors"
-                            >
-                              <span>Ver operação</span>
-                              <ArrowRight size={13} />
-                            </Link>
+                          <td data-label="Situação" className="border-b border-[var(--border)] px-4 py-3 align-middle"><StatusSelo status={statusDoCliente(matrixStatus.ruleId, client.cotacoes_count ?? 0)} /></td>
+                          <td data-label="Parcelas" className="border-b border-[var(--border)] px-4 py-3 align-middle text-right tabular-nums">{client.total_installments > 0 ? `${client.paid_installments} de ${client.total_installments}` : '—'}</td>
+                          <td data-label="Atualização" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap tabular-nums">{formatDate(client.updated_at || client.created_at).split(',')[0]}</td>
+                          <td data-label="" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right">
+                            <Link href={`/portal/clientes/${client.id}`} className="act act-secondary act-sm">Abrir</Link>
                           </td>
                         </tr>
                       );
                     })}
-                  </tbody>
-                </table>
-              </TableScrollContainer>
-            </div>
+              </tbody>
+            </table>
+          </div>
 
             {/* Paginação */}
             <PortalClientesPagination

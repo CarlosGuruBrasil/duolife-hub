@@ -10,9 +10,9 @@ import QrCodeModal from '@/components/portal/QrCodeModal';
 const COLOR_PRESETS = [
   {
     name: 'DuoLife Clássico',
-    primary: '#0e4a5a',
+    primary: '#003848',
     secondary: '#7fa8b2',
-    accent: '#00d4e0',
+    accent: '#7fa9ae',
   },
   {
     name: 'Esmeralda Prestige',
@@ -114,9 +114,9 @@ export default function PartnerProfileForm({
     companyEmail: whiteLabel.companyEmail || partner.email || '',
     companyWebsite: whiteLabel.companyWebsite || '',
     logoUrl: whiteLabel.logoUrl || '',
-    primaryColor: whiteLabel.primaryColor || '#0e4a5a',
+    primaryColor: whiteLabel.primaryColor || '#003848',
     secondaryColor: whiteLabel.secondaryColor || '#7fa8b2',
-    accentColor: whiteLabel.accentColor || '#00d4e0',
+    accentColor: whiteLabel.accentColor || '#7fa9ae',
     publicTitle: whiteLabel.publicTitle || '',
     publicDescription: whiteLabel.publicDescription || '',
   });
@@ -376,7 +376,7 @@ export default function PartnerProfileForm({
       <div className="card bg-gradient-to-br from-white to-gray-50 border border-gray-200 p-6 rounded-2xl shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-gray-100">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#0e4a5a]/10 flex items-center justify-center text-[#0e4a5a]">
+            <div className="w-10 h-10 rounded-xl bg-[var(--primary)]/10 flex items-center justify-center text-[var(--primary)]">
               <Share2 size={20} />
             </div>
             <div>
@@ -396,14 +396,14 @@ export default function PartnerProfileForm({
           {/* Link 1: Direto de Contratação */}
           <div className="p-4 rounded-xl border border-gray-200 bg-white space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#0e4a5a]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
                 1. Link de Contratação Direta (White-Label)
               </span>
               <a
                 href={dynamicDirectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-[#0e4a5a] hover:underline inline-flex items-center gap-1 font-medium"
+                className="text-xs text-[var(--primary)] hover:underline inline-flex items-center gap-1 font-medium"
               >
                 Testar <ExternalLink size={12} />
               </a>
@@ -428,16 +428,16 @@ export default function PartnerProfileForm({
                     label: 'Contratação Direta de Seguro RC',
                   })
                 }
-                className="btn btn-secondary py-2 px-2.5 text-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer hover:bg-gray-100"
+                className="act act-secondary"
                 title="Gerar e baixar QR Code deste link"
               >
-                <QrCode size={14} className="text-[#0e4a5a]" />
+                <QrCode size={14} className="text-[var(--primary)]" />
                 <span>QR Code</span>
               </button>
               <button
                 type="button"
                 onClick={() => copyToClipboard(dynamicDirectUrl, true)}
-                className="btn btn-primary py-2 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap"
+                className="act act-secondary"
               >
                 {copiedDirect ? <Check size={14} className="text-emerald-300" /> : <Copy size={14} />}
                 {copiedDirect ? 'Copiado!' : 'Copiar'}
@@ -480,7 +480,7 @@ export default function PartnerProfileForm({
                     label: 'Seguros e Benefícios Corporativos',
                   })
                 }
-                className="btn btn-secondary py-2 px-2.5 text-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer hover:bg-gray-100"
+                className="act act-secondary"
                 title="Gerar e baixar QR Code deste link"
               >
                 <QrCode size={14} className="text-emerald-700" />
@@ -489,7 +489,7 @@ export default function PartnerProfileForm({
               <button
                 type="button"
                 onClick={() => copyToClipboard(dynamicRefUrl, false)}
-                className="btn btn-secondary py-2 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap"
+                className="act act-secondary"
               >
                 {copiedRef ? <Check size={14} className="text-emerald-700" /> : <Copy size={14} />}
                 {copiedRef ? 'Copiado!' : 'Copiar'}
@@ -515,7 +515,7 @@ export default function PartnerProfileForm({
                 type="button"
                 onClick={handleExportLinks}
                 disabled={isExportingLinks || customLinks.length === 0}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 transition-all shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="act act-secondary"
                 title="Exportar métricas e dados de todos os links para CSV/Excel"
               >
                 {isExportingLinks ? (
@@ -543,7 +543,7 @@ export default function PartnerProfileForm({
                 onClick={() => setFilterType('all')}
                 className={`text-xs font-semibold px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
                   filterType === 'all'
-                    ? 'bg-[#0e4a5a] text-white shadow-xs'
+                    ? 'bg-[var(--primary)] text-white shadow-xs'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -554,7 +554,7 @@ export default function PartnerProfileForm({
                 onClick={() => setFilterType('corretora')}
                 className={`text-xs font-semibold px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
                   filterType === 'corretora'
-                    ? 'bg-[#0e4a5a] text-white shadow-xs'
+                    ? 'bg-[var(--primary)] text-white shadow-xs'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -566,7 +566,7 @@ export default function PartnerProfileForm({
                 onClick={() => setFilterType('seller')}
                 className={`text-xs font-semibold px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
                   filterType === 'seller'
-                    ? 'bg-[#0e4a5a] text-white shadow-xs'
+                    ? 'bg-[var(--primary)] text-white shadow-xs'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -583,7 +583,7 @@ export default function PartnerProfileForm({
           ) : customLinks.length === 0 ? (
             <div className="p-5 text-center text-xs text-gray-500 bg-white rounded-xl border border-dashed border-gray-300 space-y-1.5">
               <p className="font-semibold text-gray-700">Você ainda não gerou nenhum link exclusivo com desconto.</p>
-              <p className="text-[11px] text-gray-500">
+              <p className="text-xs text-gray-500">
                 Clique no botão &quot;Gerar Novo Link Exclusivo&quot; para definir o desconto comercial pré-aplicado e compartilhar com clientes.
               </p>
             </div>
@@ -618,43 +618,43 @@ export default function PartnerProfileForm({
 
                           {/* Badge de Origem/Tipo: Corretora vs Vendedor */}
                           {cl.link_type === 'corretora' ? (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 shrink-0 flex items-center gap-1" title="Link institucional da Corretora">
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 shrink-0 flex items-center gap-1" title="Link institucional da Corretora">
                               <Building size={10} /> Corretora
                             </span>
                           ) : (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 shrink-0 flex items-center gap-1" title={`Link do vendedor: ${cl.seller_name || 'Vendedor'}`}>
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 shrink-0 flex items-center gap-1" title={`Link do vendedor: ${cl.seller_name || 'Vendedor'}`}>
                               <Users size={10} /> {cl.seller_name || 'Vendedor'}
                             </span>
                           )}
 
                           {/* Badge de Desconto */}
                           {cl.discount_percent > 0 ? (
-                            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                            <span className="text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
                               -{cl.discount_percent}% OFF
                             </span>
                           ) : (
-                            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-600 shrink-0">
+                            <span className="text-xs font-medium px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-600 shrink-0">
                               Tabela Normal
                             </span>
                           )}
 
                           {/* Badge de Status de Ativação */}
                           {isInactive ? (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
                               Inativo
                             </span>
                           ) : isExpired ? (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
                               Expirado
                             </span>
                           ) : (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
                               Ativo
                             </span>
                           )}
                         </div>
 
-                        <p className="text-[11px] text-gray-500 mt-0.5 truncate">
+                        <p className="text-xs text-gray-500 mt-0.5 truncate">
                           {cl.product_name || 'RC Profissional'} • {cl.total_cotacoes || 0} cotaç{cl.total_cotacoes === 1 ? 'ão' : 'ões'}
                           {cl.expires_at ? ` • Validade: ${new Date(cl.expires_at).toLocaleDateString('pt-BR')}` : ''}
                         </p>
@@ -666,7 +666,7 @@ export default function PartnerProfileForm({
                             href={cl.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs text-[#0e4a5a] hover:underline inline-flex items-center gap-1 font-medium"
+                            className="text-xs text-[var(--primary)] hover:underline inline-flex items-center gap-1 font-medium"
                           >
                             Abrir <ExternalLink size={11} />
                           </a>
@@ -700,19 +700,19 @@ export default function PartnerProfileForm({
                         {cl.canManageLink !== false && (
                           confirmDeleteId === cl.id ? (
                             <div className="flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-lg p-0.5 shadow-2xs">
-                              <span className="text-[10px] text-rose-800 font-bold px-1">Excluir?</span>
+                              <span className="text-xs text-rose-800 font-bold px-1">Excluir?</span>
                               <button
                                 type="button"
                                 disabled={deletingLinkId === cl.id}
                                 onClick={() => handleDeleteLink(cl.id)}
-                                className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer disabled:opacity-50"
+                                className="text-xs font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer disabled:opacity-50"
                               >
                                 {deletingLinkId === cl.id ? <Loader2 size={10} className="animate-spin" /> : 'Sim'}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 cursor-pointer"
+                                className="text-xs font-medium px-1.5 py-0.5 rounded bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 cursor-pointer"
                               >
                                 Não
                               </button>
@@ -755,17 +755,17 @@ export default function PartnerProfileForm({
                           })
                         }
                         disabled={isInactive}
-                        className="btn btn-secondary py-1.5 px-2 text-xs flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-40 hover:bg-gray-100"
+                        className="act act-secondary"
                         title={isInactive ? 'Link inativo' : 'Gerar e baixar QR Code deste link'}
                       >
-                        <QrCode size={13} className="text-[#0e4a5a]" />
+                        <QrCode size={13} className="text-[var(--primary)]" />
                         <span>QR Code</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => copyCustomLink(cl.url, cl.token)}
                         disabled={isInactive}
-                        className="btn btn-secondary py-1.5 px-2.5 text-xs flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-40"
+                        className="act act-secondary"
                         title={isInactive ? 'Link inativo' : 'Copiar URL exclusiva'}
                       >
                         {isCopied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
@@ -774,7 +774,7 @@ export default function PartnerProfileForm({
                     </div>
 
                     {/* Régua de Métricas do Funil de Vendas */}
-                    <div className="pt-2 border-t border-gray-100 flex items-center justify-between gap-2 text-[11px] text-gray-600 flex-wrap">
+                    <div className="pt-2 border-t border-gray-100 flex items-center justify-between gap-2 text-xs text-gray-600 flex-wrap">
                       <div className="flex items-center gap-3 flex-wrap">
                         <span className="inline-flex items-center gap-1" title="Visualizações Totais do Link">
                           <Eye size={12} className="text-gray-400" />
@@ -796,7 +796,7 @@ export default function PartnerProfileForm({
                       {/* Badge de Conversão Final */}
                       <div className="flex items-center gap-1">
                         <span
-                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border flex items-center gap-1 ${
+                          className={`text-xs font-bold px-1.5 py-0.5 rounded-md border flex items-center gap-1 ${
                             (cl.conversion_rate_venda ?? 0) > 0
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                               : 'bg-gray-50 text-gray-600 border-gray-200'
@@ -823,7 +823,7 @@ export default function PartnerProfileForm({
           onClick={() => setActiveTab('links')}
           className={`pb-3 px-4 text-sm font-semibold flex items-center gap-2 border-b-2 transition-all ${
             activeTab === 'links'
-              ? 'border-[#0e4a5a] text-[#0e4a5a]'
+              ? 'border-[var(--primary)] text-[var(--primary)]'
               : 'border-transparent text-gray-500 hover:text-gray-700'
           }`}
         >
@@ -835,7 +835,7 @@ export default function PartnerProfileForm({
           onClick={() => setActiveTab('cadastral')}
           className={`pb-3 px-4 text-sm font-semibold flex items-center gap-2 border-b-2 transition-all ${
             activeTab === 'cadastral'
-              ? 'border-[#0e4a5a] text-[#0e4a5a]'
+              ? 'border-[var(--primary)] text-[var(--primary)]'
               : 'border-transparent text-gray-500 hover:text-gray-700'
           }`}
         >
@@ -847,7 +847,7 @@ export default function PartnerProfileForm({
           onClick={() => setActiveTab('whitelabel')}
           className={`pb-3 px-4 text-sm font-semibold flex items-center gap-2 border-b-2 transition-all ${
             activeTab === 'whitelabel'
-              ? 'border-[#0e4a5a] text-[#0e4a5a]'
+              ? 'border-[var(--primary)] text-[var(--primary)]'
               : 'border-transparent text-gray-500 hover:text-gray-700'
           }`}
         >
@@ -862,7 +862,7 @@ export default function PartnerProfileForm({
         {activeTab === 'links' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-base font-bold text-[#0e4a5a]">Código de Referência e Parâmetros</h3>
+              <h3 className="text-base font-bold text-[var(--primary)]">Código de Referência e Parâmetros</h3>
               <p className="text-xs text-gray-500 mt-0.5">
                 Defina o código de indicação que sua equipe e clientes usarão na URL para atribuir as vendas à sua conta.
               </p>
@@ -879,7 +879,7 @@ export default function PartnerProfileForm({
                   disabled={!canEdit}
                   maxLength={20}
                 />
-                <span className="text-[11px] text-gray-500 mt-1 block">
+                <span className="text-xs text-gray-500 mt-1 block">
                   Usado em <code className="text-gray-700">?ref={form.wixCode || 'SEU_CODIGO'}</code>
                 </span>
               </label>
@@ -893,7 +893,7 @@ export default function PartnerProfileForm({
                   className="form-input font-mono"
                   disabled={!canEdit}
                 />
-                <span className="text-[11px] text-gray-500 mt-1 block">
+                <span className="text-xs text-gray-500 mt-1 block">
                   Identificador opcional em letras minúsculas.
                 </span>
               </label>
@@ -905,7 +905,7 @@ export default function PartnerProfileForm({
         {activeTab === 'cadastral' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-base font-bold text-[#0e4a5a]">Dados de Contato e Operação</h3>
+              <h3 className="text-base font-bold text-[var(--primary)]">Dados de Contato e Operação</h3>
               <p className="text-xs text-gray-500 mt-0.5">
                 Informações cadastrais utilizadas para comunicação operacional e financeira.
               </p>
@@ -998,7 +998,7 @@ export default function PartnerProfileForm({
         {activeTab === 'whitelabel' && (
           <div className="space-y-8">
             <div>
-              <h3 className="text-base font-bold text-[#0e4a5a]">Personalização Visual da Página de Vendas</h3>
+              <h3 className="text-base font-bold text-[var(--primary)]">Personalização Visual da Página de Vendas</h3>
               <p className="text-xs text-gray-500 mt-0.5">
                 Defina como sua marca será apresentada aos segurados na página pública de contratação e nos links exclusivos.
               </p>
@@ -1009,7 +1009,7 @@ export default function PartnerProfileForm({
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
-                    <ImageIcon size={16} className="text-[#0e4a5a]" />
+                    <ImageIcon size={16} className="text-[var(--primary)]" />
                     <span>Logotipo da Corretora</span>
                   </h4>
                   <p className="text-xs text-gray-500 mt-0.5">
@@ -1031,12 +1031,12 @@ export default function PartnerProfileForm({
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={!canEdit || isUploadingLogo}
-                    className="btn btn-secondary text-xs py-2 px-3 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="act act-secondary"
                   >
                     {isUploadingLogo ? (
-                      <Loader2 size={14} className="animate-spin text-[#0e4a5a]" />
+                      <Loader2 size={14} className="animate-spin text-[var(--primary)]" />
                     ) : (
-                      <Upload size={14} className="text-[#0e4a5a]" />
+                      <Upload size={14} className="text-[var(--primary)]" />
                     )}
                     <span>{isUploadingLogo ? 'Enviando...' : form.logoUrl ? 'Substituir Imagem' : 'Escolher Logotipo'}</span>
                   </button>
@@ -1069,11 +1069,11 @@ export default function PartnerProfileForm({
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-gray-800 truncate">Logotipo Ativo</p>
-                    <p className="text-[11px] text-gray-500 font-mono truncate">{form.logoUrl}</p>
+                    <p className="text-xs text-gray-500 font-mono truncate">{form.logoUrl}</p>
                     <button
                       type="button"
                       onClick={() => setShowUrlInput(!showUrlInput)}
-                      className="text-[11px] text-[#0e4a5a] hover:underline mt-1 block"
+                      className="text-xs text-[var(--primary)] hover:underline mt-1 block"
                     >
                       {showUrlInput ? 'Ocultar URL manual' : 'Editar URL manualmente'}
                     </button>
@@ -1083,14 +1083,14 @@ export default function PartnerProfileForm({
                 <div
                   onClick={() => canEdit && !isUploadingLogo && fileInputRef.current?.click()}
                   className={`border-2 border-dashed border-gray-300 rounded-lg p-6 text-center bg-white transition-all ${
-                    canEdit && !isUploadingLogo ? 'cursor-pointer hover:border-[#0e4a5a] hover:bg-gray-50' : ''
+                    canEdit && !isUploadingLogo ? 'cursor-pointer hover:border-[var(--primary)] hover:bg-gray-50' : ''
                   }`}
                 >
                   <Upload size={24} className="mx-auto text-gray-400 mb-2" />
                   <p className="text-xs font-medium text-gray-700">
                     Nenhum logotipo selecionado
                   </p>
-                  <p className="text-[11px] text-gray-400 mt-0.5">
+                  <p className="text-xs text-gray-400 mt-0.5">
                     Clique aqui ou no botão acima para carregar o arquivo de imagem do seu computador
                   </p>
                 </div>
@@ -1100,7 +1100,7 @@ export default function PartnerProfileForm({
               {(showUrlInput || !form.logoUrl) && (
                 <div className="pt-2">
                   <label className="block">
-                    <span className="text-[11px] font-semibold text-gray-600">Ou cole a URL direta da imagem:</span>
+                    <span className="text-xs font-semibold text-gray-600">Ou cole a URL direta da imagem:</span>
                     <input
                       type="url"
                       value={form.logoUrl}
@@ -1118,7 +1118,7 @@ export default function PartnerProfileForm({
             <div className="space-y-4">
               <div>
                 <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
-                  <Sparkles size={16} className="text-[#0e4a5a]" />
+                  <Sparkles size={16} className="text-[var(--primary)]" />
                   <span>Paletas Rápidas Corporativas (1-Clique)</span>
                 </h4>
                 <p className="text-xs text-gray-500 mt-0.5">
@@ -1157,7 +1157,7 @@ export default function PartnerProfileForm({
                         !canEdit
                           ? 'border-gray-200 bg-gray-50/70 opacity-60 cursor-not-allowed'
                           : isCurrent
-                          ? 'border-[#0e4a5a] bg-teal-50/40 shadow-sm cursor-pointer'
+                          ? 'border-[var(--primary)] bg-teal-50/40 shadow-sm cursor-pointer'
                           : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-xs cursor-pointer'
                       }`}
                     >
@@ -1190,7 +1190,7 @@ export default function PartnerProfileForm({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                 <label className="block bg-gray-50/50 border border-gray-200 rounded-xl p-3">
                   <span className="text-xs font-bold text-gray-900 block">Cor Primária</span>
-                  <span className="text-[11px] text-gray-500 block mb-2">Títulos, botões e cabeçalhos</span>
+                  <span className="text-xs text-gray-500 block mb-2">Títulos, botões e cabeçalhos</span>
                   <div className="flex items-center gap-2">
                     <input
                       type="color"
@@ -1216,7 +1216,7 @@ export default function PartnerProfileForm({
 
                 <label className="block bg-gray-50/50 border border-gray-200 rounded-xl p-3">
                   <span className="text-xs font-bold text-gray-900 block">Cor Secundária</span>
-                  <span className="text-[11px] text-gray-500 block mb-2">Bordas e detalhes de apoio</span>
+                  <span className="text-xs text-gray-500 block mb-2">Bordas e detalhes de apoio</span>
                   <div className="flex items-center gap-2">
                     <input
                       type="color"
@@ -1242,7 +1242,7 @@ export default function PartnerProfileForm({
 
                 <label className="block bg-gray-50/50 border border-gray-200 rounded-xl p-3">
                   <span className="text-xs font-bold text-gray-900 block">Cor de Destaque</span>
-                  <span className="text-[11px] text-gray-500 block mb-2">Badges, descontos e CTAs</span>
+                  <span className="text-xs text-gray-500 block mb-2">Badges, descontos e CTAs</span>
                   <div className="flex items-center gap-2">
                     <input
                       type="color"
@@ -1314,14 +1314,14 @@ export default function PartnerProfileForm({
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
-                    <Palette size={16} className="text-[#0e4a5a]" />
+                    <Palette size={16} className="text-[var(--primary)]" />
                     <span>Prévia ao Vivo da Página de Contratação</span>
                   </h4>
                   <p className="text-xs text-gray-500 mt-0.5">
                     Veja como seus clientes visualizarão sua marca ao abrir os links exclusivos de autocadastro.
                   </p>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
                   Tempo Real
                 </span>
               </div>
@@ -1358,7 +1358,7 @@ export default function PartnerProfileForm({
                   </div>
 
                   <div className="text-right">
-                    <span className="text-[11px] text-gray-400 block">Atendimento</span>
+                    <span className="text-xs text-gray-400 block">Atendimento</span>
                     <span className="text-xs font-semibold text-gray-700">
                       {form.companyPhone || partner.phone || '(00) 0000-0000'}
                     </span>
@@ -1371,7 +1371,7 @@ export default function PartnerProfileForm({
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span
-                          className="text-[10px] font-bold px-2 py-0.5 rounded-md text-white shadow-xs"
+                          className="text-xs font-bold px-2 py-0.5 rounded-md text-white shadow-xs"
                           style={{ backgroundColor: form.accentColor }}
                         >
                           10% OFF EXCLUSIVO
@@ -1401,7 +1401,7 @@ export default function PartnerProfileForm({
                 </div>
 
                 {/* Rodapé da Prévia */}
-                <div className="bg-white/70 border-t border-gray-200 px-5 py-2 text-[11px] text-gray-500 text-center">
+                <div className="bg-white/70 border-t border-gray-200 px-5 py-2 text-xs text-gray-500 text-center">
                   Simulação de exibição pública da marca na contratação do segurado
                 </div>
               </div>

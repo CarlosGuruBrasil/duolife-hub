@@ -6,9 +6,11 @@ import { Copy, Check } from 'lucide-react';
 interface CopiarLinkAssinaturaButtonProps {
   signUrl: string;
   tone?: 'amber' | 'purple';
+  label?: string;
+  className?: string;
 }
 
-export function CopiarLinkAssinaturaButton({ signUrl, tone = 'amber' }: CopiarLinkAssinaturaButtonProps) {
+export function CopiarLinkAssinaturaButton({ signUrl, label = 'Copiar Link de Assinatura', className = 'act act-primary' }: CopiarLinkAssinaturaButtonProps) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -27,20 +29,15 @@ export function CopiarLinkAssinaturaButton({ signUrl, tone = 'amber' }: CopiarLi
     setTimeout(() => setCopied(false), 2500);
   }
 
-  const toneClass =
-    tone === 'purple'
-      ? 'bg-purple-700 hover:bg-purple-800'
-      : 'bg-amber-600 hover:bg-amber-700';
-
   return (
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex items-center gap-1.5 ${toneClass} text-white font-bold px-3.5 py-2 rounded-xl text-xs transition-colors shadow-xs shrink-0 min-h-[44px] md:min-h-0`}
+      className={className}
       title="Copiar link de assinatura para enviar ao cliente"
     >
       {copied ? <Check size={14} className="shrink-0" /> : <Copy size={14} className="shrink-0" />}
-      <span>{copied ? 'Link copiado!' : 'Copiar Link de Assinatura'}</span>
+      <span>{copied ? 'Link copiado' : label}</span>
     </button>
   );
 }

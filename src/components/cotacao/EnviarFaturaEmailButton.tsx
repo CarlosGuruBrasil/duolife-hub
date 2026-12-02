@@ -91,13 +91,7 @@ export function EnviarFaturaEmailButton({
           type="button"
           onClick={() => setModalOpen(true)}
           disabled={isButtonDisabled}
-          className={`inline-flex items-center gap-1.5 font-bold rounded-xl transition-all cursor-pointer shadow-xs disabled:cursor-not-allowed disabled:opacity-60 select-none ${
-            variant === 'card'
-              ? 'bg-primary hover:bg-[#0b3b47] text-white px-3.5 py-1.5 text-xs'
-              : variant === 'compact'
-              ? 'bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 px-2.5 py-1 text-[11px]'
-              : 'bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 px-3 py-1.5 text-xs'
-          }`}
+          className={`act select-none ${variant === 'compact' ? 'act-link' : 'act-secondary'}`}
           title={
             cooldown > 0
               ? `Aguarde ${cooldown}s para enviar novamente`
@@ -187,12 +181,12 @@ export function EnviarFaturaEmailButton({
                 )}
                 <div className="flex justify-between py-0.5">
                   <span className="text-gray-500">Proposta / Cotação:</span>
-                  <span className="font-mono text-gray-700 text-[11px]">{cotacaoId}</span>
+                  <span className="font-mono text-gray-700 text-xs">{cotacaoId}</span>
                 </div>
               </div>
 
-              <p className="text-amber-800 bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-[11px]">
-                ℹ️ Após a confirmação, o botão ficará temporariamente desativado por <strong>20 segundos</strong> para evitar disparos duplicados acidentais.
+              <p className="text-amber-800 bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-xs">
+                Após a confirmação, o botão ficará temporariamente desativado por <strong>20 segundos</strong> para evitar disparos duplicados acidentais.
               </p>
             </div>
 
@@ -201,14 +195,14 @@ export function EnviarFaturaEmailButton({
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="bg-white hover:bg-gray-50 text-gray-700 font-medium px-4 py-2 rounded-xl text-xs border border-gray-300 transition-colors cursor-pointer"
+                className="act act-secondary"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={handleConfirmarEnvio}
-                className="bg-primary hover:bg-[#0b3b47] text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-xs"
+                className="act act-primary"
               >
                 <Mail size={13} />
                 <span>Sim, Enviar Agora</span>

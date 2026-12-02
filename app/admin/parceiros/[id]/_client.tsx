@@ -112,9 +112,9 @@ const baseBrandingState = (whiteLabel: WhiteLabelConfig) => ({
   companyEmail: whiteLabel.companyEmail || '',
   companyWebsite: whiteLabel.companyWebsite || '',
   logoUrl: whiteLabel.logoUrl || '',
-  primaryColor: whiteLabel.primaryColor || '#0e4a5a',
+  primaryColor: whiteLabel.primaryColor || '#003848',
   secondaryColor: whiteLabel.secondaryColor || '#7fa8b2',
-  accentColor: whiteLabel.accentColor || '#00d4e0',
+  accentColor: whiteLabel.accentColor || '#7fa9ae',
   domain: whiteLabel.domain || '',
   subdomain: whiteLabel.subdomain || '',
   institutionText: whiteLabel.institutionText || '',
@@ -559,15 +559,15 @@ export default function PartnerWhiteLabelClient({
         {/* Resumo Rápido em Cards */}
         <div className="flex flex-wrap gap-2 text-xs">
           <div className="rounded-xl border border-gray-200 bg-white px-3.5 py-2 shadow-sm">
-            <span className="text-gray-500 block text-[10px] font-semibold uppercase">E-mail / Login</span>
+            <span className="text-gray-500 block text-xs font-semibold uppercase">E-mail / Login</span>
             <span className="font-bold text-gray-900 truncate max-w-[180px] block">{partnerState.email}</span>
           </div>
           <div className="rounded-xl border border-gray-200 bg-white px-3.5 py-2 shadow-sm">
-            <span className="text-gray-500 block text-[10px] font-semibold uppercase">Telefone</span>
+            <span className="text-gray-500 block text-xs font-semibold uppercase">Telefone</span>
             <span className="font-bold text-gray-900 block">{maskPhone(partnerState.phone) || '-'}</span>
           </div>
           <div className="rounded-xl border border-gray-200 bg-white px-3.5 py-2 shadow-sm">
-            <span className="text-gray-500 block text-[10px] font-semibold uppercase">Função</span>
+            <span className="text-gray-500 block text-xs font-semibold uppercase">Função</span>
             <span className="font-bold text-primary block">{ROLE_LABEL[cadastroForm.role]}</span>
           </div>
         </div>
@@ -612,7 +612,7 @@ export default function PartnerWhiteLabelClient({
         >
           <Package className="w-4 h-4" />
           Produtos Habilitados
-          <span className="ml-1 rounded-full bg-gray-100 text-gray-700 px-2 py-0.5 text-xs font-bold">
+          <span className="selo selo-neutro ml-1">
             {productIds.length}
           </span>
         </button>
@@ -628,7 +628,7 @@ export default function PartnerWhiteLabelClient({
         >
           <Link2 className="w-4 h-4" />
           Links de Venda
-          <span className="ml-1 rounded-full bg-gray-100 text-gray-700 px-2 py-0.5 text-xs font-bold">
+          <span className="selo selo-neutro ml-1">
             {linksList.length}
           </span>
         </button>
@@ -645,7 +645,7 @@ export default function PartnerWhiteLabelClient({
               </p>
             </div>
             {!canManageConfig && (
-              <span className="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg">
+              <span className="selo selo-atencao">
                 Somente leitura para seu perfil
               </span>
             )}
@@ -740,7 +740,7 @@ export default function PartnerWhiteLabelClient({
                     onChange={(e) => setCadastroField('email', e.target.value)}
                     required
                   />
-                  <span className="text-[11px] text-gray-400 mt-1 block">
+                  <span className="text-xs text-gray-400 mt-1 block">
                     Este e-mail é utilizado para login no portal.
                   </span>
                 </label>
@@ -1295,7 +1295,7 @@ export default function PartnerWhiteLabelClient({
                 na tela de nova cotação.
               </p>
             </div>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-700">
+            <span className="selo selo-neutro">
               {productIds.length} de {sellableProducts.length} liberados
             </span>
           </div>
@@ -1337,7 +1337,7 @@ export default function PartnerWhiteLabelClient({
                       key={product.id}
                       className={`flex items-start gap-3 rounded-xl border p-4 cursor-pointer transition-all ${
                         marcado
-                          ? 'border-[#00d4e0] bg-[#f0fdff] shadow-sm'
+                          ? 'border-[var(--brand-sage)] bg-[#f0fdff] shadow-sm'
                           : 'border-gray-200 bg-white hover:bg-gray-50'
                       }`}
                     >
@@ -1507,7 +1507,7 @@ export default function PartnerWhiteLabelClient({
                   <button
                     type="button"
                     onClick={() => handleCopy(generatedLink)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-white border border-emerald-200 rounded-lg px-2.5 py-1"
+                    className="act act-secondary"
                   >
                     {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                     {copiedLink ? 'Copiado!' : 'Copiar URL'}
@@ -1580,31 +1580,31 @@ export default function PartnerWhiteLabelClient({
 
                             {/* Badge de Desconto */}
                             {discount > 0 ? (
-                              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+                              <span className="selo selo-sucesso shrink-0">
                                 -{discount}% OFF
                               </span>
                             ) : (
-                              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-600 shrink-0">
+                              <span className="selo selo-neutro shrink-0">
                                 Tabela Normal
                               </span>
                             )}
 
                             {/* Badge de Status */}
                             {isInactive ? (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
+                              <span className="selo selo-perigo shrink-0">
                                 Inativo
                               </span>
                             ) : isExpired ? (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+                              <span className="selo selo-atencao shrink-0">
                                 Expirado
                               </span>
                             ) : (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                              <span className="selo selo-sucesso shrink-0">
                                 Ativo
                               </span>
                             )}
 
-                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-gray-100 text-gray-600 shrink-0">
+                            <span className="selo selo-neutro shrink-0">
                               {link.flow_type === 'external' ? 'Externa' : 'Interna'}
                             </span>
                           </div>

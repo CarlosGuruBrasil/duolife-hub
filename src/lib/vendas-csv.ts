@@ -290,11 +290,10 @@ export function gerarVendasCSV(
     'Nome Segurado',
     'Status',
     'IS',
-    'Prêmio TOTAL',
+    'Prêmio NET',
     'CPF Segurado',
     'Vigência',
     'Retroatividade',
-    'PremioNet',
     'Renovação',
   ].join(';');
 
@@ -327,9 +326,15 @@ export function gerarVendasCSV(
       clientData.coverageAmount;
     const isFormatada = formatarMoedaCsv(rawIs);
 
-    // 4. Prêmio TOTAL
-    const rawPremio = venda.premio_total ?? clientData.premio ?? clientData.valor ?? clientData.receita;
-    const premioFormatado = formatarMoedaCsv(rawPremio);
+    // 4. Prêmio NET (prêmio líquido do plano, conforme tabela PremioNet configurada).
+    // Substitui o Prêmio TOTAL cobrado do segurado no relatório.
+    const premioNet = resolverPremioNet(
+      venda.importancia_segurada,
+      clientData,
+      venda.product_name,
+      customNetMap
+    );
+    const premioNetFormatado = formatarMoedaCsv(premioNet);
 
     // 5. CPF Segurado
     const rawCpf =
@@ -354,15 +359,7 @@ export function gerarVendasCSV(
     const rawRetro = clientData.dataRetroativa ?? clientData.data_retroativa;
     const retroFormatada = formatarDataCsv(rawRetro);
 
-    // 8. PremioNet
-    const premioNet = resolverPremioNet(
-      venda.importancia_segurada,
-      clientData,
-      venda.product_name,
-      customNetMap
-    );
-
-    // 9. Renovação
+    // 8. Renovação
     const isRenewalBool =
       venda.is_renewal === true ||
       clientData.isRenovacao === 'Sim' ||
@@ -383,11 +380,10 @@ export function gerarVendasCSV(
       escapeCsv(nome),
       escapeCsv(statusFinal),
       escapeCsv(isFormatada),
-      escapeCsv(premioFormatado),
+      escapeCsv(premioNetFormatado),
       escapeCsv(cpfFormatado),
       escapeCsv(vigenciaFormatada),
       escapeCsv(retroFormatada),
-      escapeCsv(premioNet),
       escapeCsv(renovacao),
     ].join(';');
   });

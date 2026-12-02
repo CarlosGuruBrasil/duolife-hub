@@ -20,6 +20,11 @@ import {
 import { ensureSaleForPaidQuote } from './insurance-ops';
 import { dispatchDomainEvent } from './triggers/dispatcher';
 import { generateAsaasPaymentForQuote } from './asaas-service';
+import {
+  DELETED_INSTALLMENT_STATUS,
+  INACTIVE_INSTALLMENT_STATUSES,
+  PAID_INSTALLMENT_STATUSES,
+} from './installment-status';
 
 const PAID_ASAAS_STATUSES = [
   'RECEIVED',
@@ -537,8 +542,9 @@ async function reconcileAsaasForQuoteCore(
       };
     }
 
-    // Expurgar cobranças antigas/órfãs do Asaas que não pertencem ao conjunto resolvido atual
-    // (ex: cobrança à vista gerada inicialmente substituída por novo carnê parcelado)
+    // Cobranças locais que não pertencem mais ao conjunto resolvido no Asaas (deletadas no gateway
+    // ou substituídas, ex.: cobrança à vista trocada por carnê) são mantidas como HISTÓRICO com
+    // status 'deleted' — nunca excluídas. Parcelas pagas não são tocadas.
     const validExternalPaymentIds = resolvedCharges.map((c) => c.id).filter(Boolean);
     if (validExternalPaymentIds.length > 0) {
       await sql`
@@ -547,11 +553,16 @@ async function reconcileAsaasForQuoteCore(
         FROM payment_installments pi
         WHERE pi.cotacao_id = ${cotacao.id}
           AND pi.external_payment_id != ALL(${validExternalPaymentIds})
+          AND pi.paid_at IS NULL
+          AND LOWER(COALESCE(pi.status, '')) NOT IN ${sql([...PAID_INSTALLMENT_STATUSES, ...INACTIVE_INSTALLMENT_STATUSES])}
       `;
       await sql`
-        DELETE FROM payment_installments
+        UPDATE payment_installments
+        SET status = ${DELETED_INSTALLMENT_STATUS}, updated_at = NOW()
         WHERE cotacao_id = ${cotacao.id}
           AND external_payment_id != ALL(${validExternalPaymentIds})
+          AND paid_at IS NULL
+          AND LOWER(COALESCE(status, '')) NOT IN ${sql([...PAID_INSTALLMENT_STATUSES, ...INACTIVE_INSTALLMENT_STATUSES])}
       `;
     }
 
@@ -564,23 +575,33 @@ async function reconcileAsaasForQuoteCore(
         FROM payment_installments pi
         WHERE pi.cotacao_id = ${cotacao.id}
           AND (pi.external_installment_id IS NULL OR pi.external_installment_id != ${directInstallmentId})
+          AND pi.external_payment_id != ALL(${validExternalPaymentIds})
+          AND pi.paid_at IS NULL
+          AND LOWER(COALESCE(pi.status, '')) NOT IN ${sql([...PAID_INSTALLMENT_STATUSES, ...INACTIVE_INSTALLMENT_STATUSES])}
       `;
       await sql`
-        DELETE FROM payment_installments
+        UPDATE payment_installments
+        SET status = ${DELETED_INSTALLMENT_STATUS}, updated_at = NOW()
         WHERE cotacao_id = ${cotacao.id}
           AND (external_installment_id IS NULL OR external_installment_id != ${directInstallmentId})
+          AND external_payment_id != ALL(${validExternalPaymentIds})
+          AND paid_at IS NULL
+          AND LOWER(COALESCE(status, '')) NOT IN ${sql([...PAID_INSTALLMENT_STATUSES, ...INACTIVE_INSTALLMENT_STATUSES])}
       `;
     }
 
+    // Cobranças ativas (não deletadas no Asaas) — base para contagem de parcelas e status do pedido
+    const activeResolvedCharges = resolvedCharges.filter((c) => !c.deleted);
+
     const totalApolice = Number(
       order?.amount_total || cotacao.premio_final || cotacao.premio_calculado ||
-      resolvedCharges.reduce((acc, c) => acc + (c.value || 0), 0)
+      activeResolvedCharges.reduce((acc, c) => acc + (c.value || 0), 0)
     );
-    const resolvedInstallmentCount = resolvedCharges.length > 1
-      ? resolvedCharges.length
+    const resolvedInstallmentCount = activeResolvedCharges.length > 1
+      ? activeResolvedCharges.length
       : (order?.installment_count || 1);
 
-    const primaryCharge = resolvedCharges[0];
+    const primaryCharge = activeResolvedCharges[0] || resolvedCharges[0];
     let paymentOrderId = order?.id;
 
     if (!paymentOrderId) {
@@ -645,7 +666,10 @@ async function reconcileAsaasForQuoteCore(
     // Sincronizar/atualizar cada registro correspondente na tabela payment_installments
     for (const charge of resolvedCharges) {
       const isPaid = PAID_ASAAS_STATUSES.includes(charge.status) && !charge.deleted;
-      const normalizedStatus = (charge.status || 'PENDING').toLowerCase();
+      // Cobrança removida no Asaas: grava como histórico ('deleted'), não com o status original
+      const normalizedStatus = charge.deleted
+        ? DELETED_INSTALLMENT_STATUS
+        : (charge.status || 'PENDING').toLowerCase();
       const paidAtVal = isPaid
         ? (charge.paymentDate ? charge.paymentDate : new Date().toISOString())
         : null;
@@ -698,7 +722,15 @@ async function reconcileAsaasForQuoteCore(
         ON CONFLICT (provider, external_payment_id)
         DO UPDATE SET
           payment_order_id = EXCLUDED.payment_order_id,
-          status = EXCLUDED.status,
+          external_installment_id = COALESCE(EXCLUDED.external_installment_id, payment_installments.external_installment_id),
+          -- Parcela já quitada localmente não perde o status de pago se o Asaas a reportar como removida
+          status = CASE
+            WHEN EXCLUDED.status = ${DELETED_INSTALLMENT_STATUS}
+             AND (payment_installments.paid_at IS NOT NULL
+                  OR LOWER(COALESCE(payment_installments.status, '')) IN ${sql([...PAID_INSTALLMENT_STATUSES])})
+              THEN payment_installments.status
+            ELSE EXCLUDED.status
+          END,
           net_amount = EXCLUDED.net_amount,
           due_date = EXCLUDED.due_date,
           paid_at = COALESCE(EXCLUDED.paid_at, payment_installments.paid_at),
@@ -712,9 +744,10 @@ async function reconcileAsaasForQuoteCore(
     const hasAtLeastOnePaid = paidCount > 0;
     const isInstallmentCarnet = resolvedInstallmentCount > 1;
     const isFullyPaid = !isInstallmentCarnet || paidCount >= resolvedInstallmentCount;
+    // Sem pagamento e sem nenhuma cobrança ativa no Asaas: pedido cancelado (mesma regra do webhook PAYMENT_DELETED)
     const orderStatus = hasAtLeastOnePaid
       ? (isFullyPaid ? 'paid' : 'partially_paid')
-      : 'pending';
+      : (activeResolvedCharges.length === 0 ? 'cancelled' : 'pending');
 
     const activeCharge = firstPaidCharge || primaryCharge;
 
@@ -906,7 +939,7 @@ export async function reconcileAsaasBatch(
         AND EXISTS (
           SELECT 1 FROM payment_installments pi
           WHERE pi.cotacao_id = c.id
-            AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash')
+            AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'cancelled', 'canceled', 'deleted')
         )
       )
     )` : sql`c.status NOT IN ('cancelada', 'recusada')`}
@@ -926,7 +959,7 @@ export async function reconcileAsaasBatch(
           OR EXISTS (
             SELECT 1 FROM payment_installments pi
             WHERE pi.cotacao_id = c.id
-              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash')
+              AND LOWER(COALESCE(pi.status, '')) NOT IN ('paid', 'received', 'confirmed', 'received_in_cash', 'cancelled', 'canceled', 'deleted')
           )
         )
       ` : sql``}

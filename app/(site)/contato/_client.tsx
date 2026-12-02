@@ -73,14 +73,14 @@ export default function ContatoClient() {
 
             <div className="grid gap-4 sm:grid-cols-2 mb-8">
               <div className="rounded-[28px] border border-border bg-surface p-6 shadow-[0_18px_50px_rgba(14,74,90,0.05)]">
-                <div className="text-[10px] font-black uppercase tracking-[0.16em] text-secondary">Resposta Comercial</div>
+                <div className="text-xs font-black uppercase tracking-[0.16em] text-secondary">Resposta Comercial</div>
                 <div className="mt-3 text-3xl font-black leading-none tracking-tight text-primary">Ágil</div>
                 <p className="mt-3 text-sm font-light leading-relaxed text-[#435a61]">
                   Conversas direcionadas para oportunidades, onboarding de parceiros e alinhamentos de carteira.
                 </p>
               </div>
               <div className="rounded-[28px] border border-border bg-white p-6 shadow-[0_18px_50px_rgba(14,74,90,0.05)]">
-                <div className="text-[10px] font-black uppercase tracking-[0.16em] text-secondary">Suporte Operacional</div>
+                <div className="text-xs font-black uppercase tracking-[0.16em] text-secondary">Suporte Operacional</div>
                 <div className="mt-3 text-3xl font-black leading-none tracking-tight text-primary">Direto</div>
                 <p className="mt-3 text-sm font-light leading-relaxed text-[#435a61]">
                   Canal preparado para demandas do dia a dia com acompanhamento próximo e resposta objetiva.
@@ -103,7 +103,7 @@ export default function ContatoClient() {
                       <Icon size={18} />
                     </div>
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-black text-secondary uppercase tracking-wider">{c.label}</span>
+                      <span className="block text-xs font-black text-secondary uppercase tracking-wider">{c.label}</span>
                       <strong className="block text-sm font-black text-primary tracking-tight break-words">{c.value}</strong>
                     </div>
                   </a>
@@ -121,7 +121,7 @@ export default function ContatoClient() {
               <p className="text-[#4d686f] text-sm font-light mb-8">Preparamos uma mensagem que será aberta automaticamente no seu WhatsApp comercial.</p>
               <div className="mb-8 flex flex-wrap gap-2.5">
                 {['Comercial', 'Operacional', 'Parcerias', 'Suporte diário'].map((tag) => (
-                  <span key={tag} className="inline-flex items-center rounded-full bg-accent/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-primary">
+                  <span key={tag} className="inline-flex items-center rounded-full bg-accent/10 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-primary">
                     {tag}
                   </span>
                 ))}
@@ -138,22 +138,22 @@ export default function ContatoClient() {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-7 relative z-10">
                   <div className="rounded-[28px] border border-border bg-surface/80 p-5">
-                    <div className="mb-4 text-[10px] font-black uppercase tracking-[0.16em] text-secondary">Quem está entrando em contato</div>
-                    <label className="block text-[10px] font-black text-primary uppercase tracking-wider mb-2">Seu Nome Completo *</label>
+                    <div className="mb-4 text-xs font-black uppercase tracking-[0.16em] text-secondary">Quem está entrando em contato</div>
+                    <label className="block text-xs font-black text-primary uppercase tracking-wider mb-2">Seu Nome Completo *</label>
                     <input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}
                       className="w-full bg-surface border border-border rounded-xl px-4 py-3.5 text-sm text-primary placeholder-secondary/70 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" placeholder="João Silva" />
                   </div>
 
                   <div className="rounded-[28px] border border-border bg-white p-5">
-                    <div className="mb-4 text-[10px] font-black uppercase tracking-[0.16em] text-secondary">Como podemos responder</div>
+                    <div className="mb-4 text-xs font-black uppercase tracking-[0.16em] text-secondary">Como podemos responder</div>
                     <div className="grid sm:grid-cols-2 gap-6">
                       <div>
-                        <label className="block text-[10px] font-black text-primary uppercase tracking-wider mb-2">E-mail Corporativo *</label>
+                        <label className="block text-xs font-black text-primary uppercase tracking-wider mb-2">E-mail Corporativo *</label>
                         <input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}
                           className="w-full bg-surface border border-border rounded-xl px-4 py-3.5 text-sm text-primary placeholder-secondary/70 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" placeholder="seu@email.com" />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-black text-primary uppercase tracking-wider mb-2">WhatsApp / Telefone *</label>
+                        <label className="block text-xs font-black text-primary uppercase tracking-wider mb-2">WhatsApp / Telefone *</label>
                         <input required value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })}
                           className="w-full bg-surface border border-border rounded-xl px-4 py-3.5 text-sm text-primary placeholder-secondary/70 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" placeholder="(47) 99999-9999" />
                       </div>
@@ -161,7 +161,7 @@ export default function ContatoClient() {
                   </div>
 
                   <div className="rounded-[28px] border border-border bg-surface/80 p-5">
-                    <div className="mb-4 text-[10px] font-black uppercase tracking-[0.16em] text-secondary">Sua necessidade</div>
+                    <div className="mb-4 text-xs font-black uppercase tracking-[0.16em] text-secondary">Sua necessidade</div>
                     <div className="grid sm:grid-cols-2 gap-3 mb-5">
                       {['Quero falar com o comercial', 'Preciso de suporte operacional', 'Tenho interesse em parceria', 'Quero entender os serviços'].map((item) => (
                         <div key={item} className="rounded-2xl border border-border bg-white px-4 py-3 text-xs font-bold text-primary">
@@ -170,7 +170,7 @@ export default function ContatoClient() {
                       ))}
                     </div>
                     <div>
-                      <label className="block text-[10px] font-black text-primary uppercase tracking-wider mb-2">Mensagem *</label>
+                      <label className="block text-xs font-black text-primary uppercase tracking-wider mb-2">Mensagem *</label>
                       <textarea required value={form.message} onChange={e => setForm({ ...form, message: e.target.value })}
                         className="w-full bg-white border border-border rounded-xl px-4 py-3.5 text-sm text-primary placeholder-secondary/70 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors" rows={4} placeholder="Como a DuoLife pode ajudar a sua corretora hoje?" />
                     </div>

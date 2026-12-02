@@ -46,11 +46,7 @@ export function GerenciarCobrancaButton({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className={`inline-flex items-center gap-2 font-bold px-3.5 py-2 rounded-xl text-xs transition-colors shadow-xs cursor-pointer min-h-[44px] ${
-            mode === 'edit'
-              ? 'bg-amber-600 hover:bg-amber-700 text-white'
-              : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-          }`}
+          className={`act ${mode === 'edit' ? 'act-secondary' : 'act-primary'}`}
           title={defaultLabel}
         >
           {mode === 'edit' ? <Edit size={14} /> : <Receipt size={14} />}
@@ -62,7 +58,7 @@ export function GerenciarCobrancaButton({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="inline-flex items-center gap-1.5 font-semibold px-3 py-1.5 rounded-lg text-xs transition-colors border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 cursor-pointer min-h-[44px]"
+          className="act act-secondary"
           title={defaultLabel}
         >
           {mode === 'edit' ? <Edit size={13} /> : <Plus size={13} />}
@@ -74,7 +70,7 @@ export function GerenciarCobrancaButton({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-colors cursor-pointer border shadow-2xs min-h-[36px] ${
+          className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg transition-colors cursor-pointer border shadow-2xs min-h-[36px] ${
             mode === 'edit'
               ? 'text-amber-800 bg-amber-50 hover:bg-amber-100 border-amber-300'
               : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-300'

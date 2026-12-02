@@ -122,7 +122,12 @@ export async function dispatchDomainEvent(
                     },
                   ];
 
+            const suprimidos = new Set(context.suprimirDestinatarios || []);
+
             for (const d of destList) {
+              if (suprimidos.has(d.destinatario_tipo)) {
+                continue;
+              }
               if (d.destinatario_tipo === 'CLIENTE') {
                 if (context.cliente?.email) {
                   recipientsToDispatch.push({

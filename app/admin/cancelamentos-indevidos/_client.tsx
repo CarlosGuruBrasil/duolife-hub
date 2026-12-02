@@ -1,28 +1,20 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { Fragment, useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import {
   RotateCcw,
   Search,
   CheckCircle2,
-  AlertTriangle,
-  Clock,
-  ExternalLink,
   ChevronDown,
   ChevronUp,
   Loader2,
   RefreshCw,
-  DollarSign,
-  ShieldCheck,
-  FileText,
-  Calendar,
-  AlertCircle,
   Copy,
 } from 'lucide-react';
 import type { AuthUser } from '@/lib/auth';
 import type { CanceladoIndevidoItem } from '@/lib/cancelamentos-indevidos-service';
-import { formatCurrency, formatDate } from '@/lib/format';
+import { apoliceLegivel, formatCurrency, formatDate, formatarDocumento } from '@/lib/format';
 import { toast } from '@/components/ui/toast';
 
 interface CanceladosIndevidosViewProps {
@@ -42,12 +34,15 @@ interface ApiResponse {
   items: CanceladoIndevidoItem[];
 }
 
+const PAGE_SIZE = 25;
+
 export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<ApiResponse | null>(null);
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState<'todos' | 'oficiais' | 'pendente' | 'reativado'>('todos');
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
   const [batchLoading, setBatchLoading] = useState(false);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -96,15 +91,27 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
     });
   }
 
-  function toggleSelectAll(filteredList: CanceladoIndevidoItem[]) {
-    if (selectedIds.size === filteredList.length) {
-      setSelectedIds(new Set());
-    } else {
-      setSelectedIds(new Set(filteredList.map((i) => i.cotacaoId)));
-    }
+  // marca ou desmarca só os contratos visíveis: reativar gera cobrança
+  function toggleSelectAll(visiveis: CanceladoIndevidoItem[]) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      const todos = visiveis.every((i) => next.has(i.cotacaoId));
+      for (const i of visiveis) {
+        if (todos) next.delete(i.cotacaoId);
+        else next.add(i.cotacaoId);
+      }
+      return next;
+    });
   }
 
-  async function handleReativar(cotacaoId: string) {
+  async function handleReativar(item: CanceladoIndevidoItem) {
+    const { cotacaoId, qtdParcelasRestantes: qtd } = item;
+    const aviso = item.statusReativacao === 'reativado' ? 'Este contrato já foi reativado.\n\n' : '';
+    const parcelas = `${qtd} ${qtd === 1 ? 'parcela' : 'parcelas'}`;
+    if (!confirm(`${aviso}Gerar no Asaas a cobrança de ${formatCurrency(item.saldoFaltante)} (${parcelas}) para ${item.clienteNome} e reativar a apólice?`)) {
+      return;
+    }
+
     setActionLoadingId(cotacaoId);
     try {
       const res = await fetch('/api/admin/cancelamentos-indevidos/reativar', {
@@ -205,31 +212,20 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
     });
   }, [data, search, filterStatus]);
 
+  // ponytail: pagina no navegador; a rota ainda devolve a lista inteira
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+  const paginaAtual = Math.min(page, totalPages);
+  const pageItems = filteredItems.slice((paginaAtual - 1) * PAGE_SIZE, paginaAtual * PAGE_SIZE);
+
   return (
     <div className="space-y-6 pb-12">
-      {/* Topo / Cabeçalho */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200 pb-5">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
-              <RotateCcw size={20} />
-            </span>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
-                Cancelamentos Indevidos & Retomada de Faturas
-              </h1>
-              <p className="text-xs sm:text-sm text-gray-500">
-                Levantamento analítico de segurados afetados pela rotina de cancelamento e ferramenta de reativação das parcelas residuais.
-              </p>
-            </div>
-          </div>
-        </div>
-
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <h1 className="text-[1.375rem] font-bold text-gray-900">Cancelamentos indevidos</h1>
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={loadData}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50 min-h-[44px]"
+            className="act act-secondary"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             <span>Atualizar</span>
@@ -239,7 +235,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
             <button
               onClick={handleReativarBatch}
               disabled={batchLoading}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0e4a5a] text-white text-xs font-bold hover:bg-[#0b3b48] transition-colors disabled:opacity-50 shadow-sm min-h-[44px]"
+              className="act act-primary"
             >
               {batchLoading ? (
                 <Loader2 size={14} className="animate-spin" />
@@ -252,361 +248,219 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
         </div>
       </div>
 
-      {/* Banner Explicativo da Regra */}
-      <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-emerald-900 text-xs sm:text-sm space-y-1.5">
-        <div className="flex items-center gap-2 font-bold text-emerald-950">
-          <ShieldCheck size={18} className="text-emerald-700 shrink-0" />
-          <span>Regra de Retomada e Vencimento Sequencial:</span>
-        </div>
-        <p className="text-emerald-800 leading-relaxed">
-          O vencimento das parcelas faltantes segue rigorosamente a cadência das parcelas pagas pelo segurado. 
-          Ao clicar em <strong>&quot;Reativar Cobrança Restante&quot;</strong>, a apólice e a proposta são restabelecidas no banco com status <strong>Ativa / Aprovada</strong>, 
-          as comissões são restauradas, e uma nova cobrança é gerada no Asaas <strong>exclusivamente para o saldo faltante</strong> com as datas projetadas, protegendo o contrato contra novo cancelamento indevido.
+      <details className="text-sm text-gray-600">
+        <summary className="cursor-pointer font-medium text-[var(--primary)]">Como funciona a retomada</summary>
+        <p className="mt-2 max-w-[65ch]">
+          Reativar restabelece a proposta e a apólice, restaura as comissões e gera no Asaas uma cobrança somente do saldo
+          faltante, com vencimentos na mesma cadência das parcelas já pagas.
         </p>
-      </div>
+      </details>
 
-      {/* Cards de KPIs */}
       {data?.kpis && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-            <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider block">
-              Contratos Identificados
-            </span>
-            <span className="text-2xl font-black text-gray-900 mt-1 block">
-              {data.kpis.totalContratos}
-            </span>
-            <span className="text-[11px] text-gray-500 mt-0.5 block">
-              Cancelados indevidamente
-            </span>
+        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 rounded-[0.875rem] border border-gray-200 bg-white p-4">
+          <div>
+            <dt className="text-xs font-medium text-gray-500">Já pago pelos clientes</dt>
+            <dd className="text-2xl font-bold tabular-nums text-emerald-700">{formatCurrency(data.kpis.totalValorPago)}</dd>
           </div>
-
-          <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-            <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider block">
-              Total Já Pago
-            </span>
-            <span className="text-2xl font-black text-emerald-700 mt-1 block">
-              {formatCurrency(data.kpis.totalValorPago)}
-            </span>
-            <span className="text-[11px] text-gray-500 mt-0.5 block">
-              Liquidados pelos clientes
-            </span>
+          <div>
+            <dt className="text-xs font-medium text-gray-500">Saldo a cobrar</dt>
+            <dd className="text-2xl font-bold tabular-nums text-amber-700">{formatCurrency(data.kpis.totalSaldoFaltante)}</dd>
           </div>
-
-          <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-            <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider block">
-              Total Faltante a Cobrar
-            </span>
-            <span className="text-2xl font-black text-amber-700 mt-1 block">
-              {formatCurrency(data.kpis.totalSaldoFaltante)}
-            </span>
-            <span className="text-[11px] text-gray-500 mt-0.5 block">
-              Saldo residual das parcelas
-            </span>
-          </div>
-
-          <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-            <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider block">
-              Status da Retomada
-            </span>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-sm font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                {data.kpis.totalReativados} Reativado(s)
-              </span>
-              <span className="text-sm font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                {data.kpis.totalPendentes} Pendente(s)
-              </span>
-            </div>
-            <span className="text-[11px] text-gray-500 mt-1 block">
-              Taxa de regularização
-            </span>
-          </div>
-        </div>
+        </dl>
       )}
 
-      {/* Barra de Busca e Filtros */}
-      <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+        <div className="relative flex-1 max-w-xl">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
-            type="text"
+            type="search"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder="Buscar por segurado, CPF, apólice ou cotação..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm bg-gray-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0e4a5a] transition-all min-h-[44px]"
+            aria-label="Buscar contrato"
+            className="form-input w-full !pl-9"
           />
         </div>
-
-        <div className="flex items-center gap-2 shrink-0 flex-wrap">
-          <span className="text-xs font-semibold text-gray-600">Filtrar:</span>
-          {[
-            { id: 'todos', label: 'Todos' },
-            { id: 'oficiais', label: `36 da Lista Oficial (${data?.items.filter((i) => i.isDaListaOficial).length || 0})` },
-            { id: 'pendente', label: 'Pendentes' },
-            { id: 'reativado', label: 'Reativados' },
-          ].map((st) => (
+        <div className="flex gap-2 flex-wrap">
+          {([
+            ['todos', 'Todos', data?.items.length],
+            ['oficiais', 'Lista oficial', data?.items.filter((i) => i.isDaListaOficial).length],
+            ['pendente', 'Pendentes', data?.kpis.totalPendentes],
+            ['reativado', 'Reativados', data?.kpis.totalReativados],
+          ] as const).map(([id, rotulo, total]) => (
             <button
-              key={st.id}
-              onClick={() => setFilterStatus(st.id as any)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors min-h-[36px] ${
-                filterStatus === st.id
-                  ? 'bg-[#0e4a5a] text-white shadow-xs'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+              key={id}
+              type="button"
+              aria-pressed={filterStatus === id}
+              onClick={() => { setFilterStatus(id); setPage(1); }}
+              className={`act ${filterStatus === id ? 'act-primary' : 'act-secondary'}`}
             >
-              {st.label}
+              {rotulo} <span className="tabular-nums opacity-80">{total ?? 0}</span>
             </button>
           ))}
         </div>
       </div>
 
-      {/* Tabela de Contratos e Parcelas */}
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-xs overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-[0.875rem] overflow-x-auto">
         {loading ? (
           <div className="p-12 flex flex-col items-center justify-center text-center gap-3">
-            <Loader2 size={32} className="animate-spin text-[#0e4a5a]" />
-            <span className="text-xs font-semibold text-gray-600">
-              Carregando levantamento de clientes e histórico financeiro...
-            </span>
+            <Loader2 size={32} className="animate-spin text-[var(--primary)]" />
+            <span className="text-sm text-gray-600">Carregando contratos...</span>
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="p-12 text-center text-gray-500 space-y-2">
-            <CheckCircle2 size={36} className="mx-auto text-emerald-600 mb-2" />
+          <div className="p-12 text-center space-y-1">
             <p className="text-sm font-bold text-gray-800">Nenhum contrato encontrado</p>
-            <p className="text-xs text-gray-500">
-              Não constam registros cancelados indevidamente para os filtros aplicados.
-            </p>
+            <p className="text-xs text-gray-500">Ajuste a busca ou o filtro.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-gray-50/80 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider text-[11px]">
-                  <th className="p-3 w-10 text-center">
+          <table className="table-cards w-full text-left text-sm">
+            <thead className="border-b border-gray-200 text-xs text-gray-600">
+              <tr>
+                <th className="px-4 py-3 font-medium">
+                  <label className="flex items-center gap-3">
                     <input
                       type="checkbox"
-                      checked={selectedIds.size === filteredItems.length && filteredItems.length > 0}
-                      onChange={() => toggleSelectAll(filteredItems)}
-                      className="rounded-sm border-gray-300 text-[#0e4a5a] focus:ring-[#0e4a5a]"
-                      title="Selecionar todos"
+                      checked={pageItems.every((i) => selectedIds.has(i.cotacaoId))}
+                      onChange={() => toggleSelectAll(pageItems)}
+                      title="Selecionar os contratos desta página"
+                      aria-label="Selecionar os contratos desta página"
                     />
-                  </th>
-                  <th className="p-3">Segurado & Apólice</th>
-                  <th className="p-3">Contrato / Prêmio</th>
-                  <th className="p-3">Parcelas Pagas</th>
-                  <th className="p-3">O que Falta Pagar</th>
-                  <th className="p-3 text-center">Status</th>
-                  <th className="p-3 text-right">Ação / Retomada</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {filteredItems.map((item) => {
-                  const isExpanded = expandedIds.has(item.cotacaoId);
-                  const isSelected = selectedIds.has(item.cotacaoId);
-                  const isActionLoading = actionInProgressId(actionLoadingId, item.cotacaoId);
+                    Segurado
+                  </label>
+                </th>
+                <th className="px-4 py-3 font-medium text-right">Contratado</th>
+                <th className="px-4 py-3 font-medium text-right">Pago</th>
+                <th className="px-4 py-3 font-medium text-right">Saldo</th>
+                <th className="px-4 py-3 font-medium">Situação</th>
+                <th className="px-4 py-3 font-medium text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {pageItems.map((item) => {
+                const isExpanded = expandedIds.has(item.cotacaoId);
+                const busy = actionLoadingId === item.cotacaoId;
+                const reativado = item.statusReativacao === 'reativado';
+                const apolice = apoliceLegivel(item.policyNumber);
+                const proxima = item.qtdParcelasRestantes > 0 ? item.datasProjetadasRestantes[0] : undefined;
 
-                  return (
-                    <tr key={item.cotacaoId} className="hover:bg-gray-50/60 transition-colors">
-                      <td colSpan={7} className="p-0">
-                        {/* Linha Principal */}
-                        <div className="p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                          {/* Checkbox e Segurado */}
-                          <div className="flex items-start gap-3 min-w-[260px]">
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              onChange={() => toggleSelect(item.cotacaoId)}
-                              className="mt-1 rounded-sm border-gray-300 text-[#0e4a5a] focus:ring-[#0e4a5a]"
-                            />
-                            <div>
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="font-bold text-gray-900 text-sm">
-                                  {item.clienteNome}
-                                </span>
-                                {item.policyNumber && (
-                                  <span className="text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200 px-1.5 py-0.5 rounded-md">
-                                    {item.policyNumber}
-                                  </span>
-                                )}
-                                {item.isDaListaOficial && (
-                                  <span className="text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded-md">
-                                    Lista Oficial
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-[11px] text-gray-500 mt-0.5 flex items-center gap-2 flex-wrap">
-                                <span>CPF/CNPJ: {item.clienteCpfCnpj || 'Não inf.'}</span>
-                                <span>&bull;</span>
-                                <Link
-                                  href={`/admin/cotacoes/${item.cotacaoId}`}
-                                  className="text-[#0e4a5a] font-semibold hover:underline inline-flex items-center gap-0.5"
-                                  title="Ver cotação no admin"
-                                >
-                                  <span>#{item.cotacaoId.slice(0, 8).toUpperCase()}</span>
-                                  <ExternalLink size={10} />
-                                </Link>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Prêmio Total */}
-                          <div className="min-w-[130px]">
-                            <span className="text-[11px] text-gray-500 block">Total Contratado</span>
-                            <span className="font-extrabold text-gray-900 text-sm">
-                              {formatCurrency(item.valorTotalContratado)}
+                return (
+                  <Fragment key={item.cotacaoId}>
+                    <tr className="align-top hover:bg-gray-50">
+                      <td data-label="Segurado" className="px-4 py-3">
+                        <label className="flex !items-start !justify-start gap-3 text-left">
+                          <input
+                            type="checkbox"
+                            className="mt-1 shrink-0"
+                            checked={selectedIds.has(item.cotacaoId)}
+                            onChange={() => toggleSelect(item.cotacaoId)}
+                            aria-label={`Selecionar ${item.clienteNome}`}
+                          />
+                          <span className="min-w-0">
+                            <span className="block font-medium text-gray-900 break-words">{item.clienteNome}</span>
+                            <span className="block text-xs text-gray-500 tabular-nums">
+                              {item.clienteCpfCnpj ? formatarDocumento(item.clienteCpfCnpj) : 'CPF não informado'}
+                              {' · '}
+                              <Link href={`/admin/cotacoes/${item.cotacaoId}`} className="text-[var(--primary)] hover:underline">
+                                #{item.cotacaoId.slice(0, 8).toUpperCase()}
+                              </Link>
+                              {apolice && ` · Apólice ${apolice}`}
+                              {item.isDaListaOficial && ' · Lista oficial'}
                             </span>
-                            <span className="text-[10px] text-gray-500 block">
-                              em {item.totalParcelasContratadas}x
-                            </span>
-                          </div>
-
-                          {/* Parcelas Pagas */}
-                          <div className="min-w-[150px]">
-                            <span className="text-[11px] text-gray-500 block">Já Pago</span>
-                            <div className="flex items-center gap-1.5 mt-0.5">
-                              <span className="font-bold text-emerald-700 text-sm">
-                                {formatCurrency(item.totalPago)}
-                              </span>
-                              <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded-md border border-emerald-300">
-                                {item.parcelasPagasCount} de {item.totalParcelasContratadas}
-                              </span>
-                            </div>
-                            <span className="text-[10px] text-gray-500 block">
-                              {item.parcelasPagas.length > 0
-                                ? `Última paga: ${formatDate(item.parcelasPagas[item.parcelasPagas.length - 1].dueDate)}`
-                                : 'Nenhuma parcela liquidada'}
-                            </span>
-                          </div>
-
-                          {/* O que Falta Pagar */}
-                          <div className="min-w-[180px]">
-                            <span className="text-[11px] text-gray-500 block">Saldo Faltante</span>
-                            <div className="flex items-center gap-1.5 mt-0.5">
-                              <span className="font-black text-amber-800 text-sm">
-                                {formatCurrency(item.saldoFaltante)}
-                              </span>
-                              <span className="text-[10px] font-bold bg-amber-100 text-amber-900 px-1.5 py-0.2 rounded-md border border-amber-300">
-                                {item.qtdParcelasRestantes} restante(s)
-                              </span>
-                            </div>
-                            {item.datasProjetadasRestantes.length > 0 && (
-                              <span className="text-[10px] text-amber-900 font-medium block">
-                                Próx. venc: <strong>{item.datasProjetadasRestantes[0].dueDateFormatted}</strong>
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Status */}
-                          <div className="min-w-[110px] text-center">
-                            {item.statusReativacao === 'reativado' ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full">
-                                <CheckCircle2 size={12} className="text-emerald-700" /> Reativado
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full">
-                                <Clock size={12} className="text-amber-700" /> Pendente
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Botões de Ação */}
-                          <div className="flex items-center justify-end gap-2 shrink-0">
-                            <button
-                              onClick={() => handleReativar(item.cotacaoId)}
-                              disabled={isActionLoading}
-                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-xs min-h-[44px] ${
-                                item.statusReativacao === 'reativado'
-                                  ? 'bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300'
-                                  : 'bg-[#0e4a5a] hover:bg-[#0b3b48] text-white'
-                              }`}
-                            >
-                              {isActionLoading ? (
-                                <Loader2 size={14} className="animate-spin" />
-                              ) : (
-                                <RotateCcw size={14} />
-                              )}
-                              <span>
-                                {item.statusReativacao === 'reativado'
-                                  ? 'Regerar Novamente'
-                                  : 'Reativar Cobrança Restante'}
-                              </span>
-                            </button>
-
-                            <button
-                              onClick={() => toggleExpand(item.cotacaoId)}
-                              className="p-2 rounded-xl border border-gray-200 hover:bg-gray-100 text-gray-500 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-                              title={isExpanded ? 'Recolher detalhes' : 'Expandir detalhes das parcelas'}
-                            >
-                              {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                            </button>
-                          </div>
+                          </span>
+                        </label>
+                      </td>
+                      <td data-label="Contratado" className="px-4 py-3 text-right tabular-nums">
+                        <div>
+                          <span className="block text-gray-900">{formatCurrency(item.valorTotalContratado)}</span>
+                          <span className="block text-xs text-gray-500">em {item.totalParcelasContratadas}x</span>
                         </div>
-
-                        {/* Acordeão de Detalhamento das Parcelas */}
-                        {isExpanded && (
-                          <div className="p-4 bg-gray-50 border-t border-gray-200 space-y-3">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              {/* Bloco 1: Parcelas Pagas */}
-                              <div className="bg-white border border-emerald-200 rounded-xl p-3 space-y-2">
-                                <span className="text-[11px] font-bold text-emerald-900 uppercase tracking-wider block flex items-center gap-1.5">
-                                  <CheckCircle2 size={14} className="text-emerald-700" />
-                                  Parcelas Quitadas ({item.parcelasPagas.length})
-                                </span>
-                                {item.parcelasPagas.length === 0 ? (
-                                  <p className="text-xs text-gray-500 italic">Nenhuma parcela paga registrada.</p>
-                                ) : (
-                                  <div className="space-y-1.5">
-                                    {item.parcelasPagas.map((p) => (
-                                      <div
-                                        key={p.id}
-                                        className="flex items-center justify-between text-xs p-2 rounded-lg bg-emerald-50/60 border border-emerald-100"
-                                      >
-                                        <span className="font-semibold text-gray-800">
-                                          Parcela {p.numero} &bull; {formatCurrency(p.amount)}
-                                        </span>
-                                        <span className="text-emerald-800 font-medium text-[11px]">
-                                          Venceu em: {formatDate(p.dueDate)}{' '}
-                                          {p.paidAt ? `(Pago em ${formatDate(p.paidAt)})` : ''}
-                                        </span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-
-                              {/* Bloco 2: O que Falta Pagar (Parcelas Sequenciais Projetadas) */}
-                              <div className="bg-white border border-amber-200 rounded-xl p-3 space-y-2">
-                                <span className="text-[11px] font-bold text-amber-900 uppercase tracking-wider block flex items-center gap-1.5">
-                                  <Calendar size={14} className="text-amber-700" />
-                                  Vencimentos Sequenciais a Serem Cobrados ({item.datasProjetadasRestantes.length})
-                                </span>
-                                <div className="space-y-1.5">
-                                  {item.datasProjetadasRestantes.map((proj) => (
-                                    <div
-                                      key={proj.numero}
-                                      className="flex items-center justify-between text-xs p-2 rounded-lg bg-amber-50/60 border border-amber-100"
-                                    >
-                                      <span className="font-semibold text-gray-800">
-                                        Parcela {proj.numero} de {item.totalParcelasContratadas}
-                                      </span>
-                                      <span className="text-amber-950 font-bold text-[11px]">
-                                        Novo Vencimento: {proj.dueDateFormatted}
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        )}
+                      </td>
+                      <td data-label="Pago" className="px-4 py-3 text-right tabular-nums">
+                        <div>
+                          <span className="block text-gray-900">{formatCurrency(item.totalPago)}</span>
+                          <span className="block text-xs text-gray-500">{item.parcelasPagasCount} de {item.totalParcelasContratadas}</span>
+                        </div>
+                      </td>
+                      <td data-label="Saldo" className="px-4 py-3 text-right tabular-nums">
+                        <div>
+                          <span className="block font-bold text-gray-900">{formatCurrency(item.saldoFaltante)}</span>
+                          {proxima && <span className="block text-xs text-gray-500">vence {proxima.dueDateFormatted}</span>}
+                        </div>
+                      </td>
+                      <td data-label="Situação" className="px-4 py-3">
+                        <span className={`selo ${reativado ? 'selo-sucesso' : 'selo-atencao'}`}>{reativado ? 'Reativado' : 'Pendente'}</span>
+                      </td>
+                      <td data-label="Ação" className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleReativar(item)}
+                            disabled={busy}
+                            className={`act act-sm ${reativado ? 'act-link' : 'act-secondary'}`}
+                            title={reativado ? 'Gerar a cobrança novamente' : 'Reativar a cobrança do saldo faltante'}
+                          >
+                            {busy ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}
+                            {reativado ? 'Regerar' : 'Reativar'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleExpand(item.cotacaoId)}
+                            aria-expanded={isExpanded}
+                            aria-label={isExpanded ? 'Recolher parcelas' : 'Ver parcelas'}
+                            className="act act-sm act-link"
+                          >
+                            {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                          </button>
+                        </div>
                       </td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                    {isExpanded && (
+                      <tr>
+                        <td data-label="" colSpan={6} className="p-4 bg-gray-50">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                            <div className="space-y-1">
+                              <span className="block font-bold text-gray-900">Parcelas pagas ({item.parcelasPagas.length})</span>
+                              {item.parcelasPagas.length === 0 && <p className="text-gray-500">Nenhuma parcela paga.</p>}
+                              {item.parcelasPagas.map((p) => (
+                                <div key={p.id} className="flex justify-between gap-3 border-b border-gray-200 py-1 tabular-nums">
+                                  <span>Parcela {p.numero} · {formatCurrency(p.amount)}</span>
+                                  <span className="text-gray-500">{p.paidAt ? `paga em ${formatDate(p.paidAt)}` : `venceu em ${formatDate(p.dueDate)}`}</span>
+                                </div>
+                              ))}
+                            </div>
+                            <div className="space-y-1">
+                              <span className="block font-bold text-gray-900">A cobrar ({item.datasProjetadasRestantes.length})</span>
+                              {item.datasProjetadasRestantes.map((proj) => (
+                                <div key={proj.numero} className="flex justify-between gap-3 border-b border-gray-200 py-1 tabular-nums">
+                                  <span>Parcela {proj.numero} de {item.totalParcelasContratadas}</span>
+                                  <span className="text-gray-500">novo vencimento {proj.dueDateFormatted}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
         )}
       </div>
+
+      {!loading && filteredItems.length > 0 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-600">
+          <span>
+            {(paginaAtual - 1) * PAGE_SIZE + 1} a {(paginaAtual - 1) * PAGE_SIZE + pageItems.length} de {filteredItems.length}
+          </span>
+          <div className="flex items-center gap-2">
+            <button type="button" className="act act-secondary" disabled={paginaAtual === 1} onClick={() => setPage(paginaAtual - 1)}>Anterior</button>
+            <span className="tabular-nums">{paginaAtual} / {totalPages}</span>
+            <button type="button" className="act act-secondary" disabled={paginaAtual === totalPages} onClick={() => setPage(paginaAtual + 1)}>Próxima</button>
+          </div>
+        </div>
+      )}
 
       {/* Modal de Sucesso com Link de Fatura */}
       {resultModal?.isOpen && (
@@ -623,7 +477,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
 
             {resultModal.linkBoleto && (
               <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl space-y-2">
-                <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider block">
+                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider block">
                   Link de Pagamento Gerado (Asaas):
                 </span>
                 <div className="flex items-center gap-2">
@@ -631,7 +485,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                     href={resultModal.linkBoleto}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-bold text-[#0e4a5a] hover:underline truncate flex-1"
+                    className="text-xs font-bold text-[var(--primary)] hover:underline truncate flex-1"
                   >
                     {resultModal.linkBoleto}
                   </a>
@@ -654,7 +508,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
             <div className="pt-2 flex justify-end">
               <button
                 onClick={() => setResultModal(null)}
-                className="px-4 py-2 rounded-xl bg-[#0e4a5a] text-white text-xs font-bold hover:bg-[#0b3b48] min-h-[44px]"
+                className="act act-primary"
               >
                 Concluir
               </button>
@@ -664,8 +518,4 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
       )}
     </div>
   );
-}
-
-function actionInProgressId(currentId: string | null, targetId: string) {
-  return currentId === targetId;
 }

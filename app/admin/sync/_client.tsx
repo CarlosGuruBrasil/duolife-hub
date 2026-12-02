@@ -502,7 +502,7 @@ export default function WixPullClient({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200 pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="selo selo-sucesso inline-flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 Wix Data v2
               </span>
@@ -518,7 +518,7 @@ export default function WixPullClient({
             <button
               type="button"
               onClick={refreshCollectionsStatus}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-300 rounded-lg transition-colors"
+              className="act act-secondary"
               title="Atualizar lista de coleções do banco e Wix"
             >
               <RefreshCw size={13} className={running ? 'animate-spin' : ''} />
@@ -609,14 +609,14 @@ export default function WixPullClient({
                         <div className="text-sm font-bold text-gray-900 leading-tight">
                           {col.displayName || col.id}
                         </div>
-                        <div className="text-[11px] font-mono text-gray-500 mt-0.5">
+                        <div className="text-xs font-mono text-gray-500 mt-0.5">
                           ID: {col.id}
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+                  <div className="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
                     <span>
                       Itens locais: <strong className="text-gray-800">{col.itemsCount}</strong>
                     </span>
@@ -689,7 +689,7 @@ export default function WixPullClient({
                     <span className="text-sm font-bold text-gray-900">Clientes Segurados</span>
                   </div>
                   <p className="text-xs text-gray-600 mt-1">
-                    Atualiza cadastro central (<code className="text-[11px]">insurance_clients</code>) com CPF, dados e contatos.
+                    Atualiza cadastro central (<code className="text-xs">insurance_clients</code>) com CPF, dados e contatos.
                   </p>
                 </div>
               </div>
@@ -714,7 +714,7 @@ export default function WixPullClient({
                     <span className="text-sm font-bold text-gray-900">Leads & Propostas</span>
                   </div>
                   <p className="text-xs text-gray-600 mt-1">
-                    Atualiza funil comercial na tabela <code className="text-[11px]">leads</code> a partir da coleção Import1.
+                    Atualiza funil comercial na tabela <code className="text-xs">leads</code> a partir da coleção Import1.
                   </p>
                 </div>
               </div>
@@ -739,7 +739,7 @@ export default function WixPullClient({
                     <span className="text-sm font-bold text-gray-900">Parceiros & Corretores</span>
                   </div>
                   <p className="text-xs text-gray-600 mt-1">
-                    Cadastra corretores e seus códigos de venda da coleção Usuarios em <code className="text-[11px]">partners</code>.
+                    Cadastra corretores e seus códigos de venda da coleção Usuarios em <code className="text-xs">partners</code>.
                   </p>
                 </div>
               </div>
@@ -764,7 +764,7 @@ export default function WixPullClient({
                     <span className="text-sm font-bold text-gray-900">Produtos & Planos</span>
                   </div>
                   <p className="text-xs text-gray-600 mt-1">
-                    Sincroniza coberturas e serviços das coleções Planos e Seguros em <code className="text-[11px]">products</code>.
+                    Sincroniza coberturas e serviços das coleções Planos e Seguros em <code className="text-xs">products</code>.
                   </p>
                 </div>
               </div>
@@ -789,7 +789,7 @@ export default function WixPullClient({
                     <span className="text-sm font-bold text-gray-900">Vendas, Apólices & Comissões</span>
                   </div>
                   <p className="text-xs text-gray-600 mt-1">
-                    Gera apólices vigentes e cotações fechadas em <code className="text-[11px]">sales</code> (Import1).
+                    Gera apólices vigentes e cotações fechadas em <code className="text-xs">sales</code> (Import1).
                   </p>
                 </div>
               </div>
@@ -823,7 +823,7 @@ export default function WixPullClient({
                     name="periodMode"
                     checked={createdAfterMode === 'all'}
                     onChange={() => setCreatedAfterMode('all')}
-                    className="accent-[#0e4a5a]"
+                    className="accent-[var(--primary)]"
                   />
                   <span>Todos os períodos históricos</span>
                 </label>
@@ -834,7 +834,7 @@ export default function WixPullClient({
                     name="periodMode"
                     checked={createdAfterMode === 'custom'}
                     onChange={() => setCreatedAfterMode('custom')}
-                    className="accent-[#0e4a5a]"
+                    className="accent-[var(--primary)]"
                   />
                   <span>Apenas itens criados a partir de:</span>
                 </label>
@@ -863,11 +863,11 @@ export default function WixPullClient({
                     type="checkbox"
                     checked={onlyNew}
                     onChange={(e) => setOnlyNew(e.target.checked)}
-                    className="mt-0.5 accent-[#0e4a5a]"
+                    className="mt-0.5 accent-[var(--primary)]"
                   />
                   <div>
                     <span className="text-gray-900">Apenas novos registros (não sobrescrever existentes)</span>
-                    <p className="text-[11px] font-normal text-gray-500 mt-0.5">
+                    <p className="text-xs font-normal text-gray-500 mt-0.5">
                       Se ativado, clientes e leads que já constam no banco local não terão seus dados alterados.
                     </p>
                   </div>
@@ -901,7 +901,7 @@ export default function WixPullClient({
 
             <button
               type="button"
-              className="px-4 py-2 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+              className="act act-secondary"
               onClick={() => runCustomPull(true)}
               disabled={running || !wixEnabled}
               title="Executa o pull padrão de todas as coleções do Wix"
@@ -931,27 +931,27 @@ export default function WixPullClient({
 
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-6">
               <div className="rounded-xl border border-gray-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-gray-500 font-semibold">Coleções</div>
+                <div className="text-xs uppercase tracking-wide text-gray-500 font-semibold">Coleções</div>
                 <div className="mt-1 text-xl font-black text-gray-900">{result.collectionsSynced ?? 0}</div>
               </div>
               <div className="rounded-xl border border-gray-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-gray-500 font-semibold">Itens Espelhados</div>
+                <div className="text-xs uppercase tracking-wide text-gray-500 font-semibold">Itens Espelhados</div>
                 <div className="mt-1 text-xl font-black text-gray-900">{result.itemsSynced ?? 0}</div>
               </div>
               <div className="rounded-xl border border-gray-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-gray-500 font-semibold">Clientes</div>
+                <div className="text-xs uppercase tracking-wide text-gray-500 font-semibold">Clientes</div>
                 <div className="mt-1 text-xl font-black text-gray-900">{result.clientsUpserted ?? 0}</div>
               </div>
               <div className="rounded-xl border border-gray-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-gray-500 font-semibold">Leads</div>
+                <div className="text-xs uppercase tracking-wide text-gray-500 font-semibold">Leads</div>
                 <div className="mt-1 text-xl font-black text-gray-900">{result.leadsUpserted ?? 0}</div>
               </div>
               <div className="rounded-xl border border-gray-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-gray-500 font-semibold">Parceiros</div>
+                <div className="text-xs uppercase tracking-wide text-gray-500 font-semibold">Parceiros</div>
                 <div className="mt-1 text-xl font-black text-gray-900">{result.partnersUpserted ?? 0}</div>
               </div>
               <div className="rounded-xl border border-gray-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-gray-500 font-semibold">Produtos</div>
+                <div className="text-xs uppercase tracking-wide text-gray-500 font-semibold">Produtos</div>
                 <div className="mt-1 text-xl font-black text-gray-900">{result.productsUpserted ?? 0}</div>
               </div>
             </div>
@@ -959,19 +959,19 @@ export default function WixPullClient({
             {result.salesCreated !== undefined && (result.salesCreated > 0 || result.salesUpdated! > 0) && (
               <div className="pt-2 border-t border-emerald-200 grid gap-3 grid-cols-2 sm:grid-cols-4">
                 <div className="rounded-xl border border-teal-200 bg-white p-3">
-                  <div className="text-[11px] uppercase tracking-wide text-teal-700 font-bold">Vendas Criadas</div>
+                  <div className="text-xs uppercase tracking-wide text-teal-700 font-bold">Vendas Criadas</div>
                   <div className="mt-1 text-lg font-black text-teal-900">{result.salesCreated ?? 0}</div>
                 </div>
                 <div className="rounded-xl border border-gray-200 bg-white p-3">
-                  <div className="text-[11px] uppercase tracking-wide text-gray-500 font-bold">Vendas Atualizadas</div>
+                  <div className="text-xs uppercase tracking-wide text-gray-500 font-bold">Vendas Atualizadas</div>
                   <div className="mt-1 text-lg font-black text-gray-900">{result.salesUpdated ?? 0}</div>
                 </div>
                 <div className="rounded-xl border border-gray-200 bg-white p-3">
-                  <div className="text-[11px] uppercase tracking-wide text-gray-500 font-bold">Cotações Geradas</div>
+                  <div className="text-xs uppercase tracking-wide text-gray-500 font-bold">Cotações Geradas</div>
                   <div className="mt-1 text-lg font-black text-gray-900">{result.quotesCreated ?? 0}</div>
                 </div>
                 <div className="rounded-xl border border-teal-200 bg-white p-3">
-                  <div className="text-[11px] uppercase tracking-wide text-teal-700 font-bold">Volume Emitido</div>
+                  <div className="text-xs uppercase tracking-wide text-teal-700 font-bold">Volume Emitido</div>
                   <div className="mt-1 text-lg font-black text-teal-900">
                     {(result.totalRevenue || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                   </div>
@@ -1012,24 +1012,24 @@ export default function WixPullClient({
             <div className="rounded-2xl border border-teal-100 bg-teal-50/50 p-4">
               <div className="text-xs uppercase tracking-wide text-teal-700 font-bold">Vendas Criadas</div>
               <div className="mt-2 text-2xl font-black text-teal-900">{salesResult.salesCreated ?? 0}</div>
-              <div className="text-[11px] text-teal-600 mt-1">novas apólices ativas</div>
+              <div className="text-xs text-teal-600 mt-1">novas apólices ativas</div>
             </div>
             <div className="rounded-2xl border border-gray-100 bg-white p-4">
               <div className="text-xs uppercase tracking-wide text-gray-500 font-bold">Vendas Atualizadas</div>
               <div className="mt-2 text-2xl font-black text-gray-900">{salesResult.salesUpdated ?? 0}</div>
-              <div className="text-[11px] text-gray-400 mt-1">dados sincronizados</div>
+              <div className="text-xs text-gray-400 mt-1">dados sincronizados</div>
             </div>
             <div className="rounded-2xl border border-gray-100 bg-white p-4">
               <div className="text-xs uppercase tracking-wide text-gray-500 font-bold">Cotações Geradas</div>
               <div className="mt-2 text-2xl font-black text-gray-900">{salesResult.quotesCreated ?? 0}</div>
-              <div className="text-[11px] text-gray-400 mt-1">histórico registrado</div>
+              <div className="text-xs text-gray-400 mt-1">histórico registrado</div>
             </div>
             <div className="rounded-2xl border border-teal-100 bg-teal-50/50 p-4">
               <div className="text-xs uppercase tracking-wide text-teal-700 font-bold">Volume Total (Prêmio)</div>
               <div className="mt-2 text-xl font-black text-teal-900">
                 {(salesResult.totalRevenue || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
               </div>
-              <div className="text-[11px] text-teal-600 mt-1">prêmio emitido</div>
+              <div className="text-xs text-teal-600 mt-1">prêmio emitido</div>
             </div>
           </div>
         ) : null}
@@ -1054,17 +1054,17 @@ export default function WixPullClient({
           <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
             <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total com Token ZapSign</div>
             <div className="mt-1 text-2xl font-black text-primary">{zapStatus.totalTokens}</div>
-            <div className="text-[11px] text-gray-400 mt-0.5">contratos identificados</div>
+            <div className="text-xs text-gray-400 mt-0.5">contratos identificados</div>
           </div>
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
             <div className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Assinados no Sistema</div>
             <div className="mt-1 text-2xl font-black text-emerald-800">{zapStatus.signedTokens}</div>
-            <div className="text-[11px] text-emerald-600 mt-0.5">status &quot;signed&quot; confirmado</div>
+            <div className="text-xs text-emerald-600 mt-0.5">status &quot;signed&quot; confirmado</div>
           </div>
           <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4">
             <div className="text-xs font-semibold uppercase tracking-wide text-amber-700">Pendentes de Validação</div>
             <div className="mt-1 text-2xl font-black text-amber-800">{zapStatus.pendingTokens}</div>
-            <div className="text-[11px] text-amber-600 mt-0.5">aguardando confirmação</div>
+            <div className="text-xs text-amber-600 mt-0.5">aguardando confirmação</div>
           </div>
         </div>
 
@@ -1093,7 +1093,7 @@ export default function WixPullClient({
 
             <button
               type="button"
-              className="px-4 py-2 text-xs font-bold text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-lg flex items-center gap-2 transition-colors disabled:opacity-50"
+              className="act act-secondary"
               onClick={runZapSignSync}
               disabled={runningZapSign || runningWixTokens}
               title="Consulta cada token na API da ZapSign para baixar o PDF assinado oficial."
@@ -1116,7 +1116,7 @@ export default function WixPullClient({
                 type="checkbox"
                 checked={zapOnlyPending}
                 onChange={(e) => setZapOnlyPending(e.target.checked)}
-                className="accent-[#0e4a5a]"
+                className="accent-[var(--primary)]"
               />
               <span>Apenas pendentes na ZapSign</span>
             </label>
@@ -1143,15 +1143,15 @@ export default function WixPullClient({
 
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-3">
               <div className="rounded-xl border border-gray-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-gray-500 font-semibold">Itens Wix c/ Token</div>
+                <div className="text-xs uppercase tracking-wide text-gray-500 font-semibold">Itens Wix c/ Token</div>
                 <div className="mt-1 text-xl font-black text-gray-900">{wixTokenResult.totalWixWithToken ?? 0}</div>
               </div>
               <div className="rounded-xl border border-teal-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-teal-700 font-bold">Cotações Atualizadas</div>
+                <div className="text-xs uppercase tracking-wide text-teal-700 font-bold">Cotações Atualizadas</div>
                 <div className="mt-1 text-xl font-black text-teal-800">{wixTokenResult.quotesUpdated ?? 0}</div>
               </div>
               <div className="rounded-xl border border-emerald-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-emerald-700 font-bold">Contratos &quot;signed&quot;</div>
+                <div className="text-xs uppercase tracking-wide text-emerald-700 font-bold">Contratos &quot;signed&quot;</div>
                 <div className="mt-1 text-xl font-black text-emerald-800">{wixTokenResult.signaturesUpserted ?? 0}</div>
               </div>
             </div>
@@ -1174,19 +1174,19 @@ export default function WixPullClient({
 
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
               <div className="rounded-xl border border-gray-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-gray-500 font-semibold">Processados</div>
+                <div className="text-xs uppercase tracking-wide text-gray-500 font-semibold">Processados</div>
                 <div className="mt-1 text-xl font-black text-gray-900">{zapResult.totalProcessed ?? 0}</div>
               </div>
               <div className="rounded-xl border border-emerald-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-emerald-700 font-bold">Atualizados p/ Assinado</div>
+                <div className="text-xs uppercase tracking-wide text-emerald-700 font-bold">Atualizados p/ Assinado</div>
                 <div className="mt-1 text-xl font-black text-emerald-800">{zapResult.updatedToSigned ?? 0}</div>
               </div>
               <div className="rounded-xl border border-amber-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-amber-700 font-bold">Ainda Pendentes</div>
+                <div className="text-xs uppercase tracking-wide text-amber-700 font-bold">Ainda Pendentes</div>
                 <div className="mt-1 text-xl font-black text-amber-800">{zapResult.stillPending ?? 0}</div>
               </div>
               <div className="rounded-xl border border-gray-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-gray-500 font-semibold">Erros / Não Achados</div>
+                <div className="text-xs uppercase tracking-wide text-gray-500 font-semibold">Erros / Não Achados</div>
                 <div className="mt-1 text-xl font-black text-gray-900">{zapResult.notFoundOrError ?? 0}</div>
               </div>
             </div>
@@ -1213,17 +1213,17 @@ export default function WixPullClient({
           <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
             <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total de Ordens de Pagamento</div>
             <div className="mt-1 text-2xl font-black text-primary">{asaasStatus.totalOrders}</div>
-            <div className="text-[11px] text-gray-400 mt-0.5">ordens registradas</div>
+            <div className="text-xs text-gray-400 mt-0.5">ordens registradas</div>
           </div>
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
             <div className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Quitadas / Pagas</div>
             <div className="mt-1 text-2xl font-black text-emerald-800">{asaasStatus.paidOrders}</div>
-            <div className="text-[11px] text-emerald-600 mt-0.5">status &quot;paid&quot; confirmado</div>
+            <div className="text-xs text-emerald-600 mt-0.5">status &quot;paid&quot; confirmado</div>
           </div>
           <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4">
             <div className="text-xs font-semibold uppercase tracking-wide text-amber-700">Pendentes no Sistema</div>
             <div className="mt-1 text-2xl font-black text-amber-800">{asaasStatus.pendingOrders}</div>
-            <div className="text-[11px] text-amber-600 mt-0.5">aguardando confirmação Asaas</div>
+            <div className="text-xs text-amber-600 mt-0.5">aguardando confirmação Asaas</div>
           </div>
         </div>
 
@@ -1255,7 +1255,7 @@ export default function WixPullClient({
                 type="checkbox"
                 checked={asaasOnlyPending}
                 onChange={(e) => setAsaasOnlyPending(e.target.checked)}
-                className="accent-[#0e4a5a]"
+                className="accent-[var(--primary)]"
               />
               <span>Apenas cotações pendentes de pagamento</span>
             </label>
@@ -1282,19 +1282,19 @@ export default function WixPullClient({
 
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
               <div className="rounded-xl border border-gray-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-gray-500 font-semibold">Processados</div>
+                <div className="text-xs uppercase tracking-wide text-gray-500 font-semibold">Processados</div>
                 <div className="mt-1 text-xl font-black text-gray-900">{asaasResult.totalProcessed ?? 0}</div>
               </div>
               <div className="rounded-xl border border-emerald-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-emerald-700 font-bold">Atualizados p/ Pago</div>
+                <div className="text-xs uppercase tracking-wide text-emerald-700 font-bold">Atualizados p/ Pago</div>
                 <div className="mt-1 text-xl font-black text-emerald-800">{asaasResult.updatedToPaid ?? 0}</div>
               </div>
               <div className="rounded-xl border border-teal-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-teal-700 font-bold">Já Quitados</div>
+                <div className="text-xs uppercase tracking-wide text-teal-700 font-bold">Já Quitados</div>
                 <div className="mt-1 text-xl font-black text-teal-800">{asaasResult.alreadyPaid ?? 0}</div>
               </div>
               <div className="rounded-xl border border-amber-200 bg-white p-3">
-                <div className="text-[11px] uppercase tracking-wide text-amber-700 font-bold">Ainda Pendentes</div>
+                <div className="text-xs uppercase tracking-wide text-amber-700 font-bold">Ainda Pendentes</div>
                 <div className="mt-1 text-xl font-black text-amber-800">{asaasResult.stillPending ?? 0}</div>
               </div>
             </div>
@@ -1321,7 +1321,7 @@ export default function WixPullClient({
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              className="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="act act-secondary"
               onClick={runAuditAnachronic}
               disabled={runningAnachronicAudit || runningAnachronicPurge}
             >
@@ -1341,7 +1341,7 @@ export default function WixPullClient({
             {anachronicAuditResult && anachronicAuditResult.totalAnachronicFound > 0 && (
               <button
                 type="button"
-                className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="act act-danger"
                 onClick={runPurgeAnachronic}
                 disabled={runningAnachronicPurge || runningAnachronicAudit}
               >
@@ -1389,7 +1389,7 @@ export default function WixPullClient({
             </div>
 
             <div className="overflow-x-auto rounded-xl border border-amber-200 bg-white">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="table-cards w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-amber-50/80 border-b border-amber-200 text-amber-950 font-bold">
                     <th className="py-2.5 px-3">Cotação ID</th>
@@ -1404,36 +1404,36 @@ export default function WixPullClient({
                 <tbody className="divide-y divide-gray-100 text-gray-700 font-medium">
                   {anachronicAuditResult.items.map((it) => (
                     <tr key={it.cotacaoId} className="hover:bg-amber-50/30 transition-colors">
-                      <td className="py-2.5 px-3 font-mono text-gray-900 font-bold">
+                      <td data-label="Cotação ID" className="py-2.5 px-3 font-mono text-gray-900 font-bold">
                         {it.cotacaoId.slice(0, 8)}...
                       </td>
-                      <td className="py-2.5 px-3">
+                      <td data-label="Cliente / CPF" className="py-2.5 px-3">
                         <span className="block font-bold text-gray-900">{it.clientName}</span>
-                        <span className="block text-[11px] text-gray-500 font-mono">{it.clientCpfCnpj}</span>
+                        <span className="block text-xs text-gray-500 font-mono">{it.clientCpfCnpj}</span>
                       </td>
-                      <td className="py-2.5 px-3 text-gray-600">
+                      <td data-label="Criação Proposta" className="py-2.5 px-3 text-gray-600">
                         {it.cotacaoCriadaEm ? formatDateTime(it.cotacaoCriadaEm) : 'N/A'}
                       </td>
-                      <td className="py-2.5 px-3 font-bold text-gray-900">
+                      <td data-label="Valor Cotação" className="py-2.5 px-3 font-bold text-gray-900">
                         {formatCurrency(it.cotacaoValor)}
                       </td>
-                      <td className="py-2.5 px-3">
+                      <td data-label="Fatura Antiga Vinculada" className="py-2.5 px-3">
                         <span className="block text-rose-700 font-bold">
                           {it.orderAmount ? formatCurrency(it.orderAmount) : 'Valor desconhecido'}
                         </span>
-                        <span className="block text-[11px] text-gray-500">
+                        <span className="block text-xs text-gray-500">
                           Venc: {it.orderDueDate || 'N/A'} · ID: {it.orderId ? it.orderId.slice(0, 8) : it.externalPaymentId || 'N/A'}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-[11px] text-amber-800">
+                      <td data-label="Motivo da Inconsistência" className="py-2.5 px-3 text-xs text-amber-800">
                         {it.motivoAnacronismo.join('; ')}
                       </td>
-                      <td className="py-2.5 px-3 text-right">
+                      <td data-label="Ação" className="py-2.5 px-3 text-right">
                         <a
                           href={`/admin/cotacoes/${it.cotacaoId}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-[11px] font-bold transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-xs font-bold transition-colors"
                         >
                           Ver Detalhes
                         </a>
@@ -1452,19 +1452,19 @@ export default function WixPullClient({
             <strong className="block text-sm font-bold text-teal-900">Relatório da Limpeza e Reconciliação:</strong>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center pt-1">
               <div className="p-2 bg-white rounded-lg border border-teal-200">
-                <span className="text-[11px] text-gray-500 block">Processadas</span>
+                <span className="text-xs text-gray-500 block">Processadas</span>
                 <strong className="text-base text-gray-900 block">{anachronicPurgeResult.totalProcessed}</strong>
               </div>
               <div className="p-2 bg-white rounded-lg border border-teal-200">
-                <span className="text-[11px] text-teal-700 block">Expurgadas</span>
+                <span className="text-xs text-teal-700 block">Expurgadas</span>
                 <strong className="text-base text-teal-800 block">{anachronicPurgeResult.purgedCount}</strong>
               </div>
               <div className="p-2 bg-white rounded-lg border border-teal-200">
-                <span className="text-[11px] text-emerald-700 block">Reconectadas Asaas</span>
+                <span className="text-xs text-emerald-700 block">Reconectadas Asaas</span>
                 <strong className="text-base text-emerald-800 block">{anachronicPurgeResult.reconciledCount}</strong>
               </div>
               <div className="p-2 bg-white rounded-lg border border-teal-200">
-                <span className="text-[11px] text-rose-700 block">Erros</span>
+                <span className="text-xs text-rose-700 block">Erros</span>
                 <strong className="text-base text-rose-800 block">{anachronicPurgeResult.errorsCount}</strong>
               </div>
             </div>
@@ -1491,7 +1491,7 @@ export default function WixPullClient({
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              className="px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="act act-secondary"
               onClick={runAuditSignedWithoutInvoice}
               disabled={runningSignedAudit || runningSignedGenerate}
             >
@@ -1511,7 +1511,7 @@ export default function WixPullClient({
             {signedAuditResult && signedAuditResult.totalSignedWithoutInvoice > 0 && (
               <button
                 type="button"
-                className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="act act-secondary"
                 onClick={() => runGenerateInvoicesForSigned()}
                 disabled={runningSignedGenerate || runningSignedAudit}
               >
@@ -1559,7 +1559,7 @@ export default function WixPullClient({
             </div>
 
             <div className="overflow-x-auto rounded-xl border border-purple-200 bg-white">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="table-cards w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-purple-50/80 border-b border-purple-200 text-purple-950 font-bold">
                     <th className="py-2.5 px-3">Cotação ID</th>
@@ -1573,30 +1573,30 @@ export default function WixPullClient({
                 <tbody className="divide-y divide-gray-100 text-gray-700 font-medium">
                   {signedAuditResult.items.map((it) => (
                     <tr key={it.cotacaoId} className="hover:bg-purple-50/30 transition-colors">
-                      <td className="py-2.5 px-3 font-mono text-gray-900 font-bold">
+                      <td data-label="Cotação ID" className="py-2.5 px-3 font-mono text-gray-900 font-bold">
                         {it.cotacaoId.slice(0, 8)}...
                       </td>
-                      <td className="py-2.5 px-3">
+                      <td data-label="Cliente / Contato" className="py-2.5 px-3">
                         <span className="block font-bold text-gray-900">{it.clientName}</span>
-                        <span className="block text-[11px] text-gray-500 font-mono">
+                        <span className="block text-xs text-gray-500 font-mono">
                           CPF: {it.clientCpfCnpj} {it.clientPhone ? `· ${it.clientPhone}` : ''}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-gray-700">
+                      <td data-label="Assinado Em" className="py-2.5 px-3 text-gray-700">
                         {it.assinadoEm ? formatDateTime(it.assinadoEm) : 'Assinado'}
                       </td>
-                      <td className="py-2.5 px-3 text-gray-600">
+                      <td data-label="Parceiro / Corretora" className="py-2.5 px-3 text-gray-600">
                         {it.partnerName || 'DUOLife'}
                       </td>
-                      <td className="py-2.5 px-3 font-bold text-gray-900">
+                      <td data-label="Valor do Seguro" className="py-2.5 px-3 font-bold text-gray-900">
                         {formatCurrency(it.valor)}
                       </td>
-                      <td className="py-2.5 px-3 text-right space-x-1.5">
+                      <td data-label="Ações" className="py-2.5 px-3 text-right space-x-1.5">
                         <a
                           href={`/admin/cotacoes/${it.cotacaoId}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-[11px] font-bold transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-xs font-bold transition-colors"
                         >
                           Ver Detalhes
                         </a>
@@ -1604,7 +1604,7 @@ export default function WixPullClient({
                           type="button"
                           disabled={runningSignedGenerate}
                           onClick={() => runGenerateInvoicesForSigned([it.cotacaoId])}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                          className="act act-secondary"
                         >
                           Emitir Fatura
                         </button>
@@ -1623,15 +1623,15 @@ export default function WixPullClient({
             <strong className="block text-sm font-bold text-emerald-900">Relatório da Emissão de Faturas:</strong>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center pt-1">
               <div className="p-2 bg-white rounded-lg border border-emerald-200">
-                <span className="text-[11px] text-gray-500 block">Processadas</span>
+                <span className="text-xs text-gray-500 block">Processadas</span>
                 <strong className="text-base text-gray-900 block">{signedGenerateResult.totalProcessed}</strong>
               </div>
               <div className="p-2 bg-white rounded-lg border border-emerald-200">
-                <span className="text-[11px] text-emerald-700 block">Faturas Geradas</span>
+                <span className="text-xs text-emerald-700 block">Faturas Geradas</span>
                 <strong className="text-base text-emerald-800 block">{signedGenerateResult.generatedCount}</strong>
               </div>
               <div className="p-2 bg-white rounded-lg border border-emerald-200">
-                <span className="text-[11px] text-rose-700 block">Erros</span>
+                <span className="text-xs text-rose-700 block">Erros</span>
                 <strong className="text-base text-rose-800 block">{signedGenerateResult.errorsCount}</strong>
               </div>
             </div>

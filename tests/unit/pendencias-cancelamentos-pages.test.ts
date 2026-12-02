@@ -133,7 +133,7 @@ describe('Páginas de Pendências e Cancelamentos & Navegação', () => {
       expect(mockGetPendenciasCancelamentosList).toHaveBeenCalledWith(
         mockPartnerAccess,
         expect.objectContaining({
-          tab: undefined,
+          tab: 'em_atraso',
           page: 1,
           pageSize: 25,
         })
@@ -221,7 +221,7 @@ describe('Páginas de Pendências e Cancelamentos & Navegação', () => {
       expect(mockGetPendenciasCancelamentosList).toHaveBeenCalledWith(
         expectedAdminAccess,
         expect.objectContaining({
-          tab: undefined,
+          tab: 'em_atraso',
           page: 1,
           pageSize: 25,
         })
@@ -274,7 +274,7 @@ describe('Páginas de Pendências e Cancelamentos & Navegação', () => {
       );
 
       expect(pendenciasItem).toBeDefined();
-      expect(pendenciasItem?.label).toBe('Pendências e Cancelamentos');
+      expect(pendenciasItem?.label).toBe('Pendências');
       expect(pendenciasItem?.icon).toBe(ClockAlert);
 
       const vendasIndex = portalNav.findIndex((item) => item.href === '/portal/vendas');
@@ -296,7 +296,7 @@ describe('Páginas de Pendências e Cancelamentos & Navegação', () => {
       );
 
       expect(pendenciasItem).toBeDefined();
-      expect(pendenciasItem?.label).toBe('Pendências e Cancelamentos');
+      expect(pendenciasItem?.label).toBe('Pendências');
       expect(pendenciasItem?.icon).toBe(ClockAlert);
       expect(pendenciasItem?.description).toBe('Inadimplência, tolerâncias e cancelados.');
 

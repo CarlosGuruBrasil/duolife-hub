@@ -95,15 +95,7 @@ export function EnviarPropostaEmailButton({
           type="button"
           onClick={() => setModalOpen(true)}
           disabled={isButtonDisabled}
-          className={`inline-flex items-center gap-1.5 font-bold rounded-xl transition-all cursor-pointer shadow-xs disabled:cursor-not-allowed disabled:opacity-60 select-none ${
-            variant === 'card'
-              ? 'bg-primary hover:bg-[#0b3b47] text-white px-3.5 py-2 text-xs'
-              : variant === 'compact'
-              ? 'bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 px-2.5 py-1 text-[11px]'
-              : variant === 'amber'
-              ? 'bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 text-xs'
-              : 'bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 hover:border-gray-400 px-3 py-2 text-xs'
-          }`}
+          className={`act select-none ${variant === 'card' ? 'act-primary' : variant === 'compact' ? 'act-link' : variant === 'amber' ? 'act-warn' : 'act-secondary'}`}
           title={
             cooldown > 0
               ? `Aguarde ${cooldown}s para enviar novamente`
@@ -207,7 +199,7 @@ export function EnviarPropostaEmailButton({
 
               <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-emerald-800 flex items-start gap-2">
                 <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
-                <span className="text-[11px] leading-tight">
+                <span className="text-xs leading-tight">
                   O link de assinatura eletrônica do ZapSign será inserido automaticamente no e-mail.
                 </span>
               </div>
@@ -225,7 +217,7 @@ export function EnviarPropostaEmailButton({
               <button
                 type="button"
                 onClick={handleConfirmarEnvio}
-                className="px-4 py-2 text-xs font-bold text-white bg-primary hover:bg-[#0b3b47] rounded-xl transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+                className="act act-primary"
               >
                 <Mail size={13} />
                 <span>Confirmar Envio</span>

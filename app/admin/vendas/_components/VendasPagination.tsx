@@ -72,13 +72,13 @@ export function VendasPagination({
           {currentPage > 1 ? (
             <Link
               href={createPageUrl(currentPage - 1)}
-              className="inline-flex min-h-[44px] min-w-[44px] sm:h-9 sm:min-h-[36px] sm:min-w-[36px] items-center justify-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors shadow-2xs"
+              className="act act-secondary sm:min-w-[36px]"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Anterior</span>
             </Link>
           ) : (
-            <span className="inline-flex min-h-[44px] min-w-[44px] sm:h-9 sm:min-h-[36px] sm:min-w-[36px] items-center justify-center gap-1 rounded-lg border border-gray-100 bg-gray-50 px-2.5 text-xs font-semibold text-gray-400 cursor-not-allowed">
+            <span className="inline-flex min-h-[44px] min-w-[44px] sm:h-9 sm:min-h-[36px] sm:min-w-[36px] items-center justify-center gap-1 rounded-full border border-gray-100 bg-gray-50 px-2.5 text-xs font-semibold text-gray-400 cursor-not-allowed">
               <ChevronLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Anterior</span>
             </span>
@@ -105,9 +105,9 @@ export function VendasPagination({
                 <Link
                   key={`page-${pageNum}`}
                   href={createPageUrl(pageNum)}
-                  className={`flex min-h-[44px] min-w-[44px] sm:h-9 sm:min-h-[36px] sm:min-w-[36px] items-center justify-center rounded-lg text-xs font-bold transition-all shadow-2xs ${
+                  className={`flex min-h-[44px] min-w-[44px] sm:h-9 sm:min-h-[36px] sm:min-w-[36px] items-center justify-center rounded-full text-xs font-bold transition-all shadow-2xs ${
                     isActive
-                      ? 'bg-[#0e4a5a] text-white'
+                      ? 'bg-[var(--primary)] text-white'
                       : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                   }`}
                 >
@@ -121,13 +121,13 @@ export function VendasPagination({
           {currentPage < totalPages ? (
             <Link
               href={createPageUrl(currentPage + 1)}
-              className="inline-flex min-h-[44px] min-w-[44px] sm:h-9 sm:min-h-[36px] sm:min-w-[36px] items-center justify-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors shadow-2xs"
+              className="act act-secondary sm:min-w-[36px]"
             >
               <span className="hidden sm:inline">Próximo</span>
               <ChevronRight className="h-3.5 w-3.5" />
             </Link>
           ) : (
-            <span className="inline-flex min-h-[44px] min-w-[44px] sm:h-9 sm:min-h-[36px] sm:min-w-[36px] items-center justify-center gap-1 rounded-lg border border-gray-100 bg-gray-50 px-2.5 text-xs font-semibold text-gray-400 cursor-not-allowed">
+            <span className="inline-flex min-h-[44px] min-w-[44px] sm:h-9 sm:min-h-[36px] sm:min-w-[36px] items-center justify-center gap-1 rounded-full border border-gray-100 bg-gray-50 px-2.5 text-xs font-semibold text-gray-400 cursor-not-allowed">
               <span className="hidden sm:inline">Próximo</span>
               <ChevronRight className="h-3.5 w-3.5" />
             </span>

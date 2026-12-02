@@ -56,7 +56,7 @@ export default async function AdminRelatoriosPage({
         baseUrl="/admin/relatorios"
       />
 
-      <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+      <section className="grid gap-6 xl:grid-cols-2">
         <div className="card no-hover">
           <div className="admin-section-header">
             <div>
@@ -65,7 +65,7 @@ export default async function AdminRelatoriosPage({
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-left text-sm">
+            <table className="table-cards w-full text-left text-sm">
               <thead className="table-head">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Status</th>
@@ -76,9 +76,9 @@ export default async function AdminRelatoriosPage({
               <tbody className="divide-y divide-gray-100">
                 {data.quoteStatuses.map((row) => (
                   <tr key={row.status} className="table-row">
-                    <td className="px-4 py-3 font-semibold">{formatStatusLabel(row.status)}</td>
-                    <td className="px-4 py-3 text-gray-600">{row.count}</td>
-                    <td className="px-4 py-3 text-gray-600">{formatCurrency(row.premioTotal)}</td>
+                    <td data-label="Status" className="px-4 py-3 font-semibold">{formatStatusLabel(row.status)}</td>
+                    <td data-label="Qtde." className="px-4 py-3 text-gray-600">{row.count}</td>
+                    <td data-label="Prêmio estimado" className="px-4 py-3 text-gray-600">{formatCurrency(row.premioTotal)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -118,7 +118,7 @@ export default async function AdminRelatoriosPage({
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-sm">
+          <table className="table-cards w-full text-left text-sm">
             <thead className="table-head">
               <tr>
                 <th className="px-4 py-3 font-semibold">Parceiro</th>
@@ -132,12 +132,12 @@ export default async function AdminRelatoriosPage({
             <tbody className="divide-y divide-gray-100">
               {data.partnerRows.map((row) => (
                 <tr key={`${row.partnerId || 'direct'}-${row.partnerName}`} className="table-row">
-                  <td className="px-4 py-3 font-semibold">{row.partnerName}</td>
-                  <td className="px-4 py-3 text-gray-600">{row.quotesCount}</td>
-                  <td className="px-4 py-3 text-gray-600">{row.salesCount}</td>
-                  <td className="px-4 py-3 text-gray-600">{formatCurrency(row.premiumTotal)}</td>
-                  <td className="px-4 py-3 text-gray-600">{formatCurrency(row.paidAmount)}</td>
-                  <td className="px-4 py-3 text-gray-600">{formatCurrency(row.pendingCommission)}</td>
+                  <td data-label="Parceiro" className="px-4 py-3 font-semibold">{row.partnerName}</td>
+                  <td data-label="Cotações" className="px-4 py-3 text-gray-600">{row.quotesCount}</td>
+                  <td data-label="Vendas" className="px-4 py-3 text-gray-600">{row.salesCount}</td>
+                  <td data-label="Prêmio" className="px-4 py-3 text-gray-600">{formatCurrency(row.premiumTotal)}</td>
+                  <td data-label="Recebido" className="px-4 py-3 text-gray-600">{formatCurrency(row.paidAmount)}</td>
+                  <td data-label="Comissão pendente" className="px-4 py-3 text-gray-600">{formatCurrency(row.pendingCommission)}</td>
                 </tr>
               ))}
             </tbody>
@@ -145,7 +145,7 @@ export default async function AdminRelatoriosPage({
         </div>
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
+      <section className="grid gap-6 xl:grid-cols-2">
         <div className="card no-hover">
           <div className="admin-section-header">
             <div>

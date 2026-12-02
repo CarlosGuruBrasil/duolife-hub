@@ -66,7 +66,7 @@ export function TeamMemberCard({
             </p>
 
             {showSince && member.since && (
-              <div className="mt-6 w-full border-t border-border pt-4 text-center text-[10px] font-black uppercase tracking-[0.18em] text-secondary">
+              <div className="mt-6 w-full border-t border-border pt-4 text-center text-xs font-black uppercase tracking-[0.18em] text-secondary">
                 {member.since}
               </div>
             )}

@@ -102,7 +102,7 @@ export default function ModalResolverDuplicidade({
             <div>
               <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
                 <span>Resolução Obrigatória de Duplicidade Cadastral</span>
-                <span className="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-semibold border border-amber-200">
+                <span className="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-semibold border border-amber-200">
                   Ação Necessária
                 </span>
               </h3>
@@ -124,7 +124,7 @@ export default function ModalResolverDuplicidade({
         {/* Corpo Comparador */}
         <div className="p-6 space-y-6">
           <div className="bg-blue-50/60 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 leading-relaxed">
-            ℹ️ <strong>Regra de Segurança & Conformidade:</strong> Escolha se deseja manter os dados históricos já
+            <strong>Regra de Segurança & Conformidade:</strong> Escolha se deseja manter os dados históricos já
             armazenados no banco ou atualizar o cadastro com as novas informações preenchidas pelo cliente.
           </div>
 
@@ -139,23 +139,23 @@ export default function ModalResolverDuplicidade({
 
               <div className="space-y-2.5 text-xs">
                 <div>
-                  <span className="text-gray-500 block text-[11px]">Nome Completo</span>
+                  <span className="text-gray-500 block text-xs">Nome Completo</span>
                   <span className="font-semibold text-gray-900">{conflict.originalData.fullName || '—'}</span>
                 </div>
 
                 <div>
-                  <span className="text-gray-500 block text-[11px]">E-mail</span>
+                  <span className="text-gray-500 block text-xs">E-mail</span>
                   <span className="font-semibold text-gray-900">{conflict.originalData.email || '—'}</span>
                 </div>
 
                 <div>
-                  <span className="text-gray-500 block text-[11px]">Telefone / Celular</span>
+                  <span className="text-gray-500 block text-xs">Telefone / Celular</span>
                   <span className="font-semibold text-gray-900">{conflict.originalData.phone || '—'}</span>
                 </div>
 
                 {conflict.originalData.birthDate && (
                   <div>
-                    <span className="text-gray-500 block text-[11px]">Data de Nascimento</span>
+                    <span className="text-gray-500 block text-xs">Data de Nascimento</span>
                     <span className="font-semibold text-gray-900">{conflict.originalData.birthDate}</span>
                   </div>
                 )}
@@ -171,7 +171,7 @@ export default function ModalResolverDuplicidade({
 
               <div className="space-y-2.5 text-xs">
                 <div>
-                  <span className="text-gray-500 block text-[11px]">Nome Completo</span>
+                  <span className="text-gray-500 block text-xs">Nome Completo</span>
                   <span
                     className={`font-semibold ${
                       isDivergent('nome')
@@ -184,7 +184,7 @@ export default function ModalResolverDuplicidade({
                 </div>
 
                 <div>
-                  <span className="text-gray-500 block text-[11px]">E-mail</span>
+                  <span className="text-gray-500 block text-xs">E-mail</span>
                   <span
                     className={`font-semibold ${
                       isDivergent('email')
@@ -197,7 +197,7 @@ export default function ModalResolverDuplicidade({
                 </div>
 
                 <div>
-                  <span className="text-gray-500 block text-[11px]">Telefone / Celular</span>
+                  <span className="text-gray-500 block text-xs">Telefone / Celular</span>
                   <span
                     className={`font-semibold ${
                       isDivergent('celular')
@@ -211,7 +211,7 @@ export default function ModalResolverDuplicidade({
 
                 {conflict.submittedData.birthDate && (
                   <div>
-                    <span className="text-gray-500 block text-[11px]">Data de Nascimento</span>
+                    <span className="text-gray-500 block text-xs">Data de Nascimento</span>
                     <span className="font-semibold text-gray-900">{conflict.submittedData.birthDate}</span>
                   </div>
                 )}
