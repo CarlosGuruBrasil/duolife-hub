@@ -1,42 +1,187 @@
-# Design System: DuoLife Hub (Padrão Apple Human Interface Guidelines - HIG)
+# DuoLife Hub: Design System
 
-Este documento define a base arquitetural e as regras estritas de UI/UX que governam o desenvolvimento visual do ecossistema DuoLife, baseadas no **Apple Human Interface Guidelines (HIG)** e em padrões internacionais de design de grandes empresas de tecnologia (Apple, Stripe, Linear).
+**Versão 2 · 02/12/2026 · proposta, aguardando aprovação do Carlos.**
+Documento único de interface do console (`/admin`, `/portal`) e do formulário de cotação. O site institucional fica fora.
 
----
-
-## 1. Regras Fundamentais de Arquitetura Visual (Apple HIG)
-
-### 👤 Menu de Usuário & Perfil
-- **Posição Obrigatória:** Canto superior direito da barra de navegação superior (**Top Navigation Bar**).
-- **Estrutura:** Avatar circular com iniciais, nome do usuário, badge de perfil e menu suspenso (Dropdown) com:
-  - Header: Foto/Iniciais + Nome + E-mail + Cargo
-  - Opções: **Meu Perfil** (`/admin/perfil`), **Gerenciar Usuários** (`/admin/usuarios`) e **Sair da Operação**.
-- **Proibido:** Colocar acessos de perfil no rodapé secundário da barra lateral.
-
-### 📐 Raios de Borda e Cantos (Border Radius Standards)
-- **Contêineres Principais e Cards (`.card`):** `16px` (`1rem` / `rounded-2xl`).
-- **Controles de Formulário (`.form-input`, `<select>`, `<textarea>`):** `12px` (`0.75rem` / `rounded-xl`).
-- **Botões (`.btn-primary`, `.btn-outline`):** `12px` (`0.75rem` / `rounded-xl`).
-- **Badges e Status Pills (`.status-pill`):** `9999px` (`rounded-full`).
+> **Estado do código:** tokens, botões, status e menu já aplicados; telas modelo: lista e detalhe de cotações no admin. A seção 10 lista o que falta migrar.
 
 ---
 
-## 2. A Paleta de Cores Oficial DuoLife
+## 1. Princípios
 
-- **Primary (Azul Petróleo):** `#0e4a5a` (Cabeçalhos, títulos principais, botões de ação).
-- **Accent (Ciano Vibrante):** `#00d4e0` (Destaques, ícones ativos, indicadores de foco).
-- **Surface (Fundo do Sistema):** `#f7faf9` (Gelo institucional limpo).
-- **Card (Fundo de Cartões):** `#ffffff` (Branco).
-- **Border:** `#e0eceb` (Linhas de separação suaves).
+1. **Cada informação aparece uma vez.** Se dois elementos dizem a mesma coisa, um sai.
+2. **Uma ação principal por tela ou cartão.** As demais são secundárias.
+3. **A tela mostra o que decide.** Detalhe fica um nível abaixo.
+4. **Componente repetido é o mesmo componente.** Não se monta botão, selo ou título à mão.
+5. **Usa a largura.** Limite só em texto corrido (65 caracteres) e formulário (720 px).
 
----
+## 2. Cores
 
-## 3. Dicionário Obrigatório de Classes
+Base tirada do logo: petróleo `#003848` e verde-água `#78A8A8`. Não existe manual da marca no projeto; se aparecer, ele vence esta tabela.
 
-| Elemento | ❌ O que NÃO usar | ✅ O que DEVE usar (Apple HIG Standard) |
-| :--- | :--- | :--- |
-| **Cabeçalho da Página** | Divs genéricas com tamanhos aleatórios | `<h1 className="page-title">` + `<p className="muted">` |
-| **Containers/Cards** | `bg-white p-6 rounded-lg` ou `rounded-3xl` | `<div className="card">` (cantos em `16px`) |
-| **Inputs** | `border-gray-300 rounded-md p-2` | `<input className="form-input">` (cantos em `12px`) |
-| **Botão Principal** | `bg-blue-600 rounded-md py-2` | `<button className="btn-primary">` (cantos em `12px`) |
-| **Pills de Status** | `rounded-md bg-green-100` | `<span className="status-pill">` (cantos em `rounded-full`) |
+| Token | Valor | Uso | Contraste |
+|---|---|---|---|
+| `--primary` | `#003848` | Ação principal, títulos, menu lateral | 12,7:1 com branco |
+| `--primary-dark` | `#00252F` | Hover e pressionado | 16,1:1 com branco |
+| `--brand-sage` | `#78A8A8` | Detalhe da marca e ícone ativo **sobre o petróleo** | 4,8:1 sobre petróleo |
+| `--text` | `#0F2A30` | Texto principal | 15,1:1 no branco |
+| `--text-secondary` | `#4A6368` | Rótulos e apoio | 6,4:1 no branco, 6,0:1 no fundo |
+| `--bg` | `#F5F8F8` | Fundo da aplicação | |
+| `--surface` | `#FFFFFF` | Cartões, tabelas, campos | |
+| `--divider` | `#DDE7E7` | Linhas divisórias (decorativas) | |
+| `--border-control` | `#7A9396` | Borda de campo e botão secundário | 3,3:1 no branco |
+| `--focus` | `#2F6F73` | Anel de foco, 2 px com recuo de 2 px | 5,8:1 no branco |
+| `--on-primary-muted` | `#D6E6E6` | Texto do menu lateral | 9,8:1 sobre petróleo |
+
+Regras:
+- O verde-água **não** é cor de texto sobre fundo claro (2,6:1).
+- O ciano `#00D4E0` **sai** da aplicação: não está no logo e tem 1,8:1 no branco.
+- Nenhum hexadecimal nas telas: só tokens.
+
+### Cores de estado (texto sobre fundo)
+
+| Estado | Texto | Fundo | Contraste |
+|---|---|---|---|
+| Sucesso | `#14603A` | `#E6F4EC` | 6,7:1 |
+| Atenção | `#7A4A00` | `#FDF1D8` | 6,7:1 |
+| Perigo | `#9B1C1C` | `#FDEAEA` | 7,0:1 |
+| Informação | `#0B4F6C` | `#E2F0F6` | 7,7:1 |
+| Neutro | `#3F5357` | `#EAF0F0` | 7,1:1 |
+
+Estado nunca é indicado só pela cor: sempre com texto.
+
+Tema escuro: **não existe** e está fora desta versão.
+
+## 3. Texto
+
+Uma família: **Plus Jakarta Sans**. Três pesos: **400** (texto), **500** (rótulo, botão, nome em lista), **700** (títulos e valores). Os pesos 600, 800 e 900 saem.
+
+| Nível | Tamanho / linha | Uso |
+|---|---|---|
+| `title` | 22 / 28 px (20 no celular) | Título da página, um por tela |
+| `section` | 16 / 24 px | Título de cartão |
+| `body` | 14 / 20 px | Texto, tabela, botão, campo |
+| `caption` | 12 / 16 px | Rótulo, apoio, selo. Mínimo absoluto |
+| `figure` | 24 / 30 px | Valor em destaque (prêmio, indicador) |
+
+- Frase com maiúscula só no início. Sem CAIXA ALTA e sem sobretítulo acima do título.
+- Valores, datas e documentos com `tabular-nums`; números alinhados à direita nas tabelas.
+- Exceção à escala: a pré-visualização do contrato A4, que simula papel.
+
+## 4. Espaço, cantos e sombra
+
+- Escala: **4, 8, 12, 16, 24, 32 px**.
+- Dentro de um grupo 8; entre grupos 16; entre cartões 24; margem da página 24 (16 no celular).
+- Cantos: **controles 10 px, cartões 14 px, selos em pílula.** Nada além disso.
+- Cartão tem borda `--divider` **ou** sombra, nunca os dois. Padrão: borda.
+- Sem cartão dentro de cartão: separar com título e divisor.
+- Cartão só se move no hover quando o cartão inteiro é clicável.
+
+## 5. Botões
+
+Um sistema só: classe base `act` + variante + tamanho. `btn-primary`, `btn-outline` e classes montadas à mão deixam de ser usadas no console.
+
+| Tamanho | Altura | Quando |
+|---|---|---|
+| `act-sm` | 32 px | Linha de tabela, cabeçalho de cartão |
+| `act` (padrão) | 40 px | Quase tudo |
+| `act-lg` | 48 px | Avançar ou concluir no formulário |
+
+Em tela de toque, a altura mínima é 44 px em todos.
+
+| Variante | Aparência | Uso |
+|---|---|---|
+| `act-primary` | Petróleo cheio | A ação principal. Uma por tela ou cartão |
+| `act-secondary` | Branco com borda `--border-control` | Demais ações |
+| `act-link` | Só texto | Editar, ver mais, sincronizar |
+| `act-danger` | Texto e borda vermelhos | Excluir, cancelar contrato |
+| `act-warn` | Âmbar | Só quando a ação resolve um problema aberto (regerar minuta vencida) |
+
+- Texto começa pelo verbo, de 1 a 3 palavras.
+- Ícone à esquerda, 16 px, biblioteca `lucide-react`. Sem emoji.
+- Botões lado a lado têm a mesma altura, com 8 px entre eles.
+- Ação destrutiva fica separada das outras (fim da linha ou menu "mais").
+- Marcador de desenvolvedor (`DEV`) não aparece dentro do rótulo.
+
+## 6. Status
+
+**Um status por registro**, mais no máximo uma linha de apoio com informação nova. A matriz de três eixos (`src/lib/status-matrix.ts`) continua calculando; a tela mostra o resultado abaixo.
+
+| Combinação na matriz | Selo | Cor | Próximo passo |
+|---|---|---|---|
+| Vigente, em dia | Vigente | Sucesso | Ver contrato |
+| Vigente, atraso até 50 dias | Pagamento em atraso | Atenção | Abrir fatura |
+| Negociação, falta assinatura | Falta assinatura | Atenção | Copiar link |
+| Negociação, falta pagamento | Falta pagamento | Informação | Abrir fatura |
+| Cadastrado | Rascunho | Neutro | Continuar |
+| Expirado | Expirado | Neutro | Renovar |
+| Cancelado antes de assinar | Cancelado | Neutro | Ver |
+| Cancelado antes de pagar | Cancelado | Neutro | Ver |
+| Cancelado por inadimplência acima de 50 dias | Cancelado por falta de pagamento | Perigo | Ver |
+
+Assinatura parcial com dois signatários vira a linha de apoio: "1 de 2 assinou". Com um signatário, "0/1" não é mostrado.
+
+## 7. Componentes de navegação
+
+### Menu lateral
+- 240 px aberto, 72 px recolhido. Fundo `--primary`, texto `--on-primary-muted`.
+- Item de 40 px; item ativo com fundo mais claro e ícone `--brand-sage`.
+- **O botão de recolher fica no próprio menu**, no rodapé, e a escolha é guardada no navegador.
+- "Sair" fica **só** no menu do usuário, no topo à direita. Não há botão de sair no menu lateral.
+- Rótulo não pode ser cortado: encurtar o nome ("Pendências").
+- Abaixo de 1024 px vira gaveta.
+
+### Topo
+- Logo, caminho e menu do usuário (Meu perfil, Usuários para quem pode, Sair).
+- O caminho aparece **só em telas de detalhe ou criação**, e é o botão de voltar: `Cotações / Maria Souza`. Não existe um segundo "Voltar" no conteúdo.
+- Em lista de primeiro nível não há caminho: o menu e o título já dizem onde se está.
+- Nunca mostrar código interno (UUID) nem texto sem acento.
+
+### Cabeçalho de página
+- Título à esquerda, ações à direita (abaixo do título no celular).
+- Descrição só se disser algo que a tela não mostra.
+- Em detalhe: nome, status, dados de contato em uma linha, valor em destaque e ações na mesma faixa.
+
+## 8. Dados
+
+### Tabelas
+- Cabeçalho de uma palavra ("Cliente", não "Cliente / CPF"), 12 px, peso 500, sem caixa alta.
+- Identificação em duas linhas: nome; abaixo, documento e contexto.
+- Segunda linha de parceiro só quando o vendedor for outra pessoa.
+- Cobertura abreviada e única: "R$ 500 mil", "R$ 1 milhão".
+- Célula sem dado fica vazia ou com "—", nunca um botão apagado.
+- Última coluna: **um** botão com o próximo passo.
+- Em 1440 px não há rolagem lateral. Se não couber, a coluna menos usada desce para a linha de apoio ou vai para o detalhe.
+- Abaixo de 1024 px, cada linha vira cartão (`table.table-cards` com `data-label`).
+- Lista abre paginada, com filtro e busca.
+
+### Campos
+- `form-input`, 40 px (44 no toque), rótulo acima em 12 px peso 500.
+- Select com seta própria à direita; select que já desenha a sua usa `appearance-none`.
+- Escolha única entre poucas opções é rádio, não checkbox.
+- Erro diz o problema e o que fazer, junto do campo.
+
+## 9. Estados e acessibilidade
+
+- Toda tela tem vazio, carregando e erro, com a próxima ação.
+- Foco visível em tudo que é interativo.
+- Alvo de toque mínimo de 44 px.
+- Respeitar `prefers-reduced-motion`; movimento abaixo de 300 ms.
+- Testar com nome longo, e-mail sem quebra, zero e muitos itens, valor grande.
+- Entrega de tela: capturas em 375, 768 e 1920 px.
+
+## 10. O que falta migrar
+
+| Item | Situação em 02/12/2026 |
+|---|---|
+| Tokens de cor | `globals.css` já usa as cores do logo; as demais telas ainda têm `#0E4A5A`, `#00D4E0` e outros hexadecimais |
+| Pesos de fonte | 600, 800 e 900 em uso |
+| Botões | `act` com três tamanhos criado; `btn-primary`/`btn-outline` ainda em uso fora das telas modelo |
+| Título de página | Convivem `.page-title` e `.admin-page-title` |
+| Status | Status único na lista e no cabeçalho do detalhe (admin); vendas, clientes e portal ainda mostram os três eixos |
+| Menu lateral e topo | Feito no admin; portal pendente |
+| Cantos | `rounded-lg`, `2xl` e `3xl` misturados |
+| Modais | 34 em uso; ação com mais de um campo deve migrar para página própria quando a tela for revisada |
+| Tema escuro | Inexistente |
+
+Ordem: tokens e componentes → telas modelo (lista e detalhe de cotações) com aprovação → cotações, vendas e clientes → rede → restante e portal.

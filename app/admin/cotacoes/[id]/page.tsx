@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ArrowLeft, ExternalLink, FileText, UserCheck, CreditCard, ShieldCheck, FileCheck, Play, CheckCircle2, Clock, Download, Eye, AlertTriangle, AlertCircle, Building2 } from 'lucide-react';
+import { ArrowLeft, ExternalLink, FileText, UserCheck, CreditCard, ShieldCheck, FileCheck, Play, CheckCircle2, Clock, Download, Eye, AlertTriangle, AlertCircle, Building2, MoreHorizontal } from 'lucide-react';
 import { verifyAuth, isInternalUser, isDevUser } from '@/lib/auth';
 import { sql } from '@/lib/pg';
 import { PagamentosPanel } from './_pagamentos-client';
@@ -21,7 +21,8 @@ import CotacaoInformacoesProfissionaisCard from '@/components/cotacao/CotacaoInf
 import { GerenciarCobrancaButton } from '@/components/admin/GerenciarCobrancaButton';
 import { DesvincularCobrancaButton } from '@/components/admin/DesvincularCobrancaButton';
 import type { CobrancaAsaasInitialData } from '@/components/admin/GerenciarCobrancaAsaasModal';
-import { MatrixStatusBadge } from '@/components/common/MatrixStatusBadge';
+import { StatusSelo } from '@/components/common/StatusSelo';
+import { statusDaCotacao } from '@/lib/status-unico';
 import { calculateMatrixStatus } from '@/lib/status-matrix';
 import { identificarRequisitosAssinatura } from '@/lib/assinatura-status';
 import { isHealthQuote } from '@/lib/product-schemas';
@@ -343,7 +344,7 @@ export default async function AdminCotacaoDetailPage({
     ? (rawValorParcela > 0
         ? `${numParcelas}x de ${formatCurrency(rawValorParcela)}`
         : `${numParcelas}x parcelas`)
-    : '1x À Vista';
+    : 'à vista';
   
   const linkBoleto = safeExternalUrl(clientData.linkBoleto as string | undefined);
   const checkoutId = String(clientData.checkoutId || '');
@@ -592,39 +593,28 @@ export default async function AdminCotacaoDetailPage({
 
   return (
     <div className="space-y-6">
-      {/* Voltar */}
-      <Link
-        href={isFromVendas ? "/admin/vendas" : "/admin/cotacoes"}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
-      >
-        <ArrowLeft size={14} /> {isFromVendas ? 'Voltar para Vendas' : 'Voltar para Cotações'}
-      </Link>
-
-      {/* Header Principal da Cotação */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <MatrixStatusBadge result={matrixStatus} variant="inline" />
-            {sale?.policy_number && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
-                <ShieldCheck size={13} className="text-emerald-700" /> Apólice: {sale.policy_number}
-              </span>
-            )}
-            <span className="text-xs text-slate-400 font-mono">ID: {cotacao.id.slice(0, 8)}</span>
+      {/* Cabeçalho: nome, status, contato, valor e ações numa faixa (DESIGN_SYSTEM.md §7) */}
+      <header className="flex flex-col gap-4 rounded-[14px] border border-[var(--border)] bg-white p-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="admin-page-title">{cotacao.client_name}</h1>
+            <StatusSelo status={statusDaCotacao(matrixStatus.ruleId, cotacao.status)} />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 mt-2">{cotacao.client_name}</h1>
-          <p className="text-xs text-slate-500 font-medium mt-1">
-            CPF/CNPJ: <strong className="text-slate-700">{formatarDocumento(cotacao.client_cpf_cnpj)}</strong> · E-mail: <strong className="text-slate-700">{cotacao.client_email || 'Não informado'}</strong> · Tel: <strong className="text-slate-700">{cotacao.client_phone || 'Não informado'}</strong>
+          <p className="mt-1 text-sm tabular-nums text-[var(--text-secondary)]">
+            {[formatarDocumento(cotacao.client_cpf_cnpj), registroProfissionalValor, cotacao.client_email, cotacao.client_phone].filter(Boolean).join(' · ')}
           </p>
+          {sale?.policy_number && <p className="mt-1 text-sm text-[var(--text-secondary)]">Apólice {sale.policy_number}</p>}
         </div>
 
-        <div className="flex flex-col md:items-end gap-3 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
-          <div className="text-left md:text-right">
-            <span className="text-xs text-slate-400 uppercase tracking-wider font-semibold block">Valor Contratado</span>
-            <span className="text-2xl font-black text-slate-900 block">{valorTotalCalculado}</span>
-            <span className="text-xs text-slate-500 font-medium block">{parcelaInfo}</span>
-          </div>
+        <div className="flex flex-col gap-3 lg:items-end">
+          <p className="lg:text-right">
+            <span className="text-2xl font-bold tabular-nums text-[var(--text)]">{valorTotalCalculado}</span>
+            <span className="ml-2 text-sm text-[var(--text-secondary)]">{parcelaInfo}</span>
+          </p>
           <div className="flex flex-wrap items-center gap-2">
+            {cotacao.status === 'rascunho' && (
+              <Link href={`/admin/cotacoes/nova?cotacaoId=${cotacao.id}`} className="act act-primary">Continuar preenchimento</Link>
+            )}
             {(Boolean(linkBoleto) || Boolean(checkoutId) || cotacao.status === 'assinado' || cotacao.status === 'pagamento_gerado') && (
               <EnviarFaturaEmailButton
                 cotacaoId={cotacao.id}
@@ -654,9 +644,13 @@ export default async function AdminCotacaoDetailPage({
                 partner_id: cotacao.partner_id,
               }}
               variant="outline"
+              className="act act-secondary"
               size="sm"
             />
-            <TransferirParceiroCotacaoButton
+            <details className="mais">
+              <summary className="act act-secondary" aria-label="Mais ações"><MoreHorizontal size={18} /></summary>
+              <div className="mais-itens">
+                <TransferirParceiroCotacaoButton
               cotacaoId={cotacao.id}
               cotacaoTitle={`Cotação #${cotacao.id.slice(0, 8)} · ${cotacao.client_name}`}
               currentPartner={{
@@ -667,44 +661,22 @@ export default async function AdminCotacaoDetailPage({
               }}
               variant="outline"
               size="sm"
+                  className="act act-secondary act-sm"
             />
-            {cotacao.status === 'rascunho' && (
-              <Link
-                href={`/admin/cotacoes/nova?cotacaoId=${cotacao.id}`}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#00d4e0] text-[#072a33] font-black rounded-xl shadow-xs hover:bg-[#00b8c4] transition-all text-xs uppercase tracking-wider shrink-0"
-                title="Dar continuidade a esta cotação rascunho"
-              >
-                <Play size={13} className="fill-current" /> Dar Continuidade à Cotação
-              </Link>
-            )}
-            {isDev && (
-              <ExcluirCotacaoButton
+                {isDev && (
+                  <ExcluirCotacaoButton
                 cotacaoId={cotacao.id}
                 clientName={cotacao.client_name}
-                variant="header"
+                variant="table"
                 redirectTo="/admin/cotacoes"
               />
-            )}
+                )}
+              </div>
+            </details>
           </div>
         </div>
-      </div>
+      </header>
 
-      {cotacao.status === 'rascunho' && (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-900">
-          <div className="text-xs">
-            <strong className="block text-sm font-bold">Esta cotação está salva como Rascunho</strong>
-            <span className="text-amber-800">
-              Você pode continuar de onde parou: revisar os dados cadastrais, alterar coberturas e gerar o contrato para assinatura.
-            </span>
-          </div>
-          <Link
-            href={`/admin/cotacoes/nova?cotacaoId=${cotacao.id}`}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs transition-colors shrink-0 shadow-xs"
-          >
-            <Play size={12} className="fill-current" /> Continuar Preenchimento
-          </Link>
-        </div>
-      )}
       {/* Card Destaque: Venda & Apólice Emitida */}
       {sale && (
         <div className="bg-emerald-50/80 border border-emerald-200/90 p-5 rounded-2xl shadow-xs">
@@ -768,30 +740,8 @@ export default async function AdminCotacaoDetailPage({
           <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h2 className="card-title">
-              <FileText size={16} className="text-cyan-600" /> Detalhes do Plano Contratado
+              <FileText size={16} className="text-cyan-600" /> Plano contratado
             </h2>
-            <EditarPropostaButton
-              podeCorrigirFinanceiro={podeCorrigirFinanceiro}
-              cotacao={{
-                id: cotacao.id,
-                status: cotacao.status,
-                client_name: cotacao.client_name,
-                client_cpf_cnpj: cotacao.client_cpf_cnpj,
-                client_email: cotacao.client_email,
-                client_phone: cotacao.client_phone,
-                importancia_segurada: cotacao.importancia_segurada,
-                premio_final: cotacao.premio_final ?? cotacao.premio_calculado ?? (clientData.valor ? Number(clientData.valor) : null),
-                notes: cotacao.notes,
-                client_data: clientData,
-                product_id: cotacao.product_id,
-                product_flow_key: cotacao.product_flow_key,
-                partner_id: cotacao.partner_id,
-              }}
-              variant="ghost"
-              size="sm"
-            >
-              <span className="text-xs text-[#0e4a5a] font-semibold hover:underline">Editar</span>
-            </EditarPropostaButton>
           </div>
           
           <div className="grid grid-cols-2 gap-4 text-xs">
@@ -808,66 +758,18 @@ export default async function AdminCotacaoDetailPage({
               <span className="font-semibold text-slate-700 block">{franquia}</span>
             </div>
             <div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400 font-medium block">Vendedor / Parceiro</span>
-                <TransferirParceiroCotacaoButton
-                  cotacaoId={cotacao.id}
-                  cotacaoTitle={`Cotação #${cotacao.id.slice(0, 8)} · ${cotacao.client_name}`}
-                  currentPartner={{
-                    id: cotacao.partner_id,
-                    name: cotacao.partner_name,
-                    userName: cotacao.partner_user_name,
-                    isActive: cotacao.partner_status === 'active',
-                  }}
-                  variant="ghost"
-                  size="sm"
-                  className="p-0 min-h-0 text-[#0e4a5a] text-xs font-semibold hover:underline"
-                >
-                  <span>Mudar</span>
-                </TransferirParceiroCotacaoButton>
-              </div>
+              <span className="text-slate-400 font-medium block">Parceiro</span>
               <span className="font-semibold text-slate-900 block">{cotacao.partner_name}</span>
-              {cotacao.partner_user_name && (
-                <span className="text-xs text-slate-500 block">Corretor: {cotacao.partner_user_name}</span>
+              {cotacao.partner_user_name && cotacao.partner_user_name !== cotacao.partner_name && (
+                <span className="text-xs text-slate-500 block">Vendedor: {cotacao.partner_user_name}</span>
               )}
-            </div>
-          </div>
-
-          {/* Dados Profissionais */}
-          <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
-            <span className="text-slate-700 font-bold block text-sm">
-              {isMedicoQuote ? 'Dados do Proponente / Profissional da Saúde' : 'Dados do Proponente / Advogado'}
-            </span>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <span className="text-slate-400">{registroProfissionalLabel}:</span>{' '}
-                <strong className="text-slate-900">{registroProfissionalValor}</strong>
-              </div>
-              <div>
-                <span className="text-slate-400">{isMedicoQuote ? 'Especialidades / Atuação:' : 'Atuação:'}</span>{' '}
-                <strong className="text-slate-900">{formatAtuacao(clientData.atuacao || clientData.especialidades)}</strong>
-              </div>
-              <div>
-                <span className="text-slate-400">{isMedicoQuote ? 'Categoria / Titularidade:' : 'Titularidade:'}</span>{' '}
-                <strong className="text-slate-900">{String(clientData.grupoTarifarioLabel || clientData.titularidade || 'Individual')}</strong>
-              </div>
-              <div>
-                <span className="text-slate-400">{isMedicoQuote ? 'Clínica / Hospital:' : 'Escritório:'}</span>{' '}
-                <strong className="text-slate-900">
-                  {String(
-                    clientData.associadoClinica === 'Sim' || clientData.associadoEscritorio === 'Sim'
-                      ? (clientData.nomeClinica || clientData.nomeHospital || clientData.nomeEscritorio || 'Sim')
-                      : 'Atuação Individual'
-                  )}
-                </strong>
-              </div>
             </div>
           </div>
 
           {/* Endereço */}
           {clientData.logradouro && (
             <div className="pt-3 border-t border-slate-100 text-xs">
-              <span className="text-slate-700 font-bold block text-sm">Endereço Cadastrado</span>
+              <span className="text-slate-700 font-bold block text-sm">Endereço</span>
               <p className="text-slate-700 mt-1 font-medium">
                 {String(clientData.logradouro)}, {String(clientData.numero || 'S/N')} · {String(clientData.bairro || '')} · {String(clientData.cidade || '')}/{String(clientData.uf || '')} (CEP: {String(clientData.cep || '')})
               </p>
@@ -905,7 +807,7 @@ export default async function AdminCotacaoDetailPage({
           <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 gap-2 flex-wrap">
               <h2 className="card-title">
-                <CreditCard size={16} className={isPaid ? 'text-emerald-700' : isPartiallyPaid ? 'text-sky-700' : isOverdue ? 'text-rose-600' : 'text-amber-600'} /> Situação de Pagamento (Asaas)
+                <CreditCard size={16} className={isPaid ? 'text-emerald-700' : isPartiallyPaid ? 'text-sky-700' : isOverdue ? 'text-rose-600' : 'text-amber-600'} /> Pagamento
               </h2>
               <SincronizarAsaasButton id={cotacao.id} isAdmin={true} variant="compact" label="Sincronizar Asaas" />
             </div>
@@ -1548,7 +1450,7 @@ export default async function AdminCotacaoDetailPage({
           <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="card-title">
-                <FileCheck size={16} className="text-purple-600" /> Contrato & Assinatura (ZapSign)
+                <FileCheck size={16} className="text-purple-600" /> Contrato
               </h2>
               {(isAssinado || Boolean(docToken) || cotacao.status === 'contrato_gerado') && (
                 <VerificarZapSignButton id={cotacao.id} variant="compact" label="Sincronizar ZapSign" />
@@ -1671,39 +1573,6 @@ export default async function AdminCotacaoDetailPage({
             ) : signUrl || docToken || cotacao.status === 'contrato_gerado' || isProponenteAssinado ? (
               <div className="space-y-4">
                 {/* Banner de Status Limpo */}
-                <div className={`border rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 ${
-                  isMinutaExpired
-                    ? 'bg-rose-50/90 border-rose-200'
-                    : isMinutaOutdated
-                    ? 'bg-amber-50/90 border-amber-300'
-                    : isTotalmenteAssinado
-                    ? 'bg-emerald-50/80 border-emerald-200'
-                    : statusAssinatura === 'falta_corretora'
-                    ? 'bg-amber-50/90 border-amber-300'
-                    : 'bg-amber-50/70 border-amber-200/80'
-                }`}>
-                  <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-bold text-amber-900">
-                    <Clock size={15} className={isMinutaExpired ? 'text-rose-600' : isTotalmenteAssinado ? 'text-emerald-700' : 'text-amber-700'} />
-                    <span>
-                      {isMinutaExpired
-                        ? 'Minuta Expirada (Prazo de 7 dias)'
-                        : isTotalmenteAssinado
-                        ? (requisitosAssinatura.total === 1 ? 'Contrato Assinado pelo Cliente (100%)' : 'Contrato 100% Assinado (Cliente e Corretora)')
-                        : statusAssinatura === 'falta_corretora'
-                        ? 'Assinatura Parcial: Proponente Assinou (Aguardando Corretora)'
-                        : (requisitosAssinatura.total === 1 ? 'Aguardando Assinatura do Cliente (ZapSign)' : 'Aguardando Assinatura (ZapSign)')}
-                    </span>
-                  </span>
-                  {docToken && (
-                    <span
-                      className="text-xs font-mono text-amber-800 bg-amber-100/70 border border-amber-200/60 px-2 py-0.5 rounded-md truncate max-w-[180px]"
-                      title={`ID ZapSign: ${docToken}`}
-                    >
-                      ID: {docToken.slice(0, 12)}...
-                    </span>
-                  )}
-                </div>
-
                 {/* Status Individual de Cada Signatário */}
                 <div className="border-t border-slate-100 pt-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1711,21 +1580,18 @@ export default async function AdminCotacaoDetailPage({
                       <span className="text-sm font-bold text-slate-700">
                         Signatários do Contrato
                       </span>
-                      <span className="text-xs font-medium text-gray-500 bg-gray-200/70 px-2 py-0.5 rounded-full">
-                        {requisitosAssinatura.labelDescricao}
-                      </span>
                     </div>
+                    {requisitosAssinatura.total === 2 && (
                     <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
                       isTotalmenteAssinado
                         ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                        : (requisitosAssinatura.total === 2 && (isProponenteAssinado || isCorretoraAssinada))
+                        : (isProponenteAssinado || isCorretoraAssinada)
                         ? 'bg-amber-50 text-amber-800 border-amber-300'
                         : 'bg-gray-100 text-gray-700 border-gray-200'
                     }`}>
-                      {requisitosAssinatura.total === 1
-                        ? (isProponenteAssinado ? '1 de 1 assinado' : '0 de 1 assinado')
-                        : (isProponenteAssinado && isCorretoraAssinada ? '2 de 2 assinados' : (isProponenteAssinado || isCorretoraAssinada) ? '1 de 2 assinados' : '0 de 2 assinados')}
+                      {isProponenteAssinado && isCorretoraAssinada ? '2 de 2 assinados' : isProponenteAssinado || isCorretoraAssinada ? '1 de 2 assinados' : '0 de 2 assinados'}
                     </span>
+                    )}
                   </div>
 
                   <div className={`grid ${requisitosAssinatura.total === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'} gap-2 text-xs`}>
@@ -1838,13 +1704,7 @@ export default async function AdminCotacaoDetailPage({
                 )}
 
                 {/* Grid de Metadados */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                  <div>
-                    <span className="text-slate-400 font-medium block text-xs">Situação</span>
-                    <span className={`font-semibold block mt-0.5 ${isMinutaExpired ? 'text-rose-700' : 'text-amber-900'}`}>
-                      {isMinutaExpired ? 'Prazo Expirado' : 'Pendente do proponente'}
-                    </span>
-                  </div>
+                <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
                     <span className="text-slate-400 font-medium block text-xs">Gerado em</span>
                     <span className="text-slate-700 font-medium block mt-0.5">

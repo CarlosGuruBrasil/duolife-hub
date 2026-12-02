@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Plus, ExternalLink, FileText, Search, Play } from 'lucide-react';
+import { Plus, FileText, MoreHorizontal } from 'lucide-react';
 import { verifyAuth, isInternalUser, isDevUser } from '@/lib/auth';
 import { sql } from '@/lib/pg';
 import { RecusarCotacaoButton } from './_recusar-button';
@@ -13,12 +13,12 @@ import RascunhosEmAndamento from '@/components/cotacoes/RascunhosEmAndamento';
 import { CotacoesFilterSection } from './_components/CotacoesFilterSection';
 import { CotacoesPagination } from './_components/CotacoesPagination';
 import { PeriodPreset, resolveDateRange } from '@/lib/date-filters';
-import { TableScrollContainer } from '@/components/ui/TableScrollContainer';
 import TransferirParceiroCotacaoButton from '@/components/modals/TransferirParceiroCotacaoButton';
-import { ContratoActionButton } from '@/components/cotacoes/ContratoActionButton';
 import { SincronizarAsaasButton } from '@/components/cotacoes/SincronizarAsaasButton';
 
-import { MatrixStatusBadge } from '@/components/common/MatrixStatusBadge';
+import { StatusSelo } from '@/components/common/StatusSelo';
+import { statusDaCotacao, coberturaCurta } from '@/lib/status-unico';
+import { CopiarLinkAssinaturaButton } from '@/components/cotacao/CopiarLinkAssinaturaButton';
 import { calculateMatrixStatus, getCotacaoMatrixFilterSql } from '@/lib/status-matrix';
 import { getCotacaoAssinaturaInfo } from '@/lib/assinatura-status';
 
@@ -428,11 +428,9 @@ export default async function AdminCotacoesPage({
   return (
     <div className="space-y-6">
       {/* Header Section */}
-      <section className="admin-hero-card flex-row items-center justify-between">
+      <section className="admin-hero-card">
         <div>
-          <span className="admin-eyebrow">COTAÇÕES & PROPOSTAS</span>
-          <h1 className="admin-page-title">Cotações Gerais</h1>
-          <p className="admin-page-copy">Gerencie cotações, faturas do Asaas, assinaturas do ZapSign e vendas finalizadas.</p>
+          <h1 className="admin-page-title">Cotações</h1>
         </div>
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
           <SincronizarAsaasButton />
@@ -440,7 +438,7 @@ export default async function AdminCotacoesPage({
             href="/admin/cotacoes/nova"
             className="act act-primary"
           >
-            <Plus size={16} strokeWidth={2.5} /> Nova Cotação
+            <Plus size={16} strokeWidth={2.5} /> Nova cotação
           </Link>
         </div>
       </section>
@@ -457,7 +455,7 @@ export default async function AdminCotacoesPage({
       />
 
       {/* Main Content Card */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="rounded-[14px] border border-[var(--border)] bg-white">
         {cotacoes.length === 0 ? (
           <div className="px-6 py-20 text-center flex flex-col items-center justify-center">
             <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
@@ -481,21 +479,17 @@ export default async function AdminCotacoesPage({
             )}
           </div>
         ) : (
-          <TableScrollContainer minWidth="1100px">
-            <table className="table-cards w-full min-w-[1100px] text-left text-sm whitespace-nowrap border-separate border-spacing-0">
-              <thead className="table-sticky-head bg-slate-50/95 backdrop-blur-sm text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <div>
+            <table className="table-cards w-full text-left text-sm">
+              <thead className="text-xs text-[var(--text-secondary)]">
                 <tr>
-                  <th className="px-6 py-4 table-sticky-col-head rounded-tl-2xl">Cliente / CPF</th>
-                  <th className="px-6 py-4 border-b border-slate-200">Plano / Cobertura</th>
-                  <th className="px-6 py-4 border-b border-slate-200 text-center">Situação / Status</th>
-                  <th className="px-6 py-4 border-b border-slate-200 text-right">Valor Total</th>
-                  <th className="px-6 py-4 border-b border-slate-200">Parceiro / Vendedor</th>
-                  <th className="px-6 py-4 border-b border-slate-200 text-center">Fatura & Contrato</th>
-                  <th className="px-6 py-4 border-b border-slate-200 text-right">Data</th>
-                  <th className="px-6 py-4 border-b border-slate-200 text-center rounded-tr-2xl">Ações</th>
+                  {['Cliente', 'Cobertura', 'Situação', 'Prêmio', 'Parceiro', 'Próximo passo'].map((h, i) => (
+                    <th key={h} className={`border-b border-[var(--border)] px-4 py-3 font-medium ${i === 3 || i === 5 ? 'text-right' : ''}`}>{h}</th>
+                  ))}
+                  <th className="border-b border-[var(--border)] px-2 py-3"><span className="sr-only">Mais ações</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {cotacoes.map((cotacao) => {
                   const clientData = parseClientData(cotacao.client_data);
                   const planoNome = String(clientData.nomePlano || clientData.tipoDePlano || cotacao.product_name || 'RC Advogados');
@@ -536,151 +530,74 @@ export default async function AdminCotacoesPage({
 
                   const assinaturaInfo = getCotacaoAssinaturaInfo(cotacao.status, clientData, cotacao);
 
+                  const status = statusDaCotacao(matrixStatus.ruleId, cotacao.status);
+                  const assinaturaParcial = assinaturaInfo && assinaturaInfo.countLabel === '1/2' ? '1 de 2 assinou' : undefined;
+                  const parcelas = Number(clientData.parcela || 1);
+                  const vendedor = cotacao.partner_user_name && cotacao.partner_user_name !== cotacao.partner_name ? cotacao.partner_user_name : null;
+                  const detalhe = `/admin/cotacoes/${cotacao.id}`;
+                  const BTN = 'act act-secondary act-sm w-32';
+                  const proximo =
+                    cotacao.status === 'rascunho' ? <Link href={`/admin/cotacoes/nova?cotacaoId=${cotacao.id}`} className={BTN}>Continuar</Link>
+                    : status.passo === 'assinatura' && signUrl ? <CopiarLinkAssinaturaButton signUrl={signUrl} label="Copiar link" className={BTN} />
+                    : status.passo === 'fatura' && linkBoleto ? <a href={linkBoleto} target="_blank" rel="noopener noreferrer" className={BTN}>Abrir fatura</a>
+                    : status.passo === 'contrato' && contratoUrl ? <a href={contratoUrl} target="_blank" rel="noopener noreferrer" className={BTN}>Ver contrato</a>
+                    : <Link href={detalhe} className={BTN}>Ver</Link>;
+
                   return (
-                    <tr key={cotacao.id} className="hover:bg-slate-50/60 transition-colors duration-150 group">
-                      <td data-label="Cliente" className="px-6 py-4 table-sticky-col-cell">
-                        <Link href={`/admin/cotacoes/${cotacao.id}`} className="font-semibold text-slate-900 hover:text-emerald-600 hover:underline block">
-                          {cotacao.client_name}
-                        </Link>
-                        <div className="text-xs text-slate-500 font-normal mt-0.5">
-                          {formatarDocumento(cotacao.client_cpf_cnpj)} {oab ? `· OAB ${oab}` : ''}
-                        </div>
+                    <tr key={cotacao.id} className="hover:bg-[var(--bg)]">
+                      <td data-label="Cliente" className="border-b border-[var(--border)] px-4 py-3 align-middle">
+                        <Link href={detalhe} className="block font-medium text-[var(--text)] hover:underline">{cotacao.client_name}</Link>
+                        <span className="block text-xs tabular-nums text-[var(--text-secondary)]">
+                          {formatarDocumento(cotacao.client_cpf_cnpj)}{oab ? ` · OAB ${oab}` : ''}
+                        </span>
                       </td>
-
-                      <td data-label="Plano" className="px-6 py-4 border-b border-slate-100">
-                        <span className="text-sm font-semibold text-slate-900 block">{planoNome}</span>
-                        {cobertura && <span className="text-xs text-slate-500 font-normal block">{cobertura}</span>}
+                      <td data-label="Cobertura" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap">
+                        <span className="block">{coberturaCurta(cotacao.importancia_segurada) || cobertura || '—'}</span>
+                        <span className="block text-xs tabular-nums text-[var(--text-secondary)]">{formatDateTime(cotacao.created_at).split(',')[0]}</span>
                       </td>
-
-                      <td data-label="Situação" className="px-6 py-4 text-center border-b border-slate-100">
-                        <div className="flex flex-col items-center justify-center gap-1.5">
-                          <MatrixStatusBadge result={matrixStatus} variant="table-cell" />
-                          {assinaturaInfo && (
-                            <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border shadow-2xs ${assinaturaInfo.badgeClass}`}
-                              title={`Status de Assinatura: ${assinaturaInfo.label}`}
-                            >
-                              <span>{assinaturaInfo.label}</span>
-                            </span>
-                          )}
-                        </div>
+                      <td data-label="Situação" className="border-b border-[var(--border)] px-4 py-3 align-middle">
+                        <StatusSelo status={status} apoio={assinaturaParcial} />
                       </td>
-
-                      <td data-label="Valor" className="px-6 py-4 text-right border-b border-slate-100">
-                        <span className="text-sm font-bold text-slate-900 block">{getDisplayPrice(cotacao)}</span>
-                        {clientData.parcela && Number(clientData.parcela) > 1 && (
-                          <span className="text-xs text-slate-500 font-normal block">{clientData.parcela}x parcelado</span>
-                        )}
+                      <td data-label="Prêmio" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right tabular-nums">
+                        <span className="block font-medium">{getDisplayPrice(cotacao)}</span>
+                        <span className="block text-xs text-[var(--text-secondary)]">{parcelas > 1 ? `em ${parcelas}x` : 'à vista'}</span>
                       </td>
-
-                      <td data-label="Parceiro" className="px-6 py-4 border-b border-slate-100">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
-                            <div className="w-5 h-5 rounded bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-600 uppercase shrink-0">
-                              {(cotacao.partner_name || 'DL').substring(0, 2)}
-                            </div>
-                            <div className="min-w-0">
-                              <span className="block truncate">{cotacao.partner_name || 'DuoLife'}</span>
-                              {cotacao.partner_user_name && (
-                                <span className="text-xs text-slate-400 font-normal block truncate">{cotacao.partner_user_name}</span>
-                              )}
-                            </div>
-                          </span>
-                          <TransferirParceiroCotacaoButton
-                            cotacaoId={cotacao.id}
-                            cotacaoTitle={`Cotação #${cotacao.id.slice(0, 8)} · ${cotacao.client_name}`}
-                            currentPartner={{
-                              id: cotacao.partner_id,
-                              name: cotacao.partner_name,
-                              userName: cotacao.partner_user_name,
-                              isActive: cotacao.partner_status === 'active',
-                            }}
-                            variant="icon"
-                            size="sm"
-                          />
-                        </div>
+                      <td data-label="Parceiro" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap">
+                        <span className="block">{cotacao.partner_name || 'DuoLife'}</span>
+                        {vendedor && <span className="block text-xs text-[var(--text-secondary)]">{vendedor}</span>}
                       </td>
-
-                      <td data-label="Fatura e contrato" className="px-6 py-4 text-center border-b border-slate-100">
-                        <div className="flex items-center justify-center gap-2">
-                          {linkBoleto ? (
-                            <a
-                              href={linkBoleto}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 px-2.5 py-1 rounded-lg transition-colors"
-                              title="Abrir Boleto / Pix do Asaas"
-                            >
-                              Fatura Asaas <ExternalLink size={10} />
-                            </a>
-                          ) : (
-                            <span className="text-xs text-slate-400 font-normal">—</span>
-                          )}
-
-                          {(isContratoAssinado || contratoUrl || clientData.signUrlCorretora || clientData.contratoToken) && (
-                            <ContratoActionButton
+                      <td data-label="Próximo passo" className="border-b border-[var(--border)] px-4 py-3 align-middle text-right">{proximo}</td>
+                      <td data-label="" className="border-b border-[var(--border)] px-4 py-3 align-middle text-right">
+                        <details className="mais inline-block">
+                          <summary className="act act-link act-sm" aria-label={`Mais ações de ${cotacao.client_name}`}><MoreHorizontal size={18} /></summary>
+                          <div className="mais-itens">
+                            <Link href={detalhe} className="act act-secondary act-sm">Ver detalhes</Link>
+                            <TransferirParceiroCotacaoButton
                               cotacaoId={cotacao.id}
-                              cotacao={cotacao}
-                              status={cotacao.status}
-                              clientName={cotacao.client_name}
-                              clientCpfCnpj={cotacao.client_cpf_cnpj}
-                              clientEmail={cotacao.client_email}
-                              productName={cotacao.product_name}
-                              signUrl={signUrl}
-                              signUrlCorretora={clientData.signUrlCorretora as string | undefined}
-                              contratoPdfUrl={signedPdfUrl || (clientData.contratoPdf as string | undefined)}
-                              isContratoAssinado={isContratoAssinado}
-                              statusAssinatura={clientData.statusAssinatura as string | undefined}
-                              totalAssinaturas={
-                                typeof clientData.totalAssinaturas === 'number'
-                                  ? clientData.totalAssinaturas
-                                  : undefined
-                              }
-                              variant="table"
+                              cotacaoTitle={`Cotação #${cotacao.id.slice(0, 8)} · ${cotacao.client_name}`}
+                              currentPartner={{
+                                id: cotacao.partner_id,
+                                name: cotacao.partner_name,
+                                userName: cotacao.partner_user_name,
+                                isActive: cotacao.partner_status === 'active',
+                              }}
+                              variant="outline"
+                              size="sm"
+                              className="act act-secondary act-sm"
                             />
-                          )}
-                        </div>
-                      </td>
-
-                      <td data-label="Data" className="px-6 py-4 text-slate-500 text-xs text-right font-medium border-b border-slate-100">
-                        {formatDateTime(cotacao.created_at)}
-                      </td>
-
-                      <td data-label="Ações" className="px-6 py-4 text-center border-b border-slate-100">
-                        <div className="flex items-center justify-center gap-2">
-                          {cotacao.status === 'rascunho' && (
-                            <Link
-                              href={`/admin/cotacoes/nova?cotacaoId=${cotacao.id}`}
-                              className="act act-primary"
-                              title="Continuar preenchimento desta cotação rascunho"
-                            >
-                              <Play size={11} className="fill-current" /> Continuar
-                            </Link>
-                          )}
-                          <Link
-                            href={`/admin/cotacoes/${cotacao.id}`}
-                            className="text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors"
-                          >
-                            Detalhes
-                          </Link>
-                          {!ESTADOS_TERMINAIS.includes(cotacao.status) && (
-                            <RecusarCotacaoButton id={cotacao.id} clientName={cotacao.client_name} />
-                          )}
-                          {isDev && (
-                            <ExcluirCotacaoButton
-                              cotacaoId={cotacao.id}
-                              clientName={cotacao.client_name}
-                              variant="icon"
-                            />
-                          )}
-                        </div>
+                            {!ESTADOS_TERMINAIS.includes(cotacao.status) && (
+                              <RecusarCotacaoButton id={cotacao.id} clientName={cotacao.client_name} />
+                            )}
+                            {isDev && <ExcluirCotacaoButton cotacaoId={cotacao.id} clientName={cotacao.client_name} variant="table" />}
+                          </div>
+                        </details>
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
-          </TableScrollContainer>
+          </div>
         )}
 
         <CotacoesPagination

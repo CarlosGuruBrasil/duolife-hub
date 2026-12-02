@@ -21,7 +21,6 @@ import {
   Users,
   WalletCards,
   Settings,
-  Sparkles,
   Key,
   ArrowRightLeft,
   Trophy,
@@ -63,7 +62,7 @@ export const navSections: Array<{ title: string; items: NavItem[] }> = [
       { href: '/admin/vendas', label: 'Vendas', icon: Shield, description: 'Apólices e prêmio total.' },
       {
         href: '/admin/pendencias-cancelamentos',
-        label: 'Pendências e Cancelamentos',
+        label: 'Pendências',
         icon: ClockAlert,
         description: 'Inadimplência, tolerâncias e cancelados.',
       },
@@ -84,6 +83,12 @@ export const navSections: Array<{ title: string; items: NavItem[] }> = [
     ],
   },
 ];
+
+const SECOES: Record<string, string> = { cotacoes: 'Cotações', vendas: 'Vendas', clientes: 'Clientes', corretoras: 'Corretoras', parceiros: 'Parceiros', produtos: 'Produtos', contratos: 'Contratos', usuarios: 'Usuários' };
+function nomeSecao(pathname: string) {
+  const s = pathname.split('/')[2] ?? '';
+  return SECOES[s] ?? s.replace(/-/g, ' ');
+}
 
 function isActive(pathname: string, href: string) {
   if (href === '/admin') return pathname === href;
@@ -114,6 +119,15 @@ export default function AdminShell({ children, user }: AdminShellProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    setCollapsed(window.localStorage.getItem('duolife_menu_recolhido') === '1');
+  }, []);
+  function alternarMenu() {
+    setCollapsed((v) => {
+      window.localStorage.setItem('duolife_menu_recolhido', v ? '0' : '1');
+      return !v;
+    });
+  }
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -138,7 +152,7 @@ export default function AdminShell({ children, user }: AdminShellProps) {
               },
               {
                 href: '/admin/cancelamentos-indevidos',
-                label: 'Cancelamentos Indevidos',
+                label: 'Indevidos',
                 icon: RotateCcw,
                 description: 'Levantamento e reativação de faturas residuais.',
               },
@@ -207,34 +221,6 @@ export default function AdminShell({ children, user }: AdminShellProps) {
         .toUpperCase()
     : 'DL';
 
-  let currentPathLabel = 'Visão geral';
-  if (pathname === '/admin') {
-    currentPathLabel = 'Visão geral';
-  } else if (pathname === '/admin/pendencias-cancelamentos') {
-    currentPathLabel = 'Pendências e Cancelamentos';
-  } else if (pathname === '/admin/comparativo-wix') {
-    currentPathLabel = 'Comparativo Wix (Teste)';
-  } else if (pathname === '/admin/importar-csv') {
-    currentPathLabel = 'Importar CSV (Clientes & Vendas)';
-  } else if (pathname === '/admin/auditoria-emails') {
-    currentPathLabel = 'Auditoria de E-mails (Logs & Diagnóstico)';
-  } else if (pathname === '/admin/auditoria-webhooks') {
-    currentPathLabel = 'Auditoria de Webhooks';
-  } else if (pathname === '/admin/auditoria-acoes') {
-    currentPathLabel = 'Auditoria de Ações (Mutações & Diff)';
-  } else if (pathname.startsWith('/admin/produtos/novo')) {
-    currentPathLabel = 'Produtos / Novo Produto';
-  } else if (pathname.startsWith('/admin/produtos/')) {
-    currentPathLabel = 'Produtos / Detalhes do Produto';
-  } else if (/^\/admin\/[a-z-]+\/[0-9a-f-]{8,}$/i.test(pathname)) {
-    // detalhe de registro: o código na URL não vira rótulo
-    const secao = pathname.split('/')[2].replace(/-/g, ' ').replace('cotacoes', 'cotações');
-    currentPathLabel = `${secao.charAt(0).toUpperCase()}${secao.slice(1)} / Detalhe`;
-  } else {
-    const raw = pathname.replace('/admin/', '');
-    currentPathLabel = raw.charAt(0).toUpperCase() + raw.slice(1).replace(/-/g, ' ');
-  }
-
   return (
     <InsideAdminShellContext.Provider value={true}>
       <div className="w-full flex-1 h-screen flex flex-col bg-[#f7faf9] overflow-hidden">
@@ -262,23 +248,14 @@ export default function AdminShell({ children, user }: AdminShellProps) {
               />
             </Link>
 
-            <button
-              type="button"
-              aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'}
-              onClick={() => setCollapsed((v) => !v)}
-              className="hidden lg:flex h-8 w-8 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-all"
-              title={collapsed ? 'Expandir menu' : 'Recolher menu'}
-            >
-              {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-            </button>
-
-            <div className="hidden items-center gap-2.5 text-xs font-semibold text-gray-400 sm:flex pl-2 border-l border-gray-200">
-              <span className="flex items-center gap-1.5 text-[#0e4a5a] font-bold">
-                <Sparkles className="h-3.5 w-3.5 text-primary" /> Painel Administrativo
-              </span>
-              <span>/</span>
-              <span className="capitalize font-bold text-gray-800">{currentPathLabel}</span>
-            </div>
+            {pathname.split('/').length > 3 && (
+              <nav aria-label="Caminho" className="hidden items-center gap-2 border-l border-gray-200 pl-4 text-sm sm:flex">
+                <Link href={pathname.split('/').slice(0, 3).join('/')} className="act act-link">
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" /> {nomeSecao(pathname)}
+                </Link>
+                <span className="text-[var(--text-secondary)]">/ {pathname.endsWith('/novo') || pathname.endsWith('/nova') ? 'Novo' : 'Detalhe'}</span>
+              </nav>
+            )}
           </div>
 
           {/* Right Side: User Profile Widget - Top Right (Apple HIG standard) */}
@@ -289,7 +266,7 @@ export default function AdminShell({ children, user }: AdminShellProps) {
                 onClick={() => setProfileDropdownOpen((prev) => !prev)}
                 className="flex items-center gap-3 rounded-full border border-gray-200 bg-gray-50/90 py-1 pl-1.5 pr-3 transition-all hover:bg-gray-100 hover:border-gray-300 focus:outline-none"
               >
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0e4a5a] text-xs font-extrabold text-[#00d4e0] shadow-sm">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-bold text-white">
                   {initials}
                 </div>
                 <div className="hidden text-left sm:block">
@@ -340,7 +317,7 @@ export default function AdminShell({ children, user }: AdminShellProps) {
                   <form action="/api/auth/logout" method="POST">
                     <button
                       type="submit"
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-base font-semibold text-red-600 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                     >
                       <LogOut className="h-4 w-4 text-red-500" />
                       <span>Sair da operação</span>
@@ -362,20 +339,16 @@ export default function AdminShell({ children, user }: AdminShellProps) {
           />
         )}
 
-        {/* 2. Sidebar de Navegação (Escala de Fontes Recalibrada para 13.5px / Apple HIG) */}
+        {/* 2. Menu lateral (DESIGN_SYSTEM.md §7) */}
         <aside
-          className={`fixed left-0 top-16 bottom-0 z-40 flex flex-col shadow-xl transition-all duration-300 bg-[#072a33] text-white ${
+          className={`fixed left-0 top-16 bottom-0 z-40 flex flex-col bg-[var(--primary)] text-[var(--on-primary-muted)] transition-all duration-200 ${
             open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-          } ${collapsed ? 'w-20' : 'w-64'}`}
+          } ${collapsed ? 'w-[72px]' : 'w-60'}`}
         >
-          <nav className="flex-1 p-3.5 space-y-6 overflow-y-auto">
+          <nav className="flex-1 space-y-4 overflow-y-auto p-3">
             {dynamicNavSections.map((section) => (
-              <div key={section.title} className="space-y-1.5">
-                {!collapsed && (
-                  <div className="px-3 pt-2 text-xs font-black uppercase tracking-wider text-[#00d4e0]">
-                    {section.title}
-                  </div>
-                )}
+              <div key={section.title} className="space-y-0.5">
+                {!collapsed && <div className="px-3 pb-1 pt-1 text-xs font-medium text-[var(--brand-sage)]">{section.title}</div>}
                 {section.items.map((item) => {
                   const Icon = item.icon;
                   const active = isActive(pathname, item.href);
@@ -384,42 +357,35 @@ export default function AdminShell({ children, user }: AdminShellProps) {
                       key={item.href}
                       href={item.href}
                       onClick={() => setOpen(false)}
-                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-base transition-all ${
-                        active
-                          ? 'bg-[#0e4a5a] text-white font-extrabold border border-[#00d4e0]/60 shadow-md'
-                          : 'text-white hover:bg-white/15 font-semibold'
-                      }`}
+                      aria-current={active ? 'page' : undefined}
                       title={item.label}
+                      className={`flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-sm transition-colors ${collapsed ? 'justify-center' : ''} ${
+                        active ? 'bg-white/10 font-bold text-white' : 'font-medium hover:bg-white/5 hover:text-white'
+                      }`}
                     >
-                      <Icon className={`h-5 w-5 shrink-0 ${active ? 'text-[#00d4e0]' : 'text-[#00d4e0]'}`} />
-                      {!collapsed && (
-                        <span className="min-w-0 leading-tight truncate text-white font-bold text-sm">
-                          {item.label}
-                        </span>
-                      )}
+                      <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-[var(--brand-sage)]' : ''}`} />
+                      {!collapsed && <span className="truncate">{item.label}</span>}
                     </Link>
                   );
                 })}
               </div>
             ))}
           </nav>
-
-          {/* Footer do Sidebar no Padrão Apple HIG com Font-Size 13.5px e Margem de Segurança */}
-          <div className="p-3.5 pb-8 border-t border-white/10 mt-auto">
-            <form action="/api/auth/logout" method="POST">
-              <button
-                type="submit"
-                className="flex w-full items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-base font-bold transition-all bg-red-500/15 border border-red-500/30 text-red-300 hover:bg-red-600 hover:text-white hover:border-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
-              >
-                <LogOut className="h-4.5 w-4.5 shrink-0 text-red-300" />
-                {!collapsed && <span>Sair da operação</span>}
-              </button>
-            </form>
+          <div className="hidden border-t border-white/10 p-3 lg:block">
+            <button
+              type="button"
+              onClick={alternarMenu}
+              aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'}
+              className={`flex min-h-10 w-full items-center gap-3 rounded-[10px] px-3 text-sm font-medium hover:bg-white/5 hover:text-white ${collapsed ? 'justify-center' : ''}`}
+            >
+              {collapsed ? <ChevronRight className="h-[18px] w-[18px]" /> : <ChevronLeft className="h-[18px] w-[18px]" />}
+              {!collapsed && <span>Recolher menu</span>}
+            </button>
           </div>
         </aside>
 
         {/* 3. Conteúdo Principal */}
-        <div className={`pt-16 h-full overflow-y-auto transition-all duration-300 ${collapsed ? 'lg:pl-20' : 'lg:pl-64'}`}>
+        <div className={`pt-16 h-full overflow-y-auto transition-all duration-300 ${collapsed ? 'lg:pl-[72px]' : 'lg:pl-60'}`}>
           <main className="p-6 md:p-8 pb-24">{children}</main>
         </div>
       </div>

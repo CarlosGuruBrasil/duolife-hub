@@ -24,26 +24,30 @@
 
 :root {
   color-scheme: light;
-  --primary: #0e4a5a;
-  --primary-dark: #072a33;
-  --primary-light: #166479;
+  --primary: #003848;
+  --primary-dark: #00252f;
+  --primary-light: #175466;
   --secondary: #7fa8b2;
   --secondary-dark: #5c838c;
   --accent: #00d4e0;
   --accent-soft: #e5fafd;
-  --surface: #f7faf9;
+  --surface: #f5f8f8;
   --surface-strong: #ffffff;
-  --bg: #f7faf9;
-  --bg-gray: #edf4f2;
+  --bg: #f5f8f8;
+  --bg-gray: #eaf0f0;
   --bg-card: #ffffff;
-  --text: #0b2b34;
-  --text-secondary: #4d686f;
-  --text-light: #5a6c71;
-  --border: #e0eceb;
-  --ring: rgba(0, 212, 224, 0.2);
+  --text: #0f2a30;
+  --text-secondary: #4a6368;
+  --text-light: #4a6368;
+  --border: #dde7e7;
+  --ring: rgba(47, 111, 115, 0.22);
   --shadow-sm: 0 2px 10px rgba(14, 74, 90, 0.06);
   --shadow-md: 0 12px 32px rgba(14, 74, 90, 0.1);
   --shadow-lg: 0 24px 70px rgba(14, 74, 90, 0.14);
+  --brand-sage: #78a8a8;
+  --border-control: #7a9396;
+  --focus: #2f6f73;
+  --on-primary-muted: #d6e6e6;
 }
 
 * {
@@ -933,7 +937,7 @@ tr:hover .table-sticky-col-cell {
 .admin-page-title {
   color: var(--text);
   font-size: 1.375rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.25;
   margin: 0;
@@ -1584,35 +1588,53 @@ tr:hover .table-sticky-col-cell {
   cursor: pointer;
   display: inline-flex;
   flex-shrink: 0;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 500;
   gap: 6px;
+  height: auto;
   justify-content: center;
+  line-height: 1.25rem;
   min-height: 40px;
   padding: 0 14px;
   text-decoration: none;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
   white-space: nowrap;
 }
+.act-sm { font-size: 0.75rem; min-height: 32px; padding: 0 10px; }
+.act-lg { min-height: 48px; padding: 0 20px; }
 .act-primary { background: var(--primary); color: #fff; }
 .act-primary:hover { background: var(--primary-dark); color: #fff; }
-.act-secondary { background: #fff; border-color: #cadbd9; color: var(--primary); }
-.act-secondary:hover { background: #f1f7f6; border-color: var(--primary); }
-.act-warn { background: #fffbeb; border-color: #d97706; color: #92400e; }
-.act-warn:hover { background: #fef3c7; }
-.act-danger { background: #fff; border-color: #fca5a5; color: #b91c1c; }
-.act-danger:hover { background: #fef2f2; }
+.act-secondary { background: #fff; border-color: var(--border-control); color: var(--primary); }
+.act-secondary:hover { background: #eef4f4; border-color: var(--primary); }
+.act-warn { background: #fdf1d8; border-color: #b7791f; color: #7a4a00; }
+.act-warn:hover { background: #fbe8bd; }
+.act-danger { background: #fff; border-color: #d98b8b; color: #9b1c1c; }
+.act-danger:hover { background: #fdeaea; }
 .act-link { color: var(--primary); min-height: 32px; padding: 0 4px; }
 .act-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .act:disabled { cursor: not-allowed; opacity: 0.55; }
 @media (pointer: coarse) { .act { min-height: 44px; } }
 
+/* Selo de status (um por registro) */
+.selo { border-radius: 9999px; display: inline-block; font-size: 0.75rem; font-weight: 500; line-height: 1rem; padding: 4px 10px; white-space: nowrap; }
+.selo-sucesso { background: #e6f4ec; color: #14603a; }
+.selo-atencao { background: #fdf1d8; color: #7a4a00; }
+.selo-perigo { background: #fdeaea; color: #9b1c1c; }
+.selo-info { background: #e2f0f6; color: #0b4f6c; }
+.selo-neutro { background: #eaf0f0; color: #3f5357; }
+
+/* Menu "mais" de linha e de cabeçalho */
+.mais { position: relative; }
+.mais > summary { list-style: none; }
+.mais > summary::-webkit-details-marker { display: none; }
+.mais-itens { align-items: stretch; background: #fff; border: 1px solid var(--divider, #dde7e7); border-radius: 0.875rem; box-shadow: var(--shadow-md); display: flex; flex-direction: column; gap: 8px; min-width: 210px; padding: 8px; position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; }
+
 /* Título de cartão: mesmo tamanho e cor em todas as telas de detalhe */
-.card-title { align-items: center; color: var(--text); display: flex; font-size: 1rem; font-weight: 800; gap: 8px; }
+.card-title { align-items: center; color: var(--text); display: flex; font-size: 1rem; font-weight: 700; gap: 8px; }
 .card-title svg { color: var(--primary); flex-shrink: 0; }
 
-/* Listas no celular: abaixo de 768 px cada linha vira um cartão (rótulo da coluna ao lado do valor) */
-@media (max-width: 767px) {
+/* Listas no celular e tablet: abaixo de 1024 px cada linha vira um cartão (rótulo ao lado do valor) */
+@media (max-width: 1023px) {
   table.table-cards,
   table.table-cards tbody,
   table.table-cards tr,
@@ -1637,7 +1659,8 @@ tr:hover .table-sticky-col-cell {
   table.table-cards td > * { grid-column: 2; justify-self: end; max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
   table.table-cards td > div { align-items: flex-end; justify-content: flex-end; }
   table.table-cards td:first-child { border-bottom: 1px solid var(--border) !important; display: block; margin-bottom: 0.25rem; padding-bottom: 0.6rem !important; text-align: left !important; }
-  table.table-cards td:first-child::before { display: none; }
+  table.table-cards td:first-child::before,
+  table.table-cards td[data-label='']::before { display: none; }
   table.table-cards td:first-child > * { justify-self: start; text-align: left; }
   table.table-cards td:first-child > div { align-items: flex-start; justify-content: flex-start; }
   /* o cartão rola com a página, não dentro de uma caixa */

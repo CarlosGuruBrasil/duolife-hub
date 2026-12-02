@@ -296,7 +296,7 @@ describe('Páginas de Pendências e Cancelamentos & Navegação', () => {
       );
 
       expect(pendenciasItem).toBeDefined();
-      expect(pendenciasItem?.label).toBe('Pendências e Cancelamentos');
+      expect(pendenciasItem?.label).toBe('Pendências');
       expect(pendenciasItem?.icon).toBe(ClockAlert);
       expect(pendenciasItem?.description).toBe('Inadimplência, tolerâncias e cancelados.');
 
