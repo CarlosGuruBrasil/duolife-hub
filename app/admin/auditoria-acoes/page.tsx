@@ -644,7 +644,7 @@ export default function AuditoriaAcoesPage() {
 
       {/* 4. Tabela de Registros com TableScrollContainer */}
       <div className="rounded-2xl border border-gray-200 bg-white shadow-xs overflow-hidden">
-        <TableScrollContainer maxHeight="max-h-[calc(100vh-360px)] min-h-[380px]">
+        <TableScrollContainer>
           <table className="table-cards w-full text-left border-collapse text-xs">
             <thead className="sticky top-0 z-10 bg-gray-50/95 backdrop-blur-xs border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider">
               <tr>

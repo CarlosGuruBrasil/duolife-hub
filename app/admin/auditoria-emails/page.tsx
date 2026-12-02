@@ -461,7 +461,7 @@ export default function AuditoriaEmailsPage() {
 
       {/* Tabela de Auditoria (Enterprise Bounded Viewport) */}
       <div className="rounded-xl border border-gray-200 bg-white shadow-xs overflow-hidden">
-        <TableScrollContainer minWidth="980px" maxHeight="max-h-[calc(100vh-340px)] min-h-[380px]">
+        <TableScrollContainer minWidth="980px">
           <table className="table-cards w-full text-left text-xs border-collapse">
             <thead className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200 text-gray-600 font-semibold uppercase tracking-wider">
               <tr>
