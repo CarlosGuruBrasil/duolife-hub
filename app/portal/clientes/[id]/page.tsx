@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { DadosCadastrais } from '@/components/common/DadosCadastrais';
 import { StatusSelo } from '@/components/common/StatusSelo';
 import { statusDaCotacao } from '@/lib/status-unico';
 import { calculateMatrixStatus } from '@/lib/status-matrix';
@@ -271,17 +272,21 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="admin-page-title">{client.full_name}</h1>
-          <p className="muted mt-1 text-sm">
-            {formatDocument(client.document_number)} • {client.email || '-'} • {client.phone || '-'}
-            {client.birth_date ? ` • Nasc: ${new Date(client.birth_date).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}` : ''}
-            {dataAtividade ? ` • Início Profissional: ${new Date(dataAtividade).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}` : ''}
-          </p>
-          {clientAddress.logradouro && (
-            <p className="text-xs text-slate-500 mt-1">
-              {clientAddress.logradouro}, {clientAddress.numero || 'S/N'} {clientAddress.bairro ? `· ${clientAddress.bairro}` : ''} {clientAddress.cidade ? `· ${clientAddress.cidade}/${clientAddress.uf}` : ''} {clientAddress.cep ? `· CEP: ${clientAddress.cep}` : ''}
-            </p>
-          )}
         </div>
+        <DadosCadastrais
+          campos={[
+            ['CPF/CNPJ', formatDocument(client.document_number)],
+            ['Nascimento', client.birth_date && new Date(client.birth_date).toLocaleDateString('pt-BR', { timeZone: 'UTC' })],
+            ['E-mail', client.email],
+            ['Telefone', client.phone],
+            ['Atua desde', dataAtividade && new Date(dataAtividade).toLocaleDateString('pt-BR', { timeZone: 'UTC' })],
+            ['Endereço', clientAddress.logradouro && `${clientAddress.logradouro}, ${clientAddress.numero || 'S/N'}`],
+            ['Bairro', clientAddress.bairro],
+            ['Cidade', clientAddress.cidade && `${clientAddress.cidade}/${clientAddress.uf || ''}`],
+            ['CEP', clientAddress.cep],
+          ]}
+        />
+
         <div className="flex items-center gap-3">
           <EditarClienteButton
             cliente={{
@@ -407,7 +412,7 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
                   <td data-label="Parcela" className="px-5 py-4">{item.installment_number}</td>
                   <td data-label="Status" className="px-5 py-4">{formatStatusLabel(item.status)}</td>
                   <td data-label="Valor" className="px-5 py-4">{formatCurrency(item.amount)}</td>
-                  <td data-label="Vencimento" className="px-5 py-4">{formatDate(item.due_date)}</td>
+                  <td data-label="Vencimento" className="px-5 py-4">{formatDate(item.due_date).split(',')[0]}</td>
                   <td data-label="Pagamento" className="px-5 py-4">{formatDate(item.paid_at)}</td>
                   <td data-label="Boleto" className="px-5 py-4">
                     {safeExternalUrl(item.bank_slip_url || item.invoice_url) ? (

@@ -191,3 +191,18 @@ grades lado a lado usam colunas iguais.
 | Tabelas da rede | Viram cartões no celular; estrutura de colunas ainda a antiga |
 | Modais | Ação com mais de um campo deve migrar para página própria quando a tela for revisada |
 | Tema escuro | Inexistente |
+
+## 11. Movimento
+
+Regras na raiz (`app/globals.css`); a tela não declara animação própria.
+
+| O quê | Movimento |
+|---|---|
+| Troca de tela | conteúdo surge 8 px de baixo, 220 ms |
+| Menu "…" | cresce do botão (0,95 → 1), 160 ms |
+| Bloco que abre | surge, 180 ms |
+| Janela | fundo esmaece 180 ms; painel cresce, 220 ms |
+| Botão pressionado | 0,97, 120 ms |
+| Hover e linha de tabela | só cor, 150 ms |
+
+Curva `--ease-out`. Só `opacity` e `transform`. Sem escalonar itens de lista. Com "reduzir movimento", sobra o esmaecimento.

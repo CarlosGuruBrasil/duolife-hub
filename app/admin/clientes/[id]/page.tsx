@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { DadosCadastrais } from '@/components/common/DadosCadastrais';
 import { StatusSelo } from '@/components/common/StatusSelo';
 import { statusDaCotacao } from '@/lib/status-unico';
 import { calculateMatrixStatus } from '@/lib/status-matrix';
@@ -156,21 +157,6 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="admin-page-title">{client.full_name}</h1>
-            <p className="text-sm text-gray-500 mt-2">
-              {formatDocument(client.document_number)} • {client.email || '-'} • {client.phone || '-'}
-              {client.birth_date ? ` • Nasc: ${new Date(client.birth_date).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}` : ''}
-            </p>
-            {clientAddress.logradouro && (
-              <p className="text-xs text-gray-500 mt-1">
-                {clientAddress.logradouro}, {clientAddress.numero || 'S/N'} {clientAddress.bairro ? `· ${clientAddress.bairro}` : ''} {clientAddress.cidade ? `· ${clientAddress.cidade}/${clientAddress.uf}` : ''} {clientAddress.cep ? `· CEP: ${clientAddress.cep}` : ''}
-              </p>
-            )}
-
-            {(oab || escritorio || dataAtividade) && (
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                {[oab && `OAB ${oab}`, escritorio, dataAtividade && `atua desde ${new Date(dataAtividade).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}`].filter(Boolean).join(' · ')}
-              </p>
-            )}
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <EditarClienteButton
@@ -210,6 +196,22 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
             )}
           </div>
         </div>
+
+        <DadosCadastrais
+          campos={[
+            ['CPF/CNPJ', formatDocument(client.document_number)],
+            ['Nascimento', client.birth_date && new Date(client.birth_date).toLocaleDateString('pt-BR', { timeZone: 'UTC' })],
+            ['E-mail', client.email],
+            ['Telefone', client.phone],
+            ['OAB', oab],
+            ['Escritório', escritorio],
+            ['Atua desde', dataAtividade && new Date(dataAtividade).toLocaleDateString('pt-BR', { timeZone: 'UTC' })],
+            ['Endereço', clientAddress.logradouro && `${clientAddress.logradouro}, ${clientAddress.numero || 'S/N'}`],
+            ['Bairro', clientAddress.bairro],
+            ['Cidade', clientAddress.cidade && `${clientAddress.cidade}/${clientAddress.uf || ''}`],
+            ['CEP', clientAddress.cep],
+          ]}
+        />
 
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
           <div className="border-b border-gray-200 px-6 py-4">
@@ -311,7 +313,6 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
             <table className="table-cards w-full text-left text-sm whitespace-nowrap">
               <thead className="bg-gray-50/80 border-b border-gray-200">
                 <tr>
-                  <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs">Parceiro</th>
                   <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs">Produto</th>
                   <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs">Parcela</th>
                   <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs">Status</th>
@@ -327,18 +328,17 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
               <tbody className="divide-y divide-gray-100">
                 {installments.length === 0 ? (
                   <tr>
-                    <td colSpan={isDev ? 9 : 8} className="px-6 py-10 text-center text-sm text-gray-500">
+                    <td colSpan={isDev ? 8 : 7} className="px-6 py-10 text-center text-sm text-gray-500">
                       Nenhuma parcela gerada para este cliente ainda.
                     </td>
                   </tr>
                 ) : installments.map((item) => (
                   <tr key={item.id} className="hover:bg-gray-50/80 transition-colors duration-150">
-                    <td data-label="Parceiro" className="px-6 py-4 font-medium text-gray-700">{item.partner_name || 'DuoLife'}</td>
                     <td data-label="Produto" className="px-6 py-4 font-medium text-gray-700">{item.product_name}</td>
                     <td data-label="Parcela" className="px-6 py-4 text-gray-600">{item.installment_number}</td>
                     <td data-label="Status" className="px-6 py-4 text-gray-600">{statusLabel[item.status] || item.status}</td>
                     <td data-label="Valor" className="px-6 py-4 text-right font-semibold text-gray-900">{formatCurrency(item.amount)}</td>
-                    <td data-label="Vencimento" className="px-6 py-4 text-gray-600">{formatDate(item.due_date)}</td>
+                    <td data-label="Vencimento" className="px-6 py-4 text-gray-600">{formatDate(item.due_date).split(',')[0]}</td>
                     <td data-label="Pagamento" className="px-6 py-4 text-gray-600">{formatDate(item.paid_at)}</td>
                     <td data-label="Boleto" className="px-6 py-4">
                       {safeExternalUrl(item.bank_slip_url || item.invoice_url) ? (
