@@ -9,7 +9,7 @@ import {
   type ClienteProfile,
 } from '@/lib/cliente-busca-profile';
 
-const nbsp = (s: string) => s.replace(/ /g, ' ');
+const nbsp = (s: string) => s.replace(/\u00a0/g, ' ');
 
 describe('buildClienteProfile', () => {
   it('retorna perfil vazio para null/undefined', () => {
