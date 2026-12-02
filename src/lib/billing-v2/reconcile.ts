@@ -4,11 +4,13 @@
  * A sincronização legada (asaas-sync.ts) assume um único carnê por cotação e remove localmente
  * parcelas que não pertençam a ele — o que apagaria a entrada avulsa do modelo novo. Por isso as
  * ordens v2 são desviadas para esta rotina, que apenas ATUALIZA estados das cobranças já conhecidas
- * (nunca remove) e retoma a emissão do saldo quando a entrada estiver paga.
+ * (nunca remove). Com a entrada paga, aplica as mesmas salvaguardas do webhook (confirmV2EntrySale):
+ * garante a venda e só então emite o saldo — assim um webhook perdido não deixa o contrato sem venda.
  */
 import { sql } from '../pg';
 import { getAsaasPayment, AsaasUnavailableError } from '../asaas-charges';
 import { issueBalanceForOrder } from './entry-balance';
+import { confirmV2EntrySale, type EntrySaleResult } from './entry-sale';
 import { PAID_STATUSES } from './rules';
 
 export interface V2ReconcileResult {
@@ -16,6 +18,7 @@ export interface V2ReconcileResult {
   chargesFound: number;
   updatedCharges: number;
   entryPaid: boolean;
+  saleAction?: EntrySaleResult['action'];
   balanceStatus?: string;
   asaasUnavailable?: boolean;
   error?: string;
@@ -31,6 +34,7 @@ export async function reconcileBillingV2Order(orderId: string): Promise<V2Reconc
 
   let updated = 0;
   let entryPaid = false;
+  let entryCharge: Record<string, any> | null = null;
 
   try {
     for (const inst of installments) {
@@ -54,7 +58,10 @@ export async function reconcileBillingV2Order(orderId: string): Promise<V2Reconc
         `;
         updated++;
       }
-      if (inst.billing_role === 'entry' && PAID_STATUSES.includes(nextStatus)) entryPaid = true;
+      if (inst.billing_role === 'entry' && PAID_STATUSES.includes(nextStatus)) {
+        entryPaid = true;
+        entryCharge = ch as Record<string, any>;
+      }
     }
   } catch (err) {
     if (err instanceof AsaasUnavailableError) {
@@ -64,12 +71,17 @@ export async function reconcileBillingV2Order(orderId: string): Promise<V2Reconc
   }
 
   let balanceStatus: string | undefined;
-  if (entryPaid) {
-    const res = await issueBalanceForOrder(orderId);
-    balanceStatus = res.status;
+  let saleAction: EntrySaleResult['action'] | undefined;
+  if (entryPaid && entryCharge) {
+    // Mesmas salvaguardas do webhook: entrada fora do prazo ou contrato cancelado → ocorrência,
+    // sem venda e sem saldo. No prazo → venda garantida (idempotente) e saldo emitido.
+    const confirmation = await confirmV2EntrySale({ orderId, entryCharge });
+    saleAction = confirmation.action;
+    if (confirmation.issueBalance) {
+      const res = await issueBalanceForOrder(orderId, { entryEffectiveDate: confirmation.effectivePaymentDate });
+      balanceStatus = res.status;
+    }
   }
-  // Observação: a criação da venda/apólice continua exclusiva do webhook de pagamento (que aplica as
-  // salvaguardas de contrato cancelado). A conciliação não cria vendas para ordens v2.
 
-  return { ok: true, chargesFound: installments.length, updatedCharges: updated, entryPaid, balanceStatus };
+  return { ok: true, chargesFound: installments.length, updatedCharges: updated, entryPaid, saleAction, balanceStatus };
 }

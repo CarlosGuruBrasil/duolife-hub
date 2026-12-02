@@ -201,7 +201,9 @@ export async function POST(req: NextRequest) {
       ${JSON.stringify(requestHeaders)}::jsonb,
       false
     )
-    ON CONFLICT (provider, external_id) DO NOTHING
+    -- O índice único idx_webhook_events_provider_external_id é PARCIAL (WHERE external_id IS NOT NULL):
+    -- sem o mesmo predicado aqui, o PostgreSQL não infere o índice e o INSERT falha (42P10).
+    ON CONFLICT (provider, external_id) WHERE external_id IS NOT NULL DO NOTHING
     RETURNING id
   `;
 
