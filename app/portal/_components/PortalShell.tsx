@@ -268,7 +268,7 @@ export default function PortalShell({ children, user }: PortalShellProps) {
         </aside>
 
         {/* 3. Conteúdo Principal */}
-        <div className={`pt-16 h-full overflow-y-auto transition-all duration-300 ${collapsed ? 'lg:pl-[72px]' : 'lg:pl-60'}`}>
+        <div className={`pt-16 flex-1 min-h-0 overflow-y-auto transition-all duration-300 ${collapsed ? 'lg:pl-[72px]' : 'lg:pl-60'}`}>
           <main className="p-6 md:p-8 pb-24">{children}</main>
         </div>
       </div>
