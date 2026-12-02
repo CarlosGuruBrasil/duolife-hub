@@ -446,7 +446,7 @@ export default function AuditoriaAcoesPage() {
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800 shadow-xs transition-all hover:bg-emerald-100"
+            className="act act-secondary"
             title="Exportar registros filtrados para CSV"
           >
             <FileSpreadsheet className="h-4 w-4 text-emerald-700" />

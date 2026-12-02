@@ -634,7 +634,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                       onClick={() =>
                         handleChange('ZAPSIGN_ENVIRONMENT', isZapSignSandbox ? 'production' : 'sandbox')
                       }
-                      className="text-xs font-bold text-[#003848] hover:text-[#00252f] flex items-center gap-1 cursor-pointer"
+                      className="act act-secondary act-sm"
                     >
                       <FlaskConical className="h-3.5 w-3.5 text-[#78a8a8]" />
                       <span>{isZapSignSandbox ? 'Ir p/ Produção' : 'Ir p/ Sandbox'}</span>
@@ -644,7 +644,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                       type="button"
                       onClick={handleTestZapSign}
                       disabled={testingZapSign}
-                      className="text-xs font-semibold text-gray-600 hover:text-gray-900 flex items-center gap-1 cursor-pointer px-2 py-0.5 rounded border border-gray-200 bg-white hover:bg-gray-50"
+                      className="act act-secondary act-sm"
                       title="Testar autenticação ZapSign"
                     >
                       <RefreshCw className={`h-3 w-3 text-[#003848] ${testingZapSign ? 'animate-spin' : ''}`} />

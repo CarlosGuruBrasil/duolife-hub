@@ -1584,7 +1584,7 @@ tr:hover .table-sticky-col-cell {
 .act {
   align-items: center;
   border: 1px solid transparent;
-  border-radius: 0.625rem;
+  border-radius: 9999px;
   cursor: pointer;
   display: inline-flex;
   flex-shrink: 0;
@@ -1604,14 +1604,14 @@ tr:hover .table-sticky-col-cell {
 .act-lg { min-height: 48px; padding: 0 20px; }
 .act-primary { background: var(--primary); color: #fff; }
 .act-primary:hover { background: var(--primary-dark); color: #fff; }
-.act-secondary { background: #fff; border-color: var(--border-control); color: var(--primary); }
-.act-secondary:hover { background: #eef4f4; border-color: var(--primary); }
-.act-warn { background: #fdf1d8; border-color: #b7791f; color: #7a4a00; }
-.act-warn:hover { background: #fbe8bd; }
-.act-danger { background: #fff; border-color: #d98b8b; color: #9b1c1c; }
-.act-danger:hover { background: #fdeaea; }
-.act-link { color: var(--primary); min-height: 32px; padding: 0 4px; }
-.act-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.act-secondary { background: #e2eef0; color: var(--primary); }
+.act-secondary:hover { background: #d0e3e7; color: var(--primary); }
+.act-warn { background: #fdf1d8; color: #7a4a00; }
+.act-warn:hover { background: #fae6b5; color: #7a4a00; }
+.act-danger { background: #fdeaea; color: #9b1c1c; }
+.act-danger:hover { background: #fbd9d9; color: #9b1c1c; }
+.act-link { color: var(--primary); min-height: 32px; padding: 0 10px; }
+.act-link:hover { background: #e2eef0; }
 .act:disabled { cursor: not-allowed; opacity: 0.55; }
 @media (pointer: coarse) { .act { min-height: 44px; } }
 
@@ -1633,8 +1633,8 @@ tr:hover .table-sticky-col-cell {
 .card-title { align-items: center; color: var(--text); display: flex; font-size: 1rem; font-weight: 700; gap: 8px; }
 .card-title svg { color: var(--primary); flex-shrink: 0; }
 
-/* Listas no celular e tablet: abaixo de 1024 px cada linha vira um cartão (rótulo ao lado do valor) */
-@media (max-width: 1023px) {
+/* Listas no celular e tablet: abaixo de 1200 px cada linha vira um cartão (rótulo ao lado do valor) */
+@media (max-width: 1199px) {
   table.table-cards,
   table.table-cards tbody,
   table.table-cards tr,
@@ -1694,3 +1694,61 @@ tr:hover .table-sticky-col-cell {
 .console table .btn-outline,
 .console table .btn-primary { font-size: 0.75rem; font-weight: 500; min-height: 32px; padding: 0 10px; }
 @media (pointer: coarse) { .console table .act:not(.act-lg), .console table .btn-outline, .console table .btn-primary { min-height: 44px; } }
+
+/* Menu "···": todas as opções com a mesma forma; só a cor distingue a ação destrutiva */
+.mais.mais .mais-itens { gap: 2px; }
+.mais.mais .mais-itens > button,
+.mais.mais .mais-itens > a {
+  background: transparent;
+  border: 0;
+  border-radius: 0.625rem;
+  box-shadow: none;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+  gap: 8px;
+  justify-content: flex-start;
+  min-height: 40px;
+  min-width: 0;
+  padding: 0 12px;
+  text-decoration: none;
+  text-align: left;
+  width: 100%;
+}
+.mais.mais .mais-itens > button:hover,
+.mais.mais .mais-itens > a:hover { background: #eef4f4; }
+.mais.mais .mais-itens > .item-perigo { color: #9b1c1c; }
+.mais.mais .mais-itens > .item-perigo:hover { background: #fdeaea; }
+.mais.mais .mais-itens > * > svg,
+.mais.mais .mais-itens > button svg { color: inherit; flex-shrink: 0; height: 16px; width: 16px; }
+@media (pointer: coarse) { .mais.mais .mais-itens > button, .mais.mais .mais-itens > a { min-height: 44px; } }
+
+/* Um estilo só: as classes antigas btn-* e botões montados à mão seguem o mesmo desenho */
+.console .btn-primary,
+.console .btn-accent,
+.console .btn-outline,
+.console .btn-ghost,
+.console .btn-white {
+  border: 0;
+  border-radius: 9999px;
+  box-shadow: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  min-height: 40px;
+  padding: 0 16px;
+  transform: none;
+}
+.console .btn-primary, .console .btn-accent { background: var(--primary); color: #fff; }
+.console .btn-primary:hover, .console .btn-accent:hover { background: var(--primary-dark); box-shadow: none; transform: none; }
+.console .btn-outline, .console .btn-ghost, .console .btn-white { background: #e2eef0; color: var(--primary); }
+.console .btn-outline:hover, .console .btn-ghost:hover, .console .btn-white:hover { background: #d0e3e7; transform: none; }
+.console main :is(button, a)[class*='rounded'][class*='px-'][class*='py-']:not([class*='flex-col']):not([class*='text-left']) { border-radius: 9999px; }
+.console .mais .mais-itens { border-radius: 1.125rem; }
+.console .mais.mais .mais-itens > button, .console .mais.mais .mais-itens > a { border-radius: 9999px; }
+.console .form-input, .console input:not([type='checkbox']):not([type='radio']):not([type='range']), .console select { border-radius: 0.875rem; }
+
+/* Paginação: mesma pílula dos demais botões */
+.console [aria-label='Página anterior'], .console [aria-label='Próxima página'],
+.console [title='Página anterior'], .console [title='Próxima página'] { border-radius: 9999px; }

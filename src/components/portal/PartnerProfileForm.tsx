@@ -428,7 +428,7 @@ export default function PartnerProfileForm({
                     label: 'Contratação Direta de Seguro RC',
                   })
                 }
-                className="btn btn-secondary py-2 px-2.5 text-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer hover:bg-gray-100"
+                className="act act-secondary"
                 title="Gerar e baixar QR Code deste link"
               >
                 <QrCode size={14} className="text-[#003848]" />
@@ -437,7 +437,7 @@ export default function PartnerProfileForm({
               <button
                 type="button"
                 onClick={() => copyToClipboard(dynamicDirectUrl, true)}
-                className="btn btn-primary py-2 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap"
+                className="act act-secondary"
               >
                 {copiedDirect ? <Check size={14} className="text-emerald-300" /> : <Copy size={14} />}
                 {copiedDirect ? 'Copiado!' : 'Copiar'}
@@ -480,7 +480,7 @@ export default function PartnerProfileForm({
                     label: 'Seguros e Benefícios Corporativos',
                   })
                 }
-                className="btn btn-secondary py-2 px-2.5 text-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer hover:bg-gray-100"
+                className="act act-secondary"
                 title="Gerar e baixar QR Code deste link"
               >
                 <QrCode size={14} className="text-emerald-700" />
@@ -489,7 +489,7 @@ export default function PartnerProfileForm({
               <button
                 type="button"
                 onClick={() => copyToClipboard(dynamicRefUrl, false)}
-                className="btn btn-secondary py-2 px-3 text-xs flex items-center gap-1.5 whitespace-nowrap"
+                className="act act-secondary"
               >
                 {copiedRef ? <Check size={14} className="text-emerald-700" /> : <Copy size={14} />}
                 {copiedRef ? 'Copiado!' : 'Copiar'}
@@ -755,7 +755,7 @@ export default function PartnerProfileForm({
                           })
                         }
                         disabled={isInactive}
-                        className="btn btn-secondary py-1.5 px-2 text-xs flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-40 hover:bg-gray-100"
+                        className="act act-secondary"
                         title={isInactive ? 'Link inativo' : 'Gerar e baixar QR Code deste link'}
                       >
                         <QrCode size={13} className="text-[#003848]" />
@@ -765,7 +765,7 @@ export default function PartnerProfileForm({
                         type="button"
                         onClick={() => copyCustomLink(cl.url, cl.token)}
                         disabled={isInactive}
-                        className="btn btn-secondary py-1.5 px-2.5 text-xs flex items-center gap-1 whitespace-nowrap cursor-pointer disabled:opacity-40"
+                        className="act act-secondary"
                         title={isInactive ? 'Link inativo' : 'Copiar URL exclusiva'}
                       >
                         {isCopied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
@@ -1031,7 +1031,7 @@ export default function PartnerProfileForm({
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={!canEdit || isUploadingLogo}
-                    className="btn btn-secondary text-xs py-2 px-3 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="act act-secondary"
                   >
                     {isUploadingLogo ? (
                       <Loader2 size={14} className="animate-spin text-[#003848]" />

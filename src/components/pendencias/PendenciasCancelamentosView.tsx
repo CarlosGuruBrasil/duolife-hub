@@ -234,7 +234,7 @@ export function PendenciasCancelamentosView({
             type="button"
             onClick={handleAtualizarComAsaas}
             disabled={isLoading || isSyncingAsaas}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold rounded-xl text-primary bg-primary/10 border border-primary/20 hover:bg-primary/15 transition-all focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed shadow-xs"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-semibold rounded-full text-primary bg-primary/10 border border-primary/20 hover:bg-primary/15 transition-all focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed shadow-xs"
             data-testid="btn-atualizar-dados"
             title="Sincronizar com o Asaas e atualizar dados da central"
           >
@@ -427,7 +427,7 @@ export function PendenciasCancelamentosView({
               type="button"
               onClick={() => handlePageChange(data.page - 1)}
               disabled={data.page <= 1 || isLoading}
-              className="inline-flex items-center justify-center p-2 min-h-[44px] min-w-[44px] rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="inline-flex items-center justify-center p-2 min-h-[44px] min-w-[44px] rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20"
               aria-label="Página anterior"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -455,7 +455,7 @@ export function PendenciasCancelamentosView({
                         type="button"
                         onClick={() => handlePageChange(p)}
                         aria-current={p === data.page ? 'page' : undefined}
-                        className={`min-h-[44px] min-w-[44px] px-3 py-2 text-xs font-semibold rounded-lg border transition-colors focus:outline-none ${
+                        className={`min-h-[44px] min-w-[44px] px-3 py-2 text-xs font-semibold rounded-full border transition-colors focus:outline-none ${
                           p === data.page
                             ? 'bg-primary text-white border-primary shadow-sm'
                             : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
@@ -472,7 +472,7 @@ export function PendenciasCancelamentosView({
               type="button"
               onClick={() => handlePageChange(data.page + 1)}
               disabled={data.page >= data.totalPages || isLoading}
-              className="inline-flex items-center justify-center p-2 min-h-[44px] min-w-[44px] rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="inline-flex items-center justify-center p-2 min-h-[44px] min-w-[44px] rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20"
               aria-label="Próxima página"
             >
               <ChevronRight className="w-4 h-4" />

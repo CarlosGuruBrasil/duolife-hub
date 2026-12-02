@@ -442,7 +442,7 @@ export function PendenciasTabela({
                               ? `Recolher parcelas da cotação #${item.cotacaoId.slice(0, 8)}`
                               : `Expandir parcelas da cotação #${item.cotacaoId.slice(0, 8)}`
                           }
-                          className={`mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold border transition-all shadow-2xs min-h-[32px] ${
+                          className={`mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-all shadow-2xs min-h-[32px] ${
                             isExpanded
                               ? 'bg-teal-50 text-teal-800 border-teal-200 hover:bg-teal-100'
                               : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300'

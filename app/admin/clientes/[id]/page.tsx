@@ -240,7 +240,7 @@ export default async function AdminClienteDetalhePage({ params }: { params: Prom
                   const detalhe = `/admin/cotacoes/${quote.id}`;
                   return (
                   <tr key={quote.id} className="hover:bg-[var(--bg)]">
-                    <td data-label="Produto" className="border-b border-[var(--border)] px-4 py-3 align-middle">
+                    <td data-label="Produto" className="min-w-[220px] border-b border-[var(--border)] px-4 py-3 align-middle">
                       <Link href={detalhe} className="block font-medium text-[var(--text)] hover:underline">{quote.product_name}</Link>
                       <span className="block text-xs text-[var(--text-secondary)]">{quote.partner_name || 'DuoLife'}</span>
                     </td>

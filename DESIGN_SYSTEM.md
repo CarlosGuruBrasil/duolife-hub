@@ -72,7 +72,7 @@ Uma família: **Plus Jakarta Sans**. Três pesos: **400** (texto), **500** (rót
 
 - Escala: **4, 8, 12, 16, 24, 32 px**.
 - Dentro de um grupo 8; entre grupos 16; entre cartões 24; margem da página 24 (16 no celular).
-- Cantos: **controles 10 px, cartões 14 px, selos em pílula.** Nada além disso.
+- Cantos: **botões e selos em pílula, campos e cartões com 14 px.** Nada além disso.
 - Cartão tem borda `--divider` **ou** sombra, nunca os dois. Padrão: borda.
 - Sem cartão dentro de cartão: separar com título e divisor.
 - Cartão só se move no hover quando o cartão inteiro é clicável.
@@ -92,14 +92,15 @@ Em tela de toque, a altura mínima é 44 px em todos.
 | Variante | Aparência | Uso |
 |---|---|---|
 | `act-primary` | Petróleo cheio | A ação principal. Uma por tela ou cartão |
-| `act-secondary` | Branco com borda `--border-control` | Demais ações |
-| `act-link` | Só texto | Editar, ver mais, sincronizar |
-| `act-danger` | Texto e borda vermelhos | Excluir, cancelar contrato |
+| `act-secondary` | Preenchimento suave `#E2EEF0`, texto petróleo, sem borda | Demais ações |
+| `act-link` | Só texto, realce suave no hover | Editar, ver mais, sincronizar em cabeçalho de cartão |
+| `act-danger` | Preenchimento rosado, texto vermelho | Excluir, cancelar contrato |
 | `act-warn` | Âmbar | Só quando a ação resolve um problema aberto (regerar minuta vencida) |
 
 - Texto começa pelo verbo, de 1 a 3 palavras.
 - Ícone à esquerda, 16 px, biblioteca `lucide-react`. Sem emoji.
-- Botões lado a lado têm a mesma altura, com 8 px entre eles.
+- Botões lado a lado têm a mesma altura **e a mesma forma** (nunca texto solto ao lado de botão), com 8 px entre eles.
+- Branco com borda não é botão: branco é campo de digitar.
 - Ação destrutiva fica separada das outras (fim da linha ou menu "mais").
 - Marcador de desenvolvedor (`DEV`) não aparece dentro do rótulo.
 
@@ -152,7 +153,7 @@ Assinatura parcial com dois signatários vira a linha de apoio: "1 de 2 assinou"
 - Célula sem dado fica vazia ou com "—", nunca um botão apagado.
 - Última coluna: **um** botão com o próximo passo.
 - Em 1440 px não há rolagem lateral. Se não couber, a coluna menos usada desce para a linha de apoio ou vai para o detalhe.
-- Abaixo de 1024 px, cada linha vira cartão (`table.table-cards` com `data-label`).
+- Abaixo de 1200 px, cada linha vira cartão (`table.table-cards` com `data-label`).
 - Lista abre paginada, com filtro e busca.
 
 ### Campos

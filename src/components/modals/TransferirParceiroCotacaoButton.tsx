@@ -32,32 +32,16 @@ export default function TransferirParceiroCotacaoButton({
 }: TransferirParceiroCotacaoButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
 
-  const baseClasses =
-    'inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#003848]/30';
 
-  const sizeClasses = {
-    sm: 'px-2.5 py-1.5 text-xs',
-    md: 'px-4 py-2 text-sm',
-  }[size];
 
-  const variantClasses = {
-    primary:
-      'bg-[#003848] text-white hover:bg-[#00252f] shadow-xs hover:shadow border border-transparent',
-    outline:
-      'bg-white text-gray-700 hover:text-gray-900 border border-gray-300 hover:border-gray-400 hover:bg-gray-50 shadow-2xs',
-    ghost:
-      'bg-transparent text-gray-600 hover:text-[#003848] hover:bg-teal-50/50 border border-transparent',
-    icon:
-      'p-2 text-gray-500 hover:text-gray-900 hover:bg-gray-100 border border-gray-200 rounded-xl min-w-[36px] min-h-[36px]',
-  }[variant];
 
   return (
     <>
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className={`${baseClasses} ${sizeClasses} ${variantClasses} ${className}`}
-        title="Mudar Parceiro / Corretor Responsável"
+        className={className.split(' ').includes('act') ? className : `act ${variant === 'primary' ? 'act-primary' : variant === 'ghost' || variant === 'icon' ? 'act-link' : 'act-secondary'} ${size === 'sm' ? 'act-sm' : ''} ${className}`}
+        title={variant === 'icon' ? 'Mudar Parceiro / Corretor Responsável' : undefined}
       >
         {children ? (
           children

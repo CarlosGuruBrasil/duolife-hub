@@ -112,7 +112,7 @@ export function PendenciasFiltrosBar({
               value={buscaLocal}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Buscar cliente, CPF/CNPJ, cotação ou apólice..."
-              className="w-full pl-9 pr-10 py-2.5 min-h-[44px] text-sm text-gray-900 placeholder-gray-400 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+              className="w-full pl-9 pr-10 py-2.5 min-h-[44px] text-sm text-gray-900 placeholder-gray-400 bg-white border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
             />
             {buscaLocal && (
               <button
@@ -143,7 +143,7 @@ export function PendenciasFiltrosBar({
                 page: 1,
               })
             }
-            className="w-full py-2.5 px-3 min-h-[44px] text-sm text-gray-800 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+            className="w-full py-2.5 px-3 min-h-[44px] text-sm text-gray-800 bg-white border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
           >
             <option value="todos">Todos os Tipos</option>
             <option value="cotacao">Cotações</option>
@@ -161,7 +161,7 @@ export function PendenciasFiltrosBar({
               id="select-faixa-atraso"
               value={getFaixaAtrasoValue()}
               onChange={(e) => handleFaixaAtrasoChange(e.target.value)}
-              className="w-full py-2.5 px-3 min-h-[44px] text-sm text-gray-800 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+              className="w-full py-2.5 px-3 min-h-[44px] text-sm text-gray-800 bg-white border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
             >
               <option value="">Todas as Faixas de Atraso</option>
               <option value="1-5">Até 5 dias (Tolerância inicial)</option>
@@ -185,7 +185,7 @@ export function PendenciasFiltrosBar({
                   page: 1,
                 })
               }
-              className="w-full py-2.5 px-3 min-h-[44px] text-sm text-gray-800 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+              className="w-full py-2.5 px-3 min-h-[44px] text-sm text-gray-800 bg-white border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
             >
               <option value="">Todos os Motivos</option>
               <option value="inadimplencia">Inadimplência</option>
@@ -201,7 +201,7 @@ export function PendenciasFiltrosBar({
           <button
             type="button"
             onClick={() => setMostrarFiltrosAvancados(!mostrarFiltrosAvancados)}
-            className={`inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[44px] text-xs font-medium rounded-lg border transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[44px] text-xs font-medium rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20 ${
               mostrarFiltrosAvancados || filtros.vencimentoDe || filtros.cancelamentoDe
                 ? 'bg-primary/10 border-primary/30 text-primary'
                 : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
@@ -223,7 +223,7 @@ export function PendenciasFiltrosBar({
               type="button"
               onClick={onLimpar}
               disabled={isLoading}
-              className="inline-flex items-center justify-center gap-1 px-3 py-2.5 min-h-[44px] text-xs font-medium rounded-lg text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition-colors focus:outline-none focus:ring-2 focus:ring-rose-400/20"
+              className="inline-flex items-center justify-center gap-1 px-3 py-2.5 min-h-[44px] text-xs font-medium rounded-full text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition-colors focus:outline-none focus:ring-2 focus:ring-rose-400/20"
               title="Limpar todos os filtros aplicados"
               data-testid="btn-limpar-filtros"
             >

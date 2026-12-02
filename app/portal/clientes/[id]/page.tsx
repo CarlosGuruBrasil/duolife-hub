@@ -331,7 +331,7 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
                   const detalhe = `/portal/cotacoes/${quote.id}`;
                   return (
                   <tr key={quote.id} className="hover:bg-[var(--bg)]">
-                    <td data-label="Produto" className="border-b border-[var(--border)] px-4 py-3 align-middle">
+                    <td data-label="Produto" className="min-w-[220px] border-b border-[var(--border)] px-4 py-3 align-middle">
                       <Link href={detalhe} className="block font-medium text-[var(--text)] hover:underline">{quote.product_name}</Link>
                     </td>
                     <td data-label="Situação" className="border-b border-[var(--border)] px-4 py-3 align-middle"><StatusSelo status={statusDaCotacao(matriz.ruleId, quote.status)} /></td>

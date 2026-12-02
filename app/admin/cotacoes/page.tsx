@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Plus, FileText, MoreHorizontal } from 'lucide-react';
+import { Plus, FileText, MoreHorizontal, Eye } from 'lucide-react';
 import { verifyAuth, isInternalUser, isDevUser } from '@/lib/auth';
 import { sql } from '@/lib/pg';
 import { RecusarCotacaoButton } from './_recusar-button';
@@ -571,7 +571,7 @@ export default async function AdminCotacoesPage({
                         <details className="mais inline-block">
                           <summary className="act act-link act-sm" aria-label={`Mais ações de ${cotacao.client_name}`}><MoreHorizontal size={18} /></summary>
                           <div className="mais-itens">
-                            <Link href={detalhe} className="act act-secondary act-sm">Ver detalhes</Link>
+                            <Link href={detalhe}><Eye size={16} aria-hidden="true" /> Ver detalhes</Link>
                             <TransferirParceiroCotacaoButton
                               cotacaoId={cotacao.id}
                               cotacaoTitle={`Cotação #${cotacao.id.slice(0, 8)} · ${cotacao.client_name}`}

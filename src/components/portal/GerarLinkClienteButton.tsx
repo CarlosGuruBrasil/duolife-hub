@@ -67,19 +67,12 @@ export default function GerarLinkClienteButton({
     );
   }
 
-  const baseStyle =
-    variant === 'primary'
-      ? 'btn btn-primary text-xs py-2.5 px-4 flex items-center gap-2 shadow-xs cursor-pointer'
-      : variant === 'outline'
-      ? 'btn-outline text-xs py-2 px-3.5 flex items-center gap-2 border-emerald-600 text-emerald-800 hover:bg-emerald-50 bg-white cursor-pointer'
-      : 'btn btn-secondary text-xs py-2 px-3.5 flex items-center gap-2 border-emerald-300 text-emerald-800 hover:bg-emerald-50 bg-emerald-50/40 cursor-pointer';
-
   return (
     <>
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className={`${baseStyle} ${className}`}
+        className={`act ${variant === 'primary' ? 'act-primary' : 'act-secondary'} ${className}`}
         title="Gerar link de autocadastro com desconto pré-aplicado para o cliente"
       >
         <Link2 size={15} className="text-emerald-600 flex-shrink-0" />

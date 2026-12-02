@@ -901,7 +901,7 @@ export default function WixPullClient({
 
             <button
               type="button"
-              className="px-4 py-2 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+              className="act act-secondary"
               onClick={() => runCustomPull(true)}
               disabled={running || !wixEnabled}
               title="Executa o pull padrão de todas as coleções do Wix"

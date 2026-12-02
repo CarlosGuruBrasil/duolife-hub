@@ -40,7 +40,7 @@ export function RecusarCotacaoButton({ id, clientName }: { id: string; clientNam
       onClick={handleRecusar}
       disabled={loading}
       aria-label={`Recusar cotação de ${clientName}`}
-      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors disabled:opacity-50"
+      className="item-perigo inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors disabled:opacity-50"
     >
       <XCircle size={16} strokeWidth={2} />
       {loading ? 'Recusando...' : 'Recusar'}

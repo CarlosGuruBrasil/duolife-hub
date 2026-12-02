@@ -211,7 +211,7 @@ export function ParcelasAcordeao({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Visualizar Pix da parcela #${parcela.installmentNumber}`}
-                            className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-fit text-xs font-medium rounded-lg text-emerald-800 bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                            className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-fit text-xs font-medium rounded-full text-emerald-800 bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                             title="Código ou QR Code Pix"
                           >
                             <QrCode className="w-3.5 h-3.5 text-emerald-700" />
@@ -225,7 +225,7 @@ export function ParcelasAcordeao({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Abrir fatura Asaas da parcela #${parcela.installmentNumber}`}
-                            className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-fit text-xs font-medium rounded-lg text-primary bg-primary/5 border border-primary/20 hover:bg-primary/10 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-fit text-xs font-medium rounded-full text-primary bg-primary/5 border border-primary/20 hover:bg-primary/10 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20"
                             title="Fatura do gateway Asaas"
                           >
                             <ExternalLink className="w-3.5 h-3.5 text-primary" />

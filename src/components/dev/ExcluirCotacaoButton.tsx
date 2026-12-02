@@ -158,14 +158,11 @@ export function ExcluirCotacaoButton({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs transition-colors shadow-2xs"
+          className="act act-danger"
           title="Excluir cotação e cobranças não pagas (Dev)"
         >
           <Trash2 size={13} />
           <span>Excluir Cotação</span>
-          <span className="text-xs font-extrabold bg-rose-200/60 text-rose-800 px-1 py-0.2 rounded">
-            DEV
-          </span>
         </button>
         {modal}
       </>
@@ -177,7 +174,7 @@ export function ExcluirCotacaoButton({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition-colors"
+        className="item-perigo inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition-colors"
         title="Excluir cotação e cobranças não pagas (Dev)"
       >
         <Trash2 size={12} /> Excluir

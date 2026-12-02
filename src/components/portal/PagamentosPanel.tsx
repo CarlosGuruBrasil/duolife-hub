@@ -245,7 +245,7 @@ export function PagamentosPanel({
               <SincronizarAsaasButton
                 id={cotacaoId}
                 isAdmin={true}
-                variant="compact"
+                variant="outline"
                 label="Sincronizar com Banco"
                 onSuccess={refreshData}
               />
