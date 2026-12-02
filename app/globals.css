@@ -1752,3 +1752,7 @@ tr:hover .table-sticky-col-cell {
 /* Paginação: mesma pílula dos demais botões */
 .console [aria-label='Página anterior'], .console [aria-label='Próxima página'],
 .console [title='Página anterior'], .console [title='Próxima página'] { border-radius: 9999px; }
+
+/* Rolagem do menu: fina, escura e só visível com o mouse sobre o menu */
+.menu-rolagem { scrollbar-color: transparent transparent; scrollbar-width: thin; }
+.menu-rolagem:hover, .menu-rolagem:focus-within { scrollbar-color: rgba(255, 255, 255, 0.28) transparent; }

@@ -126,10 +126,14 @@ Assinatura parcial com dois signatários vira a linha de apoio: "1 de 2 assinou"
 
 ### Menu lateral
 - 240 px aberto, 72 px recolhido. Fundo `--primary`, texto `--on-primary-muted`.
-- Item de 40 px; item ativo com fundo mais claro e ícone `--brand-sage`.
-- **O botão de recolher fica no próprio menu**, no rodapé, e a escolha é guardada no navegador.
-- "Sair" fica **só** no menu do usuário, no topo à direita. Não há botão de sair no menu lateral.
-- Rótulo não pode ser cortado: encurtar o nome ("Pendências").
+- Item de 40 px em pílula; item ativo com fundo mais claro e ícone `--brand-sage`.
+- No máximo **um nível de submenu**. Um grupo aberto por vez; o da página atual vem aberto. Recolhido, o submenu abre ao lado.
+- Estrutura (admin): Visão geral (Painel, Relatórios, Ranking) · Cotações · Vendas · Pendências (Inadimplência, Cancelamentos indevidos) · Clientes ‖ Rede (Corretoras, Parceiros) · Catálogo (Produtos, Contratos e minutas) · Automação (E-mails, Gatilhos) ‖ rodapé: Sistema (Usuários, Configurações, Auditoria, Migração).
+- Telas irmãs (auditorias, migração) viram abas no topo do conteúdo, nunca um terceiro nível.
+- **Recolher:** botão redondo na borda do menu; a escolha é guardada no navegador.
+- Rolagem fina e escura, visível só com o mouse sobre o menu.
+- "Sair" fica só no menu do usuário. "Usuários" fica só em Sistema.
+- Rótulo não pode ser cortado.
 - Abaixo de 1024 px vira gaveta.
 
 ### Topo
