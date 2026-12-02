@@ -659,9 +659,16 @@ export default async function PortalCotacaoDetailPage({
             <h1 className="admin-page-title">{cotacao.client_name}</h1>
           </div>
           <ul className="mt-2 space-y-0.5 text-sm tabular-nums text-[var(--text-secondary)] [overflow-wrap:anywhere]">
-            {[formatarDocumento(cotacao.client_cpf_cnpj), cotacao.client_phone, cotacao.client_email, registroProfissionalValor]
-              .filter(Boolean)
-              .map((dado) => <li key={String(dado)}>{dado}</li>)}
+            {([
+              [String(cotacao.client_cpf_cnpj || '').replace(/\D/g, '').length > 11 ? 'CNPJ' : 'CPF', formatarDocumento(cotacao.client_cpf_cnpj)],
+              ['Telefone', cotacao.client_phone],
+              ['E-mail', cotacao.client_email],
+              [registroProfissionalLabel.split(' /')[0], registroProfissionalValor.replace(/^(OAB|CRM|CRO|CRC|CREA|CAU)\s+/i, '')],
+            ] as const)
+              .filter(([, dado]) => dado)
+              .map(([rotulo, dado]) => (
+                <li key={rotulo}>{rotulo}: <span className="break-all font-medium text-[var(--text)]">{String(dado)}</span></li>
+              ))}
           </ul>
         </div>
 
@@ -707,47 +714,24 @@ export default async function PortalCotacaoDetailPage({
 
       {/* Card Destaque: Venda & Apólice Emitida */}
       {sale && (
-        <div className="bg-emerald-50/80 border border-emerald-200/90 p-5 rounded-2xl shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-200/80 pb-3 mb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-emerald-100/90 text-emerald-800">
-                <ShieldCheck size={22} />
+        <section className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-[0.875rem] border border-emerald-200 bg-emerald-50/80 px-5 py-4 text-emerald-950" aria-label="Apólice emitida">
+          <ShieldCheck size={22} className="hidden shrink-0 text-emerald-800 sm:block" aria-hidden="true" />
+          <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-3 xl:flex xl:items-center xl:justify-between">
+            {([
+              ['Plano contratado', planoNome],
+              ['Seguradora', seguradoraNome],
+              ['Início da vigência', formatDate(sale.issue_date)],
+              ['Fim da vigência', formatDate(resolvePolicyExpiryDate(sale.issue_date, sale.expiry_date))],
+              ['Nº interno DuoLife', sale.policy_number],
+            ] as const).map(([rotulo, valor]) => (
+              <div key={rotulo} className="min-w-0">
+                <dt className="text-xs text-emerald-800">{rotulo}</dt>
+                <dd className="text-sm font-bold tabular-nums [overflow-wrap:anywhere]">{valor || '—'}</dd>
               </div>
-              <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-emerald-900">
-                  Apólice Emitida &bull; {seguradoraNome}
-                </div>
-                <div className="text-lg font-black text-emerald-950 font-mono">
-                  {sale.policy_number}
-                </div>
-              </div>
-            </div>
-            {sale.status !== 'ativa' && <span className="selo selo-atencao">{formatStatusLabel(sale.status)}</span>}
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-emerald-950 font-medium">
-            <div>
-              <span className="text-emerald-800 text-xs block">Início da Vigência</span>
-              <strong className="block text-sm font-bold">{formatDate(sale.issue_date)}</strong>
-            </div>
-            <div>
-              <span className="text-emerald-800 text-xs block">Fim da Vigência</span>
-              <strong className="block text-sm font-bold">{formatDate(resolvePolicyExpiryDate(sale.issue_date, sale.expiry_date))}</strong>
-            </div>
-            {formatCurrency(sale.premio_total) !== valorTotalCalculado && (
-            <div>
-              <span className="text-emerald-800 text-xs block">Prêmio Emitido</span>
-              <strong className="block text-sm font-bold">{formatCurrency(sale.premio_total)}</strong>
-            </div>
-            )}
-            <div>
-              <span className="text-emerald-800 text-xs block">Comissão</span>
-              <strong className="block text-sm font-bold">
-                {formatCurrency(sale.commission_amount)}
-                {sale.commission_rate ? ` (${Number(sale.commission_rate)}%)` : ''}
-              </strong>
-            </div>
-          </div>
-        </div>
+            ))}
+          </dl>
+          {sale.status !== 'ativa' && <span className="selo selo-atencao">{formatStatusLabel(sale.status)}</span>}
+        </section>
       )}
 
       {/* Grid com Detalhes da Proposta, ZapSign e Asaas */}
