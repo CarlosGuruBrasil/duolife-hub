@@ -337,6 +337,41 @@ export function calculatePolicyExpiryDate(startDate: string | Date | null | unde
 }
 
 /**
+ * Soma dias a uma data ISO 'YYYY-MM-DD' (aceita timestamp ISO, usando só a parte da data).
+ * Aritmética em UTC para não depender do fuso. Retorna null se a entrada for inválida.
+ */
+export function addDaysIso(iso: string | null | undefined, days: number): string | null {
+  if (!iso) return null;
+  const isoStr = iso.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return null;
+
+  const [y, m, d] = isoStr.split('-').map(Number);
+  const result = new Date(Date.UTC(y, m - 1, d + days));
+  if (isNaN(result.getTime())) return null;
+
+  const yyyy = result.getUTCFullYear();
+  const mm = String(result.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(result.getUTCDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+/**
+ * Define a data de início efetiva da vigência.
+ * Na renovação ('Sim') com vigência anterior válida, a nova vigência começa no dia seguinte ao fim anterior.
+ * Caso contrário, usa a data de início escolhida ou, se ausente, a data de hoje.
+ */
+export function resolveDataInicioVigencia(
+  input: { isRenovacao?: string | null; vigencia?: string | null; dataInicioVigencia?: string | null },
+  todayIso: string
+): string {
+  if (input.isRenovacao === 'Sim') {
+    const proxima = addDaysIso(input.vigencia, 1);
+    if (proxima) return proxima;
+  }
+  return input.dataInicioVigencia || todayIso;
+}
+
+/**
  * Normaliza e resolve a data de término de vigência de uma apólice.
  * Se o expiryDate gravado for exatamente o mesmo dia do próximo ano (ex.: 06/10/2026 a 06/10/2027),
  * auto-corrige para o dia anterior (05/10/2027), cumprindo a regra regulatória de 1 ano.
