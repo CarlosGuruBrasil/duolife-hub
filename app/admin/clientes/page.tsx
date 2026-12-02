@@ -2,7 +2,6 @@ import { StatusSelo } from '@/components/common/StatusSelo';
 import { statusDoCliente } from '@/lib/status-unico';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { temPesquisaDeCliente } from '@/lib/clientes-pesquisa';
 import { ArrowRight, Users, UserCheck, ShieldCheck, MoreHorizontal } from 'lucide-react';
 import { verifyAuth, isInternalUser, isDevUser } from '@/lib/auth';
 import { ensureSchema } from '@/lib/schema';
@@ -129,10 +128,7 @@ export default async function AdminClientesPage({
     endDate,
   });
 
-  const { pagination, filters } = result;
-  // Sem pesquisa nenhum cliente sai do servidor
-  const pesquisou = temPesquisaDeCliente(rawParams);
-  const clients = pesquisou ? result.items : [];
+  const { items: clients, pagination, filters } = result;
   const hasActiveFilters = Boolean(
     q ||
     productId ||
@@ -165,12 +161,7 @@ export default async function AdminClientesPage({
 
       {/* Container Principal da Tabela / Cards Mobile */}
       <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden">
-        {!pesquisou ? (
-          <div className="px-6 py-16 text-center">
-            <h2 className="text-base font-bold text-gray-900">Pesquise para ver clientes</h2>
-            <p className="mt-1 text-xs text-gray-500">Digite ao menos 3 caracteres do nome, CPF/CNPJ, e-mail ou telefone, ou aplique um filtro.</p>
-          </div>
-        ) : clients.length === 0 ? (
+        {clients.length === 0 ? (
           <div className="px-6 py-20 text-center flex flex-col items-center justify-center space-y-3">
             <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center text-gray-400">
               <Users size={28} />
@@ -180,7 +171,7 @@ export default async function AdminClientesPage({
             </h2>
             <p className="text-gray-500 mx-auto max-w-md text-xs font-medium">
               {hasActiveFilters
-                ? 'Nenhum registro corresponde aos filtros e buscas aplicados. Ajuste a pesquisa ou os filtros.'
+                ? 'Nenhum registro corresponde aos filtros e buscas aplicados. Ajuste os filtros ou limpe para ver toda a carteira.'
                 : 'Assim que as contratações forem processadas, a carteira consolidada aparecerá aqui.'}
             </p>
             {hasActiveFilters && (
