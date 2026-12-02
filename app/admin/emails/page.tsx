@@ -440,7 +440,7 @@ export default function AdminEmailsPage() {
             type="button"
             onClick={handleSyncAll}
             disabled={syncingAll}
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-xs hover:bg-gray-50 hover:text-primary transition disabled:opacity-60 cursor-pointer"
+            className="act act-secondary"
             title="Sincronizar todos os templates com a API de E-mail Marketing Net4Life Info"
           >
             <RefreshCw className={`size-4 ${syncingAll ? 'animate-spin text-primary' : 'text-gray-500'}`} />
@@ -450,7 +450,7 @@ export default function AdminEmailsPage() {
           <button
             type="button"
             onClick={handleOpenNew}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#0b3b48] transition cursor-pointer"
+            className="act act-primary"
           >
             <Plus className="size-4" />
             Novo Template
@@ -942,7 +942,7 @@ export default function AdminEmailsPage() {
                         type="button"
                         disabled={sendingTest}
                         onClick={handleSendTestEmail}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-50 transition"
+                        className="act act-primary"
                       >
                         <Send className="size-3" />
                         {sendingTest ? 'Enviando...' : 'Enviar Teste'}
@@ -970,7 +970,7 @@ export default function AdminEmailsPage() {
                 type="button"
                 onClick={handleSaveTemplate}
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2 text-sm font-bold text-white bg-primary hover:bg-[#0b3b48] rounded-xl shadow-xs transition disabled:opacity-50"
+                className="act act-primary"
               >
                 <Save className="size-4" />
                 {saving ? 'Salvando...' : 'Salvar Template'}
@@ -1030,7 +1030,7 @@ export default function AdminEmailsPage() {
                 <button
                   type="button"
                   onClick={() => setPreviewTemplate(null)}
-                  className="px-4 py-1.5 text-xs font-bold text-gray-700 bg-white border border-gray-300 rounded-xl hover:bg-gray-50"
+                  className="act act-secondary"
                 >
                   Fechar
                 </button>

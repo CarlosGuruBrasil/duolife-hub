@@ -1044,7 +1044,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                           type="button"
                           onClick={handleCheckAsaasQueue}
                           disabled={checkingAsaasQueue || reactivatingAsaasQueue}
-                          className="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 min-h-[36px]"
+                          className="act act-secondary"
                         >
                           <RefreshCw className={`h-3.5 w-3.5 text-gray-600 ${checkingAsaasQueue ? 'animate-spin' : ''}`} />
                           <span>{checkingAsaasQueue ? 'Verificando...' : 'Verificar Status'}</span>
@@ -1138,7 +1138,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                   type="button"
                   onClick={handleTestZapSign}
                   disabled={testingZapSign}
-                  className="px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 disabled:opacity-50"
+                  className="act act-secondary"
                   title="Testa a autenticação do token informado na API da ZapSign"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 text-[#003848] ${testingZapSign ? 'animate-spin' : ''}`} />
@@ -1528,13 +1528,13 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
               <div className="flex items-center gap-2 shrink-0">
                 <Link
                   href="/admin/comparativo-wix"
-                  className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-[#003848] hover:bg-gray-100 transition-all"
+                  className="act act-secondary"
                 >
                   Comparativo Wix
                 </Link>
                 <Link
                   href="/admin/importar-csv"
-                  className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-xs font-bold text-[#003848] hover:bg-gray-100 transition-all"
+                  className="act act-secondary"
                 >
                   Importador CSV
                 </Link>
@@ -1703,7 +1703,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                 type="button"
                 onClick={handleTestNet4Life}
                 disabled={testingNet4Life || !settings.NET4LIFE_INFO_API_TOKEN}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg border border-primary text-primary bg-white hover:bg-primary/5 transition disabled:opacity-50 shrink-0 cursor-pointer"
+                className="act act-secondary"
               >
                 {testingNet4Life ? (
                   <>
@@ -2024,7 +2024,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     type="button"
                     onClick={() => handleRunCron(true)}
                     disabled={runningCron}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50 transition disabled:opacity-50 cursor-pointer shadow-xs"
+                    className="act act-secondary"
                   >
                     {runningCron ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Clock className="h-3.5 w-3.5 text-emerald-600" />}
                     <span>Simular Varredura (Dry Run)</span>
@@ -2034,7 +2034,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     type="button"
                     onClick={() => handleRunCron(false)}
                     disabled={runningCron}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-[#003848] text-white hover:bg-[#00252f] transition disabled:opacity-50 cursor-pointer shadow-sm"
+                    className="act act-primary"
                   >
                     {runningCron ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 text-[#78a8a8] fill-[#78a8a8]" />}
                     <span>Executar Varredura Real</span>

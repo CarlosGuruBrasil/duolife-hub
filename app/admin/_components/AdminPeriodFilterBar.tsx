@@ -225,7 +225,7 @@ function AdminPeriodFilterBarInner({
 
           <button
             type="submit"
-            className="inline-flex items-center gap-1 rounded-xl bg-[#00252f] px-4 py-1.5 text-xs font-extrabold text-[#78a8a8] hover:bg-[#003848] transition-all shadow-xs"
+            className="act act-primary"
           >
             <Check className="h-3.5 w-3.5" /> Filtrar Período
           </button>

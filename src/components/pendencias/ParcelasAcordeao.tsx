@@ -197,7 +197,7 @@ export function ParcelasAcordeao({
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Visualizar boleto da parcela #${parcela.installmentNumber}`}
-                            className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-fit text-xs font-medium rounded-lg text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 hover:text-gray-900 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            className="act act-secondary sm:min-w-fit"
                             title="Boleto bancário"
                           >
                             <FileText className="w-3.5 h-3.5 text-gray-600" />

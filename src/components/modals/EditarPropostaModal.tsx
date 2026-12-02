@@ -2616,7 +2616,7 @@ export default function EditarPropostaModal({
                 type="button"
                 onClick={onClose}
                 disabled={saving || regerandoMinuta}
-                className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] rounded-xl border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-100 transition-colors flex items-center justify-center disabled:opacity-50 cursor-pointer"
+                className="act act-secondary w-full sm:w-auto"
               >
                 Cancelar
               </button>
@@ -2646,7 +2646,7 @@ export default function EditarPropostaModal({
               <button
                 type="submit"
                 disabled={saving || regerandoMinuta}
-                className="w-full sm:w-auto px-6 py-2.5 min-h-[44px] rounded-xl bg-[#003848] text-white hover:bg-[#00252f] text-sm font-bold shadow-xs hover:shadow transition-all flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer"
+                className="act act-primary w-full sm:w-auto"
               >
                 {saving ? (
                   <>

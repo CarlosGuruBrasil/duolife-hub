@@ -683,7 +683,7 @@ export default function AdminGatilhosPage() {
           <button
             type="button"
             onClick={() => setModalNovaArvore(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-white border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition"
+            className="act act-secondary"
           >
             <Plus className="size-4 text-primary" />
             Nova Árvore
@@ -694,7 +694,7 @@ export default function AdminGatilhosPage() {
               type="button"
               onClick={handleSalvarArvoreAtual}
               disabled={salvando}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-[#0b3b48] disabled:opacity-50 transition"
+              className="act act-primary"
             >
               {salvando ? <RefreshCw className="size-4 animate-spin" /> : <Save className="size-4" />}
               Salvar Árvore
@@ -1196,7 +1196,7 @@ export default function AdminGatilhosPage() {
               <button
                 type="button"
                 onClick={handleCriarNovaArvore}
-                className="px-4 py-2 text-xs font-bold text-white bg-primary hover:bg-[#0b3b48] rounded-xl shadow-xs"
+                className="act act-primary"
               >
                 Criar Árvore
               </button>
@@ -1484,7 +1484,7 @@ export default function AdminGatilhosPage() {
               <button
                 type="button"
                 onClick={() => handleSalvarEdicaoNo(noEmEdicao)}
-                className="px-4 py-2 text-xs font-bold text-white bg-primary hover:bg-[#0b3b48] rounded-xl shadow-xs"
+                className="act act-primary"
               >
                 Aplicar Alterações
               </button>
@@ -1576,7 +1576,7 @@ export default function AdminGatilhosPage() {
               <button
                 type="button"
                 onClick={() => setPreviewEmailModal(null)}
-                className="px-4 py-2 text-xs font-bold text-gray-700 bg-white border border-gray-300 rounded-xl hover:bg-gray-100 transition shadow-2xs cursor-pointer"
+                className="act act-secondary"
               >
                 Fechar
               </button>

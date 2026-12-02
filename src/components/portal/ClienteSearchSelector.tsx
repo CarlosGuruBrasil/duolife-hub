@@ -330,7 +330,7 @@ export default function ClienteSearchSelector({
                   <button
                     type="button"
                     onClick={() => onApplyRenewal(selectedCliente.renewalData)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg text-white shadow-sm transition hover:opacity-95 cursor-pointer bg-emerald-700 hover:bg-emerald-800"
+                    className="act act-secondary"
                   >
                     <RefreshCw size={13} />
                     <span>Sim, carregar como Renovação</span>

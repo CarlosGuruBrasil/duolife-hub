@@ -461,7 +461,7 @@ export default function TransferirParceiroModal({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="px-4 py-2 text-xs font-semibold text-gray-700 hover:text-gray-900 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+            className="act act-secondary"
           >
             Cancelar
           </button>
@@ -469,7 +469,7 @@ export default function TransferirParceiroModal({
             type="button"
             onClick={handleSubmit}
             disabled={submitting || !selectedPartnerId}
-            className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-[#003848] hover:bg-[#00252f] rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="act act-primary"
           >
             {submitting ? (
               <>

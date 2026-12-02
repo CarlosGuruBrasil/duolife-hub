@@ -72,7 +72,7 @@ export function PortalVendasPagination({
           {currentPage > 1 ? (
             <Link
               href={createPageUrl(currentPage - 1)}
-              className="inline-flex min-h-[44px] min-w-[44px] sm:h-9 sm:min-h-[36px] sm:min-w-[36px] items-center justify-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors shadow-2xs"
+              className="act act-secondary sm:min-w-[36px]"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Anterior</span>
@@ -121,7 +121,7 @@ export function PortalVendasPagination({
           {currentPage < totalPages ? (
             <Link
               href={createPageUrl(currentPage + 1)}
-              className="inline-flex min-h-[44px] min-w-[44px] sm:h-9 sm:min-h-[36px] sm:min-w-[36px] items-center justify-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors shadow-2xs"
+              className="act act-secondary sm:min-w-[36px]"
             >
               <span className="hidden sm:inline">Próximo</span>
               <ChevronRight className="h-3.5 w-3.5" />

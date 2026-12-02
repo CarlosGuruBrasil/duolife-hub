@@ -957,7 +957,7 @@ export default async function AdminCotacaoDetailPage({
                         href={invoiceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition-colors shadow-xs"
+                        className="act act-secondary"
                       >
                         <FileText size={14} aria-hidden="true" />
                         <span>Abrir Recibo / Fatura</span>
@@ -1091,7 +1091,7 @@ export default async function AdminCotacaoDetailPage({
                         href={invoiceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 bg-sky-700 hover:bg-sky-800 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition-colors shadow-xs"
+                        className="act act-secondary"
                       >
                         <FileText size={14} aria-hidden="true" />
                         <span>Abrir Fatura / Pagamento</span>
@@ -1220,7 +1220,7 @@ export default async function AdminCotacaoDetailPage({
                         href={invoiceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 bg-rose-700 hover:bg-rose-800 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition-colors shadow-xs"
+                        className="act act-danger"
                       >
                         <FileText size={14} aria-hidden="true" />
                         <span>Abrir Cobrança / PIX</span>
@@ -1349,7 +1349,7 @@ export default async function AdminCotacaoDetailPage({
                         href={invoiceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 !text-white text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition-colors shadow-xs"
+                        className="act act-secondary"
                       >
                         <FileText size={14} aria-hidden="true" />
                         <span className="!text-white text-white">
@@ -1537,7 +1537,7 @@ export default async function AdminCotacaoDetailPage({
                   <a
                     href={`/api/cotacoes/${cotacao.id}/contrato-pdf?download=true`}
                     download
-                    className="inline-flex items-center gap-1.5 bg-purple-700 hover:bg-purple-800 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition-colors shadow-xs shrink-0 cursor-pointer"
+                    className="act act-secondary"
                     title="Baixar Contrato Assinado (PDF) para arquivamento"
                   >
                     <Download size={14} className="shrink-0" />
@@ -1548,7 +1548,7 @@ export default async function AdminCotacaoDetailPage({
                     href={`/api/cotacoes/${cotacao.id}/contrato-pdf?download=false`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-purple-700 bg-slate-100 hover:bg-purple-50 border border-slate-200 hover:border-purple-200 px-3 py-2 rounded-xl transition-colors shrink-0"
+                    className="act act-secondary"
                     title="Visualizar Contrato Assinado (PDF) em nova aba"
                   >
                     <Eye size={13} className="shrink-0" />

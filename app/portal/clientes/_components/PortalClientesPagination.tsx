@@ -73,7 +73,7 @@ export function PortalClientesPagination({
         {currentPage > 1 ? (
           <Link
             href={createPageUrl(currentPage - 1)}
-            className="inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] px-3 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors shadow-2xs"
+            className="act act-secondary sm:min-w-[38px]"
             aria-label="Página anterior"
           >
             <ChevronLeft size={15} />
@@ -123,7 +123,7 @@ export function PortalClientesPagination({
         {currentPage < totalPages ? (
           <Link
             href={createPageUrl(currentPage + 1)}
-            className="inline-flex items-center justify-center gap-1 min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] px-3 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors shadow-2xs"
+            className="act act-secondary sm:min-w-[38px]"
             aria-label="Próxima página"
           >
             <span className="hidden sm:inline">Próxima</span>

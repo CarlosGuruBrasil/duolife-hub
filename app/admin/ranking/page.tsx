@@ -235,7 +235,7 @@ export default async function AdminRankingPage({
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black tracking-wider uppercase">
-                      1º Lugar 🥇
+                      1º Lugar 
                     </span>
                     {podium[0].partnerCode && (
                       <span className="text-xs font-mono text-amber-900 bg-amber-100 px-2 py-0.5 rounded">
@@ -288,7 +288,7 @@ export default async function AdminRankingPage({
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-2.5 py-0.5 rounded-full bg-slate-600 text-white text-xs font-black tracking-wider uppercase">
-                      2º Lugar 🥈
+                      2º Lugar 
                     </span>
                     {podium[1].partnerCode && (
                       <span className="text-xs font-mono text-slate-800 bg-slate-100 px-2 py-0.5 rounded">
@@ -341,7 +341,7 @@ export default async function AdminRankingPage({
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-2.5 py-0.5 rounded-full bg-amber-700 text-white text-xs font-black tracking-wider uppercase">
-                      3º Lugar 🥉
+                      3º Lugar 
                     </span>
                     {podium[2].partnerCode && (
                       <span className="text-xs font-mono text-amber-900 bg-orange-100 px-2 py-0.5 rounded">

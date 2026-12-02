@@ -518,7 +518,7 @@ export default function NovoProdutoPage() {
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 rounded-xl bg-[#003848] px-6 py-2.5 text-xs font-extrabold text-[#78a8a8] shadow-sm hover:bg-[#00252f] hover:text-white transition-all disabled:opacity-50"
+            className="act act-primary"
           >
             {saving ? 'Cadastrando Produto...' : 'Salvar Novo Produto'}
           </button>

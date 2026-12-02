@@ -270,7 +270,7 @@ export function PendenciasCancelamentosView({
           <button
             type="button"
             onClick={() => fetchData(filtros, tab)}
-            className="text-xs font-semibold px-3 py-1.5 min-h-[36px] bg-white border border-rose-300 text-rose-800 rounded-lg hover:bg-rose-100 transition-colors shrink-0"
+            className="act act-danger"
           >
             Tentar novamente
           </button>

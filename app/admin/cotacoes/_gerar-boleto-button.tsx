@@ -52,7 +52,7 @@ export function GerarBoletoButton({ id, clientName, variant = 'table' }: GerarBo
       <button
         onClick={handleGerar}
         disabled={loading}
-        className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition-colors shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        className="act act-secondary"
         title="Gerar fatura no Asaas agora"
       >
         {loading ? (

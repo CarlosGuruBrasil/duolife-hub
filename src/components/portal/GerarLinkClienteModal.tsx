@@ -388,7 +388,7 @@ export default function GerarLinkClienteModal({
                   </div>
 
                   <p className="text-xs text-emerald-800">
-                    🔒 <strong>Segurança:</strong> O cliente fará o preenchimento cadastral completo. Nenhum dado prévio será exibido na tela dele.
+                    <strong>Segurança:</strong> O cliente fará o preenchimento cadastral completo. Nenhum dado prévio será exibido na tela dele.
                   </p>
                 </div>
               )}

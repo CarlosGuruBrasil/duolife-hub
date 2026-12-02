@@ -591,7 +591,7 @@ export function EmailVisualEditor({
                 type: 'text',
                 content: {
                   type: 'text',
-                  data: { html: '<h3 style="margin-top:0; color:#1e293b;">🌟 Cartão de Destaque</h3><p style="color:#475569; font-size:14px;">Utilize este card para destacar anúncios, promoções ou notificações importantes.</p>', align: 'center' },
+                  data: { html: '<h3 style="margin-top:0; color:#1e293b;">Cartão de Destaque</h3><p style="color:#475569; font-size:14px;">Utilize este card para destacar anúncios, promoções ou notificações importantes.</p>', align: 'center' },
                 },
               },
               {

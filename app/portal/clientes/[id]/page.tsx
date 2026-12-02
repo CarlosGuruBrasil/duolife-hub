@@ -1,6 +1,9 @@
 import Link from 'next/link';
+import { StatusSelo } from '@/components/common/StatusSelo';
+import { statusDaCotacao } from '@/lib/status-unico';
+import { calculateMatrixStatus } from '@/lib/status-matrix';
 import { notFound, redirect } from 'next/navigation';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { MoreHorizontal } from 'lucide-react';
 import { getPartnerAccessContext, verifyPartnerAuth } from '@/lib/auth';
 import { sql } from '@/lib/pg';
 import { ensureSchema } from '@/lib/schema';
@@ -267,10 +270,7 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <Link href="/portal/clientes" className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-700">
-            <ArrowLeft size={16} /> Voltar para clientes
-          </Link>
-          <h1 className="page-title">{client.full_name}</h1>
+          <h1 className="admin-page-title">{client.full_name}</h1>
           <p className="muted mt-1 text-sm">
             {formatDocument(client.document_number)} • {client.email || '-'} • {client.phone || '-'}
             {client.birth_date ? ` • Nasc: ${new Date(client.birth_date).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}` : ''}
@@ -305,47 +305,49 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
           <h2 className="text-lg font-bold" style={{ color: 'var(--primary)' }}>Produtos e operações</h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] text-left text-sm">
-            <thead className="table-head">
-              <tr>
-                <th className="px-5 py-3 font-semibold">Produto</th>
-                <th className="px-5 py-3 font-semibold">Cotação</th>
-                <th className="px-5 py-3 font-semibold">Assinatura</th>
-                <th className="px-5 py-3 font-semibold">Pagamento</th>
-                <th className="px-5 py-3 font-semibold">Prêmio</th>
-                <th className="px-5 py-3 font-semibold">Criada em</th>
-                <th className="px-5 py-3 font-semibold text-center">Ações</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {quotes.map((quote) => (
-                <tr key={quote.id} className="table-row">
-                  <td className="px-5 py-4 font-semibold text-slate-700">{quote.product_name}</td>
-                  <td className="px-5 py-4">{formatStatusLabel(quote.status)}</td>
-                  <td className="px-5 py-4">
-                    <div>{formatStatusLabel(quote.signature_status)}</div>
-                    {(quote.signed_file_url || ['signed', 'completed', 'assinado'].includes(String(quote.signature_status || '').toLowerCase())) ? (
-                      <a
-                        href={`/api/portal/cotacoes/${quote.id}/contrato-pdf?download=false`}
-                        target="_blank"
-                        className="text-xs font-medium text-purple-700 hover:text-purple-900 underline inline-flex items-center gap-1 mt-0.5"
-                        rel="noreferrer"
-                        title="Abrir contrato em nova aba"
-                      >
-                        Abrir contrato
-                      </a>
-                    ) : null}
-                  </td>
-                  <td className="px-5 py-4">
-                    {quote.installment_count
-                      ? `${quote.paid_installments || 0}/${quote.installment_count} • ${formatStatusLabel(quote.payment_status)}`
-                      : '-'}
-                  </td>
-                  <td className="px-5 py-4">{formatCurrency(quote.premio_final)}</td>
-                  <td className="px-5 py-4 text-gray-500">{formatDate(quote.created_at)}</td>
-                  <td className="px-5 py-4 text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <EditarPropostaButton
+          <table className="table-cards w-full text-left text-sm">
+              <thead className="text-xs text-[var(--text-secondary)]">
+                <tr>
+                  {['Produto', 'Situação', 'Pagamento', 'Prêmio', 'Criada em', ''].map((h, i) => (
+                    <th key={h || 'acoes'} className={`border-b border-[var(--border)] px-4 py-3 font-medium ${i >= 3 ? 'text-right' : ''}`}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {quotes.length === 0 ? (
+                  <tr><td data-label="" colSpan={6} className="px-4 py-10 text-center text-sm text-[var(--text-secondary)]">Nenhuma operação para este cliente.</td></tr>
+                ) : quotes.map((quote) => {
+                  const assinado = Boolean(quote.signed_file_url) || ['signed', 'completed', 'assinado'].includes(String(quote.signature_status || '').toLowerCase());
+                  const matriz = calculateMatrixStatus({
+                    hasCotacao: true,
+                    cotacaoStatus: quote.status,
+                    signatureStatus: quote.signature_status,
+                    isContractSigned: assinado,
+                    paymentStatus: quote.payment_status,
+                    paidInstallments: Number(quote.paid_installments || 0),
+                    totalInstallments: Number(quote.installment_count || 0),
+                    isFullyPaid: Number(quote.installment_count || 0) > 0 && Number(quote.paid_installments || 0) >= Number(quote.installment_count),
+                  });
+                  const detalhe = `/portal/cotacoes/${quote.id}`;
+                  return (
+                  <tr key={quote.id} className="hover:bg-[var(--bg)]">
+                    <td data-label="Produto" className="border-b border-[var(--border)] px-4 py-3 align-middle">
+                      <Link href={detalhe} className="block font-medium text-[var(--text)] hover:underline">{quote.product_name}</Link>
+                    </td>
+                    <td data-label="Situação" className="border-b border-[var(--border)] px-4 py-3 align-middle"><StatusSelo status={statusDaCotacao(matriz.ruleId, quote.status)} /></td>
+                    <td data-label="Pagamento" className="border-b border-[var(--border)] px-4 py-3 align-middle tabular-nums">{quote.installment_count ? `${quote.paid_installments || 0} de ${quote.installment_count} pagas` : '—'}</td>
+                    <td data-label="Prêmio" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right tabular-nums font-medium">{formatCurrency(quote.premio_final)}</td>
+                    <td data-label="Criada em" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right tabular-nums">{formatDate(quote.created_at).split(',')[0]}</td>
+                    <td data-label="" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right">
+                      {assinado ? (
+                        <a href={`/api/portal/cotacoes/${quote.id}/contrato-pdf?download=false`} target="_blank" rel="noreferrer" className="act act-secondary act-sm">Ver contrato</a>
+                      ) : (
+                        <Link href={detalhe} className="act act-secondary act-sm">Abrir</Link>
+                      )}
+                      <details className="mais ml-1 inline-block align-middle">
+                        <summary className="act act-link act-sm" aria-label="Mais ações"><MoreHorizontal size={18} /></summary>
+                        <div className="mais-itens">
+                              <EditarPropostaButton
                         cotacao={{
                           id: quote.id,
                           status: quote.status,
@@ -358,23 +360,20 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
                           notes: quote.notes,
                           client_data: parseJsonField(quote.client_data),
                         }}
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
+                        className="act act-secondary act-sm"
                       >
-                        <span className="text-xs text-[#003848] font-semibold hover:underline">Editar</span>
+                        <span>Editar</span>
                       </EditarPropostaButton>
-                      <Link
-                        href={`/portal/cotacoes/${quote.id}`}
-                        className="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition-colors inline-flex items-center gap-1"
-                      >
-                        Ver <ExternalLink size={11} />
-                      </Link>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                        </div>
+                      </details>
+                    </td>
+                  </tr>
+                  );
+                })}
+              </tbody>
+            </table>
         </div>
       </section>
 
@@ -383,7 +382,7 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
           <h2 className="text-lg font-bold" style={{ color: 'var(--primary)' }}>Parcelas</h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[960px] text-left text-sm">
+          <table className="table-cards w-full text-left text-sm">
             <thead className="table-head">
               <tr>
                 <th className="px-5 py-3 font-semibold">Produto</th>
@@ -404,13 +403,13 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
                 </tr>
               ) : installments.map((item) => (
                 <tr key={item.id} className="table-row">
-                  <td className="px-5 py-4 font-medium text-slate-700">{item.product_name}</td>
-                  <td className="px-5 py-4">{item.installment_number}</td>
-                  <td className="px-5 py-4">{formatStatusLabel(item.status)}</td>
-                  <td className="px-5 py-4">{formatCurrency(item.amount)}</td>
-                  <td className="px-5 py-4">{formatDate(item.due_date)}</td>
-                  <td className="px-5 py-4">{formatDate(item.paid_at)}</td>
-                  <td className="px-5 py-4">
+                  <td data-label="Produto" className="px-5 py-4 font-medium text-slate-700">{item.product_name}</td>
+                  <td data-label="Parcela" className="px-5 py-4">{item.installment_number}</td>
+                  <td data-label="Status" className="px-5 py-4">{formatStatusLabel(item.status)}</td>
+                  <td data-label="Valor" className="px-5 py-4">{formatCurrency(item.amount)}</td>
+                  <td data-label="Vencimento" className="px-5 py-4">{formatDate(item.due_date)}</td>
+                  <td data-label="Pagamento" className="px-5 py-4">{formatDate(item.paid_at)}</td>
+                  <td data-label="Boleto" className="px-5 py-4">
                     {safeExternalUrl(item.bank_slip_url || item.invoice_url) ? (
                       <a
                         href={safeExternalUrl(item.bank_slip_url || item.invoice_url)}

@@ -158,7 +158,7 @@ export default function ContratosPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/admin/contratos/preview"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 shadow-sm transition"
+            className="act act-secondary"
           >
             <Eye className="w-4 h-4 text-gray-600" />
             Visualizar Folha A4
@@ -224,7 +224,7 @@ export default function ContratosPage() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 text-sm font-semibold text-white bg-[#003848] hover:bg-[#0c3f4d] rounded-lg shadow-sm transition disabled:opacity-50"
+                className="act act-primary"
               >
                 <Save className="w-4 h-4" />
                 {saving ? 'Salvando...' : 'Salvar Alterações'}

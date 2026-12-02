@@ -100,7 +100,7 @@ export default function ProdutosCatalogPage() {
 
         <Link
           href="/admin/produtos/novo"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#78a8a8] px-5 py-2.5 text-xs font-black text-[#00252f] shadow-xs hover:bg-[#628f8f] transition-all shrink-0 uppercase tracking-wider"
+          className="act act-primary"
         >
           <Plus className="h-4 w-4" />
           <span>Novo Produto</span>
@@ -315,7 +315,7 @@ export default function ProdutosCatalogPage() {
                         <Link
                           href={`/admin/produtos/${p.id}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-extrabold text-[#003848] hover:bg-gray-50 transition-all shadow-2xs"
+                          className="act act-secondary"
                         >
                           <Eye className="h-3.5 w-3.5 text-[#78a8a8]" />
                           <span>Ver Produto</span>

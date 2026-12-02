@@ -1666,3 +1666,14 @@ tr:hover .table-sticky-col-cell {
   /* o cartão rola com a página, não dentro de uma caixa */
   div:has(> table.table-cards) { max-height: none !important; min-height: 0 !important; overflow: visible !important; }
 }
+
+/* Padrão do console (DESIGN_SYSTEM.md): vale para telas ainda não reescritas */
+.console .uppercase.tracking-wider,
+.console .uppercase.tracking-wide,
+.console thead th,
+.console .admin-metric-label { letter-spacing: 0; text-transform: none; }
+.console thead th { font-weight: 500; }
+.console .font-black,
+.console .font-extrabold { font-weight: 700; }
+.console .rounded-3xl,
+.console .rounded-2xl { border-radius: 0.875rem; }

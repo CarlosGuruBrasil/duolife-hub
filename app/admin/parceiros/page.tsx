@@ -157,7 +157,7 @@ function AdminParceirosInner() {
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#78a8a8] text-[#00252f] font-black rounded-xl shadow-xs hover:bg-[#628f8f] transition-all text-xs uppercase tracking-wider shrink-0"
+            className="act act-primary"
           >
             <Plus size={16} strokeWidth={2.5} /> {showForm ? 'Fechar' : 'Novo Parceiro'}
           </button>

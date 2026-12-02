@@ -124,7 +124,7 @@ export default function ModalResolverDuplicidade({
         {/* Corpo Comparador */}
         <div className="p-6 space-y-6">
           <div className="bg-blue-50/60 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 leading-relaxed">
-            ℹ️ <strong>Regra de Segurança & Conformidade:</strong> Escolha se deseja manter os dados históricos já
+            <strong>Regra de Segurança & Conformidade:</strong> Escolha se deseja manter os dados históricos já
             armazenados no banco ou atualizar o cadastro com as novas informações preenchidas pelo cliente.
           </div>
 

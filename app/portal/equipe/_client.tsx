@@ -317,7 +317,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
           onClick={() => {
             setShowModal(true);
           }}
-          className="inline-flex items-center justify-center gap-2 bg-[#003848] text-white hover:bg-[#00252f] px-5 py-2.5 rounded-xl font-bold text-sm shadow-md transition-all hover:scale-[1.01]"
+          className="act act-primary"
         >
           <Plus className="h-4 w-4 text-[#78a8a8]" />
           Cadastrar Novo Vendedor
@@ -441,7 +441,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
             {!searchTerm && (
               <button
                 onClick={() => setShowModal(true)}
-                className="mt-2 inline-flex items-center gap-1.5 bg-[#003848] text-white px-4 py-2 rounded-xl text-xs font-bold"
+                className="act act-primary mt-2"
               >
                 <Plus className="h-4 w-4" /> Cadastrar Primeiro Vendedor
               </button>
@@ -751,7 +751,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="bg-[#003848] text-white hover:bg-[#00252f] px-5 py-2 rounded-xl text-xs font-bold shadow-sm transition-all disabled:opacity-50"
+                  className="act act-primary"
                 >
                   {submitting ? 'Cadastrando...' : 'Confirmar Cadastro'}
                 </button>
@@ -809,7 +809,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                 <button
                   type="submit"
                   disabled={passwordSubmitting}
-                  className="bg-[#003848] text-white hover:bg-[#00252f] px-5 py-2 rounded-xl text-xs font-bold shadow-sm transition-all disabled:opacity-50"
+                  className="act act-primary"
                 >
                   {passwordSubmitting ? 'Salvando...' : 'Salvar Nova Senha'}
                 </button>

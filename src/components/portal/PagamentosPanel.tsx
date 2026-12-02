@@ -193,27 +193,8 @@ export function PagamentosPanel({
   return (
     <div className="space-y-5">
       {orders.length === 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-gray-500">Nenhuma cobrança gerada para esta cotação no banco local ainda.</p>
-          <div className="flex flex-wrap items-center gap-2">
-            {liveAsaas && (
-              <GerenciarCobrancaButton
-                cotacaoId={cotacaoId}
-                mode="create"
-                variant="outline"
-                label="Criar Cobrança Asaas"
-                onSuccess={refreshData}
-              />
-            )}
-            <SincronizarAsaasButton
-              id={cotacaoId}
-              isAdmin={liveAsaas}
-              variant="compact"
-              label="Verificar Pagamento Asaas"
-              onSuccess={refreshData}
-            />
-          </div>
-        </div>
+        // criar e sincronizar cobrança ficam no cartão Pagamento: aqui não se repetem
+        <p className="text-sm text-[var(--text-secondary)]">Nenhuma cobrança registrada.</p>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-1">

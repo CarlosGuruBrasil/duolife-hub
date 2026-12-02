@@ -245,13 +245,13 @@ export default function CsvImportClient() {
           <div className="flex items-center gap-3 shrink-0">
             <Link
               href="/admin/comparativo-wix"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 hover:bg-gray-100 text-gray-700 font-semibold text-sm transition-all"
+              className="act act-secondary"
             >
               Comparativo Wix
             </Link>
             <Link
               href="/admin/clientes"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#003848] hover:bg-[#00252f] text-white font-bold text-sm shadow-sm transition-all"
+              className="act act-primary"
             >
               Ver Clientes Cadastrados
               <ArrowRight className="w-4 h-4 text-[#78a8a8]" />
@@ -342,7 +342,7 @@ export default function CsvImportClient() {
                   <button
                     onClick={startImport}
                     disabled={isImporting}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-all disabled:opacity-50"
+                    className="act act-secondary"
                   >
                     <RefreshCw className={`w-4 h-4 ${isImporting ? 'animate-spin' : ''}`} />
                     {isImporting ? 'Importando Lotes...' : 'Iniciar Importação no Banco'}
@@ -431,13 +431,13 @@ export default function CsvImportClient() {
                   <div className="flex items-center gap-2">
                     <Link
                       href="/admin/clientes"
-                      className="px-3.5 py-2 rounded-xl bg-[#003848] text-white text-xs font-bold hover:bg-[#00252f] transition-colors"
+                      className="act act-primary"
                     >
                       Acessar Carteira de Clientes
                     </Link>
                     <Link
                       href="/admin/vendas"
-                      className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors"
+                      className="act act-secondary"
                     >
                       Acessar Painel de Vendas
                     </Link>

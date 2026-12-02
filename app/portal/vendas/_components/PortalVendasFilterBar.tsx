@@ -219,7 +219,7 @@ export function PortalVendasFilterBar({
           <button
             type="button"
             onClick={handleClearAll}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white h-[38px] px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-all cursor-pointer shadow-2xs"
+            className="act act-danger"
             title="Voltar para a visualização padrão dos últimos 30 dias"
           >
             <X className="h-3.5 w-3.5" />

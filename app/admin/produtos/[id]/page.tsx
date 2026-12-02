@@ -400,7 +400,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
         <h1 className="text-xl font-extrabold text-gray-900">Produto Não Encontrado</h1>
         <Link
           href="/admin/produtos"
-          className="inline-flex items-center gap-2 text-xs font-black text-[#00252f] bg-[#78a8a8] px-5 py-2.5 rounded-xl shadow-xs"
+          className="act act-primary"
         >
           <ArrowLeft className="h-4 w-4" /> Voltar aos Produtos
         </Link>
@@ -426,7 +426,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
 
         <Link
           href="/admin/produtos"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-gray-200/80 px-4 py-2.5 text-xs font-black text-gray-700 hover:bg-gray-50 shadow-2xs transition-all shrink-0 uppercase tracking-wider"
+          className="act act-secondary"
         >
           <ArrowLeft className="h-4 w-4 text-[#78a8a8]" />
           <span>Voltar aos Produtos</span>
@@ -607,14 +607,14 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                               <button
                                 type="button"
                                 onClick={cancelEditPlan}
-                                className="px-3.5 py-1.5 rounded-xl border border-gray-200 bg-white font-bold text-gray-700 hover:bg-gray-100"
+                                className="act act-secondary"
                               >
                                 Cancelar
                               </button>
                               <button
                                 type="submit"
                                 disabled={savingPlan}
-                                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#003848] text-[#78a8a8] font-extrabold hover:bg-[#00252f] transition-all disabled:opacity-50 shadow-xs"
+                                className="act act-primary"
                               >
                                 <Save className="h-3.5 w-3.5" />
                                 {savingPlan ? 'Salvando...' : 'Salvar Alterações'}
@@ -750,7 +750,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                         <button
                           type="button"
                           onClick={() => startEditPlan(plan)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-extrabold text-[#003848] hover:bg-gray-50 transition-all shadow-2xs"
+                          className="act act-secondary"
                         >
                           <Edit2 className="h-3.5 w-3.5 text-[#78a8a8]" /> Editar Plano
                         </button>
@@ -813,7 +813,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
         {/* Notificação Explicativa da Variação da Comissão e Forma de Pagamento */}
         <div className="rounded-xl border border-[#dde7e7] bg-[#eaf0f0]/70 p-3.5 flex items-center justify-between text-xs text-[#003848] font-medium flex-wrap gap-2">
           <span>
-            💡 <strong>Matriz Dinâmica:</strong> Exibindo valores calculados para modalidade <strong>{selectedPaymentMode}</strong> {selectedDiscount > 0 ? `com Cupom de ${selectedDiscount}% OFF` : 'na Tabela Cheia'}. O custo da {insurerName} é fixo e a comissão do corretor é recalculada sobre o valor final cobrado.
+            <strong>Matriz Dinâmica:</strong> Exibindo valores calculados para modalidade <strong>{selectedPaymentMode}</strong> {selectedDiscount > 0 ? `com Cupom de ${selectedDiscount}% OFF` : 'na Tabela Cheia'}. O custo da {insurerName} é fixo e a comissão do corretor é recalculada sobre o valor final cobrado.
           </span>
         </div>
 
@@ -947,7 +947,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
           <button
             type="button"
             onClick={openCreateCouponModal}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#003848] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#00252f] transition-all shadow-xs shrink-0"
+            className="act act-primary"
           >
             <Plus className="h-4 w-4" /> Novo Cupom
           </button>
@@ -978,7 +978,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                 <button
                   type="button"
                   onClick={() => openEditCouponModal(coupon)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-all"
+                  className="act act-secondary"
                 >
                   <Edit2 className="h-3.5 w-3.5 text-primary" /> Editar
                 </button>
@@ -986,7 +986,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                 <button
                   type="button"
                   onClick={() => handleDeleteCoupon(coupon.id, coupon.codigo)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-all"
+                  className="act act-danger"
                 >
                   <Trash2 className="h-3.5 w-3.5" /> Excluir
                 </button>
@@ -1067,14 +1067,14 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
                 <button
                   type="button"
                   onClick={() => setCouponModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-700 hover:bg-gray-50 transition-all"
+                  className="act act-secondary"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={savingCoupon}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#003848] text-white text-xs font-bold hover:bg-[#00252f] transition-all disabled:opacity-50 shadow-xs"
+                  className="act act-primary"
                 >
                   <Save className="h-4 w-4" />
                   {savingCoupon ? 'Salvando...' : 'Salvar Cupom'}

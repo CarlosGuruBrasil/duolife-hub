@@ -3,7 +3,7 @@
 **Versão 2 · 02/12/2026 · proposta, aguardando aprovação do Carlos.**
 Documento único de interface do console (`/admin`, `/portal`) e do formulário de cotação. O site institucional fica fora.
 
-> **Estado do código:** tokens, botões, status e menu já aplicados; listas de cotações, vendas e clientes (admin e portal), detalhe de cotação do admin e menus. A seção 10 lista o que falta migrar.
+> **Estado do código:** tokens, botões, status e menu já aplicados; listas de cotações, vendas e clientes (admin e portal), detalhes de cotação (admin e portal), fichas de cliente e menus. A seção 10 lista o que falta migrar.
 
 ---
 
@@ -178,7 +178,7 @@ Assinatura parcial com dois signatários vira a linha de apoio: "1 de 2 assinou"
 | Pesos de fonte | 600, 800 e 900 em uso |
 | Botões | `act` com três tamanhos criado; `btn-primary`/`btn-outline` ainda em uso fora das telas modelo |
 | Título de página | Convivem `.page-title` e `.admin-page-title` |
-| Status | Status único nas listas e no detalhe do admin; detalhe do portal, fichas de cliente e venda ainda mostram os três eixos |
+| Status | Status único nas listas e no detalhe do admin; telas de corretoras, parceiros, produtos e auditorias ainda usam selos próprios |
 | Menu lateral e topo | Feito no admin e no portal |
 | Cantos | `rounded-lg`, `2xl` e `3xl` misturados |
 | Modais | 34 em uso; ação com mais de um campo deve migrar para página própria quando a tela for revisada |

@@ -117,7 +117,7 @@ export function ExcluirCotacaoButton({
               type="button"
               disabled={loading}
               onClick={handleConfirm}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors disabled:opacity-50"
+              className="act act-danger"
             >
               {loading ? (
                 <>

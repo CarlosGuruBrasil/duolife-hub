@@ -192,7 +192,7 @@ export default function WixComparisonClient({ initialData }: Props) {
     const confirmMsg =
       'Deseja iniciar a sincronização com o Wix?\n\n' +
       '✓ CLIENTES IGUAIS (sem divergência): cadastros, compras, apólices e parcelas serão sincronizados automaticamente.\n' +
-      '⚠ CLIENTES DIVERGENTES: NÃO serão alterados e suas compras ficarão retidas aguardando sua decisão manual.\n\n' +
+      'CLIENTES DIVERGENTES: NÃO serão alterados e suas compras ficarão retidas aguardando sua decisão manual.\n\n' +
       'Deseja prosseguir?';
 
     if (!window.confirm(confirmMsg)) {
@@ -338,7 +338,7 @@ export default function WixComparisonClient({ initialData }: Props) {
             <button
               onClick={handleImportOnlyNew}
               disabled={syncingNew || syncing || loading || summary.onlyWix === 0}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow-sm transition-all disabled:opacity-50"
+              className="act act-secondary"
               title="Importa apenas os clientes e compras presentes no Wix que NÃO existem no banco local. Divergências e clientes já existentes são 100% ignorados."
             >
               {syncingNew ? (
@@ -356,7 +356,7 @@ export default function WixComparisonClient({ initialData }: Props) {
             <button
               onClick={handleSyncWix}
               disabled={syncing || syncingNew || loading}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-all disabled:opacity-50"
+              className="act act-secondary"
               title="Sincroniza novos cadastros e compras/parcelas de clientes idênticos. Mantém clientes divergentes intactos para sua decisão."
             >
               <RefreshCw className={`w-4 h-4 text-white ${syncing ? 'animate-spin' : ''}`} />
@@ -366,7 +366,7 @@ export default function WixComparisonClient({ initialData }: Props) {
             <button
               onClick={handleRefresh}
               disabled={loading || syncing || syncingNew}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#003848] hover:bg-[#0b3a47] text-white font-semibold text-sm shadow-sm transition-all disabled:opacity-50"
+              className="act act-primary"
             >
               <RefreshCw className={`w-4 h-4 text-[#78a8a8] ${loading ? 'animate-spin' : ''}`} />
               {loading ? 'Consultando Wix...' : 'Recarregar Comparativo'}
@@ -388,7 +388,7 @@ export default function WixComparisonClient({ initialData }: Props) {
 
             <Link
               href="/admin/sync"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold text-sm shadow-2xs transition-all"
+              className="act act-secondary"
             >
               <ExternalLink className="w-4 h-4 text-gray-500" />
               Sincronização Geral
@@ -1429,7 +1429,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                   setTruncateError(null);
                 }}
                 disabled={truncating}
-                className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-semibold text-xs transition-colors"
+                className="act act-secondary"
               >
                 Cancelar
               </button>
@@ -1437,7 +1437,7 @@ export default function WixComparisonClient({ initialData }: Props) {
                 type="button"
                 onClick={handleTruncateDb}
                 disabled={truncating || truncateConfirmText.trim() !== 'TRUNCAR'}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="act act-danger"
               >
                 <Trash2 className={`w-3.5 h-3.5 ${truncating ? 'animate-spin' : ''}`} />
                 {truncating ? 'Truncando tabelas...' : 'Confirmar e Truncar Tabelas'}

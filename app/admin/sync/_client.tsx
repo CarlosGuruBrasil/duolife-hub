@@ -518,7 +518,7 @@ export default function WixPullClient({
             <button
               type="button"
               onClick={refreshCollectionsStatus}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-300 rounded-lg transition-colors"
+              className="act act-secondary"
               title="Atualizar lista de coleções do banco e Wix"
             >
               <RefreshCw size={13} className={running ? 'animate-spin' : ''} />
@@ -1093,7 +1093,7 @@ export default function WixPullClient({
 
             <button
               type="button"
-              className="px-4 py-2 text-xs font-bold text-gray-800 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-lg flex items-center gap-2 transition-colors disabled:opacity-50"
+              className="act act-secondary"
               onClick={runZapSignSync}
               disabled={runningZapSign || runningWixTokens}
               title="Consulta cada token na API da ZapSign para baixar o PDF assinado oficial."
@@ -1321,7 +1321,7 @@ export default function WixPullClient({
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              className="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="act act-secondary"
               onClick={runAuditAnachronic}
               disabled={runningAnachronicAudit || runningAnachronicPurge}
             >
@@ -1341,7 +1341,7 @@ export default function WixPullClient({
             {anachronicAuditResult && anachronicAuditResult.totalAnachronicFound > 0 && (
               <button
                 type="button"
-                className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="act act-danger"
                 onClick={runPurgeAnachronic}
                 disabled={runningAnachronicPurge || runningAnachronicAudit}
               >
@@ -1491,7 +1491,7 @@ export default function WixPullClient({
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              className="px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="act act-secondary"
               onClick={runAuditSignedWithoutInvoice}
               disabled={runningSignedAudit || runningSignedGenerate}
             >
@@ -1511,7 +1511,7 @@ export default function WixPullClient({
             {signedAuditResult && signedAuditResult.totalSignedWithoutInvoice > 0 && (
               <button
                 type="button"
-                className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition-colors shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                className="act act-secondary"
                 onClick={() => runGenerateInvoicesForSigned()}
                 disabled={runningSignedGenerate || runningSignedAudit}
               >
@@ -1604,7 +1604,7 @@ export default function WixPullClient({
                           type="button"
                           disabled={runningSignedGenerate}
                           onClick={() => runGenerateInvoicesForSigned([it.cotacaoId])}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                          className="act act-secondary"
                         >
                           Emitir Fatura
                         </button>

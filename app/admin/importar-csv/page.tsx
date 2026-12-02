@@ -40,7 +40,7 @@ export default async function AdminCsvImportPage() {
           </p>
           <a
             href="/admin"
-            className="inline-flex items-center px-6 py-2.5 rounded-xl bg-[#003848] text-white font-bold text-sm shadow-md hover:bg-[#00252f] transition-all"
+            className="act act-primary"
           >
             Voltar para o Painel Principal
           </a>

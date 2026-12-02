@@ -553,7 +553,7 @@ export default function EditarClienteModal({
             <button
               type="submit"
               disabled={saving}
-              className="w-full sm:w-auto px-6 py-2.5 min-h-[44px] rounded-xl bg-[#003848] text-white hover:bg-[#00252f] text-sm font-bold shadow-xs hover:shadow transition-all flex items-center justify-center gap-2 disabled:opacity-70"
+              className="act act-primary w-full sm:w-auto"
             >
               {saving ? (
                 <>

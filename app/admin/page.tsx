@@ -192,7 +192,7 @@ export default async function AdminDashboard({
                         className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs border ${badgeStyle} shrink-0`}
                         title={`${rank}º lugar em produção no período`}
                       >
-                        {rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}º`}
+                        {rank === 1 ? '' : rank === 2 ? '' : rank === 3 ? '' : `${rank}º`}
                       </span>
                       <div className="min-w-0">
                         {row.partnerId ? (

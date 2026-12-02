@@ -229,7 +229,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
           <button
             onClick={loadData}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50 min-h-[44px]"
+            className="act act-secondary"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             <span>Atualizar</span>
@@ -239,7 +239,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
             <button
               onClick={handleReativarBatch}
               disabled={batchLoading}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#003848] text-white text-xs font-bold hover:bg-[#0b3b48] transition-colors disabled:opacity-50 shadow-sm min-h-[44px]"
+              className="act act-primary"
             >
               {batchLoading ? (
                 <Loader2 size={14} className="animate-spin" />
@@ -654,7 +654,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
             <div className="pt-2 flex justify-end">
               <button
                 onClick={() => setResultModal(null)}
-                className="px-4 py-2 rounded-xl bg-[#003848] text-white text-xs font-bold hover:bg-[#0b3b48] min-h-[44px]"
+                className="act act-primary"
               >
                 Concluir
               </button>

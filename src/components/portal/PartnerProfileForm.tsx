@@ -515,7 +515,7 @@ export default function PartnerProfileForm({
                 type="button"
                 onClick={handleExportLinks}
                 disabled={isExportingLinks || customLinks.length === 0}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 transition-all shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="act act-secondary"
                 title="Exportar métricas e dados de todos os links para CSV/Excel"
               >
                 {isExportingLinks ? (

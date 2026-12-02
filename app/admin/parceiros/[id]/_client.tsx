@@ -1507,7 +1507,7 @@ export default function PartnerWhiteLabelClient({
                   <button
                     type="button"
                     onClick={() => handleCopy(generatedLink)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-white border border-emerald-200 rounded-lg px-2.5 py-1"
+                    className="act act-secondary"
                   >
                     {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                     {copiedLink ? 'Copiado!' : 'Copiar URL'}

@@ -237,7 +237,7 @@ export default function McpKeysTab() {
             <button
               onClick={fetchMcpKeys}
               disabled={loading}
-              className="px-3.5 py-2.5 bg-gray-50 hover:bg-gray-100 text-gray-700 rounded-xl text-xs font-bold border border-gray-200 transition-colors flex items-center gap-1.5"
+              className="act act-secondary"
               title="Recarregar chaves"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -245,7 +245,7 @@ export default function McpKeysTab() {
             </button>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="px-4 py-2.5 bg-[#003848] hover:bg-[#00252f] text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-2"
+              className="act act-primary"
             >
               <Plus className="w-4 h-4" />
               Gerar Nova Chave MCP
@@ -264,7 +264,7 @@ export default function McpKeysTab() {
           </div>
           <button
             onClick={() => handleCopy(endpointUrl, 'endpoint')}
-            className="px-3 py-1.5 bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold rounded-lg border border-gray-200 transition-colors flex items-center gap-1.5 shrink-0 self-start md:self-auto"
+            className="act act-secondary self-start md:self-auto"
           >
             {copiedText === 'endpoint' ? (
               <>
@@ -310,7 +310,7 @@ export default function McpKeysTab() {
             </code>
             <button
               onClick={() => handleCopy(lastGeneratedKey.token, 'new_token')}
-              className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 shrink-0 shadow-xs"
+              className="act act-secondary"
             >
               {copiedText === 'new_token' ? (
                 <>
@@ -411,7 +411,7 @@ export default function McpKeysTab() {
             </p>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="mt-2 px-4 py-2 bg-[#003848] text-white rounded-xl text-xs font-bold hover:bg-[#00252f] transition-all inline-flex items-center gap-2"
+              className="act act-primary mt-2"
             >
               <Plus className="w-4 h-4" />
               Gerar Primeira Chave
@@ -514,7 +514,7 @@ export default function McpKeysTab() {
               </code>
               <button
                 onClick={() => handleCopy('dlmcp_live_dev_test_key_001_secret', 'mock_dev')}
-                className="px-2.5 py-1 bg-white hover:bg-amber-100 text-amber-900 text-xs font-bold rounded-md border border-amber-300 transition-colors flex items-center gap-1"
+                className="act act-secondary"
               >
                 {copiedText === 'mock_dev' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 Copiar
@@ -646,7 +646,7 @@ export default function McpKeysTab() {
                 <button
                   type="submit"
                   disabled={generating}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#003848] hover:bg-[#00252f] transition-all shadow-xs flex items-center gap-2 disabled:opacity-60"
+                  className="act act-primary"
                 >
                   {generating ? (
                     <>

@@ -28,7 +28,7 @@ export default function PortalError({ error, reset }: { error: Error & { digest?
       <div className="mt-6 flex items-center gap-2">
         <button
           onClick={reset}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#00252f] px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-[#78a8a8] hover:bg-[#003848] transition-all shadow-xs"
+          className="act act-primary"
         >
           <RefreshCw size={14} /> Tentar novamente
         </button>
