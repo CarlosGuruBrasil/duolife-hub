@@ -669,7 +669,7 @@ export default function AdminGatilhosPage() {
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Gatilhos & Árvores de Decisão</h1>
-              <span className="rounded-full bg-[#eaf0f0] text-primary border border-[#dde7e7] px-2.5 py-0.5 text-xs font-semibold">
+              <span className="rounded-full bg-[var(--bg-gray)] text-primary border border-[var(--border)] px-2.5 py-0.5 text-xs font-semibold">
                 Canvas Interativo com Grid 24px
               </span>
             </div>

@@ -174,13 +174,13 @@ export function ModalSincronizarAsaas({
                     onClick={() => setOnlyPending(true)}
                     className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer min-h-[44px] ${
                       onlyPending
-                        ? 'border-[#003848] bg-teal-50/30 text-gray-900 ring-1 ring-[#003848]'
+                        ? 'border-[var(--primary)] bg-teal-50/30 text-gray-900 ring-1 ring-[var(--primary)]'
                         : 'border-gray-200 bg-gray-50/50 text-gray-600 hover:bg-gray-50'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-bold text-xs text-gray-900">Apenas Pendentes</span>
-                      {onlyPending && <Check className="h-4 w-4 text-[#003848]" />}
+                      {onlyPending && <Check className="h-4 w-4 text-[var(--primary)]" />}
                     </div>
                     <p className="text-xs text-gray-500 leading-normal">
                       Cotações aguardando pagamento ou com parcelas em aberto (Recomendado).
@@ -192,13 +192,13 @@ export function ModalSincronizarAsaas({
                     onClick={() => setOnlyPending(false)}
                     className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer min-h-[44px] ${
                       !onlyPending
-                        ? 'border-[#003848] bg-teal-50/30 text-gray-900 ring-1 ring-[#003848]'
+                        ? 'border-[var(--primary)] bg-teal-50/30 text-gray-900 ring-1 ring-[var(--primary)]'
                         : 'border-gray-200 bg-gray-50/50 text-gray-600 hover:bg-gray-50'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-bold text-xs text-gray-900">Todas as Cotações</span>
-                      {!onlyPending && <Check className="h-4 w-4 text-[#003848]" />}
+                      {!onlyPending && <Check className="h-4 w-4 text-[var(--primary)]" />}
                     </div>
                     <p className="text-xs text-gray-500 leading-normal">
                       Varredura integral de todas as cotações ativas da tabela.
@@ -221,7 +221,7 @@ export function ModalSincronizarAsaas({
                   id="limit-select"
                   value={limit}
                   onChange={(e) => setLimit(Number(e.target.value))}
-                  className="w-full h-11 px-3 text-xs bg-white border border-gray-300 rounded-xl focus:outline-hidden focus:border-[#003848] focus:ring-1 focus:ring-[#003848] cursor-pointer"
+                  className="w-full h-11 px-3 text-xs bg-white border border-gray-300 rounded-xl focus:outline-hidden focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] cursor-pointer"
                 >
                   <option value={5}>5 cadastros (Teste rápido)</option>
                   <option value={10}>10 cadastros (Rápido)</option>
@@ -242,7 +242,7 @@ export function ModalSincronizarAsaas({
           {/* Estado de Carregamento */}
           {isLoading && (
             <div className="py-8 flex flex-col items-center justify-center text-center space-y-3">
-              <RefreshCw className="h-8 w-8 text-[#003848] animate-spin" />
+              <RefreshCw className="h-8 w-8 text-[var(--primary)] animate-spin" />
               <div className="space-y-1">
                 <p className="text-sm font-bold text-gray-900">Sincronizando com o Asaas...</p>
                 <p className="text-xs text-gray-500 max-w-xs mx-auto">

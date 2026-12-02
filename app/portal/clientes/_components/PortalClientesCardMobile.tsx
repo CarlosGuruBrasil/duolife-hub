@@ -84,7 +84,7 @@ export function PortalClientesCardMobile({ client }: { client: PortalClientRow }
       {/* Topo do Card: Avatar, Nome, CPF e Status Principal */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#003848]/10 text-xs font-extrabold text-[#003848]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--primary)]/10 text-xs font-extrabold text-[var(--primary)]">
             {initials || <UserCheck size={16} />}
           </div>
           <div className="min-w-0">
@@ -144,7 +144,7 @@ export function PortalClientesCardMobile({ client }: { client: PortalClientRow }
         </span>
         <Link
           href={`/portal/clientes/${client.id}`}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#003848]/5 text-[#003848] font-bold text-xs hover:bg-[#003848]/10 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--primary)]/5 text-[var(--primary)] font-bold text-xs hover:bg-[var(--primary)]/10 transition-colors"
         >
           <span>Ver operação</span>
           <ArrowRight size={13} />

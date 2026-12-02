@@ -160,7 +160,7 @@ export default function ProdutosCatalogPage() {
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
-            className="w-full rounded-xl border border-gray-200 bg-gray-50/70 pl-10 pr-4 py-2.5 text-xs font-semibold text-gray-900 placeholder-gray-400 focus:bg-white focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 focus:outline-none transition-all"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50/70 pl-10 pr-4 py-2.5 text-xs font-semibold text-gray-900 placeholder-gray-400 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none transition-all"
             placeholder="Buscar produto por nome, código, categoria ou seguradora..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -212,7 +212,7 @@ export default function ProdutosCatalogPage() {
           <div className="overflow-x-auto">
             <table className="table-cards w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50/70 text-xs font-black uppercase tracking-wider text-[#003848]">
+                <tr className="border-b border-gray-100 bg-gray-50/70 text-xs font-black uppercase tracking-wider text-[var(--primary)]">
                   <th className="px-5 py-3.5">Oferta / Produto</th>
                   <th className="px-5 py-3.5">Seguradora / Prestador</th>
                   <th className="px-5 py-3.5">Modalidade & Fluxo</th>
@@ -243,7 +243,7 @@ export default function ProdutosCatalogPage() {
                     >
                       <td data-label="Oferta / Produto" className="px-5 py-4">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-extrabold text-gray-900 group-hover:text-[#003848] transition-colors">
+                          <span className="font-extrabold text-gray-900 group-hover:text-[var(--primary)] transition-colors">
                             {p.name}
                           </span>
                           {isMedDev && (
@@ -253,7 +253,7 @@ export default function ProdutosCatalogPage() {
                           )}
                         </div>
                         <div className="flex items-center gap-2 mt-1">
-                          <span className="inline-block rounded-md bg-[#eaf0f0] border border-[#eaf0f0] px-2 py-0.5 text-xs font-black text-[#003848] uppercase">
+                          <span className="inline-block rounded-md bg-[var(--bg-gray)] border border-[var(--bg-gray)] px-2 py-0.5 text-xs font-black text-[var(--primary)] uppercase">
                             {p.code}
                           </span>
                           <span className="text-xs font-medium text-gray-500">{p.category}</span>
@@ -269,7 +269,7 @@ export default function ProdutosCatalogPage() {
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-extrabold uppercase ${
                             isFullJourney
-                              ? 'bg-[#eaf0f0] text-primary border border-[#dde7e7]'
+                              ? 'bg-[var(--bg-gray)] text-primary border border-[var(--border)]'
                               : 'bg-purple-50 text-purple-800 border border-purple-200'
                           }`}
                         >
@@ -317,7 +317,7 @@ export default function ProdutosCatalogPage() {
                           onClick={(e) => e.stopPropagation()}
                           className="act act-secondary"
                         >
-                          <Eye className="h-3.5 w-3.5 text-[#7fa9ae]" />
+                          <Eye className="h-3.5 w-3.5 text-[var(--brand-sage)]" />
                           <span>Ver Produto</span>
                           <ChevronRight className="h-3.5 w-3.5 text-gray-400" />
                         </Link>

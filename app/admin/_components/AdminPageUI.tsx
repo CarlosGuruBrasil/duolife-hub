@@ -106,7 +106,7 @@ export function AdminTableContainer({
 export function AdminTableHeader({ columns }: { columns: string[] }) {
   return (
     <thead>
-      <tr className="border-b border-gray-100 bg-gray-50/70 text-xs font-black uppercase tracking-wider text-[#003848]">
+      <tr className="border-b border-gray-100 bg-gray-50/70 text-xs font-black uppercase tracking-wider text-[var(--primary)]">
         {columns.map((col, idx) => (
           <th key={idx} className={`px-5 py-3.5 ${idx === columns.length - 1 ? 'text-right' : ''}`}>
             {col}

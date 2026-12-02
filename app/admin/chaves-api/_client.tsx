@@ -357,7 +357,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
       label: 'Visão Geral',
       icon: LayoutDashboard,
       badge: '4 Sistemas',
-      badgeColor: 'bg-[#eaf0f0] text-[#003848] border border-[#dde7e7]',
+      badgeColor: 'bg-[var(--bg-gray)] text-[var(--primary)] border border-[var(--border)]',
     },
     {
       id: 'asaas',
@@ -431,7 +431,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
   if (loading) {
     return (
       <div className="p-12 text-center space-y-3">
-        <RefreshCw className="h-8 w-8 text-[#7fa9ae] animate-spin mx-auto" />
+        <RefreshCw className="h-8 w-8 text-[var(--brand-sage)] animate-spin mx-auto" />
         <p className="text-xs font-bold text-gray-500">Carregando chaves de API e ambientes de teste...</p>
       </div>
     );
@@ -455,7 +455,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
           disabled={saving}
           className="btn-primary text-xs font-black px-5 py-2.5 rounded-xl uppercase tracking-wider shrink-0 gap-2 cursor-pointer"
         >
-          {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4 text-[#7fa9ae]" />}
+          {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4 text-[var(--brand-sage)]" />}
           <span>{saving ? 'Salvando...' : 'Salvar Alterações'}</span>
         </button>
       </section>
@@ -493,11 +493,11 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-[#003848] text-white shadow-sm'
+                    ? 'bg-[var(--primary)] text-white shadow-sm'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 bg-transparent'
                 }`}
               >
-                <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#7fa9ae]' : 'text-gray-400'}`} />
+                <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[var(--brand-sage)]' : 'text-gray-400'}`} />
                 <span>{tab.label}</span>
                 {tab.badge && (
                   <span
@@ -525,7 +525,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
               <div className="card no-hover p-5 flex flex-col justify-between space-y-4 border-gray-200">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#eaf0f0] border border-[#dde7e7] flex items-center justify-center text-[#003848] shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--bg-gray)] border border-[var(--border)] flex items-center justify-center text-[var(--primary)] shrink-0">
                       <CreditCard className="h-5 w-5" />
                     </div>
                     <div>
@@ -565,16 +565,16 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     onClick={() =>
                       handleChange('ASAAS_ENVIRONMENT', isAsaasSandbox ? 'production' : 'sandbox')
                     }
-                    className="text-xs font-bold text-[#003848] hover:text-[#00252f] flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-[var(--primary)] hover:text-[var(--primary-dark)] flex items-center gap-1 cursor-pointer"
                   >
-                    <FlaskConical className="h-3.5 w-3.5 text-[#7fa9ae]" />
+                    <FlaskConical className="h-3.5 w-3.5 text-[var(--brand-sage)]" />
                     <span>Alternar para {isAsaasSandbox ? 'Produção' : 'Sandbox'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setActiveTab('asaas')}
-                    className="text-xs font-bold text-[#003848] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-[var(--primary)] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <span>Configurar Asaas</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -586,7 +586,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
               <div className="card no-hover p-5 flex flex-col justify-between space-y-4 border-gray-200">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#eaf0f0] border border-[#dde7e7] flex items-center justify-center text-[#003848] shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--bg-gray)] border border-[var(--border)] flex items-center justify-center text-[var(--primary)] shrink-0">
                       <FileSignature className="h-5 w-5" />
                     </div>
                     <div>
@@ -636,7 +636,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                       }
                       className="act act-secondary act-sm"
                     >
-                      <FlaskConical className="h-3.5 w-3.5 text-[#7fa9ae]" />
+                      <FlaskConical className="h-3.5 w-3.5 text-[var(--brand-sage)]" />
                       <span>{isZapSignSandbox ? 'Ir p/ Produção' : 'Ir p/ Sandbox'}</span>
                     </button>
 
@@ -647,7 +647,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                       className="act act-secondary act-sm"
                       title="Testar autenticação ZapSign"
                     >
-                      <RefreshCw className={`h-3 w-3 text-[#003848] ${testingZapSign ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`h-3 w-3 text-[var(--primary)] ${testingZapSign ? 'animate-spin' : ''}`} />
                       <span>{testingZapSign ? 'Testando...' : 'Testar'}</span>
                     </button>
                   </div>
@@ -655,7 +655,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                   <button
                     type="button"
                     onClick={() => setActiveTab('zapsign')}
-                    className="text-xs font-bold text-[#003848] hover:underline flex items-center gap-1 cursor-pointer shrink-0"
+                    className="text-xs font-bold text-[var(--primary)] hover:underline flex items-center gap-1 cursor-pointer shrink-0"
                   >
                     <span>Configurar</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -667,7 +667,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
               <div className="card no-hover p-5 flex flex-col justify-between space-y-4 border-gray-200">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#eaf0f0] border border-[#dde7e7] flex items-center justify-center text-[#003848] shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--bg-gray)] border border-[var(--border)] flex items-center justify-center text-[var(--primary)] shrink-0">
                       <Globe className="h-5 w-5" />
                     </div>
                     <div>
@@ -721,7 +721,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                   <button
                     type="button"
                     onClick={() => setActiveTab('wix')}
-                    className="text-xs font-bold text-[#003848] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-[var(--primary)] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <span>Configurar Wix</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -733,7 +733,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
               <div className="card no-hover p-5 flex flex-col justify-between space-y-4 border-gray-200">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#eaf0f0] border border-[#dde7e7] flex items-center justify-center text-[#003848] shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--bg-gray)] border border-[var(--border)] flex items-center justify-center text-[var(--primary)] shrink-0">
                       <Mail className="h-5 w-5" />
                     </div>
                     <div>
@@ -783,7 +783,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                   <button
                     type="button"
                     onClick={() => setActiveTab('email-marketing')}
-                    className="text-xs font-bold text-[#003848] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-[var(--primary)] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <span>Configurar Net4Life</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -795,7 +795,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
               <div className="card no-hover p-5 flex flex-col justify-between space-y-4 border-gray-200">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-[#003848] shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-[var(--primary)] shrink-0">
                       <Bot className="h-5 w-5" />
                     </div>
                     <div>
@@ -811,7 +811,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                 <div className="grid grid-cols-2 gap-2 text-xs bg-gray-50/80 p-3 rounded-xl border border-gray-200/80">
                   <div>
                     <span className="text-gray-500 block font-medium">Endpoint:</span>
-                    <span className="font-bold text-[#003848] truncate block">/api/mcp</span>
+                    <span className="font-bold text-[var(--primary)] truncate block">/api/mcp</span>
                   </div>
                   <div>
                     <span className="text-gray-500 block font-medium">Produtos:</span>
@@ -827,7 +827,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                   <button
                     type="button"
                     onClick={() => setActiveTab('mcp')}
-                    className="text-xs font-bold text-[#003848] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-[var(--primary)] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <span>Gerenciar Chaves MCP</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -988,7 +988,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     <button
                       type="button"
                       onClick={() => handleCopy(asaasWebhookUrl, 'webhook-asaas')}
-                      className="text-xs font-bold text-[#003848] hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-bold text-[var(--primary)] hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       {copiedKey === 'webhook-asaas' ? (
                         <>
@@ -1032,7 +1032,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <span className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
-                          <Zap className="h-4 w-4 text-[#003848]" /> Estado da Fila no Asaas (Live)
+                          <Zap className="h-4 w-4 text-[var(--primary)]" /> Estado da Fila no Asaas (Live)
                         </span>
                         <p className="text-xs text-gray-500">
                           Consulte se o Asaas suspendeu os envios por falhas consecutivas ou reative a transmissão imediata.
@@ -1057,7 +1057,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                           className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 min-h-[36px] ${
                             asaasQueueStatus?.isInterrupted
                               ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-xs animate-pulse'
-                              : 'bg-[#003848] hover:bg-[#00252f] text-white shadow-xs'
+                              : 'bg-[var(--primary)] hover:bg-[var(--primary-dark)] text-white shadow-xs'
                           }`}
                         >
                           <Power className={`h-3.5 w-3.5 ${reactivatingAsaasQueue ? 'animate-spin' : ''}`} />
@@ -1141,7 +1141,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                   className="act act-secondary"
                   title="Testa a autenticação do token informado na API da ZapSign"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 text-[#003848] ${testingZapSign ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 text-[var(--primary)] ${testingZapSign ? 'animate-spin' : ''}`} />
                   <span>{testingZapSign ? 'Testando...' : 'Testar Conexão'}</span>
                 </button>
 
@@ -1208,7 +1208,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3">
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                    <FileSignature className="h-4 w-4 text-[#003848]" />
+                    <FileSignature className="h-4 w-4 text-[var(--primary)]" />
                     Modo de Envio da Proposta para a ZapSign
                   </h3>
                   <p className="text-xs text-gray-500 mt-0.5">
@@ -1226,14 +1226,14 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                   onClick={() => handleChange('ZAPSIGN_DOCUMENT_MODE', 'dynamic_pdf')}
                   className={`border-2 rounded-xl p-5 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md ${
                     isZapSignDynamicPdf
-                      ? 'border-[#003848] bg-emerald-50/20 shadow-xs'
+                      ? 'border-[var(--primary)] bg-emerald-50/20 shadow-xs'
                       : 'border-gray-200 bg-white hover:border-gray-300'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
                       <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                        isZapSignDynamicPdf ? 'bg-[#003848] text-white shadow-xs' : 'bg-gray-100 text-gray-600'
+                        isZapSignDynamicPdf ? 'bg-[var(--primary)] text-white shadow-xs' : 'bg-gray-100 text-gray-600'
                       }`}>
                         <FileSignature className="h-4.5 w-4.5" />
                       </div>
@@ -1245,7 +1245,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                       </div>
                     </div>
                     {isZapSignDynamicPdf ? (
-                      <CheckCircle2 className="h-5 w-5 text-[#003848] shrink-0" />
+                      <CheckCircle2 className="h-5 w-5 text-[var(--primary)] shrink-0" />
                     ) : (
                       <div className="w-5 h-5 rounded-full border-2 border-gray-300 shrink-0" />
                     )}
@@ -1274,14 +1274,14 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                   onClick={() => handleChange('ZAPSIGN_DOCUMENT_MODE', 'template')}
                   className={`border-2 rounded-xl p-5 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md ${
                     !isZapSignDynamicPdf
-                      ? 'border-[#003848] bg-emerald-50/20 shadow-xs'
+                      ? 'border-[var(--primary)] bg-emerald-50/20 shadow-xs'
                       : 'border-gray-200 bg-white hover:border-gray-300'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
                       <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                        !isZapSignDynamicPdf ? 'bg-[#003848] text-white shadow-xs' : 'bg-gray-100 text-gray-600'
+                        !isZapSignDynamicPdf ? 'bg-[var(--primary)] text-white shadow-xs' : 'bg-gray-100 text-gray-600'
                       }`}>
                         <LayoutDashboard className="h-4.5 w-4.5" />
                       </div>
@@ -1293,7 +1293,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                       </div>
                     </div>
                     {!isZapSignDynamicPdf ? (
-                      <CheckCircle2 className="h-5 w-5 text-[#003848] shrink-0" />
+                      <CheckCircle2 className="h-5 w-5 text-[var(--primary)] shrink-0" />
                     ) : (
                       <div className="w-5 h-5 rounded-full border-2 border-gray-300 shrink-0" />
                     )}
@@ -1430,7 +1430,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     <button
                       type="button"
                       onClick={() => handleCopy(zapSignWebhookUrl, 'webhook-zapsign')}
-                      className="text-xs font-bold text-[#003848] hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-bold text-[var(--primary)] hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       {copiedKey === 'webhook-zapsign' ? (
                         <>
@@ -1552,7 +1552,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                   <h2 className="admin-section-title flex items-center gap-2">
                     <Mail className="h-5 w-5 text-[var(--primary)]" /> Net4Life Info (E-mail Marketing)
                   </h2>
-                  <span className="px-2 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-[#eaf0f0] text-[#003848] border border-[#dde7e7]">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-[var(--bg-gray)] text-[var(--primary)] border border-[var(--border)]">
                     API v1
                   </span>
                 </div>
@@ -1578,12 +1578,12 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
             </div>
 
             {/* Banner Informativo Net4Life Info */}
-            <div className="rounded-xl border border-[#eaf0f0] bg-[#eaf0f0]/50 p-4 flex items-start gap-3">
-              <div className="p-2 bg-[#eaf0f0]/80 rounded-lg text-[#003848] shrink-0 mt-0.5">
+            <div className="rounded-xl border border-[var(--bg-gray)] bg-[var(--bg-gray)]/50 p-4 flex items-start gap-3">
+              <div className="p-2 bg-[var(--bg-gray)]/80 rounded-lg text-[var(--primary)] shrink-0 mt-0.5">
                 <Info className="h-4 w-4" />
               </div>
               <div className="text-xs leading-relaxed text-gray-700">
-                <p className="font-bold text-[#003848] mb-0.5">Autenticação e Documentação Oficial:</p>
+                <p className="font-bold text-[var(--primary)] mb-0.5">Autenticação e Documentação Oficial:</p>
                 As requisições para a API utilizam cabeçalho <code className="bg-white px-1.5 py-0.5 rounded border border-gray-200 font-mono text-xs">Authorization: Bearer em_...</code>. 
                 Conforme a documentação oficial, o token da aplicação deve começar com o prefixo <code className="bg-white px-1.5 py-0.5 rounded border border-gray-200 font-mono text-xs">em_</code>.
                 Consulte a documentação interativa em{' '}
@@ -1591,7 +1591,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                   href="https://net4lifeinfo.com.br/doc"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold text-[#003848] underline hover:text-[#00252f] inline-flex items-center gap-1"
+                  className="font-bold text-[var(--primary)] underline hover:text-[var(--primary-dark)] inline-flex items-center gap-1"
                 >
                   net4lifeinfo.com.br/doc <ExternalLink className="h-3 w-3" />
                 </a>.
@@ -1751,7 +1751,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                   href="https://net4lifeinfo.com.br/doc"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-bold text-[#003848] hover:underline flex items-center gap-1"
+                  className="text-xs font-bold text-[var(--primary)] hover:underline flex items-center gap-1"
                 >
                   <span>Abrir Documentação Completa</span>
                   <ExternalLink className="h-3 w-3" />
@@ -1764,7 +1764,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                   <p className="text-xs text-gray-500 mt-0.5">Disparo transacional e em lote via template ou HTML direto.</p>
                 </div>
                 <div className="bg-white p-3 rounded-lg border border-gray-200">
-                  <div className="font-mono font-bold text-[#003848]">GET/POST /templates</div>
+                  <div className="font-mono font-bold text-[var(--primary)]">GET/POST /templates</div>
                   <p className="text-xs text-gray-500 mt-0.5">Consulta, criação e atualização de modelos com variáveis.</p>
                 </div>
                 <div className="bg-white p-3 rounded-lg border border-gray-200">
@@ -1845,7 +1845,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                    <RefreshCw className="h-4 w-4 text-[#003848]" />
+                    <RefreshCw className="h-4 w-4 text-[var(--primary)]" />
                     Parâmetros da Régua de Renovação
                   </h3>
                   <p className="text-xs text-gray-500 mt-0.5">
@@ -1858,7 +1858,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     type="checkbox"
                     checked={settings.RENEWAL_ENABLED !== 'false'}
                     onChange={(e) => handleChange('RENEWAL_ENABLED', e.target.checked ? 'true' : 'false')}
-                    className="rounded border-gray-300 text-[#003848] focus:ring-[#003848] h-4 w-4"
+                    className="rounded border-gray-300 text-[var(--primary)] focus:ring-[var(--primary)] h-4 w-4"
                   />
                   Habilitar Régua de Renovação
                 </label>
@@ -1910,7 +1910,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     type="checkbox"
                     checked={settings.INADIMPLENCIA_ENABLED !== 'false'}
                     onChange={(e) => handleChange('INADIMPLENCIA_ENABLED', e.target.checked ? 'true' : 'false')}
-                    className="rounded border-gray-300 text-[#003848] focus:ring-[#003848] h-4 w-4"
+                    className="rounded border-gray-300 text-[var(--primary)] focus:ring-[var(--primary)] h-4 w-4"
                   />
                   Habilitar Alertas de Inadimplência
                 </label>
@@ -1954,7 +1954,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
             {/* Segurança & Endpoint Agendado (Cronjob) */}
             <div className="rounded-2xl border border-gray-200 bg-white p-6 space-y-4 shadow-xs">
               <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                <LockKeyhole className="h-4 w-4 text-[#003848]" />
+                <LockKeyhole className="h-4 w-4 text-[var(--primary)]" />
                 Autenticação do Cronjob & Endpoint de Agendamento
               </h3>
 
@@ -2036,7 +2036,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     disabled={runningCron}
                     className="act act-primary"
                   >
-                    {runningCron ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 text-[#7fa9ae] fill-[#7fa9ae]" />}
+                    {runningCron ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 text-[var(--brand-sage)] fill-[var(--brand-sage)]" />}
                     <span>Executar Varredura Real</span>
                   </button>
                 </div>
@@ -2057,7 +2057,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
 
                   <div className="grid sm:grid-cols-2 gap-3">
                     <div className="bg-gray-50 p-3 rounded-lg border border-gray-200">
-                      <div className="font-bold text-[#003848] mb-1">Régua de Renovação</div>
+                      <div className="font-bold text-[var(--primary)] mb-1">Régua de Renovação</div>
                       <div className="text-gray-700">
                         Varredas: <strong>{cronResult.renewals?.scanned || 0}</strong> &bull; Notificadas:{' '}
                         <strong className="text-emerald-700">{cronResult.renewals?.notified || 0}</strong> &bull; Ignoradas:{' '}
@@ -2134,7 +2134,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
             <div className="rounded-2xl border border-gray-200 bg-white p-6 space-y-6 shadow-xs">
               <div className="border-b border-gray-100 pb-4">
                 <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                  <Timer className="h-4 w-4 text-[#003848]" />
+                  <Timer className="h-4 w-4 text-[var(--primary)]" />
                   Tempo Limite de Permanência do Token
                 </h3>
                 <p className="text-xs text-gray-500 mt-1">
@@ -2155,7 +2155,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     onChange={(e) =>
                       setSettings({ ...settings, REFERRAL_TOKEN_EXPIRATION_VALUE: e.target.value })
                     }
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#7fa9ae] focus:border-transparent bg-white text-gray-900 font-medium"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[var(--brand-sage)] focus:border-transparent bg-white text-gray-900 font-medium"
                     placeholder="Ex: 24"
                   />
                   <span className="text-xs text-gray-500 mt-1 block">
@@ -2172,7 +2172,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
                     onChange={(e) =>
                       setSettings({ ...settings, REFERRAL_TOKEN_EXPIRATION_UNIT: e.target.value })
                     }
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#7fa9ae] focus:border-transparent bg-white text-gray-900 font-medium"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[var(--brand-sage)] focus:border-transparent bg-white text-gray-900 font-medium"
                   >
                     <option value="hours">Horas (Ex: 24h, 48h, 72h)</option>
                     <option value="days">Dias (Ex: 1 dia, 7 dias, 30 dias)</option>
@@ -2222,7 +2222,7 @@ export default function DevApiKeysClient({ userEmail }: DevApiKeysClientProps) {
               disabled={saving}
               className="btn-primary text-xs font-black px-8 py-3 rounded-xl uppercase tracking-wider gap-2 cursor-pointer shadow-md hover:shadow-lg disabled:opacity-50 transition-all"
             >
-              {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4 text-[#7fa9ae]" />}
+              {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4 text-[var(--brand-sage)]" />}
               <span>{saving ? 'Salvando...' : 'Salvar Alterações'}</span>
             </button>
           </div>

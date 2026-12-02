@@ -823,7 +823,7 @@ export default function WixPullClient({
                     name="periodMode"
                     checked={createdAfterMode === 'all'}
                     onChange={() => setCreatedAfterMode('all')}
-                    className="accent-[#003848]"
+                    className="accent-[var(--primary)]"
                   />
                   <span>Todos os períodos históricos</span>
                 </label>
@@ -834,7 +834,7 @@ export default function WixPullClient({
                     name="periodMode"
                     checked={createdAfterMode === 'custom'}
                     onChange={() => setCreatedAfterMode('custom')}
-                    className="accent-[#003848]"
+                    className="accent-[var(--primary)]"
                   />
                   <span>Apenas itens criados a partir de:</span>
                 </label>
@@ -863,7 +863,7 @@ export default function WixPullClient({
                     type="checkbox"
                     checked={onlyNew}
                     onChange={(e) => setOnlyNew(e.target.checked)}
-                    className="mt-0.5 accent-[#003848]"
+                    className="mt-0.5 accent-[var(--primary)]"
                   />
                   <div>
                     <span className="text-gray-900">Apenas novos registros (não sobrescrever existentes)</span>
@@ -1116,7 +1116,7 @@ export default function WixPullClient({
                 type="checkbox"
                 checked={zapOnlyPending}
                 onChange={(e) => setZapOnlyPending(e.target.checked)}
-                className="accent-[#003848]"
+                className="accent-[var(--primary)]"
               />
               <span>Apenas pendentes na ZapSign</span>
             </label>
@@ -1255,7 +1255,7 @@ export default function WixPullClient({
                 type="checkbox"
                 checked={asaasOnlyPending}
                 onChange={(e) => setAsaasOnlyPending(e.target.checked)}
-                className="accent-[#003848]"
+                className="accent-[var(--primary)]"
               />
               <span>Apenas cotações pendentes de pagamento</span>
             </label>

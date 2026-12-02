@@ -332,7 +332,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por segurado, CPF, apólice ou cotação..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm bg-gray-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#003848] transition-all min-h-[44px]"
+            className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm bg-gray-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)] transition-all min-h-[44px]"
           />
         </div>
 
@@ -349,7 +349,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
               onClick={() => setFilterStatus(st.id as any)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors min-h-[36px] ${
                 filterStatus === st.id
-                  ? 'bg-[#003848] text-white shadow-xs'
+                  ? 'bg-[var(--primary)] text-white shadow-xs'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
@@ -363,7 +363,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
       <div className="bg-white border border-gray-200 rounded-2xl shadow-xs overflow-hidden">
         {loading ? (
           <div className="p-12 flex flex-col items-center justify-center text-center gap-3">
-            <Loader2 size={32} className="animate-spin text-[#003848]" />
+            <Loader2 size={32} className="animate-spin text-[var(--primary)]" />
             <span className="text-xs font-semibold text-gray-600">
               Carregando levantamento de clientes e histórico financeiro...
             </span>
@@ -386,7 +386,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                       type="checkbox"
                       checked={selectedIds.size === filteredItems.length && filteredItems.length > 0}
                       onChange={() => toggleSelectAll(filteredItems)}
-                      className="rounded-sm border-gray-300 text-[#003848] focus:ring-[#003848]"
+                      className="rounded-sm border-gray-300 text-[var(--primary)] focus:ring-[var(--primary)]"
                       title="Selecionar todos"
                     />
                   </th>
@@ -415,7 +415,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                               type="checkbox"
                               checked={isSelected}
                               onChange={() => toggleSelect(item.cotacaoId)}
-                              className="mt-1 rounded-sm border-gray-300 text-[#003848] focus:ring-[#003848]"
+                              className="mt-1 rounded-sm border-gray-300 text-[var(--primary)] focus:ring-[var(--primary)]"
                             />
                             <div>
                               <div className="flex items-center gap-1.5 flex-wrap">
@@ -438,7 +438,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                                 <span>&bull;</span>
                                 <Link
                                   href={`/admin/cotacoes/${item.cotacaoId}`}
-                                  className="text-[#003848] font-semibold hover:underline inline-flex items-center gap-0.5"
+                                  className="text-[var(--primary)] font-semibold hover:underline inline-flex items-center gap-0.5"
                                   title="Ver cotação no admin"
                                 >
                                   <span>#{item.cotacaoId.slice(0, 8).toUpperCase()}</span>
@@ -516,7 +516,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-xs min-h-[44px] ${
                                 item.statusReativacao === 'reativado'
                                   ? 'bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300'
-                                  : 'bg-[#003848] hover:bg-[#0b3b48] text-white'
+                                  : 'bg-[var(--primary)] hover:bg-[#0b3b48] text-white'
                               }`}
                             >
                               {isActionLoading ? (
@@ -631,7 +631,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                     href={resultModal.linkBoleto}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-bold text-[#003848] hover:underline truncate flex-1"
+                    className="text-xs font-bold text-[var(--primary)] hover:underline truncate flex-1"
                   >
                     {resultModal.linkBoleto}
                   </a>

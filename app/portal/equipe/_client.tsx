@@ -319,7 +319,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
           }}
           className="act act-primary"
         >
-          <Plus className="h-4 w-4 text-[#7fa9ae]" />
+          <Plus className="h-4 w-4 text-[var(--brand-sage)]" />
           Cadastrar Novo Vendedor
         </button>
       </div>
@@ -329,8 +329,8 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
         <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">Equipe Total</span>
-            <div className="p-2 rounded-xl bg-[#eaf0f0] text-[#003848]">
-              <Users className="h-5 w-5 text-[#7fa9ae]" />
+            <div className="p-2 rounded-xl bg-[var(--bg-gray)] text-[var(--primary)]">
+              <Users className="h-5 w-5 text-[var(--brand-sage)]" />
             </div>
           </div>
           <div className="mt-2 text-2xl font-black text-gray-900">{stats?.totalVendedores ?? 0}</div>
@@ -384,7 +384,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
             placeholder="Buscar por nome, e-mail, telefone..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-9 pr-4 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#003848] focus:bg-white transition-all"
+            className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-9 pr-4 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--primary)] focus:bg-white transition-all"
           />
         </div>
 
@@ -393,7 +393,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
             onClick={() => setStatusFilter('all')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
               statusFilter === 'all'
-                ? 'bg-[#003848] text-white shadow-xs'
+                ? 'bg-[var(--primary)] text-white shadow-xs'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
@@ -426,7 +426,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
       <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-xs">
         {loading ? (
           <div className="p-16 text-center text-gray-500 space-y-2">
-            <Loader2 className="h-6 w-6 animate-spin mx-auto text-[#003848]" />
+            <Loader2 className="h-6 w-6 animate-spin mx-auto text-[var(--primary)]" />
             <p className="text-sm">Carregando corretores da sua equipe...</p>
           </div>
         ) : filteredVendedores.length === 0 ? (
@@ -470,7 +470,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                       {/* Corretor / Vendedor */}
                       <td data-label="Corretor / Vendedor" className="py-4 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center font-bold text-xs text-[#003848] shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center font-bold text-xs text-[var(--primary)] shrink-0">
                             {v.razao_social.slice(0, 2).toUpperCase()}
                           </div>
                           <div>
@@ -626,7 +626,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
           <div className="bg-white border border-gray-200 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-[#003848]" />
+                <Users className="h-5 w-5 text-[var(--primary)]" />
                 <h3 className="text-base font-black text-gray-900">Cadastrar Novo Vendedor</h3>
               </div>
               <button
@@ -648,7 +648,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                   placeholder="Ex: João Silva ou Silva Seguros"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[#003848] focus:bg-white"
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[var(--primary)] focus:bg-white"
                 />
               </div>
 
@@ -663,7 +663,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                     placeholder="vendedor@email.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[#003848] focus:bg-white"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[var(--primary)] focus:bg-white"
                   />
                 </div>
 
@@ -676,7 +676,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                     placeholder="(00) 00000-0000"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[#003848] focus:bg-white"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[var(--primary)] focus:bg-white"
                   />
                 </div>
               </div>
@@ -691,7 +691,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                     placeholder="000.000.000-00"
                     value={formData.cpfCnpj}
                     onChange={(e) => setFormData({ ...formData, cpfCnpj: maskCpfCnpj(e.target.value) })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[#003848] focus:bg-white"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[var(--primary)] focus:bg-white"
                   />
                 </div>
 
@@ -702,7 +702,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                   <select
                     value={formData.role}
                     onChange={(e) => setFormData({ ...formData, role: e.target.value as 'broker' | 'manager' })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[#003848] focus:bg-white"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[var(--primary)] focus:bg-white"
                   >
                     <option value="broker">Vendedor (Corretor)</option>
                     <option value="manager">Gestor Comercial</option>
@@ -716,7 +716,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                     type="checkbox"
                     checked={formData.sendInviteEmail}
                     onChange={(e) => setFormData({ ...formData, sendInviteEmail: e.target.checked })}
-                    className="rounded border-gray-300 text-[#003848] focus:ring-[#003848]"
+                    className="rounded border-gray-300 text-[var(--primary)] focus:ring-[var(--primary)]"
                   />
                   <span>Enviar dados de acesso por e-mail automaticamente</span>
                 </label>
@@ -767,7 +767,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
           <div className="bg-white border border-gray-200 rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div className="flex items-center gap-2">
-                <KeyRound className="h-5 w-5 text-[#003848]" />
+                <KeyRound className="h-5 w-5 text-[var(--primary)]" />
                 <h3 className="text-base font-black text-gray-900">Redefinir Senha</h3>
               </div>
               <button
@@ -794,7 +794,7 @@ export default function EquipeClient({ user }: { user: AuthUser }) {
                   placeholder="Mínimo 6 caracteres"
                   value={newPasswordInput}
                   onChange={(e) => setNewPasswordInput(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[#003848] focus:bg-white"
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:border-[var(--primary)] focus:bg-white"
                 />
               </div>
 

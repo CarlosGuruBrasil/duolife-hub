@@ -343,7 +343,7 @@ export default function AdminShell({ children, user }: AdminShellProps) {
                 <div className="border-b border-gray-100 p-3">
                   <p className="text-xs font-bold text-gray-900 truncate">{user.name}</p>
                   <p className="text-xs text-gray-500 truncate">{user.email}</p>
-                  <span className="mt-1.5 inline-block rounded-full bg-[#eaf0f0] px-2 py-0.5 text-xs font-bold text-[#003848] border border-[#dde7e7]">
+                  <span className="mt-1.5 inline-block rounded-full bg-[var(--bg-gray)] px-2 py-0.5 text-xs font-bold text-[var(--primary)] border border-[var(--border)]">
                     {getRoleLabel(user.role)}
                   </span>
                 </div>

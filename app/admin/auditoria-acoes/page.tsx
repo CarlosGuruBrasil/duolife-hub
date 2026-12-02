@@ -162,7 +162,7 @@ function getModuleBadge(moduleName: string) {
     case 'parceiros':
       return {
         label: 'Parceiros',
-        color: 'bg-[#eaf0f0] text-primary border-[#dde7e7]',
+        color: 'bg-[var(--bg-gray)] text-primary border-[var(--border)]',
       };
     case 'vendas':
       return {
@@ -420,8 +420,8 @@ export default function AuditoriaAcoesPage() {
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
               LGPD & Sanitização Ativa
             </span>
-            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#eaf0f0] text-[#003848] border border-[#dde7e7]">
-              <Activity className="h-3.5 w-3.5 text-[#7fa9ae]" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[var(--bg-gray)] text-[var(--primary)] border border-[var(--border)]">
+              <Activity className="h-3.5 w-3.5 text-[var(--brand-sage)]" />
               Auditoria em Tempo Real
             </span>
           </div>
@@ -439,7 +439,7 @@ export default function AuditoriaAcoesPage() {
             className="act act-secondary"
             title="Atualizar lista de ações"
           >
-            <RefreshCw className={`h-4 w-4 text-[#003848] ${refreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 text-[var(--primary)] ${refreshing ? 'animate-spin' : ''}`} />
             <span>Atualizar</span>
           </button>
 
@@ -463,7 +463,7 @@ export default function AuditoriaAcoesPage() {
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
               Total Registrado
             </span>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-[#003848] border border-teal-200">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-[var(--primary)] border border-teal-200">
               <Activity className="h-5 w-5" />
             </div>
           </div>
@@ -555,7 +555,7 @@ export default function AuditoriaAcoesPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por usuário, e-mail, ação, alvo..."
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 pl-10 pr-4 py-2 text-xs font-medium text-gray-900 placeholder-gray-400 focus:border-[#003848] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#003848]"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 pl-10 pr-4 py-2 text-xs font-medium text-gray-900 placeholder-gray-400 focus:border-[var(--primary)] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
             />
             {search && (
               <button
@@ -577,7 +577,7 @@ export default function AuditoriaAcoesPage() {
                 setModuleFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-[#003848] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#003848]"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-[var(--primary)] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
             >
               <option value="all">Todos os Módulos</option>
               <option value="usuarios">Usuários</option>
@@ -601,7 +601,7 @@ export default function AuditoriaAcoesPage() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-[#003848] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#003848]"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-[var(--primary)] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
             >
               <option value="all">Todos os Status</option>
               <option value="success">Sucesso</option>
@@ -618,7 +618,7 @@ export default function AuditoriaAcoesPage() {
                 setPeriodFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-[#003848] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#003848]"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-xs font-semibold text-gray-700 focus:border-[var(--primary)] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
             >
               <option value="all">Todo o Período</option>
               <option value="24h">Últimas 24h</option>
@@ -661,7 +661,7 @@ export default function AuditoriaAcoesPage() {
                 <tr>
                   <td data-label="Data / Hora" colSpan={6} className="py-16 text-center text-gray-400">
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <RefreshCw className="h-6 w-6 animate-spin text-[#003848]" />
+                      <RefreshCw className="h-6 w-6 animate-spin text-[var(--primary)]" />
                       <span className="text-xs font-semibold text-gray-600">
                         Carregando registros de auditoria...
                       </span>
@@ -682,7 +682,7 @@ export default function AuditoriaAcoesPage() {
                       <button
                         type="button"
                         onClick={handleClearFilters}
-                        className="mt-2 text-xs font-bold text-[#003848] hover:underline"
+                        className="mt-2 text-xs font-bold text-[var(--primary)] hover:underline"
                       >
                         Limpar filtros de busca
                       </button>
@@ -724,7 +724,7 @@ export default function AuditoriaAcoesPage() {
                       {/* Usuário / Autor */}
                       <td data-label="Usuário / Autor" className="py-3 px-4 align-top">
                         <div className="flex items-start gap-2.5">
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#003848] text-xs font-extrabold text-[#7fa9ae] shadow-xs">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-extrabold text-[var(--brand-sage)] shadow-xs">
                             {initials}
                           </div>
                           <div className="min-w-0">
@@ -805,7 +805,7 @@ export default function AuditoriaAcoesPage() {
                             className="act act-secondary"
                             title="Ver detalhes da mutação e diff comparativo"
                           >
-                            <Eye className="h-3.5 w-3.5 text-[#7fa9ae]" />
+                            <Eye className="h-3.5 w-3.5 text-[var(--brand-sage)]" />
                             <span>Inspecionar</span>
                           </button>
                           {diffCount > 0 && (
@@ -840,7 +840,7 @@ export default function AuditoriaAcoesPage() {
                   setLimit(Number(e.target.value));
                   setPage(1);
                 }}
-                className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-semibold text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#003848]"
+                className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-semibold text-gray-700 focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
               >
                 <option value={25}>25</option>
                 <option value={50}>50</option>
@@ -976,7 +976,7 @@ export default function AuditoriaAcoesPage() {
                       navigator.clipboard.writeText(selectedLog.id);
                       toast.success('ID copiado com sucesso');
                     }}
-                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-[#003848] hover:underline"
+                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)] hover:underline"
                   >
                     <Copy className="h-3 w-3" />
                     <span>Copiar ID</span>
@@ -1005,7 +1005,7 @@ export default function AuditoriaAcoesPage() {
                 onClick={() => setActiveTab('diff')}
                 className={`py-3 px-3 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
                   activeTab === 'diff'
-                    ? 'border-[#003848] text-[#003848]'
+                    ? 'border-[var(--primary)] text-[var(--primary)]'
                     : 'border-transparent text-gray-500 hover:text-gray-900'
                 }`}
               >
@@ -1023,7 +1023,7 @@ export default function AuditoriaAcoesPage() {
                 onClick={() => setActiveTab('old_state')}
                 className={`py-3 px-3 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
                   activeTab === 'old_state'
-                    ? 'border-[#003848] text-[#003848]'
+                    ? 'border-[var(--primary)] text-[var(--primary)]'
                     : 'border-transparent text-gray-500 hover:text-gray-900'
                 }`}
               >
@@ -1036,7 +1036,7 @@ export default function AuditoriaAcoesPage() {
                 onClick={() => setActiveTab('new_state')}
                 className={`py-3 px-3 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
                   activeTab === 'new_state'
-                    ? 'border-[#003848] text-[#003848]'
+                    ? 'border-[var(--primary)] text-[var(--primary)]'
                     : 'border-transparent text-gray-500 hover:text-gray-900'
                 }`}
               >
@@ -1049,7 +1049,7 @@ export default function AuditoriaAcoesPage() {
                 onClick={() => setActiveTab('metadata')}
                 className={`py-3 px-3 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
                   activeTab === 'metadata'
-                    ? 'border-[#003848] text-[#003848]'
+                    ? 'border-[var(--primary)] text-[var(--primary)]'
                     : 'border-transparent text-gray-500 hover:text-gray-900'
                 }`}
               >

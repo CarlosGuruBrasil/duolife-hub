@@ -204,7 +204,7 @@ export default async function PerfilPage() {
         </div>
         <div className="card">
           <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">Status Operacional</div>
-          <div className="mt-2 text-base font-bold text-[#003848]">{statusLabel[partner.status] || partner.status}</div>
+          <div className="mt-2 text-base font-bold text-[var(--primary)]">{statusLabel[partner.status] || partner.status}</div>
         </div>
       </div>
 

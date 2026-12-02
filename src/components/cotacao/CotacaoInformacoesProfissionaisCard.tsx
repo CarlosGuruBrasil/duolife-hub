@@ -154,7 +154,7 @@ export default function CotacaoInformacoesProfissionaisCard({
             variant="ghost"
             size="sm"
           >
-            <span className="text-xs text-[#003848] font-semibold hover:underline">
+            <span className="text-xs text-[var(--primary)] font-semibold hover:underline">
               Editar
             </span>
           </EditarPropostaButton>
@@ -170,7 +170,7 @@ export default function CotacaoInformacoesProfissionaisCard({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
           <div className="border-t border-slate-100 pt-3 space-y-1">
             <span className="text-gray-500 font-medium block flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5 text-[#003848]" />
+              <Building2 className="w-3.5 h-3.5 text-[var(--primary)]" />
               Associação a escritório
             </span>
             <div className="flex items-center gap-2 pt-0.5">
@@ -193,7 +193,7 @@ export default function CotacaoInformacoesProfissionaisCard({
 
           <div className="border-t border-slate-100 pt-3 space-y-1">
             <span className="text-gray-500 font-medium block flex items-center gap-1.5">
-              <UserCheck className="w-3.5 h-3.5 text-[#003848]" />
+              <UserCheck className="w-3.5 h-3.5 text-[var(--primary)]" />
               Titularidade
             </span>
             <span className="font-bold text-gray-900 block pt-0.5">
@@ -236,7 +236,7 @@ export default function CotacaoInformacoesProfissionaisCard({
               {areasFormatadas.map((area, idx) => (
                 <span
                   key={idx}
-                  className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-[#003848] border border-[#7fa9ae]/30 shadow-2xs"
+                  className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-[var(--primary)] border border-[var(--brand-sage)]/30 shadow-2xs"
                 >
                   {area}
                 </span>
@@ -280,7 +280,7 @@ export default function CotacaoInformacoesProfissionaisCard({
             variant="ghost"
             size="sm"
           >
-            <span className="text-xs text-[#003848] font-semibold hover:underline">
+            <span className="text-xs text-[var(--primary)] font-semibold hover:underline">
               Corrigir respostas
             </span>
           </EditarPropostaButton>

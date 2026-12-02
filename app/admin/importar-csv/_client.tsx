@@ -228,8 +228,8 @@ export default function CsvImportClient() {
       <section className="bg-white rounded-2xl border border-gray-200/80 p-6 md:p-8 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#eaf0f0] border border-[#dde7e7] text-xs font-bold text-[#003848] mb-3">
-              <FileSpreadsheet className="w-3.5 h-3.5 text-[#7fa9ae]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-gray)] border border-[var(--border)] text-xs font-bold text-[var(--primary)] mb-3">
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[var(--brand-sage)]" />
               <span>DESENVOLVIMENTO & CARGA DE DADOS</span>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">
@@ -254,7 +254,7 @@ export default function CsvImportClient() {
               className="act act-primary"
             >
               Ver Clientes Cadastrados
-              <ArrowRight className="w-4 h-4 text-[#7fa9ae]" />
+              <ArrowRight className="w-4 h-4 text-[var(--brand-sage)]" />
             </Link>
           </div>
         </div>
@@ -266,7 +266,7 @@ export default function CsvImportClient() {
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           onClick={() => fileInputRef.current?.click()}
-          className="border-2 border-dashed border-gray-300 hover:border-[#003848] bg-white rounded-2xl p-10 text-center cursor-pointer transition-all hover:shadow-md group"
+          className="border-2 border-dashed border-gray-300 hover:border-[var(--primary)] bg-white rounded-2xl p-10 text-center cursor-pointer transition-all hover:shadow-md group"
         >
           <input
             ref={fileInputRef}
@@ -279,8 +279,8 @@ export default function CsvImportClient() {
             }}
             className="hidden"
           />
-          <div className="w-16 h-16 rounded-2xl bg-[#eaf0f0] border border-[#dde7e7] text-[#003848] flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform">
-            <UploadCloud className="w-8 h-8 text-[#003848]" />
+          <div className="w-16 h-16 rounded-2xl bg-[var(--bg-gray)] border border-[var(--border)] text-[var(--primary)] flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform">
+            <UploadCloud className="w-8 h-8 text-[var(--primary)]" />
           </div>
           <h3 className="text-lg font-bold text-gray-900 mb-1">
             Arraste seu arquivo CSV ou clique para selecionar
@@ -354,7 +354,7 @@ export default function CsvImportClient() {
             {/* Validação de Colunas */}
             <div className="pt-4 flex flex-wrap items-center gap-2 text-xs">
               <span className="font-bold text-gray-700 flex items-center gap-1 mr-2">
-                <Info className="w-3.5 h-3.5 text-[#003848]" /> Colunas Principais:
+                <Info className="w-3.5 h-3.5 text-[var(--primary)]" /> Colunas Principais:
               </span>
               {requiredColumns.map((col) => {
                 const found = headers.some((h) => h.toLowerCase() === col.toLowerCase());
@@ -384,7 +384,7 @@ export default function CsvImportClient() {
                     ? `Processando Lote ${currentBatch} de ${totalBatches}...`
                     : 'Processamento Concluído!'}
                 </span>
-                <span className="font-mono font-bold text-[#003848]">
+                <span className="font-mono font-bold text-[var(--primary)]">
                   {processedCount} de {parsedRows.length} linhas ({progressPercentage}%)
                 </span>
               </div>
@@ -393,7 +393,7 @@ export default function CsvImportClient() {
               <div className="w-full bg-gray-100 rounded-full h-3.5 overflow-hidden border border-gray-200">
                 <div
                   className={`h-full transition-all duration-300 rounded-full ${
-                    importCompleted ? 'bg-emerald-600' : 'bg-[#003848]'
+                    importCompleted ? 'bg-emerald-600' : 'bg-[var(--primary)]'
                   }`}
                   style={{ width: `${progressPercentage}%` }}
                 />
@@ -408,7 +408,7 @@ export default function CsvImportClient() {
 
                 <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-center">
                   <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Cotações Criadas</div>
-                  <div className="text-xl font-extrabold text-[#003848] mt-1">{totals.quotesCreated}</div>
+                  <div className="text-xl font-extrabold text-[var(--primary)] mt-1">{totals.quotesCreated}</div>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-center">
@@ -472,7 +472,7 @@ export default function CsvImportClient() {
             <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-[#003848]" />
+                  <FileText className="w-4 h-4 text-[var(--primary)]" />
                   Amostra dos Dados (Primeiros 5 Registros)
                 </h4>
                 <span className="text-xs text-gray-400">Total no arquivo: {parsedRows.length}</span>
@@ -501,7 +501,7 @@ export default function CsvImportClient() {
                         <td className="p-3 font-bold text-gray-900 whitespace-nowrap">{r['Nome'] || '-'}</td>
                         <td className="p-3 font-mono text-gray-600 whitespace-nowrap">{formatarDocumento(r['Cpf']) || '-'}</td>
                         <td className="p-3 whitespace-nowrap">
-                          <span className="px-2 py-0.5 rounded-full bg-[#eaf0f0] border border-[#dde7e7] text-[#003848] font-bold text-xs">
+                          <span className="px-2 py-0.5 rounded-full bg-[var(--bg-gray)] border border-[var(--border)] text-[var(--primary)] font-bold text-xs">
                             {r['Nomeplano'] || '100k'}
                           </span>
                         </td>

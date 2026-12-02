@@ -743,7 +743,7 @@ export default async function PortalCotacaoDetailPage({
       )}
 
       {/* Grid com Detalhes da Proposta, ZapSign e Asaas */}
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="caixas">
         
         {/* Coluna 1: Dados do Plano & Informações Profissionais / Risco */}
         <div className="space-y-6">
@@ -1645,7 +1645,7 @@ export default async function PortalCotacaoDetailPage({
                         href={signUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-semibold text-[#003848] hover:underline inline-flex items-center gap-1 shrink-0"
+                        className="text-xs font-semibold text-[var(--primary)] hover:underline inline-flex items-center gap-1 shrink-0"
                       >
                         <span>Abrir no ZapSign</span>
                         <ExternalLink size={11} className="shrink-0" />

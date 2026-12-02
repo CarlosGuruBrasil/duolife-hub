@@ -630,7 +630,7 @@ export default function AdminCorretorasPage() {
             <p className="text-xs text-gray-400 mt-0.5 mb-2.5">
               Formatos aceitos: PDF, PNG, JPEG ou WEBP (máx 10MB)
             </p>
-            <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#003848] hover:bg-[#00252f] text-white rounded-lg text-xs font-bold shadow-xs transition-all">
+            <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--primary)] hover:bg-[var(--primary-dark)] text-white rounded-lg text-xs font-bold shadow-xs transition-all">
               <Upload size={13} /> Selecionar Arquivo
               <input
                 type="file"
@@ -688,7 +688,7 @@ export default function AdminCorretorasPage() {
 
           {/* BLOCO 1: DADOS INSTITUCIONAIS DA EMPRESA */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5 border-b border-gray-100 pb-1.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5 border-b border-gray-100 pb-1.5">
               <Building size={15} className="text-primary" /> 1. Dados da Corretora & Contatos
             </h3>
 
@@ -817,7 +817,7 @@ export default function AdminCorretorasPage() {
           {/* BLOCO 2: QUADRO SOCIETÁRIO & SÓCIOS */}
           <div className="border-t border-gray-200/80 pt-4 space-y-3">
             <div className="flex items-center justify-between mb-0.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
                 <UserCheck size={16} className="text-primary" /> 2. Quadro Societário & Sócio Administrador
               </h3>
               <span className="selo selo-sucesso">
@@ -906,7 +906,7 @@ export default function AdminCorretorasPage() {
           {/* BLOCO 3: INFORMAÇÕES BANCÁRIAS, PIX & COMPROVANTE */}
           <div className="border-t border-gray-200/80 pt-4 space-y-3">
             <div className="flex items-center justify-between mb-0.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
                 <Landmark size={16} className="text-primary" /> 3. Informações Bancárias, Chave PIX & Comprovante
               </h3>
               <span className="selo selo-perigo">
@@ -1102,7 +1102,7 @@ export default function AdminCorretorasPage() {
           {/* BLOCO 4: DOCUMENTOS SOCIETÁRIOS (PJ) */}
           <div className="border-t border-gray-200/80 pt-4 space-y-3">
             <div className="flex items-center justify-between mb-0.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
                 <FileText size={16} className="text-primary" /> 4. Documentos da Empresa (Pessoa Jurídica)
               </h3>
               <span className="selo selo-perigo">
@@ -1135,7 +1135,7 @@ export default function AdminCorretorasPage() {
           {/* BLOCO 5: LOGOTIPO E IDENTIDADE VISUAL */}
           <div className="border-t border-gray-200/80 pt-4 space-y-2">
             <div className="flex items-center justify-between mb-0.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
                 <ImageIcon size={16} className="text-primary" /> 5. Logotipo da Corretora (PDF e Proposta)
               </h3>
               <span className="selo selo-sucesso">
@@ -1188,7 +1188,7 @@ export default function AdminCorretorasPage() {
 
           {/* BLOCO 6: ACESSO DO ADMINISTRADOR MASTER */}
           <div className="border-t border-gray-200/80 pt-4 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#003848] flex items-center gap-1.5 mb-1">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5 mb-1">
               <ShieldCheck size={16} className="text-emerald-600" /> 6. Acesso do Administrador Master da Corretora
             </h3>
             <p className="text-xs text-gray-500 mb-2">

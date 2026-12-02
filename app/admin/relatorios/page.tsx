@@ -56,7 +56,7 @@ export default async function AdminRelatoriosPage({
         baseUrl="/admin/relatorios"
       />
 
-      <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+      <section className="grid gap-6 xl:grid-cols-2">
         <div className="card no-hover">
           <div className="admin-section-header">
             <div>
@@ -145,7 +145,7 @@ export default async function AdminRelatoriosPage({
         </div>
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
+      <section className="grid gap-6 xl:grid-cols-2">
         <div className="card no-hover">
           <div className="admin-section-header">
             <div>

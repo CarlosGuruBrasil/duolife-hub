@@ -96,8 +96,8 @@ function AdminPeriodFilterBarInner({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         {/* Lado Esquerdo: Atalhos Rápidos */}
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-[#003848] flex items-center gap-1.5 mr-2">
-            <Filter className="h-3.5 w-3.5 text-[#7fa9ae]" /> Período:
+          <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5 mr-2">
+            <Filter className="h-3.5 w-3.5 text-[var(--brand-sage)]" /> Período:
           </span>
 
           <button
@@ -105,7 +105,7 @@ function AdminPeriodFilterBarInner({
             onClick={() => handleSelectPeriod(currentMonthValue)}
             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
               isCurrentMonthActive
-                ? 'bg-[#00252f] text-[#7fa9ae] shadow-xs'
+                ? 'bg-[var(--primary-dark)] text-[var(--brand-sage)] shadow-xs'
                 : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200/60'
             }`}
           >
@@ -117,7 +117,7 @@ function AdminPeriodFilterBarInner({
             onClick={() => handleSelectPeriod(previousMonthValue)}
             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
               isPreviousMonthActive
-                ? 'bg-[#00252f] text-[#7fa9ae] shadow-xs'
+                ? 'bg-[var(--primary-dark)] text-[var(--brand-sage)] shadow-xs'
                 : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200/60'
             }`}
           >
@@ -129,7 +129,7 @@ function AdminPeriodFilterBarInner({
             onClick={() => handleSelectPeriod('last-3-months')}
             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
               isPredefinedActive && currentMonthParam === 'last-3-months'
-                ? 'bg-[#00252f] text-[#7fa9ae] shadow-xs'
+                ? 'bg-[var(--primary-dark)] text-[var(--brand-sage)] shadow-xs'
                 : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200/60'
             }`}
           >
@@ -141,7 +141,7 @@ function AdminPeriodFilterBarInner({
             onClick={() => handleSelectPeriod(`year-${currentYear}`)}
             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
               isPredefinedActive && currentMonthParam === `year-${currentYear}`
-                ? 'bg-[#00252f] text-[#7fa9ae] shadow-xs'
+                ? 'bg-[var(--primary-dark)] text-[var(--brand-sage)] shadow-xs'
                 : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200/60'
             }`}
           >
@@ -153,11 +153,11 @@ function AdminPeriodFilterBarInner({
             onClick={() => setShowCustomRange((v) => !v)}
             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1 ${
               showCustomRange || isCustomActive
-                ? 'bg-[#eaf0f0] border border-[#dde7e7] text-[#003848]'
+                ? 'bg-[var(--bg-gray)] border border-[var(--border)] text-[var(--primary)]'
                 : 'bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200/60'
             }`}
           >
-            <Calendar className="h-3.5 w-3.5 text-[#7fa9ae]" />
+            <Calendar className="h-3.5 w-3.5 text-[var(--brand-sage)]" />
             Intervalo Customizado
           </button>
         </div>
@@ -168,7 +168,7 @@ function AdminPeriodFilterBarInner({
             <select
               value={showCustomRange || isCustomActive ? '' : currentMonthParam}
               onChange={(e) => handleSelectPeriod(e.target.value)}
-              className="appearance-none bg-gray-50 border border-gray-200 rounded-xl pl-3.5 pr-8 py-1.5 text-xs font-extrabold text-gray-800 focus:bg-white focus:border-[#7fa9ae] focus:ring-2 focus:ring-[#7fa9ae]/20 focus:outline-none cursor-pointer transition-all"
+              className="appearance-none bg-gray-50 border border-gray-200 rounded-xl pl-3.5 pr-8 py-1.5 text-xs font-extrabold text-gray-800 focus:bg-white focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 focus:outline-none cursor-pointer transition-all"
             >
               {(showCustomRange || isCustomActive) && (
                 <option value="" disabled hidden>
@@ -191,7 +191,7 @@ function AdminPeriodFilterBarInner({
             <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400 pointer-events-none" />
           </div>
 
-          {isPending && <RefreshCw className="h-4 w-4 text-[#7fa9ae] animate-spin" />}
+          {isPending && <RefreshCw className="h-4 w-4 text-[var(--brand-sage)] animate-spin" />}
         </div>
       </div>
 
@@ -208,7 +208,7 @@ function AdminPeriodFilterBarInner({
               required
               value={customStart}
               onChange={(e) => setCustomStart(e.target.value)}
-              className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-bold text-gray-900 focus:bg-white focus:border-[#7fa9ae] focus:outline-none"
+              className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-bold text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:outline-none"
             />
           </div>
 
@@ -219,7 +219,7 @@ function AdminPeriodFilterBarInner({
               required
               value={customEnd}
               onChange={(e) => setCustomEnd(e.target.value)}
-              className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-bold text-gray-900 focus:bg-white focus:border-[#7fa9ae] focus:outline-none"
+              className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-bold text-gray-900 focus:bg-white focus:border-[var(--brand-sage)] focus:outline-none"
             />
           </div>
 

@@ -1337,7 +1337,7 @@ export default function PartnerWhiteLabelClient({
                       key={product.id}
                       className={`flex items-start gap-3 rounded-xl border p-4 cursor-pointer transition-all ${
                         marcado
-                          ? 'border-[#7fa9ae] bg-[#f0fdff] shadow-sm'
+                          ? 'border-[var(--brand-sage)] bg-[#f0fdff] shadow-sm'
                           : 'border-gray-200 bg-white hover:bg-gray-50'
                       }`}
                     >

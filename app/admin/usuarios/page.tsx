@@ -143,7 +143,7 @@ export default async function AdminUsuariosPage({ searchParams }: { searchParams
       </section>
 
       <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-xs">
-        <div className="mb-4 flex items-center gap-2 font-black text-[#00252f]">
+        <div className="mb-4 flex items-center gap-2 font-black text-[var(--primary-dark)]">
           <UserPlus size={18} className="text-primary" /> {editing ? 'Editar acesso interno' : 'Criar acesso interno'}
         </div>
         <form action={createOrUpdateAdmin} className="grid gap-4 md:grid-cols-4">

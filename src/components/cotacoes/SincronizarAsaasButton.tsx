@@ -15,7 +15,7 @@ export function SincronizarAsaasButton() {
         className="act act-secondary"
         title="Sincronizar cotações com o Asaas sem disparar e-mails"
       >
-        <RefreshCw size={15} strokeWidth={2.2} className="text-[#003848]" />
+        <RefreshCw size={15} strokeWidth={2.2} className="text-[var(--primary)]" />
         <span>Sincronizar Asaas</span>
       </button>
 

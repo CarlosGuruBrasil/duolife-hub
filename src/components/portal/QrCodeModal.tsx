@@ -351,7 +351,7 @@ export default function QrCodeModal({
                   : 'text-gray-500 hover:text-gray-900'
               }`}
             >
-              <QrCode size={14} className={activeTab === 'direct' ? 'text-[#003848]' : 'text-gray-400'} />
+              <QrCode size={14} className={activeTab === 'direct' ? 'text-[var(--primary)]' : 'text-gray-400'} />
               <span>QR Code Direto</span>
             </button>
             <button
@@ -373,7 +373,7 @@ export default function QrCodeModal({
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
           {loading ? (
             <div className="py-16 text-center space-y-3">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#003848] mx-auto"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--primary)] mx-auto"></div>
               <p className="text-xs text-gray-500 font-medium">Gerando QR Code em alta resolução...</p>
             </div>
           ) : (
@@ -396,7 +396,7 @@ export default function QrCodeModal({
 
                   <div className="space-y-1">
                     <p className="text-xs font-bold text-gray-800">
-                      Cor primária aplicada: <span className="font-mono text-[#003848]">{safePrimary}</span>
+                      Cor primária aplicada: <span className="font-mono text-[var(--primary)]">{safePrimary}</span>
                     </p>
                     <p className="text-xs text-gray-500 max-w-sm mx-auto">
                       Contraste validado matematicamente (WCAG) para leitura instantânea por qualquer câmera de smartphone.
@@ -425,7 +425,7 @@ export default function QrCodeModal({
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#003848] hover:underline inline-flex items-center gap-1 font-medium"
+                    className="text-[var(--primary)] hover:underline inline-flex items-center gap-1 font-medium"
                   >
                     Abrir link <ExternalLink size={10} />
                   </a>

@@ -286,13 +286,13 @@ export default function AuditoriaWebhooksPage() {
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
-            <ShieldCheck className="h-4 w-4 text-[#7fa9ae]" />
+            <ShieldCheck className="h-4 w-4 text-[var(--brand-sage)]" />
             Painel de Desenvolvimento & Auditoria
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-gray-900 flex items-center gap-2.5">
             <Webhook className="h-6 w-6 text-primary" />
             Auditoria de Webhooks
-            <span className="rounded-full bg-[#eaf0f0] px-2.5 py-0.5 text-xs font-semibold text-[#003848] border border-[#dde7e7]">
+            <span className="rounded-full bg-[var(--bg-gray)] px-2.5 py-0.5 text-xs font-semibold text-[var(--primary)] border border-[var(--border)]">
               Tempo Real
             </span>
           </h1>

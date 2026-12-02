@@ -694,7 +694,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
           <form onSubmit={handleSave} className="space-y-4">
             {/* Bloco Empresa & Contato */}
             <div className="space-y-2.5">
-              <label className="block text-xs font-bold text-[#003848] uppercase flex items-center gap-1">
+              <label className="block text-xs font-bold text-[var(--primary)] uppercase flex items-center gap-1">
                 <Building size={13} className="text-primary" /> Dados Institucionais
               </label>
 
@@ -767,7 +767,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
             {/* Bloco Quadro Societário */}
             <div className="border-t border-gray-100 pt-3 space-y-2.5">
-              <label className="block text-xs font-bold text-[#003848] uppercase flex items-center gap-1">
+              <label className="block text-xs font-bold text-[var(--primary)] uppercase flex items-center gap-1">
                 <UserCheck size={13} className="text-primary" /> Sócio Administrador
               </label>
 
@@ -831,7 +831,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
             {/* Bloco Dados Bancários & PIX */}
             <div className="border-t border-gray-100 pt-3 space-y-2.5">
-              <label className="block text-xs font-bold text-[#003848] uppercase flex items-center gap-1.5">
+              <label className="block text-xs font-bold text-[var(--primary)] uppercase flex items-center gap-1.5">
                 <Landmark size={13} className="text-primary" /> Dados Bancários & PIX
               </label>
 
@@ -918,7 +918,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
             {/* Bloco Documentos Anexados (4 Documentos) */}
             <div className="border-t border-gray-100 pt-3 space-y-3">
-              <label className="block text-xs font-bold text-[#003848] uppercase flex items-center gap-1.5">
+              <label className="block text-xs font-bold text-[var(--primary)] uppercase flex items-center gap-1.5">
                 <FileCheck size={13} className="text-primary" /> Documentos Anexados
               </label>
 

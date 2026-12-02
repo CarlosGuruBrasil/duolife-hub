@@ -243,7 +243,7 @@ export default function GerarLinkClienteModal({
                       onClick={() => setLinkType('seller')}
                       className={`border-2 rounded-xl p-3 cursor-pointer transition-all ${
                         linkType === 'seller'
-                          ? 'border-[#003848] bg-indigo-50/40 shadow-xs'
+                          ? 'border-[var(--primary)] bg-indigo-50/40 shadow-xs'
                           : 'border-gray-200 bg-white hover:border-gray-300'
                       }`}
                     >
@@ -253,7 +253,7 @@ export default function GerarLinkClienteModal({
                           name="linkType"
                           checked={linkType === 'seller'}
                           onChange={() => setLinkType('seller')}
-                          className="text-[#003848] focus:ring-[#003848]"
+                          className="text-[var(--primary)] focus:ring-[var(--primary)]"
                         />
                         <span className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
                           <UserCheck className="w-3.5 h-3.5 text-indigo-600" /> Link de Vendedor
@@ -268,7 +268,7 @@ export default function GerarLinkClienteModal({
                       onClick={() => setLinkType('corretora')}
                       className={`border-2 rounded-xl p-3 cursor-pointer transition-all ${
                         linkType === 'corretora'
-                          ? 'border-[#003848] bg-sky-50/40 shadow-xs'
+                          ? 'border-[var(--primary)] bg-sky-50/40 shadow-xs'
                           : 'border-gray-200 bg-white hover:border-gray-300'
                       }`}
                     >
@@ -278,7 +278,7 @@ export default function GerarLinkClienteModal({
                           name="linkType"
                           checked={linkType === 'corretora'}
                           onChange={() => setLinkType('corretora')}
-                          className="text-[#003848] focus:ring-[#003848]"
+                          className="text-[var(--primary)] focus:ring-[var(--primary)]"
                         />
                         <span className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
                           <Globe className="w-3.5 h-3.5 text-blue-600" /> Link Geral da Corretora
@@ -302,7 +302,7 @@ export default function GerarLinkClienteModal({
                     onClick={() => setIsExclusive(false)}
                     className={`border-2 rounded-xl p-3.5 cursor-pointer transition-all ${
                       !isExclusive
-                        ? 'border-[#003848] bg-emerald-50/30 shadow-xs'
+                        ? 'border-[var(--primary)] bg-emerald-50/30 shadow-xs'
                         : 'border-gray-200 bg-white hover:border-gray-300'
                     }`}
                   >
@@ -312,7 +312,7 @@ export default function GerarLinkClienteModal({
                         name="modalidadeLink"
                         checked={!isExclusive}
                         onChange={() => setIsExclusive(false)}
-                        className="text-[#003848] focus:ring-[#003848]"
+                        className="text-[var(--primary)] focus:ring-[var(--primary)]"
                       />
                       <span className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
                         <Globe className="w-3.5 h-3.5 text-blue-600" /> Link Geral (Público)
@@ -327,7 +327,7 @@ export default function GerarLinkClienteModal({
                     onClick={() => setIsExclusive(true)}
                     className={`border-2 rounded-xl p-3.5 cursor-pointer transition-all ${
                       isExclusive
-                        ? 'border-[#003848] bg-emerald-50/30 shadow-xs'
+                        ? 'border-[var(--primary)] bg-emerald-50/30 shadow-xs'
                         : 'border-gray-200 bg-white hover:border-gray-300'
                     }`}
                   >
@@ -337,7 +337,7 @@ export default function GerarLinkClienteModal({
                         name="modalidadeLink"
                         checked={isExclusive}
                         onChange={() => setIsExclusive(true)}
-                        className="text-[#003848] focus:ring-[#003848]"
+                        className="text-[var(--primary)] focus:ring-[var(--primary)]"
                       />
                       <span className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
                         <UserCheck className="w-3.5 h-3.5 text-emerald-600" /> Link Exclusivo (Cliente)
@@ -402,7 +402,7 @@ export default function GerarLinkClienteModal({
                   <select
                     value={productId}
                     onChange={(e) => setProductId(e.target.value)}
-                    className="form-input text-sm w-full py-2.5 bg-white border-gray-300 focus:border-[#003848] focus:ring-[#003848]"
+                    className="form-input text-sm w-full py-2.5 bg-white border-gray-300 focus:border-[var(--primary)] focus:ring-[var(--primary)]"
                   >
                     {products.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -659,7 +659,7 @@ export default function GerarLinkClienteModal({
                     setDiscountPercent(0);
                     setLabel('');
                   }}
-                  className="text-xs text-[#003848] hover:underline font-semibold cursor-pointer"
+                  className="text-xs text-[var(--primary)] hover:underline font-semibold cursor-pointer"
                 >
                   + Gerar outro link
                 </button>

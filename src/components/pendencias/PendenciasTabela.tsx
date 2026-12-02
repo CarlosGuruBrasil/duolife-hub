@@ -77,12 +77,12 @@ export function PendenciasTabela({
     }
     return orderDir === 'asc' ? (
       <ArrowUp
-        className="w-3.5 h-3.5 text-[#003848] font-bold shrink-0 ml-1.5"
+        className="w-3.5 h-3.5 text-[var(--primary)] font-bold shrink-0 ml-1.5"
         aria-hidden="true"
       />
     ) : (
       <ArrowDown
-        className="w-3.5 h-3.5 text-[#003848] font-bold shrink-0 ml-1.5"
+        className="w-3.5 h-3.5 text-[var(--primary)] font-bold shrink-0 ml-1.5"
         aria-hidden="true"
       />
     );
@@ -315,11 +315,11 @@ export function PendenciasTabela({
                       <div className="flex items-center gap-1.5 mt-0.5">
                         <Link
                           href={linkDestino}
-                          className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#003848] hover:underline"
+                          className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[var(--primary)] hover:underline"
                           title="Abrir detalhes da contratação"
                         >
                           <span>#{item.cotacaoId.slice(0, 8).toUpperCase()}</span>
-                          <ExternalLink className="w-3 h-3 text-[#003848]/70" />
+                          <ExternalLink className="w-3 h-3 text-[var(--primary)]/70" />
                         </Link>
                         {item.policyNumber ? (
                           <span className="selo selo-sucesso font-mono">

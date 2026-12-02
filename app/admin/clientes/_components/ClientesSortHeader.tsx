@@ -64,8 +64,8 @@ export function ClientesSortHeader({
       <button
         type="button"
         onClick={handleSort}
-        className={`group inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7fa9ae] rounded-md ${alignmentClass} ${
-          isActive ? 'text-[#003848] font-bold' : 'hover:text-gray-900 text-gray-500'
+        className={`group inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-sage)] rounded-md ${alignmentClass} ${
+          isActive ? 'text-[var(--primary)] font-bold' : 'hover:text-gray-900 text-gray-500'
         }`}
         aria-sort={isActive ? (activeDir === 'asc' ? 'ascending' : 'descending') : 'none'}
         title={`Ordenar por ${typeof children === 'string' ? children : field}`}
@@ -74,9 +74,9 @@ export function ClientesSortHeader({
         <span className="shrink-0 transition-transform">
           {isActive ? (
             activeDir === 'asc' ? (
-              <ArrowUp size={13} className="text-[#003848] stroke-[2.5]" />
+              <ArrowUp size={13} className="text-[var(--primary)] stroke-[2.5]" />
             ) : (
-              <ArrowDown size={13} className="text-[#003848] stroke-[2.5]" />
+              <ArrowDown size={13} className="text-[var(--primary)] stroke-[2.5]" />
             )
           ) : (
             <ChevronsUpDown size={13} className="text-gray-400 opacity-60 group-hover:opacity-100 group-hover:text-gray-600" />

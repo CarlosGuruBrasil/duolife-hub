@@ -245,7 +245,7 @@ export default function TransferirParceiroModal({
         {/* Top Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50/70">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#003848]/10 flex items-center justify-center text-[#003848]">
+            <div className="w-10 h-10 rounded-xl bg-[var(--primary)]/10 flex items-center justify-center text-[var(--primary)]">
               <ArrowRightLeft className="w-5 h-5" />
             </div>
             <div>
@@ -319,7 +319,7 @@ export default function TransferirParceiroModal({
 
             {loadingPartners ? (
               <div className="flex items-center gap-2 p-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-500 text-xs">
-                <Loader2 className="w-4 h-4 animate-spin text-[#003848]" />
+                <Loader2 className="w-4 h-4 animate-spin text-[var(--primary)]" />
                 <span>Carregando parceiros cadastrados...</span>
               </div>
             ) : (
@@ -329,7 +329,7 @@ export default function TransferirParceiroModal({
                   placeholder="Pesquisar parceiro por nome ou documento..."
                   value={partnerSearch}
                   onChange={(e) => setPartnerSearch(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003848]/30 focus:border-[#003848]"
+                  className="w-full px-3.5 py-2 text-xs border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)]"
                 />
 
                 <select
@@ -339,7 +339,7 @@ export default function TransferirParceiroModal({
                     setSelectedUserId('');
                   }}
                   required
-                  className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-xs font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#003848]/30 focus:border-[#003848] cursor-pointer"
+                  className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-xs font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] cursor-pointer"
                 >
                   <option value="">Selecione o parceiro de destino...</option>
                   {filteredPartners.map((p) => (
@@ -362,7 +362,7 @@ export default function TransferirParceiroModal({
                 <select
                   value={selectedUserId}
                   onChange={(e) => setSelectedUserId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-xs font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#003848]/30 focus:border-[#003848] cursor-pointer"
+                  className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-xs font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] cursor-pointer"
                 >
                   <option value="">Sem usuário específico (vincular apenas à empresa)</option>
                   {selectedPartner.users.map((u) => (
@@ -381,7 +381,7 @@ export default function TransferirParceiroModal({
 
           {/* Regra de Comissões (Ressalva Aprovada) */}
           <div className="rounded-xl border border-gray-200 bg-slate-50/70 p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#003848] uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--primary)] uppercase tracking-wider">
               <DollarSign className="w-4 h-4" />
               <span>Regra de Comissões de Vendas</span>
             </div>
@@ -407,7 +407,7 @@ export default function TransferirParceiroModal({
                     type="checkbox"
                     checked={migrarComissoes}
                     onChange={(e) => setMigrarComissoes(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#003848] focus:ring-[#003848] cursor-pointer"
+                    className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[var(--primary)] focus:ring-[var(--primary)] cursor-pointer"
                   />
                   <span>
                     <strong>Migrar também as comissões para o novo parceiro</strong>
@@ -428,7 +428,7 @@ export default function TransferirParceiroModal({
                   type="checkbox"
                   checked={transferAllQuotes}
                   onChange={(e) => setTransferAllQuotes(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#003848] focus:ring-[#003848] cursor-pointer"
+                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[var(--primary)] focus:ring-[var(--primary)] cursor-pointer"
                 />
                 <span>
                   <strong>Transferir todas as cotações da carteira deste cliente ({totalQuotesCount} {totalQuotesCount === 1 ? 'cotação' : 'cotações'})</strong>
@@ -450,7 +450,7 @@ export default function TransferirParceiroModal({
               placeholder="Ex: Cessão de carteira solicitada pelo cliente, correção cadastral..."
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003848]/30 focus:border-[#003848]"
+              className="w-full px-3.5 py-2 text-xs border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)]"
             />
           </div>
         </form>

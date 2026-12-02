@@ -362,14 +362,14 @@ export default async function PortalVendasPage({
       <div className="grid gap-4 md:grid-cols-3">
         <div className="card bg-white border border-gray-200 shadow-2xs">
           <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">Apólices</div>
-          <div className="mt-2 text-2xl font-black text-[#003848]">{totalRecords}</div>
+          <div className="mt-2 text-2xl font-black text-[var(--primary)]">{totalRecords}</div>
           <div className="mt-1 text-xs text-gray-400">
             {isFilteredPeriod ? `apólices (${periodLabel.toLowerCase()})` : 'acumulado total'}
           </div>
         </div>
         <div className="card bg-white border border-gray-200 shadow-2xs">
           <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">Volume em Prêmios</div>
-          <div className="mt-2 text-2xl font-black text-[#003848]">{formatCurrency(totalPremios)}</div>
+          <div className="mt-2 text-2xl font-black text-[var(--primary)]">{formatCurrency(totalPremios)}</div>
           <div className="mt-1 text-xs text-gray-400">
             {isFilteredPeriod ? `emitido (${periodLabel.toLowerCase()})` : 'acumulado total'}
           </div>

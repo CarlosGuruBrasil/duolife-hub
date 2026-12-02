@@ -85,14 +85,14 @@ export default async function AdminRankingPage({
       <div className="bg-white rounded-2xl border border-gray-200 p-3 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs font-bold uppercase tracking-wider text-gray-500 mr-1 flex items-center gap-1.5">
-            <Database size={14} className="text-[#003848]" /> Origem:
+            <Database size={14} className="text-[var(--primary)]" /> Origem:
           </span>
           <div className="flex max-w-full flex-wrap rounded-xl bg-gray-100 p-1 border border-gray-200 text-xs font-medium">
             <Link
               href={buildUrlWithSource('duolife')}
               className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
                 source === 'duolife'
-                  ? 'bg-white text-[#003848] font-bold shadow-xs'
+                  ? 'bg-white text-[var(--primary)] font-bold shadow-xs'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -103,7 +103,7 @@ export default async function AdminRankingPage({
               href={buildUrlWithSource('wix')}
               className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
                 source === 'wix'
-                  ? 'bg-white text-[#003848] font-bold shadow-xs'
+                  ? 'bg-white text-[var(--primary)] font-bold shadow-xs'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -114,7 +114,7 @@ export default async function AdminRankingPage({
               href={buildUrlWithSource('consolidated')}
               className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
                 source === 'consolidated'
-                  ? 'bg-white text-[#003848] font-bold shadow-xs'
+                  ? 'bg-white text-[var(--primary)] font-bold shadow-xs'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -168,7 +168,7 @@ export default async function AdminRankingPage({
             <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
               {source === 'duolife' ? 'Apólices Emitidas' : 'Negócios Fechados'}
             </span>
-            <div className="w-8 h-8 rounded-lg bg-[#003848]/10 text-[#003848] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[var(--primary)]/10 text-[var(--primary)] flex items-center justify-center">
               <Shield size={18} />
             </div>
           </div>
@@ -268,7 +268,7 @@ export default async function AdminRankingPage({
                   {podium[0].partnerId ? (
                     <Link
                       href={`/admin/parceiros/${podium[0].partnerId}`}
-                      className="text-[#003848] font-semibold hover:underline inline-flex items-center gap-1"
+                      className="text-[var(--primary)] font-semibold hover:underline inline-flex items-center gap-1"
                     >
                       Ver Corretora <ArrowUpRight size={13} />
                     </Link>
@@ -321,7 +321,7 @@ export default async function AdminRankingPage({
                   {podium[1].partnerId ? (
                     <Link
                       href={`/admin/parceiros/${podium[1].partnerId}`}
-                      className="text-[#003848] font-semibold hover:underline inline-flex items-center gap-1"
+                      className="text-[var(--primary)] font-semibold hover:underline inline-flex items-center gap-1"
                     >
                       Ver Corretora <ArrowUpRight size={13} />
                     </Link>
@@ -374,7 +374,7 @@ export default async function AdminRankingPage({
                   {podium[2].partnerId ? (
                     <Link
                       href={`/admin/parceiros/${podium[2].partnerId}`}
-                      className="text-[#003848] font-semibold hover:underline inline-flex items-center gap-1"
+                      className="text-[var(--primary)] font-semibold hover:underline inline-flex items-center gap-1"
                     >
                       Ver Corretora <ArrowUpRight size={13} />
                     </Link>
@@ -563,7 +563,7 @@ export default async function AdminRankingPage({
                         ) : (
                           <Link
                             href={`/admin/parceiros?novo=1&codigo=${encodeURIComponent(row.partnerCode)}`}
-                            className="btn btn-outline py-1 px-2.5 text-xs inline-flex items-center gap-1 text-[#003848]"
+                            className="btn btn-outline py-1 px-2.5 text-xs inline-flex items-center gap-1 text-[var(--primary)]"
                             title="Cadastrar corretora no DuoLife com este código de indicação"
                           >
                             <PlusCircle size={12} /> Cadastrar

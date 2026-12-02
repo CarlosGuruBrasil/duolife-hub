@@ -178,17 +178,16 @@ Assinatura parcial com dois signatários vira a linha de apoio: "1 de 2 assinou"
 
 ## 10. O que falta migrar
 
+Desde 02/12/2026 o console aplica o padrão **na raiz** (`app/globals.css`, blocos `.console`): as escalas de cinza e de estado,
+os pesos, os cantos, o título de página e o ciano do Tailwind apontam para os tokens desta página, em qualquer tela.
+Tela nova não precisa repetir nada disso. Detalhe em duas colunas usa a classe `caixas` (linhas com mesmo topo e base);
+grades lado a lado usam colunas iguais.
+
 | Item | Situação em 02/12/2026 |
 |---|---|
-| Tokens de cor | `globals.css` já usa as cores do logo; telas do console trocaram petróleo e ciano antigos pelas cores do logo; restam outros hexadecimais fora dos tokens |
-| Pesos de fonte | 600, 800 e 900 em uso |
-| Botões | `act` com três tamanhos criado; `btn-primary`/`btn-outline` ainda em uso fora das telas modelo |
-| Título de página | Convivem `.page-title` e `.admin-page-title` |
-| Status | Status único nas listas e no detalhe do admin; selos da rede e das auditorias convertidos para `selo`; restam variações com fundo cheio |
-| Menu lateral e topo | Feito no admin e no portal |
-| Cantos | `rounded-lg`, `2xl` e `3xl` misturados |
-| Tabelas da rede | Viram cartões no celular (24 tabelas); estrutura de colunas ainda a antiga |
-| Modais | 34 em uso; ação com mais de um campo deve migrar para página própria quando a tela for revisada |
+| Classes antigas no código | `text-gray-*`, `font-semibold`, `rounded-2xl` e `uppercase` continuam escritas, mas já são desenhadas no padrão; trocar quando a tela for revisada |
+| Botões | Alturas fora de 32/40/48 px em telas não revisadas; `btn-primary`/`btn-outline` ainda em uso |
+| Botão "Voltar" no conteúdo | Ainda existe em telas de detalhe, repetindo o caminho do topo |
+| Tabelas da rede | Viram cartões no celular; estrutura de colunas ainda a antiga |
+| Modais | Ação com mais de um campo deve migrar para página própria quando a tela for revisada |
 | Tema escuro | Inexistente |
-
-Ordem: tokens e componentes → telas modelo (lista e detalhe de cotações) com aprovação → cotações, vendas e clientes → rede → restante e portal.

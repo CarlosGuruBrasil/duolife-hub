@@ -107,7 +107,7 @@ export function VendasPagination({
                   href={createPageUrl(pageNum)}
                   className={`flex min-h-[44px] min-w-[44px] sm:h-9 sm:min-h-[36px] sm:min-w-[36px] items-center justify-center rounded-full text-xs font-bold transition-all shadow-2xs ${
                     isActive
-                      ? 'bg-[#003848] text-white'
+                      ? 'bg-[var(--primary)] text-white'
                       : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                   }`}
                 >
