@@ -104,7 +104,14 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
     });
   }
 
-  async function handleReativar(cotacaoId: string) {
+  async function handleReativar(item: CanceladoIndevidoItem) {
+    const { cotacaoId, qtdParcelasRestantes: qtd } = item;
+    const aviso = item.statusReativacao === 'reativado' ? 'Este contrato já foi reativado.\n\n' : '';
+    const parcelas = `${qtd} ${qtd === 1 ? 'parcela' : 'parcelas'}`;
+    if (!confirm(`${aviso}Gerar no Asaas a cobrança de ${formatCurrency(item.saldoFaltante)} (${parcelas}) para ${item.clienteNome} e reativar a apólice?`)) {
+      return;
+    }
+
     setActionLoadingId(cotacaoId);
     try {
       const res = await fetch('/api/admin/cancelamentos-indevidos/reativar', {
@@ -387,7 +394,7 @@ export function CanceladosIndevidosView({ user }: CanceladosIndevidosViewProps) 
                         <div className="flex items-center justify-end gap-2">
                           <button
                             type="button"
-                            onClick={() => handleReativar(item.cotacaoId)}
+                            onClick={() => handleReativar(item)}
                             disabled={busy}
                             className={`act act-sm ${reativado ? 'act-link' : 'act-secondary'}`}
                             title={reativado ? 'Gerar a cobrança novamente' : 'Reativar a cobrança do saldo faltante'}
