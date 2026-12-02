@@ -112,10 +112,31 @@ export function formatToISODate(date: Date): string {
  * Retorna a data atual (hoje) no fuso horário de Brasília no formato 'YYYY-MM-DD'.
  */
 export function getTodayISODate(): string {
-  const now = new Date();
-  const spDateStr = now.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  return toSaoPauloISODate(new Date());
+}
+
+function toSaoPauloISODate(instant: Date): string {
+  const spDateStr = instant.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   const [day, month, year] = spDateStr.split('/').map(Number);
   return `${year}-${padZero(month)}-${padZero(day)}`;
+}
+
+/**
+ * Converte um instante (ex.: horário de assinatura) para o dia civil de Brasília (YYYY-MM-DD).
+ * Datas puras (YYYY-MM-DD, DD/MM/YYYY) e strings sem fuso explícito seguem a leitura de parseDateSafe.
+ * Instantes com fuso (Z ou ±hh:mm) e objetos Date são convertidos para America/Sao_Paulo:
+ * 2026-12-09T01:30:00Z (22h30 de 08/12 em Brasília) → '2026-12-08'.
+ */
+export function instantToSaoPauloISODate(input: Date | string | null | undefined): string | null {
+  if (!input) return null;
+  const hasExplicitZone =
+    typeof input === 'string' && /^\d{4}-\d{2}-\d{2}T.*(Z|[+-]\d{2}:?\d{2})$/i.test(input.trim());
+  if (input instanceof Date || hasExplicitZone) {
+    const instant = input instanceof Date ? input : new Date(input.trim());
+    if (!isNaN(instant.getTime())) return toSaoPauloISODate(instant);
+  }
+  const fallback = parseDateSafe(input);
+  return fallback ? formatToISODate(fallback) : null;
 }
 
 /**
@@ -238,8 +259,8 @@ export function calculateBillingDueDate(
   const isPastVigencia = compareDatesOnly(vigenciaDate, todayStr) < 0;
   const maxAssinaturaToleradaIso = addBusinessDays(vigenciaDate, 2);
 
-  const rawAssinatura = params.rawAssinatura;
-  const assinaturaDate = parseDateSafe(rawAssinatura);
+  // A assinatura é um instante (gravado em UTC); conta o dia em que ocorreu em Brasília.
+  const assinaturaDate = parseDateSafe(instantToSaoPauloISODate(params.rawAssinatura));
   const assinaturaIso = assinaturaDate ? formatToISODate(assinaturaDate) : undefined;
 
   // Assinatura é considerada no prazo tolerado se ocorreu em até 2 dias úteis após a vigência

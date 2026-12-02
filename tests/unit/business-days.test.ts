@@ -202,4 +202,49 @@ describe('business-days.ts - calculateBillingDueDate (Regras de Vencimento e Emi
     expect(resAdmin.reason).toBe('admin_override');
     expect(resAdmin.dueDate).toBe('2026-09-24');
   });
+
+  it('Cenário 8: assinatura à noite em Brasília conta no dia de Brasília, não no dia UTC', () => {
+    // Vigência 06/12/2026 (domingo); limite tolerado = 08/12/2026 (terça).
+    // Assinado às 22:30 de 08/12 em Brasília = 01:30 de 09/12 em UTC.
+    const res = calculateBillingDueDate({
+      rawVigencia: '2026-12-06',
+      rawAssinatura: '2026-12-09T01:30:00.000Z',
+      todayDate: '2026-12-08',
+      isManualAdmin: false,
+    });
+
+    expect(res.assinaturaIso).toBe('2026-12-08');
+    expect(res.ok).toBe(true);
+    expect(res.reason).toBe('late_signed_on_time');
+    expect(res.dueDate).toBe('2026-12-10');
+  });
+
+  it('Cenário 9: assinatura como objeto Date (timestamptz do banco) também usa o dia de Brasília', () => {
+    const res = calculateBillingDueDate({
+      rawVigencia: '2026-12-06',
+      rawAssinatura: new Date('2026-12-09T01:30:00.000Z'),
+      todayDate: '2026-12-08',
+      isManualAdmin: false,
+    });
+
+    expect(res.assinaturaIso).toBe('2026-12-08');
+    expect(res.reason).toBe('late_signed_on_time');
+  });
+
+  it('Cenário 10: assinatura com offset de Brasília explícito e data pura continuam no mesmo dia', () => {
+    const comOffset = calculateBillingDueDate({
+      rawVigencia: '2026-12-06',
+      rawAssinatura: '2026-12-08T23:59:00-03:00',
+      todayDate: '2026-12-08',
+    });
+    expect(comOffset.assinaturaIso).toBe('2026-12-08');
+
+    const dataPura = calculateBillingDueDate({
+      rawVigencia: '2026-12-06',
+      rawAssinatura: '2026-12-09',
+      todayDate: '2026-12-09',
+    });
+    expect(dataPura.assinaturaIso).toBe('2026-12-09');
+    expect(dataPura.reason).toBe('blocked_late_signature');
+  });
 });
