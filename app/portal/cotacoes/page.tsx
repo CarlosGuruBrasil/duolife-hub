@@ -453,7 +453,7 @@ export default async function CotacoesPage({
         ) : (
           <>
             <TableScrollContainer minWidth="850px">
-              <table className="w-full min-w-[850px] text-left text-sm border-separate border-spacing-0">
+              <table className="table-cards w-full min-w-[850px] text-left text-sm border-separate border-spacing-0">
                 <thead className="table-sticky-head bg-gray-50/95 text-xs font-semibold uppercase tracking-wider text-gray-600">
                   <tr>
                     <th className="px-5 py-3.5 table-sticky-col-head rounded-tl-2xl">Cliente</th>
@@ -506,7 +506,7 @@ export default async function CotacoesPage({
 
                     return (
                       <tr key={cotacao.id} className="group hover:bg-gray-50/75 transition-colors">
-                        <td className="px-5 py-4 table-sticky-col-cell">
+                        <td data-label="Cliente" className="px-5 py-4 table-sticky-col-cell">
                           <Link
                             href={`/portal/cotacoes/${cotacao.id}`}
                             className="font-semibold text-gray-900 hover:text-[#0e4a5a] hover:underline block"
@@ -515,7 +515,7 @@ export default async function CotacoesPage({
                           </Link>
                           <div className="text-xs text-gray-500">{formatarDocumento(cotacao.client_cpf_cnpj)}</div>
                         </td>
-                        <td className="px-5 py-4 border-b border-gray-100 text-center">
+                        <td data-label="Situação" className="px-5 py-4 border-b border-gray-100 text-center">
                           <div className="flex flex-col items-center justify-center gap-1.5">
                             <MatrixStatusBadge result={matrixStatus} variant="table-cell" />
                             {assinaturaInfo && (
@@ -528,16 +528,16 @@ export default async function CotacoesPage({
                             )}
                           </div>
                         </td>
-                        <td className="px-5 py-4 text-gray-600 font-medium border-b border-gray-100">{cotacao.product_name}</td>
-                        <td className="px-5 py-4 text-gray-600 border-b border-gray-100">{formatCurrency(cotacao.importancia_segurada)}</td>
-                        <td className="px-5 py-4 text-gray-900 font-semibold border-b border-gray-100">{formatCurrency(cotacao.premio_final ?? cotacao.premio_calculado ?? (cotacao.client_data as any)?.valor ?? null)}</td>
+                        <td data-label="Produto" className="min-w-[220px] px-5 py-4 text-gray-600 font-medium border-b border-gray-100">{cotacao.product_name}</td>
+                        <td data-label="Importância" className="px-5 py-4 text-gray-600 border-b border-gray-100">{formatCurrency(cotacao.importancia_segurada)}</td>
+                        <td data-label="Prêmio" className="px-5 py-4 text-gray-900 font-semibold border-b border-gray-100">{formatCurrency(cotacao.premio_final ?? cotacao.premio_calculado ?? (cotacao.client_data as any)?.valor ?? null)}</td>
                         {isCorretora && (
-                          <td className="px-5 py-4 text-xs font-semibold text-gray-700 border-b border-gray-100">
+                          <td data-label="Corretor" className="px-5 py-4 text-xs font-semibold text-gray-700 border-b border-gray-100">
                             {cotacao.partner_name || 'Corretora'}
                           </td>
                         )}
-                        <td className="px-5 py-4 text-gray-500 text-xs border-b border-gray-100">{formatDate(cotacao.created_at)}</td>
-                      <td className="px-5 py-4 text-center border-b border-gray-100">
+                        <td data-label="Criada em" className="px-5 py-4 text-gray-500 text-xs border-b border-gray-100">{formatDate(cotacao.created_at)}</td>
+                      <td data-label="Ações" className="px-5 py-4 text-center border-b border-gray-100">
                         <div className="flex items-center justify-center gap-2">
                           {hasContrato && (
                             <ContratoActionButton

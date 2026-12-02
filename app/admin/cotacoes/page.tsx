@@ -482,7 +482,7 @@ export default async function AdminCotacoesPage({
           </div>
         ) : (
           <TableScrollContainer minWidth="1100px">
-            <table className="w-full min-w-[1100px] text-left text-sm whitespace-nowrap border-separate border-spacing-0">
+            <table className="table-cards w-full min-w-[1100px] text-left text-sm whitespace-nowrap border-separate border-spacing-0">
               <thead className="table-sticky-head bg-slate-50/95 backdrop-blur-sm text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 <tr>
                   <th className="px-6 py-4 table-sticky-col-head rounded-tl-2xl">Cliente / CPF</th>
@@ -538,7 +538,7 @@ export default async function AdminCotacoesPage({
 
                   return (
                     <tr key={cotacao.id} className="hover:bg-slate-50/60 transition-colors duration-150 group">
-                      <td className="px-6 py-4 table-sticky-col-cell">
+                      <td data-label="Cliente" className="px-6 py-4 table-sticky-col-cell">
                         <Link href={`/admin/cotacoes/${cotacao.id}`} className="font-semibold text-slate-900 hover:text-emerald-600 hover:underline block">
                           {cotacao.client_name}
                         </Link>
@@ -547,12 +547,12 @@ export default async function AdminCotacoesPage({
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 border-b border-slate-100">
+                      <td data-label="Plano" className="px-6 py-4 border-b border-slate-100">
                         <span className="text-sm font-semibold text-slate-900 block">{planoNome}</span>
                         {cobertura && <span className="text-xs text-slate-500 font-normal block">{cobertura}</span>}
                       </td>
 
-                      <td className="px-6 py-4 text-center border-b border-slate-100">
+                      <td data-label="Situação" className="px-6 py-4 text-center border-b border-slate-100">
                         <div className="flex flex-col items-center justify-center gap-1.5">
                           <MatrixStatusBadge result={matrixStatus} variant="table-cell" />
                           {assinaturaInfo && (
@@ -566,14 +566,14 @@ export default async function AdminCotacoesPage({
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 text-right border-b border-slate-100">
+                      <td data-label="Valor" className="px-6 py-4 text-right border-b border-slate-100">
                         <span className="text-sm font-bold text-slate-900 block">{getDisplayPrice(cotacao)}</span>
                         {clientData.parcela && Number(clientData.parcela) > 1 && (
                           <span className="text-xs text-slate-500 font-normal block">{clientData.parcela}x parcelado</span>
                         )}
                       </td>
 
-                      <td className="px-6 py-4 border-b border-slate-100">
+                      <td data-label="Parceiro" className="px-6 py-4 border-b border-slate-100">
                         <div className="flex items-center justify-between gap-2">
                           <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
                             <div className="w-5 h-5 rounded bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-600 uppercase shrink-0">
@@ -601,7 +601,7 @@ export default async function AdminCotacoesPage({
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 text-center border-b border-slate-100">
+                      <td data-label="Fatura e contrato" className="px-6 py-4 text-center border-b border-slate-100">
                         <div className="flex items-center justify-center gap-2">
                           {linkBoleto ? (
                             <a
@@ -642,11 +642,11 @@ export default async function AdminCotacoesPage({
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 text-slate-500 text-xs text-right font-medium border-b border-slate-100">
+                      <td data-label="Data" className="px-6 py-4 text-slate-500 text-xs text-right font-medium border-b border-slate-100">
                         {formatDateTime(cotacao.created_at)}
                       </td>
 
-                      <td className="px-6 py-4 text-center border-b border-slate-100">
+                      <td data-label="Ações" className="px-6 py-4 text-center border-b border-slate-100">
                         <div className="flex items-center justify-center gap-2">
                           {cotacao.status === 'rascunho' && (
                             <Link

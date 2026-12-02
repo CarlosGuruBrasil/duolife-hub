@@ -416,7 +416,7 @@ export default async function PortalVendasPage({
         ) : (
           <>
             <TableScrollContainer minWidth="860px">
-              <table className="w-full min-w-[860px] text-left text-sm border-separate border-spacing-0">
+              <table className="table-cards w-full min-w-[860px] text-left text-sm border-separate border-spacing-0">
                 <thead className="table-sticky-head bg-gray-50/95 text-xs font-semibold uppercase tracking-wider text-gray-600">
                   <tr>
                     <th className="px-5 py-3.5 table-sticky-col-head rounded-tl-2xl">Cliente</th>
@@ -450,7 +450,7 @@ export default async function PortalVendasPage({
 
                     return (
                       <tr key={venda.id} className="group hover:bg-gray-50/75 transition-colors">
-                        <td className="px-5 py-4 table-sticky-col-cell">
+                        <td data-label="Cliente" className="px-5 py-4 table-sticky-col-cell">
                           <Link
                             href={venda.cotacao_id ? `/portal/cotacoes/${venda.cotacao_id}?from=vendas` : `/portal/vendas/${venda.id}`}
                             className="font-semibold text-gray-900 hover:text-[#0e4a5a] hover:underline transition-colors inline-flex items-center gap-1.5 group/name"
@@ -463,16 +463,16 @@ export default async function PortalVendasPage({
                             <div className="text-xs text-gray-500">{formatarDocumento(venda.client_cpf_cnpj)}</div>
                           )}
                         </td>
-                        <td className="px-5 py-4 border-b border-gray-100 text-center">
+                        <td data-label="Situação" className="px-5 py-4 border-b border-gray-100 text-center">
                           <MatrixStatusBadge result={matrixStatus} variant="table-cell" />
                         </td>
-                        <td className="px-5 py-4 border-b border-gray-100">
+                        <td data-label="Plano" className="px-5 py-4 border-b border-gray-100">
                           <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-gray-100 text-gray-800 border border-gray-200">
                             {formatPlanLabel(venda.importancia_segurada, venda.client_data, venda.product_name)}
                           </span>
                         </td>
-                        <td className="px-5 py-4 text-gray-900 font-semibold border-b border-gray-100">{formatCurrency(venda.premio_total)}</td>
-                        <td className="px-5 py-4 text-gray-600 border-b border-gray-100">
+                        <td data-label="Prêmio" className="px-5 py-4 text-gray-900 font-semibold border-b border-gray-100">{formatCurrency(venda.premio_total)}</td>
+                        <td data-label="Comissão" className="px-5 py-4 text-gray-600 border-b border-gray-100">
                           <div className="font-semibold text-gray-900">{formatCurrency(venda.commission_amount)}</div>
                           {venda.commission_rate && (
                             <span className="block text-xs text-gray-400">
@@ -480,15 +480,15 @@ export default async function PortalVendasPage({
                             </span>
                           )}
                         </td>
-                        <td className="px-5 py-4 text-xs text-gray-500 border-b border-gray-100">
+                        <td data-label="Vigência" className="px-5 py-4 text-xs text-gray-500 border-b border-gray-100">
                           {formatPolicyValidity(venda.issue_date, venda.expiry_date)}
                         </td>
                         {isCorretora && (
-                          <td className="px-5 py-4 text-xs font-semibold text-gray-700 border-b border-gray-100">
+                          <td data-label="Corretor" className="px-5 py-4 text-xs font-semibold text-gray-700 border-b border-gray-100">
                             {venda.partner_name || 'Corretora'}
                           </td>
                         )}
-                        <td className="px-5 py-4 text-right border-b border-gray-100">
+                        <td data-label="Ação" className="px-5 py-4 text-right border-b border-gray-100">
                           {isExpiringSoon ? (
                             <Link
                               href={`/portal/cotacoes/nova?product=${encodeURIComponent(

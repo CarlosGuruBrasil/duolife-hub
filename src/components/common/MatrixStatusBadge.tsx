@@ -161,23 +161,14 @@ export function MatrixStatusBadge({
         <span className="whitespace-nowrap">{computed.statusCliente}</span>
       </span>
 
-      {/* 2. Status Secundários: Status Geral + Pagamento */}
+      {/* 2. Secundários numa linha de texto: menos selos empilhados */}
       {showSecondary && (
-        <div className="flex items-center justify-center flex-wrap gap-1 mt-0.5 max-w-[200px]">
-          <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border ${geralBadge.bgClass} ${geralBadge.borderClass} ${geralBadge.textClass}`}
-            title={`Status Geral: ${computed.statusGeral}`}
-          >
-            <span className="whitespace-nowrap">{computed.statusGeral}</span>
-          </span>
-
-          <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border ${pagamentoBadge.bgClass} ${pagamentoBadge.borderClass} ${pagamentoBadge.textClass}`}
-            title={`Status de Pagamento: ${computed.statusPagamento}`}
-          >
-            <span className="whitespace-nowrap">{computed.statusPagamento}</span>
-          </span>
-        </div>
+        <span
+          className="text-xs font-medium text-gray-600"
+          title={`Status Geral: ${computed.statusGeral}\nStatus de Pagamento: ${computed.statusPagamento}`}
+        >
+          {computed.statusGeral} · {computed.statusPagamento}
+        </span>
       )}
     </div>
   );
