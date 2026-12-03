@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { verifyAdminAuth, unauthorized } from '@/lib/auth';
 import { sql } from '@/lib/pg';
-import { generateAsaasPaymentForQuote, GeneratePaymentCustomValues } from '@/lib/asaas-service';
+import { generateAsaasPaymentForQuote, GeneratePaymentCustomValues, resolveOfferedBillingType } from '@/lib/asaas-service';
 import { logger } from '@/lib/logger';
 
 export const dynamic = 'force-dynamic';
@@ -41,17 +41,11 @@ export async function POST(
     if (body.dueDate && typeof body.dueDate === 'string') {
       customValues.dueDate = body.dueDate.trim().slice(0, 10);
     }
+    // Só Boleto ou Cartão de crédito; sem forma informada vale a preferência gravada (ou Boleto).
     if (body.billingType) {
-      const bt = String(body.billingType).toUpperCase();
-      if (['BOLETO', 'PIX', 'CREDIT_CARD', 'UNDEFINED'].includes(bt)) {
-        customValues.billingType = bt;
-      }
-    } else {
-      customValues.billingType = 'UNDEFINED';
+      customValues.billingType = resolveOfferedBillingType(body.billingType);
     }
-    if (body.description && typeof body.description === 'string') {
-      customValues.description = body.description.trim();
-    }
+    // A descrição é sempre a padrão do sistema (com o nome da corretora), por isso não é repassada.
 
     const hasCustomValues = Object.keys(customValues).length > 0;
 

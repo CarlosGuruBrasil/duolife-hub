@@ -4,7 +4,7 @@ import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { getAccessibleQuoteById } from '@/lib/access';
 import { parseJsonbField } from '@/lib/json-safe';
-import { generateAsaasPaymentForQuote } from '@/lib/asaas-service';
+import { generateAsaasPaymentForQuote, resolveOfferedBillingType } from '@/lib/asaas-service';
 
 export async function POST(
   req: NextRequest,
@@ -46,11 +46,8 @@ export async function POST(
       return Response.json({ error: 'Payload JSON inválido' }, { status: 400 });
     }
 
-    const rawBillingType = body?.billingType ? String(body.billingType).trim().toUpperCase() : 'UNDEFINED';
-    let billingType = 'UNDEFINED';
-    if (['BOLETO', 'PIX', 'CREDIT_CARD', 'UNDEFINED'].includes(rawBillingType)) {
-      billingType = rawBillingType;
-    }
+    // Só Boleto (à vista ou entrada + parcelas) e Cartão de crédito são oferecidos.
+    const billingType = resolveOfferedBillingType(body?.billingType);
 
     const parcelasNum = Math.max(1, Math.min(12, Math.floor(Number(body?.parcelas || 1))));
 

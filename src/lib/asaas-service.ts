@@ -14,7 +14,13 @@ import {
   formatToISODate,
   calculateBillingDueDate,
 } from './business-days';
-import { deleteAsaasPayment, deleteAsaasInstallment } from './asaas-charges';
+import { deleteAsaasPayment, deleteAsaasInstallment, updateAsaasPayment } from './asaas-charges';
+import {
+  buildChargeBaseDescription,
+  buildInstallmentDescription,
+  relabelInstallmentCharges,
+  resolveOfferedBillingType,
+} from './billing-description';
 import { isHealthQuote } from './product-schemas';
 import { isBillingV2Enabled, archiveFinancialRecords } from './billing-v2/support';
 import {
@@ -26,6 +32,8 @@ import {
 import { createBoletoEntryForQuote } from './billing-v2/entry-balance';
 
 export type BillingTypeOption = 'BOLETO' | 'PIX' | 'CREDIT_CARD' | 'UNDEFINED' | string;
+
+export { resolveOfferedBillingType };
 
 export interface GeneratePaymentCustomValues {
   valorTotal?: number;
@@ -472,27 +480,34 @@ async function executeGenerateAsaasPayment(
       }
     }
 
-    const rawBillingType =
-      options?.customValues?.billingType ||
-      clientData.formaPagamentoPreferida ||
-      clientData.billingType ||
-      clientData.formaPagamento;
+    // Vendas novas só oferecem Boleto (à vista ou entrada + parcelas) e Cartão de crédito. Vale a
+    // primeira forma informada (admin > preferência do cliente > dados da proposta); 'UNDEFINED'
+    // conta como não informada. Fatura aberta e Pix gravados em cotações antigas viram Boleto (o
+    // boleto do Asaas também traz QR Code Pix).
+    const billingType = resolveOfferedBillingType(
+      options?.customValues?.billingType,
+      clientData.formaPagamentoPreferida,
+      clientData.billingType,
+      clientData.formaPagamento
+    );
 
-    // Normaliza para as opções oficiais do Asaas. Se não informado, o padrão é 'UNDEFINED'
-    // (Fatura aberta para o cliente escolher na hora do pagamento)
-    let billingType = 'UNDEFINED';
-    if (rawBillingType) {
-      const upper = String(rawBillingType).toUpperCase();
-      if (['BOLETO', 'PIX', 'CREDIT_CARD', 'UNDEFINED'].includes(upper)) {
-        billingType = upper;
-      }
-    }
-
+    // Descrição padrão: "Parcela X de Y. Seguro RC Advogado - Plano A - Corretora: NOME".
+    // A corretora é o parceiro da venda (NET4LIFE quando não há parceiro). A descrição é sempre a
+    // padrão, mesmo quando o admin envia outra, para que o nome da corretora nunca falte.
     const isMedProduct = isHealthQuote(cotacao, clientData);
-    const defaultDescricao = isMedProduct
-      ? `Seguro RC Profissional Saúde - Plano ${tipoDePlano || ''}`.trim()
-      : `Seguro RC Advogado - Plano ${tipoDePlano || ''}`.trim();
-    const descricao = options?.customValues?.description?.trim() || defaultDescricao;
+    const [brokerRow] = cotacao.partner_id
+      ? await sql<{ nome: string | null }[]>`
+          SELECT COALESCE(NULLIF(TRIM(nome_fantasia), ''), NULLIF(TRIM(razao_social), '')) AS nome
+          FROM partners
+          WHERE id = ${cotacao.partner_id}
+          LIMIT 1
+        `
+      : [];
+    const descricaoBase = buildChargeBaseDescription({
+      isHealthProduct: isMedProduct,
+      plano: tipoDePlano,
+      brokerName: brokerRow?.nome,
+    });
 
     // Disparo do evento FATURA_GERADA (e-mail ao cliente), compartilhado pelos fluxos legado e v2.
     const dispatchFaturaGerada = async (checkoutId: string, linkBoleto: string) => {
@@ -529,14 +544,7 @@ async function executeGenerateAsaasPayment(
 
         const formattedDueDate = dueDateStr.split('-').reverse().join('/');
 
-        const formaPagamentoNome =
-          billingType === 'BOLETO'
-            ? 'Boleto Bancário (com PIX)'
-            : billingType === 'PIX'
-            ? 'PIX Instantâneo'
-            : billingType === 'CREDIT_CARD'
-            ? 'Cartão de Crédito'
-            : 'Fatura (Cartão de Crédito, Boleto ou PIX)';
+        const formaPagamentoNome = billingType === 'CREDIT_CARD' ? 'Cartão de Crédito' : 'Boleto Bancário (com PIX)';
 
         await dispatchDomainEvent('FATURA_GERADA', {
           eventType: 'FATURA_GERADA',
@@ -637,7 +645,7 @@ async function executeGenerateAsaasPayment(
         customerId: clienteId,
         terms,
         entryDueDate: dueDateStr,
-        description: descricao,
+        description: descricaoBase,
         premioFinal: valorTotal,
       });
       if (v2Result.ok && !v2Result.alreadyExisted && v2Result.checkoutId) {
@@ -656,7 +664,9 @@ async function executeGenerateAsaasPayment(
     if (v2Route.route === 'single') v2ModelTag = BILLING_MODELS.SINGLE_V2;
     if (v2Route.route === 'card_native') v2ModelTag = BILLING_MODELS.CARD_NATIVE_V2;
 
-    // 6. Cria a cobrança ou parcelamento no Asaas
+    // 6. Cria a cobrança ou parcelamento no Asaas. No parcelamento vai só a base: a numeração de
+    // cada parcela é gravada logo depois, cobrança a cobrança.
+    const descricao = qtdParcelas > 1 ? descricaoBase : buildInstallmentDescription(descricaoBase, 1, 1);
     let paymentPayload: Record<string, any> = {
       customer: clienteId,
       billingType,
@@ -714,9 +724,9 @@ async function executeGenerateAsaasPayment(
 
     // Se for parcelado, buscamos as cobranças filhas
     let checkoutId = paymentJson.id;
-    // Para CREDIT_CARD e UNDEFINED, bankSlipUrl é null e a URL de pagamento é invoiceUrl
+    // Para CREDIT_CARD, bankSlipUrl é null e a URL de pagamento é invoiceUrl
     let linkBoleto =
-      billingType === 'CREDIT_CARD' || billingType === 'UNDEFINED'
+      billingType === 'CREDIT_CARD'
         ? paymentJson.invoiceUrl || paymentJson.bankSlipUrl
         : paymentJson.bankSlipUrl || paymentJson.invoiceUrl;
     let netValue = paymentJson.netValue;
@@ -739,11 +749,21 @@ async function executeGenerateAsaasPayment(
             );
             installmentsPayload = sorted;
             linkBoleto =
-              billingType === 'CREDIT_CARD' || billingType === 'UNDEFINED'
+              billingType === 'CREDIT_CARD'
                 ? sorted[0].invoiceUrl || sorted[0].bankSlipUrl
                 : sorted[0].bankSlipUrl || sorted[0].invoiceUrl;
             checkoutId = sorted[0].id || checkoutId;
             netValue = sorted.reduce((sum: number, item: any) => sum + (Number(item.netValue) || 0), 0);
+
+            const relabel = await relabelInstallmentCharges({
+              charges: sorted.map((item: any) => ({ id: String(item.id || ''), installmentNumber: Number(item.installmentNumber) || null })),
+              base: descricaoBase,
+              totalInstallments: qtdParcelas,
+              update: (paymentId, description) => updateAsaasPayment(paymentId, { description }),
+            });
+            if (relabel.failed.length > 0) {
+              logger.warn({ cotacaoId: cotacao.id, failed: relabel.failed }, 'asaas.payment.relabel_installments_failed');
+            }
           }
         }
       } catch (err) {

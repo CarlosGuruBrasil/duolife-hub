@@ -65,8 +65,11 @@ export function GerenciarCobrancaAsaasModal({
   const [valorTotal, setValorTotal] = useState<string>('0');
   const [qtdParcelas, setQtdParcelas] = useState<number>(1);
   const [dueDate, setDueDate] = useState<string>('');
-  const [billingType, setBillingType] = useState<BillingTypeOption>('UNDEFINED');
-  const [description, setDescription] = useState<string>('');
+  const [billingType, setBillingType] = useState<BillingTypeOption>('BOLETO');
+  // Forma antiga (Fatura ou Pix) de uma cobrança já emitida: só aparece ao editar essa cobrança.
+  const existingBillingType = String(initialData?.existingPayment?.billingType || '').toUpperCase();
+  const legacyBillingType =
+    mode === 'edit' && (existingBillingType === 'UNDEFINED' || existingBillingType === 'PIX') ? existingBillingType : null;
 
   // Impediment & Confirmation state
   const [impedimentReason, setImpedimentReason] = useState<string | null>(null);
@@ -107,15 +110,14 @@ export function GerenciarCobrancaAsaasModal({
       setDueDate(d.toISOString().slice(0, 10));
     }
 
-    const rawBt = (initialData?.existingPayment?.billingType || initialData?.billingType || 'UNDEFINED').toUpperCase() as BillingTypeOption;
-    setBillingType(['BOLETO', 'PIX', 'CREDIT_CARD', 'UNDEFINED'].includes(rawBt) ? rawBt : 'UNDEFINED');
+    // Cobranças novas: só Boleto ou Cartão. Ao editar uma cobrança antiga (Fatura ou Pix), a forma
+    // atual é mantida para não forçar a troca da modalidade.
+    const rawBt = String(initialData?.existingPayment?.billingType || initialData?.billingType || 'BOLETO').toUpperCase() as BillingTypeOption;
+    const keepsLegacy = mode === 'edit' && (rawBt === 'UNDEFINED' || rawBt === 'PIX');
+    setBillingType(rawBt === 'CREDIT_CARD' || keepsLegacy ? rawBt : 'BOLETO');
 
-    setDescription(
-      initialData?.description ||
-      `Seguro RC Profissional - Proposta #${cotacaoId.slice(0, 8)}`
-    );
     setImpedimentReason(null);
-  }, [isOpen, initialData, cotacaoId]);
+  }, [isOpen, initialData, cotacaoId, mode]);
 
   // Handle ESC key
   useEffect(() => {
@@ -159,7 +161,6 @@ export function GerenciarCobrancaAsaasModal({
             qtdParcelas,
             dueDate,
             billingType,
-            description,
             forceRecreate: false,
           }),
         });
@@ -202,7 +203,6 @@ export function GerenciarCobrancaAsaasModal({
             qtdParcelas,
             dueDate,
             billingType,
-            description,
             forceRecreate: forceRecreate || mode === 'edit',
           }),
         });
@@ -482,10 +482,12 @@ export function GerenciarCobrancaAsaasModal({
                   disabled={loading || !!impedimentReason}
                   className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent transition-all min-h-[44px] disabled:bg-gray-100"
                 >
-                  <option value="UNDEFINED">Fatura (Cliente escolhe na hora de pagar)</option>
-                  <option value="BOLETO">Boleto Bancário (com PIX incluso)</option>
-                  <option value="PIX">PIX Direto (Instantâneo)</option>
+                  <option value="BOLETO">Boleto Bancário (à vista ou entrada + parcelas)</option>
                   <option value="CREDIT_CARD">Cartão de Crédito</option>
+                  {legacyBillingType === 'UNDEFINED' && (
+                    <option value="UNDEFINED">Fatura (forma atual desta cobrança)</option>
+                  )}
+                  {legacyBillingType === 'PIX' && <option value="PIX">PIX Direto (forma atual desta cobrança)</option>}
                 </select>
                 <p className="text-xs text-gray-500 mt-1">
                   {billingType === 'UNDEFINED' && 'O cliente recebe o link da fatura e escolhe pagar com Cartão de Crédito, Boleto ou Pix.'}
@@ -496,24 +498,11 @@ export function GerenciarCobrancaAsaasModal({
               </div>
             </div>
 
-            {/* Descrição */}
-            <div>
-              <label
-                htmlFor="input-description"
-                className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5"
-              >
-                Descrição na Fatura Asaas
-              </label>
-              <input
-                id="input-description"
-                type="text"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                disabled={loading || !!impedimentReason}
-                placeholder="Ex: Seguro RC Profissional - Plano Completo"
-                className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent transition-all min-h-[44px] disabled:bg-gray-100"
-              />
-            </div>
+            {/* Descrição: gerada pelo sistema, sempre com o nome da corretora */}
+            <p className="text-xs text-gray-500 leading-relaxed">
+              A descrição da cobrança é gerada automaticamente: &quot;Parcela X de Y. Seguro RC Advogado - Plano … -
+              Corretora: NOME DA CORRETORA&quot; (NET4LIFE quando a venda não tem corretora).
+            </p>
           </form>
         </div>
 

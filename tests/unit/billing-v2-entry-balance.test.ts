@@ -283,7 +283,14 @@ describe('boleto entrada + saldo — emissão do saldo', () => {
     expect(balance.map((b) => b.installment_number)).toEqual([2, 3, 4]); // numeração contratual contínua
     expect(db.schedule.every((s) => s.status === 'issued')).toBe(true);
     expect(db.orders[0].balance_external_installment_id).toBe('ins_1');
-    expect(asaas.update).not.toHaveBeenCalled();
+    // Entrada e saldo levam a numeração do contrato na descrição (saldo começa na parcela 2).
+    expect(asaas.create.mock.calls[0][0].description).toBe('Parcela 1 de 4. Seguro RC Advogado - Plano 300k');
+    expect(payload.description).toBe('Seguro RC Advogado - Plano 300k');
+    expect(asaas.update.mock.calls).toEqual([
+      ['pay_bal_1', { description: 'Parcela 2 de 4. Seguro RC Advogado - Plano 300k' }],
+      ['pay_bal_2', { description: 'Parcela 3 de 4. Seguro RC Advogado - Plano 300k' }],
+      ['pay_bal_3', { description: 'Parcela 4 de 4. Seguro RC Advogado - Plano 300k' }],
+    ]);
   });
 
   it('webhook duplicado: a segunda confirmação não gera outro parcelamento', async () => {
@@ -364,7 +371,7 @@ describe('boleto entrada + saldo — emissão do saldo', () => {
 
     const r = await issueBalanceForOrder(db.orders[0].id);
     expect(r.status).toBe('issued');
-    expect(asaas.update.mock.calls.map((c) => [c[0], c[1].dueDate])).toEqual([
+    expect(asaas.update.mock.calls.filter((c) => c[1].dueDate).map((c) => [c[0], c[1].dueDate])).toEqual([
       ['pay_bal_2', '2027-03-31'],
       ['pay_bal_3', '2027-04-30'],
     ]);

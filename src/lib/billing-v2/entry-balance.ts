@@ -34,6 +34,7 @@ import {
   type CommercialTerms,
 } from './rules';
 import { recordFinancialOccurrence } from './support';
+import { buildInstallmentDescription, relabelInstallmentCharges } from '../billing-description';
 
 export interface CreateEntryParams {
   cotacao: { id: string; client_id: string | null; partner_id: string; product_id: string };
@@ -251,7 +252,7 @@ export async function createBoletoEntryForQuote(params: CreateEntryParams): Prom
     billingType: 'BOLETO',
     value: entry.amount,
     dueDate: entry.dueDate,
-    description: `${params.description} - Entrada (1/${schedule.length})`,
+    description: buildInstallmentDescription(params.description, 1, schedule.length),
     externalReference: params.cotacao.id,
     daysAfterDueDateToRegistrationCancellation: ENTRY_REGISTRATION_CANCELLATION_DAYS,
   };
@@ -359,7 +360,7 @@ export function groupBalanceCandidates(charges: AsaasCharge[]): Map<string, Asaa
 }
 
 async function linkBalanceCharges(
-  order: { id: string; cotacao_id: string; client_id: string | null },
+  order: { id: string; cotacao_id: string; client_id: string | null; description?: string | null },
   installmentGroupId: string,
   charges: AsaasCharge[],
   schedule: Array<{ sequence: number; amount: string | number; due_date: string }>
@@ -454,6 +455,21 @@ async function linkBalanceCharges(
           details: { asaasDueDate: ch.dueDate, contractualDueDate: expected, error: upd.error },
         });
       }
+    }
+  }
+
+  // Descrição com a numeração do contrato: o Asaas numera o parcelamento do saldo a partir de 1,
+  // mas para o cliente o saldo vai da parcela 2 até a última.
+  if (order.description) {
+    const relabel = await relabelInstallmentCharges({
+      charges: sorted.map((ch) => ({ id: ch.id, installmentNumber: ch.installmentNumber })),
+      base: order.description,
+      totalInstallments: schedule.length,
+      firstNumber: 2,
+      update: (paymentId, description) => updateAsaasPayment(paymentId, { description }),
+    });
+    if (relabel.failed.length > 0) {
+      logger.warn({ orderId: order.id, failed: relabel.failed }, 'billing_v2.balance.relabel_failed');
     }
   }
 
@@ -581,7 +597,8 @@ export async function issueBalanceForOrder(
       value: Number(first.amount),
       installmentCount: balanceItems.length,
       installmentValue: Number(first.amount),
-      description: `${order.description || 'Seguro'} - Saldo (parcelas 2 a ${schedule.length})`,
+      // Só a base: a numeração contratual (Parcela 2 de Y ...) é gravada em cada cobrança depois.
+      description: order.description || 'Seguro',
       externalReference: order.cotacao_id,
       daysAfterDueDateToRegistrationCancellation: BALANCE_REGISTRATION_CANCELLATION_DAYS,
     };

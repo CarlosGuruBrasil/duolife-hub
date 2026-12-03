@@ -412,7 +412,11 @@ export default function DynamicCotacaoForm({
   const [cargosPpe, setCargosPpe] = useState<CargoPPE[]>(CARGOS_PPE_PADRAO);
   const [planoSel, setPlanoSel] = useState<Plano | null>(null);
   const [parcelaSel, setParcelaSel] = useState<{ qtd: number; valor: number } | null>(null);
-  const [formaPagamento, setFormaPagamento] = useState<'UNDEFINED' | 'BOLETO' | 'PIX' | 'CREDIT_CARD'>('UNDEFINED');
+  // Vendas novas oferecem só Boleto (à vista ou entrada + parcelas) e Cartão de crédito. Valores
+  // antigos ('UNDEFINED'/'PIX') vindos de rascunho ou cotação salva caem em Boleto.
+  const [formaPagamento, setFormaPagamentoRaw] = useState<'BOLETO' | 'CREDIT_CARD'>('BOLETO');
+  const setFormaPagamento = (value: unknown) =>
+    setFormaPagamentoRaw(String(value || '').toUpperCase() === 'CREDIT_CARD' ? 'CREDIT_CARD' : 'BOLETO');
 
   // Helper reativo para identificar plano 100k simplificado
   const isPlano100k = useMemo(() => {
@@ -459,7 +463,7 @@ export default function DynamicCotacaoForm({
       }
       if (draft.planoSel) setPlanoSel(draft.planoSel);
       if (draft.parcelaSel) setParcelaSel(draft.parcelaSel);
-      if (draft.formaPagamento) setFormaPagamento(draft.formaPagamento as any);
+      if (draft.formaPagamento) setFormaPagamento(draft.formaPagamento);
       setHasRestoredDraft(true);
     }
   }, [publicToken]);
@@ -506,7 +510,7 @@ export default function DynamicCotacaoForm({
       if (draftStep > 1 && draftStep <= 5) setStep(draftStep);
       if (draft.planoSel) setPlanoSel(draft.planoSel as Plano);
       if (draft.parcelaSel) setParcelaSel(draft.parcelaSel as { qtd: number; valor: number });
-      if (draft.formaPagamento) setFormaPagamento(draft.formaPagamento as any);
+      if (draft.formaPagamento) setFormaPagamento(draft.formaPagamento);
       if (typeof draft.descontoPercentual === 'number') {
         setDescontoPercentual(Math.min(40, Math.max(0, draft.descontoPercentual)));
       }
@@ -523,7 +527,7 @@ export default function DynamicCotacaoForm({
     setStep(1);
     setPlanoSel(null);
     setParcelaSel(null);
-    setFormaPagamento('UNDEFINED');
+    setFormaPagamento('BOLETO');
     try {
       const url = new URL(window.location.href);
       if (url.searchParams.has('rascunho')) {
@@ -3572,42 +3576,11 @@ export default function DynamicCotacaoForm({
                 Forma de Pagamento
               </label>
               <span className="text-xs text-gray-500">
-                Se não escolhida, o cliente receberá a fatura por e-mail para escolher ao pagar
+                Boleto à vista ou com entrada + parcelas, ou cartão de crédito
               </span>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {/* Opção 1: Fatura Aberta (Cliente escolhe ao pagar) */}
-              <div
-                onClick={() => setFormaPagamento('UNDEFINED')}
-                className={`border-2 rounded-xl p-4 cursor-pointer transition-all min-h-[44px] flex flex-col justify-between ${
-                  formaPagamento === 'UNDEFINED'
-                    ? 'border-emerald-500 bg-emerald-50/50 shadow-xs ring-2 ring-emerald-500/20'
-                    : 'border-gray-200 bg-white hover:border-gray-300'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-100/80 text-emerald-800 flex items-center justify-center">
-                      <FileText size={16} />
-                    </div>
-                    <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                      Padrão
-                    </span>
-                  </div>
-                  <div className="font-bold text-sm text-gray-900">Fatura por E-mail</div>
-                  <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                    O segurado recebe a fatura por e-mail e escolhe entre Cartão, Boleto ou PIX no checkout.
-                  </p>
-                </div>
-                {formaPagamento === 'UNDEFINED' && (
-                  <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                    <Check size={13} />
-                    <span>Selecionado</span>
-                  </div>
-                )}
-              </div>
-
+            <div className="grid gap-3 sm:grid-cols-2">
               {/* Opção 2: Boleto Bancário com Pix */}
               <div
                 onClick={() => setFormaPagamento('BOLETO')}
@@ -3621,38 +3594,12 @@ export default function DynamicCotacaoForm({
                   <div className="w-8 h-8 rounded-lg bg-blue-100/80 text-blue-800 flex items-center justify-center mb-1.5">
                     <FileText size={16} />
                   </div>
-                  <div className="font-bold text-sm text-gray-900">Boleto / PIX</div>
+                  <div className="font-bold text-sm text-gray-900">Boleto</div>
                   <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                    Boleto bancário registrado com código de barras e QR Code PIX incluso para pagamento.
+                    À vista ou com entrada + parcelas mensais. O boleto também traz QR Code PIX.
                   </p>
                 </div>
                 {formaPagamento === 'BOLETO' && (
-                  <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                    <Check size={13} />
-                    <span>Selecionado</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Opção 3: PIX Direto */}
-              <div
-                onClick={() => setFormaPagamento('PIX')}
-                className={`border-2 rounded-xl p-4 cursor-pointer transition-all min-h-[44px] flex flex-col justify-between ${
-                  formaPagamento === 'PIX'
-                    ? 'border-emerald-500 bg-emerald-50/50 shadow-xs ring-2 ring-emerald-500/20'
-                    : 'border-gray-200 bg-white hover:border-gray-300'
-                }`}
-              >
-                <div>
-                  <div className="w-8 h-8 rounded-lg bg-emerald-100/80 text-emerald-800 flex items-center justify-center mb-1.5">
-                    <CheckCircle2 size={16} />
-                  </div>
-                  <div className="font-bold text-sm text-gray-900">PIX Direto</div>
-                  <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                    Pagamento instantâneo com geração direta de QR Code Pix e Chave Copia e Cola.
-                  </p>
-                </div>
-                {formaPagamento === 'PIX' && (
                   <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
                     <Check size={13} />
                     <span>Selecionado</span>
@@ -3933,38 +3880,7 @@ export default function DynamicCotacaoForm({
                     <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
                       Forma de Cobrança Preferencial
                     </label>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                      {/* Fatura por E-mail */}
-                      <div
-                        onClick={() => setFormaPagamento('UNDEFINED')}
-                        className={`border-2 rounded-xl p-4 cursor-pointer transition-all min-h-[44px] flex flex-col justify-between ${
-                          formaPagamento === 'UNDEFINED'
-                            ? 'border-emerald-500 bg-emerald-50/50 shadow-xs ring-2 ring-emerald-500/20'
-                            : 'border-gray-200 bg-white hover:border-gray-300'
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between mb-1.5">
-                            <div className="w-8 h-8 rounded-lg bg-emerald-100/80 text-emerald-800 flex items-center justify-center">
-                              <FileText size={16} />
-                            </div>
-                            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                              Padrão
-                            </span>
-                          </div>
-                          <div className="font-bold text-sm text-gray-900">Fatura por E-mail</div>
-                          <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                            Cliente escolhe no checkout ao abrir o link da fatura.
-                          </p>
-                        </div>
-                        {formaPagamento === 'UNDEFINED' && (
-                          <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                            <Check size={13} />
-                            <span>Selecionado</span>
-                          </div>
-                        )}
-                      </div>
-
+                    <div className="grid gap-3 sm:grid-cols-2">
                       {/* Boleto / PIX */}
                       <div
                         onClick={() => setFormaPagamento('BOLETO')}
@@ -3978,38 +3894,12 @@ export default function DynamicCotacaoForm({
                           <div className="w-8 h-8 rounded-lg bg-blue-100/80 text-blue-800 flex items-center justify-center mb-1.5">
                             <FileText size={16} />
                           </div>
-                          <div className="font-bold text-sm text-gray-900">Boleto / PIX</div>
+                          <div className="font-bold text-sm text-gray-900">Boleto</div>
                           <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                            Boleto bancário registrado com QR Code PIX.
+                            À vista ou com entrada + parcelas mensais. O boleto também traz QR Code PIX.
                           </p>
                         </div>
                         {formaPagamento === 'BOLETO' && (
-                          <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                            <Check size={13} />
-                            <span>Selecionado</span>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* PIX Direto */}
-                      <div
-                        onClick={() => setFormaPagamento('PIX')}
-                        className={`border-2 rounded-xl p-4 cursor-pointer transition-all min-h-[44px] flex flex-col justify-between ${
-                          formaPagamento === 'PIX'
-                            ? 'border-emerald-500 bg-emerald-50/50 shadow-xs ring-2 ring-emerald-500/20'
-                            : 'border-gray-200 bg-white hover:border-gray-300'
-                        }`}
-                      >
-                        <div>
-                          <div className="w-8 h-8 rounded-lg bg-emerald-100/80 text-emerald-800 flex items-center justify-center mb-1.5">
-                            <CheckCircle2 size={16} />
-                          </div>
-                          <div className="font-bold text-sm text-gray-900">PIX Direto</div>
-                          <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                            Geração direta de QR Code PIX e Copia e Cola.
-                          </p>
-                        </div>
-                        {formaPagamento === 'PIX' && (
                           <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
                             <Check size={13} />
                             <span>Selecionado</span>
@@ -4032,7 +3922,7 @@ export default function DynamicCotacaoForm({
                           </div>
                           <div className="font-bold text-sm text-gray-900">Cartão de Crédito</div>
                           <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                            Pagamento parcelado no cartão de crédito via checkout seguro.
+                            O cliente recebe a fatura para inserir os dados do cartão de crédito com segurança.
                           </p>
                         </div>
                         {formaPagamento === 'CREDIT_CARD' && (
@@ -4360,13 +4250,7 @@ export default function DynamicCotacaoForm({
                       <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
                         <span className="text-xs text-gray-500 block font-medium">Forma de Pagamento</span>
                         <span className="text-base font-bold text-primary mt-1 block">
-                          {formaPagamento === 'BOLETO'
-                            ? 'Boleto / PIX'
-                            : formaPagamento === 'PIX'
-                            ? 'PIX Instantâneo'
-                            : formaPagamento === 'CREDIT_CARD'
-                            ? 'Cartão de Crédito'
-                            : 'Fatura por E-mail'}
+                          {formaPagamento === 'CREDIT_CARD' ? 'Cartão de Crédito' : 'Boleto'}
                         </span>
                       </div>
                     </div>
