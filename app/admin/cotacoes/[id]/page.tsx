@@ -1524,7 +1524,7 @@ export default async function AdminCotacaoDetailPage({
                         className="act act-secondary"
                       >
                         <FileText size={14} aria-hidden="true" />
-                        <span className="!text-white text-white">
+                        <span>
                           {paymentBillingType === 'CREDIT_CARD'
                             ? 'Abrir Fatura / Cartão'
                             : paymentBillingType === 'PIX'
@@ -1533,7 +1533,7 @@ export default async function AdminCotacaoDetailPage({
                             ? 'Abrir Boleto / Pix'
                             : 'Abrir Fatura'}
                         </span>
-                        <ExternalLink size={12} className="!text-white text-white shrink-0" />
+                        <ExternalLink size={12} className="shrink-0" aria-hidden="true" />
                       </a>
                     )}
                     <GerenciarCobrancaButton
