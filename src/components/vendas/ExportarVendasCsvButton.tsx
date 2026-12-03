@@ -36,7 +36,7 @@ function parseContentDispositionFilename(header: string | null): string | null {
 export default function ExportarVendasCsvButton({
   endpoint = '/api/admin/vendas/exportar',
   className = '',
-  label = 'Gerar Relatório',
+  label = 'Relatório',
 }: ExportarVendasCsvButtonProps) {
   const searchParams = useSearchParams();
   const [isDownloading, setIsDownloading] = useState(false);

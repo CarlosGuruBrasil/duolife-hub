@@ -553,7 +553,7 @@ export default function GerarLinkClienteModal({
                   ) : (
                     <>
                       <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
-                      <span>Gerar Link Exclusivo</span>
+                      <span>Gerar link</span>
                     </>
                   )}
                 </button>

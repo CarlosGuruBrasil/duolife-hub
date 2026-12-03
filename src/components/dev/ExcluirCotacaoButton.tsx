@@ -162,7 +162,7 @@ export function ExcluirCotacaoButton({
           title="Excluir cotação e cobranças não pagas (Dev)"
         >
           <Trash2 size={13} />
-          <span>Excluir Cotação</span>
+          <span>Excluir</span>
         </button>
         {modal}
       </>

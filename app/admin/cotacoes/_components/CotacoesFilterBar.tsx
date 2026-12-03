@@ -176,7 +176,7 @@ export function CotacoesFilterBar({
               className="act act-link"
             >
               <RotateCcw size={13} />
-              <span>Limpar filtros</span>
+              <span>Limpar</span>
             </button>
           )}
 

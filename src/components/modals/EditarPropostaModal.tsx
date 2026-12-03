@@ -1237,14 +1237,14 @@ export default function EditarPropostaModal({
                   id="modal-editar-proposta-titulo"
                   className="text-lg font-bold text-gray-900 tracking-tight"
                 >
-                  Editar Proposta & Cotação
+                  Editar proposta
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200 uppercase font-mono">
                   {cotacao.status}
                 </span>
               </div>
               <p className="text-xs text-gray-500 mt-0.5">
-                Proposta ID: <span className="font-mono text-gray-700">{cotacao.id.slice(0, 8)}</span> · {cotacao.client_name} · <span className="text-[var(--primary)] font-semibold">{resolvedRamoConfig.name}</span>
+                {cotacao.client_name} · <span className="text-[var(--primary)] font-semibold">{resolvedRamoConfig.name}</span>
               </p>
             </div>
           </div>
@@ -2626,7 +2626,7 @@ export default function EditarPropostaModal({
                   type="button"
                   onClick={() => salvarDados(true)}
                   disabled={saving || regerandoMinuta}
-                  className="w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-xl bg-gradient-to-r from-teal-600 to-[var(--primary)] text-white hover:from-teal-700 hover:to-[var(--primary-dark)] text-sm font-bold shadow-xs hover:shadow transition-all flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer"
+                  className="act act-secondary act-lg w-full sm:w-auto"
                   title="Salva as alterações e gera uma nova minuta ZapSign atualizada"
                 >
                   {regerandoMinuta ? (
@@ -2637,7 +2637,7 @@ export default function EditarPropostaModal({
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4 text-[var(--brand-sage)]" />
-                      <span>Salvar &amp; Regerar Minuta</span>
+                      <span>Salvar e regerar</span>
                     </>
                   )}
                 </button>
@@ -2656,7 +2656,7 @@ export default function EditarPropostaModal({
                 ) : (
                   <>
                     <Save className="w-4 h-4 text-[var(--brand-sage)]" />
-                    <span>Salvar Alterações</span>
+                    <span>Salvar</span>
                   </>
                 )}
               </button>

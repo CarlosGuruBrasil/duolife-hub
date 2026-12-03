@@ -3,7 +3,7 @@ import { WalletCards } from 'lucide-react';
 import { verifyAdminAuth } from '@/lib/auth';
 import { sql } from '@/lib/pg';
 import { ensureSchema } from '@/lib/schema';
-import { formatCurrency, formatDateTime as formatDate, formatStatusLabel } from '@/lib/format';
+import { formatCurrency, formatDateTime as formatDate, formatStatusLabel, apoliceLegivel } from '@/lib/format';
 import { TableScrollContainer } from '@/components/ui/TableScrollContainer';
 
 export const dynamic = 'force-dynamic';
@@ -121,7 +121,7 @@ export default async function AdminComissoesPage() {
                   <tr key={comissao.id} className="group hover:bg-gray-50/75 transition-colors">
                     <td data-label="Parceiro" className="px-5 py-4 table-sticky-col-cell text-xs font-semibold text-gray-700">{comissao.partner_name}</td>
                     <td data-label="Cliente" className="px-5 py-4 font-semibold border-b border-gray-100" style={{ color: 'var(--primary)' }}>{comissao.client_name}</td>
-                    <td data-label="Apólice" className="px-5 py-4 text-gray-600 border-b border-gray-100">{comissao.policy_number || '-'}</td>
+                    <td data-label="Apólice" className="px-5 py-4 text-gray-600 border-b border-gray-100">{apoliceLegivel(comissao.policy_number) || '—'}</td>
                     <td data-label="Produto" className="px-5 py-4 text-gray-600 border-b border-gray-100">{comissao.product_name}</td>
                     <td data-label="Referência" className="px-5 py-4 text-gray-600 border-b border-gray-100">{comissao.reference_month || '-'}</td>
                     <td data-label="Valor" className="px-5 py-4 text-gray-600 border-b border-gray-100">

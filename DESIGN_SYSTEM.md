@@ -88,6 +88,7 @@ Um sistema só: classe base `act` + variante + tamanho. `btn-primary`, `btn-outl
 | `act-lg` | 48 px | Avançar ou concluir no formulário |
 
 Em tela de toque, a altura mínima é 44 px em todos.
+Botões lado a lado têm sempre a mesma altura. A raiz (`app/globals.css`) força 40 px (32 em tabela) mesmo nos botões ainda montados à mão.
 
 | Variante | Aparência | Uso |
 |---|---|---|
@@ -128,7 +129,7 @@ Assinatura parcial com dois signatários vira a linha de apoio: "1 de 2 assinou"
 - 240 px aberto, 72 px recolhido. Fundo `--primary`, texto `--on-primary-muted`.
 - Título de seção em 12 px peso 700, cor `--brand-sage`.
 - Item de 40 px em pílula; item ativo com fundo mais claro e ícone `--brand-sage`.
-- No máximo **um nível de submenu**. Um grupo aberto por vez; o da página atual vem aberto. Recolhido, o submenu abre ao lado.
+- No máximo **um nível de submenu**. Um grupo aberto por vez; o da página atual vem aberto. Recolhido, nada abre ao passar o mouse: o clique no grupo expande o menu já nele.
 - Estrutura (admin): Visão geral (Painel, Relatórios, Ranking) · Cotações · Vendas · Pendências (Inadimplência, Cancelamentos indevidos) · Clientes ‖ Rede (Corretoras, Parceiros) · Catálogo (Produtos, Contratos e minutas) · Automação (E-mails, Gatilhos) ‖ rodapé: Sistema (Usuários, Configurações, Auditoria, Migração).
 - Telas irmãs (auditorias, migração) viram abas no topo do conteúdo, nunca um terceiro nível.
 - **Recolher:** botão redondo na borda do menu; a escolha é guardada no navegador.
@@ -191,3 +192,23 @@ grades lado a lado usam colunas iguais.
 | Tabelas da rede | Viram cartões no celular; estrutura de colunas ainda a antiga |
 | Modais | Ação com mais de um campo deve migrar para página própria quando a tela for revisada |
 | Tema escuro | Inexistente |
+
+## 11. Movimento
+
+Regras na raiz (`app/globals.css`); a tela não declara animação própria.
+
+| O quê | Movimento |
+|---|---|
+| Troca de tela | conteúdo surge 8 px de baixo, 220 ms |
+| Menu "…" | cresce do botão (0,95 → 1), 160 ms |
+| Bloco que abre | surge, 180 ms |
+| Janela | fundo esmaece 180 ms; painel cresce, 220 ms |
+| Botão pressionado | 0,97, 120 ms |
+| Hover e linha de tabela | só cor, 150 ms |
+
+Curva `--ease-out`. Só `opacity` e `transform`. Sem escalonar itens de lista. Com "reduzir movimento", sobra o esmaecimento.
+
+## 12. Textos de botão
+
+- Uma ou duas palavras, com ícone à esquerda: "Editar", "Cliente", "Baixar", "Ver", "Atualizar", "Enviar", "Excluir".
+- O contexto vem do cartão; a frase completa vai no `title`.

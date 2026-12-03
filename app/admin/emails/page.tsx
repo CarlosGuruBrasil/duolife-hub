@@ -417,13 +417,13 @@ export default function AdminEmailsPage() {
   return (
     <div className="flex flex-col gap-6 pb-12">
       {/* Cabeçalho Principal */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-gray-200 rounded-2xl p-6 shadow-xs">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white border border-gray-200 rounded-2xl p-6 shadow-xs">
         <div className="flex items-center gap-3.5">
           <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 shrink-0">
             <Mail className="size-6 text-primary" />
           </div>
           <div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Modelos de E-mail</h1>
               <span className="selo selo-sucesso">
                 Net4Life Info / SMTP
@@ -435,7 +435,7 @@ export default function AdminEmailsPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={handleSyncAll}

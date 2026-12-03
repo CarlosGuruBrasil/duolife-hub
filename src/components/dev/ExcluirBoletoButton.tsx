@@ -16,7 +16,7 @@ interface ExcluirBoletoButtonProps {
 
 export function ExcluirBoletoButton({
   id,
-  label = 'Excluir Boleto',
+  label = 'Excluir',
   variant = 'table',
   onDeleted,
 }: ExcluirBoletoButtonProps) {
@@ -152,14 +152,11 @@ export function ExcluirBoletoButton({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="inline-flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-3 py-1.5 rounded-lg text-xs transition-colors shadow-2xs"
+          className="act act-danger"
           title="Excluir boleto no Asaas e banco (Dev)"
         >
-          <Trash2 size={13} />
-          <span>Excluir Boleto</span>
-          <span className="text-xs font-extrabold bg-rose-200/60 text-rose-800 px-1 py-0.2 rounded">
-            DEV
-          </span>
+          <Trash2 size={14} />
+          <span>Excluir</span>
         </button>
         {modal}
       </>
@@ -171,7 +168,7 @@ export function ExcluirBoletoButton({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-1 rounded transition-colors"
+        className="act act-sm act-danger"
         title="Excluir boleto (Ação exclusiva de Desenvolvedor)"
       >
         <Trash2 size={12} /> {label}

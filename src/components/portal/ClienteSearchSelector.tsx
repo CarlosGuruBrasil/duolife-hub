@@ -1,5 +1,6 @@
 'use client';
 
+import { apoliceLegivel } from '@/lib/format';
 import { useState, useEffect, useRef } from 'react';
 import type { ClienteProfile } from '@/lib/cliente-busca-profile';
 import { Search, User, X, Loader2, CheckCircle, RefreshCw, ShieldCheck, Phone, Mail, MapPin } from 'lucide-react';
@@ -321,7 +322,7 @@ export default function ClienteSearchSelector({
                         Encontramos apólice anterior para este segurado!
                       </div>
                       <div className="text-xs text-amber-800 mt-0.5">
-                        Apólice: <span className="font-semibold">{selectedCliente.renewalData.policyNumber || 'DL-RC'}</span>
+                        Apólice: <span className="font-semibold">{apoliceLegivel(selectedCliente.renewalData.policyNumber) || 'anterior DuoLife'}</span>
                         {selectedCliente.renewalData.vigenciaAnterior && (
                           <span> • Vigência anterior até <span className="font-semibold">{formatDateBr(selectedCliente.renewalData.vigenciaAnterior)}</span></span>
                         )}
@@ -350,7 +351,7 @@ export default function ClienteSearchSelector({
                     </span>
                   </div>
                   <span className="text-xs text-emerald-700 font-bold bg-white px-2 py-0.5 rounded border border-emerald-200">
-                    Apólice: {selectedCliente.renewalData.policyNumber || 'DL-RC'}
+                    Apólice: {apoliceLegivel(selectedCliente.renewalData.policyNumber) || 'anterior DuoLife'}
                   </span>
                 </div>
               )}

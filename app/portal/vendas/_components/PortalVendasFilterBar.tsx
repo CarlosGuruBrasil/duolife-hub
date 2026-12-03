@@ -208,7 +208,7 @@ export function PortalVendasFilterBar({
         </button>
 
         {/* Gerar Relatório Baseado nos Filtros */}
-        <ExportarVendasCsvButton endpoint="/api/portal/vendas/exportar" label="Gerar Relatório" />
+        <ExportarVendasCsvButton endpoint="/api/portal/vendas/exportar" label="Relatório" />
 
         {/* Botão de Limpar Filtros */}
         {hasAnyFilter && (
@@ -219,7 +219,7 @@ export function PortalVendasFilterBar({
             title="Voltar para a visualização padrão dos últimos 30 dias"
           >
             <X className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Limpar filtros</span>
+            <span className="hidden sm:inline">Limpar</span>
           </button>
         )}
 

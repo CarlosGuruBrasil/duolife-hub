@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import CotacaoInformacoesProfissionaisCard from '@/components/cotacao/CotacaoInformacoesProfissionaisCard';
+import { DadosCadastrais } from '@/components/common/DadosCadastrais';
 import { StatusSelo } from '@/components/common/StatusSelo';
 import { statusDaCotacao } from '@/lib/status-unico';
 import { calculateMatrixStatus } from '@/lib/status-matrix';
 import { notFound, redirect } from 'next/navigation';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, ArrowLeft, FileText } from 'lucide-react';
 import { getPartnerAccessContext, verifyPartnerAuth } from '@/lib/auth';
 import { sql } from '@/lib/pg';
 import { ensureSchema } from '@/lib/schema';
@@ -44,7 +46,7 @@ const statusLabel: Record<string, string> = {
   cancelled: 'Cancelado',
 };
 
-export default async function PortalClienteDetalhePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PortalClienteDetalhePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ de?: string }> }) {
   const user = await verifyPartnerAuth();
   if (!user) redirect('/login');
   const access = await getPartnerAccessContext(user);
@@ -113,6 +115,8 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
           c.client_email,
           c.client_phone,
           c.client_data,
+          c.product_id,
+          (SELECT flow_key FROM products WHERE id = c.product_id) AS product_flow_key,
           c.notes,
           p.name AS product_name,
           po.status AS payment_status,
@@ -122,8 +126,8 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
           sd.signed_file_url
         FROM cotacoes c
         JOIN products p ON p.id = c.product_id
-        LEFT JOIN payment_orders po ON po.cotacao_id = c.id
-        LEFT JOIN signature_documents sd ON sd.cotacao_id = c.id
+        LEFT JOIN LATERAL (SELECT status, installment_count, paid_installments FROM payment_orders WHERE cotacao_id = c.id ORDER BY created_at DESC LIMIT 1) po ON true
+        LEFT JOIN LATERAL (SELECT status, signed_file_url FROM signature_documents WHERE cotacao_id = c.id ORDER BY (status = 'signed') DESC, created_at DESC LIMIT 1) sd ON true
         WHERE c.client_id = ${id}
           AND c.corretora_id = ${access.corretoraId}
         ORDER BY c.created_at DESC
@@ -141,6 +145,8 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
           c.client_email,
           c.client_phone,
           c.client_data,
+          c.product_id,
+          (SELECT flow_key FROM products WHERE id = c.product_id) AS product_flow_key,
           c.notes,
           p.name AS product_name,
           po.status AS payment_status,
@@ -150,8 +156,8 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
           sd.signed_file_url
         FROM cotacoes c
         JOIN products p ON p.id = c.product_id
-        LEFT JOIN payment_orders po ON po.cotacao_id = c.id
-        LEFT JOIN signature_documents sd ON sd.cotacao_id = c.id
+        LEFT JOIN LATERAL (SELECT status, installment_count, paid_installments FROM payment_orders WHERE cotacao_id = c.id ORDER BY created_at DESC LIMIT 1) po ON true
+        LEFT JOIN LATERAL (SELECT status, signed_file_url FROM signature_documents WHERE cotacao_id = c.id ORDER BY (status = 'signed') DESC, created_at DESC LIMIT 1) sd ON true
         WHERE c.client_id = ${id}
           AND c.partner_id = ${access.partnerId}
         ORDER BY c.created_at DESC
@@ -169,6 +175,8 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
           c.client_email,
           c.client_phone,
           c.client_data,
+          c.product_id,
+          (SELECT flow_key FROM products WHERE id = c.product_id) AS product_flow_key,
           c.notes,
           p.name AS product_name,
           po.status AS payment_status,
@@ -178,75 +186,12 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
           sd.signed_file_url
         FROM cotacoes c
         JOIN products p ON p.id = c.product_id
-        LEFT JOIN payment_orders po ON po.cotacao_id = c.id
-        LEFT JOIN signature_documents sd ON sd.cotacao_id = c.id
+        LEFT JOIN LATERAL (SELECT status, installment_count, paid_installments FROM payment_orders WHERE cotacao_id = c.id ORDER BY created_at DESC LIMIT 1) po ON true
+        LEFT JOIN LATERAL (SELECT status, signed_file_url FROM signature_documents WHERE cotacao_id = c.id ORDER BY (status = 'signed') DESC, created_at DESC LIMIT 1) sd ON true
         WHERE c.client_id = ${id}
           AND c.partner_id = ${access.partnerId}
           AND c.partner_user_id IN ${sql(access.visibleUserIds)}
         ORDER BY c.created_at DESC
-      `
-    : [];
-
-  const installments = isCorretora
-    ? await sql`
-        SELECT
-          pi.id,
-          pi.cotacao_id,
-          pi.installment_number,
-          pi.status,
-          pi.amount,
-          pi.due_date,
-          pi.paid_at,
-          pi.bank_slip_url,
-          pi.invoice_url,
-          p.name AS product_name
-        FROM payment_installments pi
-        JOIN cotacoes c ON c.id = pi.cotacao_id
-        JOIN products p ON p.id = c.product_id
-        WHERE pi.client_id = ${id}
-          AND c.corretora_id = ${access.corretoraId}
-        ORDER BY pi.due_date ASC NULLS LAST, pi.installment_number ASC
-      `
-    : access.visibleUserIds === null
-    ? await sql`
-        SELECT
-          pi.id,
-          pi.cotacao_id,
-          pi.installment_number,
-          pi.status,
-          pi.amount,
-          pi.due_date,
-          pi.paid_at,
-          pi.bank_slip_url,
-          pi.invoice_url,
-          p.name AS product_name
-        FROM payment_installments pi
-        JOIN cotacoes c ON c.id = pi.cotacao_id
-        JOIN products p ON p.id = c.product_id
-        WHERE pi.client_id = ${id}
-          AND c.partner_id = ${access.partnerId}
-        ORDER BY pi.due_date ASC NULLS LAST, pi.installment_number ASC
-      `
-    : hasVisibleUsers
-    ? await sql`
-        SELECT
-          pi.id,
-          pi.cotacao_id,
-          pi.installment_number,
-          pi.status,
-          pi.amount,
-          pi.due_date,
-          pi.paid_at,
-          pi.bank_slip_url,
-          pi.invoice_url,
-          p.name AS product_name
-        FROM payment_installments pi
-        JOIN cotacoes c ON c.id = pi.cotacao_id
-        JOIN products p ON p.id = c.product_id
-        WHERE pi.client_id = ${id}
-          AND c.partner_id = ${access.partnerId}
-          AND c.partner_user_id IN ${sql(access.visibleUserIds)}
-        ORDER BY pi.due_date ASC NULLS LAST, pi.installment_number ASC
       `
     : [];
 
@@ -266,21 +211,20 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
         uf: String(latestQuoteData.uf || ''),
       };
 
+  const { de } = await searchParams;
+  const voltar = quotes.find((q) => q.id === de)?.id;
+  const proposta = quotes.find((q) => Object.keys(parseJsonField<Record<string, unknown>>(q.client_data)).length > 0);
+
   return (
     <div className="space-y-8">
+      {voltar && (
+        <Link href={`/portal/cotacoes/${voltar}`} className="act act-secondary w-fit">
+          <ArrowLeft size={16} /> Voltar
+        </Link>
+      )}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="admin-page-title">{client.full_name}</h1>
-          <p className="muted mt-1 text-sm">
-            {formatDocument(client.document_number)} • {client.email || '-'} • {client.phone || '-'}
-            {client.birth_date ? ` • Nasc: ${new Date(client.birth_date).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}` : ''}
-            {dataAtividade ? ` • Início Profissional: ${new Date(dataAtividade).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}` : ''}
-          </p>
-          {clientAddress.logradouro && (
-            <p className="text-xs text-slate-500 mt-1">
-              {clientAddress.logradouro}, {clientAddress.numero || 'S/N'} {clientAddress.bairro ? `· ${clientAddress.bairro}` : ''} {clientAddress.cidade ? `· ${clientAddress.cidade}/${clientAddress.uf}` : ''} {clientAddress.cep ? `· CEP: ${clientAddress.cep}` : ''}
-            </p>
-          )}
         </div>
         <div className="flex items-center gap-3">
           <EditarClienteButton
@@ -300,9 +244,23 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
         </div>
       </div>
 
+      <DadosCadastrais
+        campos={[
+          ['CPF/CNPJ', formatDocument(client.document_number)],
+          ['Nascimento', client.birth_date && new Date(client.birth_date).toLocaleDateString('pt-BR', { timeZone: 'UTC' })],
+          ['E-mail', client.email],
+          ['Telefone', client.phone],
+          ['Atua desde', dataAtividade && new Date(dataAtividade).toLocaleDateString('pt-BR', { timeZone: 'UTC' })],
+          ['Endereço', clientAddress.logradouro && `${clientAddress.logradouro}, ${clientAddress.numero || 'S/N'}`],
+          ['Bairro', clientAddress.bairro],
+          ['Cidade', clientAddress.cidade && `${clientAddress.cidade}/${clientAddress.uf || ''}`],
+          ['CEP', clientAddress.cep],
+        ]}
+      />
+
       <section className="card no-hover overflow-hidden p-0">
         <div className="border-b border-gray-100 px-6 py-4">
-          <h2 className="text-lg font-bold" style={{ color: 'var(--primary)' }}>Produtos e operações</h2>
+          <h2 className="text-lg font-bold" style={{ color: 'var(--primary)' }}>Seguros contratados</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="table-cards w-full text-left text-sm">
@@ -340,7 +298,7 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
                     <td data-label="Criada em" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right tabular-nums">{formatDate(quote.created_at).split(',')[0]}</td>
                     <td data-label="" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right">
                       {assinado ? (
-                        <a href={`/api/portal/cotacoes/${quote.id}/contrato-pdf?download=false`} target="_blank" rel="noreferrer" className="act act-secondary act-sm">Ver contrato</a>
+                        <a href={`/api/portal/cotacoes/${quote.id}/contrato-pdf?download=false`} target="_blank" rel="noreferrer" className="act act-secondary act-sm"><FileText size={14} /> Contrato</a>
                       ) : (
                         <Link href={detalhe} className="act act-secondary act-sm">Abrir</Link>
                       )}
@@ -377,56 +335,24 @@ export default async function PortalClienteDetalhePage({ params }: { params: Pro
         </div>
       </section>
 
-      <section className="card no-hover overflow-hidden p-0">
-        <div className="border-b border-gray-100 px-6 py-4">
-          <h2 className="text-lg font-bold" style={{ color: 'var(--primary)' }}>Parcelas</h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="table-cards w-full text-left text-sm">
-            <thead className="table-head">
-              <tr>
-                <th className="px-5 py-3 font-semibold">Produto</th>
-                <th className="px-5 py-3 font-semibold">Parcela</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3 font-semibold">Valor</th>
-                <th className="px-5 py-3 font-semibold">Vencimento</th>
-                <th className="px-5 py-3 font-semibold">Pagamento</th>
-                <th className="px-5 py-3 font-semibold">Boleto</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {installments.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-5 py-8 text-center text-sm text-gray-500">
-                    Nenhuma parcela gerada para este cliente ainda.
-                  </td>
-                </tr>
-              ) : installments.map((item) => (
-                <tr key={item.id} className="table-row">
-                  <td data-label="Produto" className="px-5 py-4 font-medium text-slate-700">{item.product_name}</td>
-                  <td data-label="Parcela" className="px-5 py-4">{item.installment_number}</td>
-                  <td data-label="Status" className="px-5 py-4">{formatStatusLabel(item.status)}</td>
-                  <td data-label="Valor" className="px-5 py-4">{formatCurrency(item.amount)}</td>
-                  <td data-label="Vencimento" className="px-5 py-4">{formatDate(item.due_date)}</td>
-                  <td data-label="Pagamento" className="px-5 py-4">{formatDate(item.paid_at)}</td>
-                  <td data-label="Boleto" className="px-5 py-4">
-                    {safeExternalUrl(item.bank_slip_url || item.invoice_url) ? (
-                      <a
-                        href={safeExternalUrl(item.bank_slip_url || item.invoice_url)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-sm font-semibold text-sky-700 underline"
-                      >
-                        Abrir boleto
-                      </a>
-                    ) : '-'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+        {proposta && (
+          <>
+            <CotacaoInformacoesProfissionaisCard
+              titulo={`O que o cliente enviou na proposta de ${formatDate(proposta.created_at).split(',')[0]}`}
+              somenteLeitura
+              cotacao={{
+                id: proposta.id,
+                status: proposta.status,
+                client_name: client.full_name,
+                client_cpf_cnpj: client.document_number,
+                product_id: proposta.product_id,
+                product_flow_key: proposta.product_flow_key,
+              }}
+              clientData={parseJsonField<Record<string, unknown>>(proposta.client_data)}
+            />
+          </>
+        )}
+
     </div>
   );
 }

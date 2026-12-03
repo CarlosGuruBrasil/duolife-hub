@@ -1,5 +1,6 @@
 'use client';
 
+import { FechaMenusFora } from '@/components/common/FechaMenusFora';
 import { useState, useRef, useEffect, createContext, useContext } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -194,7 +195,7 @@ export default function AdminShell({ children, user }: AdminShellProps) {
     setGrupoAberto(grupoAtual);
   }, [grupoAtual]);
 
-  function renderItem(item: NavItem, noRodape = false) {
+  function renderItem(item: NavItem) {
     const Icon = item.icon;
     const ativo = itemAtivo(pathname, item);
     const filhos = item.children && item.children.length > 1 ? item.children : null;
@@ -229,8 +230,14 @@ export default function AdminShell({ children, user }: AdminShellProps) {
     });
 
     return (
-      <div key={item.label} className="group/menu relative">
-        <button type="button" className={linha} aria-expanded={collapsed ? undefined : aberto} title={item.label} onClick={() => setGrupoAberto(aberto ? null : item.label)}>
+      <div key={item.label}>
+        <button type="button" className={linha} aria-expanded={collapsed ? undefined : aberto} title={item.label}
+          onClick={() => {
+            // recolhido: o clique abre o menu já no grupo escolhido (nada abre ao passar o mouse)
+            if (collapsed) { alternarMenu(); setGrupoAberto(item.label); return; }
+            setGrupoAberto(aberto ? null : item.label);
+          }}
+        >
           {icone}
           {!collapsed && (
             <>
@@ -240,15 +247,6 @@ export default function AdminShell({ children, user }: AdminShellProps) {
           )}
         </button>
         {!collapsed && aberto && <div className="ml-[21px] mt-0.5 space-y-0.5 border-l border-white/15 pl-3">{lista}</div>}
-        {collapsed && (
-          // menu recolhido: o submenu abre ao lado ao passar o mouse ou focar
-          <div className={`invisible absolute left-full z-50 pl-2 opacity-0 group-hover/menu:visible group-hover/menu:opacity-100 group-focus-within/menu:visible group-focus-within/menu:opacity-100 ${noRodape ? 'bottom-0' : 'top-0'}`}>
-            <div className="min-w-52 rounded-[14px] bg-[var(--primary)] p-2 shadow-xl ring-1 ring-white/10">
-              <p className="px-3 pb-1 pt-1 text-xs font-bold text-[var(--brand-sage)]">{item.label}</p>
-              {lista}
-            </div>
-          </div>
-        )}
       </div>
     );
   }
@@ -281,6 +279,7 @@ export default function AdminShell({ children, user }: AdminShellProps) {
   return (
     <InsideAdminShellContext.Provider value={true}>
       <div className="console w-full flex-1 h-screen flex flex-col bg-[var(--bg)] overflow-hidden">
+        <FechaMenusFora />
         {/* 1. Full-Width Top Header Bar (100% Tela Cheia no topo com Logo DuoLife Oficial) */}
         <header className="fixed top-0 left-0 right-0 z-50 flex h-16 w-full items-center justify-between border-b border-gray-200/80 bg-white/95 px-6 backdrop-blur-md shadow-xs">
           {/* Left Side: Logo + Sidebar Toggle + Breadcrumb */}
@@ -403,7 +402,7 @@ export default function AdminShell({ children, user }: AdminShellProps) {
             {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
 
-          <nav aria-label="Principal" className={`min-h-0 flex-1 space-y-4 p-3 ${collapsed ? '' : 'menu-rolagem overflow-y-auto'}`}>
+          <nav aria-label="Principal" className="menu-rolagem min-h-0 flex-1 space-y-4 overflow-y-auto p-3">
             {secoes.map((section) => (
               <div key={section.title} className="space-y-0.5">
                 {!collapsed && <div className="px-3 pb-1 pt-1 text-xs font-bold text-[var(--brand-sage)]">{section.title}</div>}
@@ -411,7 +410,7 @@ export default function AdminShell({ children, user }: AdminShellProps) {
               </div>
             ))}
           </nav>
-          {sistema && <div className={`shrink-0 border-t border-white/10 p-3 ${collapsed ? '' : 'menu-rolagem max-h-[50%] overflow-y-auto'}`}>{renderItem(sistema, true)}</div>}
+          {sistema && <div className="menu-rolagem max-h-[50%] shrink-0 overflow-y-auto border-t border-white/10 p-3">{renderItem(sistema)}</div>}
         </aside>
 
         {/* 3. Conteúdo Principal */}

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getPartnerAccessContext, verifyPartnerAuth } from '@/lib/auth';
 import { sql } from '@/lib/pg';
 import { ensureSchema } from '@/lib/schema';
-import { formatStatusLabel } from '@/lib/format';
+import { formatStatusLabel, apoliceLegivel } from '@/lib/format';
 import { TableScrollContainer } from '@/components/ui/TableScrollContainer';
 
 interface ComissaoRow {
@@ -185,7 +185,7 @@ export default async function ComissoesPage() {
                         {comissao.partner_name || 'Corretora'}
                       </td>
                     )}
-                    <td data-label="Apólice" className="px-5 py-4 text-gray-600 border-b border-gray-100">{comissao.policy_number || '-'}</td>
+                    <td data-label="Apólice" className="px-5 py-4 text-gray-600 border-b border-gray-100">{apoliceLegivel(comissao.policy_number) || '—'}</td>
                     <td data-label="Produto" className="px-5 py-4 text-gray-600 border-b border-gray-100">{comissao.product_name}</td>
                     <td data-label="Referência" className="px-5 py-4 text-gray-600 border-b border-gray-100">{comissao.reference_month || '-'}</td>
                     <td data-label="Valor" className="px-5 py-4 text-gray-600 border-b border-gray-100">

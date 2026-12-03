@@ -47,7 +47,7 @@ export default function EditarPropostaButton({
         ) : (
           <>
             <Pencil className="w-4 h-4 text-gray-500 group-hover:text-gray-700" />
-            <span>Editar proposta</span>
+            <span>Editar</span>
           </>
         )}
       </button>

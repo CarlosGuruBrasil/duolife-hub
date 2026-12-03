@@ -108,7 +108,7 @@ export default function RegerarMinutaButton({
           className={`act ${isButtonDisabled ? 'act-secondary' : isExpired ? 'act-danger' : 'act-warn'}`}
         >
           <RotateCw size={13} className="shrink-0" />
-          <span>Regerar Minuta</span>
+          <span>Regerar</span>
         </button>
       </div>
 
