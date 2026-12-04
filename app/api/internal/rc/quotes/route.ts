@@ -1,0 +1,165 @@
+import { NextRequest } from 'next/server';
+import { z } from 'zod';
+import { isInternalAuthorized } from '@/lib/internal-auth';
+import { upsertInsuranceClient } from '@/lib/insurance-ops';
+import { logger } from '@/lib/logger';
+import { sql } from '@/lib/pg';
+import { calcularPrecoServidor } from '@/lib/pricing';
+import { ensureSchema, seedInitialData } from '@/lib/schema';
+
+const requestSchema = z.object({
+  clientName: z.string().trim().min(2),
+  clientCpfCnpj: z.string().trim().min(11),
+  clientEmail: z.string().trim().email().optional().or(z.literal('')),
+  clientPhone: z.string().trim().optional(),
+  tipoDePlano: z.string().trim().min(1),
+  parcela: z.coerce.number().int().min(1).max(6).default(1),
+  cupomCodigo: z.string().trim().optional(),
+  importanciaSegurada: z.coerce.number().positive().optional(),
+  notes: z.string().trim().optional(),
+  isRenewal: z.boolean().optional(),
+  partnerId: z.string().trim().min(1).optional(),
+  externalRef: z.object({
+    policyId: z.string().trim().optional(),
+    dealId: z.string().trim().optional(),
+  }).optional(),
+  clientData: z.record(z.string(), z.unknown()).optional(),
+});
+
+async function resolveTargetPartnerId(explicitPartnerId?: string): Promise<string | null> {
+  const configured = explicitPartnerId || process.env.WORKSYSTEM_PARTNER_ID?.trim();
+  if (configured) return configured;
+
+  const [partner] = await sql<{ id: string }[]>`
+    SELECT id FROM partners
+    WHERE status = 'active'
+    ORDER BY (razao_social ILIKE '%work%' OR coalesce(nome_fantasia, '') ILIKE '%work%') DESC, created_at ASC
+    LIMIT 1
+  `;
+  return partner?.id ?? null;
+}
+
+export async function POST(request: NextRequest) {
+  if (!isInternalAuthorized(request)) {
+    return Response.json({ error: 'Acesso não autorizado.' }, { status: 401 });
+  }
+
+  try {
+    await ensureSchema();
+    await seedInitialData();
+
+    const parsed = requestSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) {
+      return Response.json({ error: 'Dados da cotação RC inválidos' }, { status: 400 });
+    }
+    const data = parsed.data;
+
+    const targetPartnerId = await resolveTargetPartnerId(data.partnerId);
+    if (!targetPartnerId) {
+      return Response.json({ error: 'Nenhum parceiro ativo encontrado no DuoLife' }, { status: 422 });
+    }
+
+    const preco = await calcularPrecoServidor({
+      tipoDePlano: data.tipoDePlano,
+      qtdParcelasSolicitada: data.parcela,
+      cupomCodigo: data.cupomCodigo || null,
+    });
+    if (!preco) {
+      return Response.json({ error: 'Plano de RC não encontrado ou indisponível' }, { status: 422 });
+    }
+
+    const client = await upsertInsuranceClient({
+      documentNumber: data.clientCpfCnpj,
+      fullName: data.clientName,
+      email: data.clientEmail || null,
+      phone: data.clientPhone || null,
+      birthDate: typeof data.clientData?.dataNascto === 'string' ? data.clientData.dataNascto : null,
+      metadata: {
+        source: 'worksystem',
+        partnerId: targetPartnerId,
+      },
+    });
+
+    const isRenewal = Boolean(data.isRenewal || data.clientData?.renovacao === true || data.clientData?.renovacao === 'true');
+    let renewedFromCotacaoId: string | null = null;
+    if (isRenewal) {
+      const [previous] = await sql<{ id: string }[]>`
+        SELECT id FROM cotacoes
+        WHERE client_id = ${client.id} AND status = 'aprovada'
+        ORDER BY created_at DESC
+        LIMIT 1
+      `;
+      renewedFromCotacaoId = previous?.id ?? null;
+    }
+
+    const clientDataFinal = {
+      ...(data.clientData ?? {}),
+      tipoDePlano: data.tipoDePlano,
+      tipo: data.tipoDePlano,
+      ...(data.cupomCodigo ? { cupomCodigo: data.cupomCodigo } : {}),
+      ...(data.externalRef ? { worksystemRef: data.externalRef } : {}),
+      renovacao: isRenewal,
+      valor: preco.valorTotal,
+      valorParcela: preco.valorParcela,
+      parcela: preco.qtdParcelas,
+    };
+
+    const [cotacao] = await sql<{ id: string; status: string; created_at: Date }[]>`
+      INSERT INTO cotacoes (
+        client_id,
+        partner_id,
+        partner_user_id,
+        product_id,
+        client_name,
+        client_cpf_cnpj,
+        client_email,
+        client_phone,
+        client_data,
+        importancia_segurada,
+        premio_calculado,
+        status,
+        notes,
+        flow_type,
+        source_token,
+        is_renewal,
+        renewed_from_cotacao_id
+      )
+      VALUES (
+        ${client.id},
+        ${targetPartnerId},
+        NULL,
+        'prod-rc-001',
+        ${data.clientName},
+        ${data.clientCpfCnpj},
+        ${data.clientEmail || null},
+        ${data.clientPhone || null},
+        ${JSON.stringify(clientDataFinal)}::jsonb,
+        ${data.importanciaSegurada ?? null},
+        ${preco.valorTotal},
+        'rascunho',
+        ${data.notes || null},
+        'worksystem',
+        NULL,
+        ${isRenewal},
+        ${renewedFromCotacaoId}
+      )
+      RETURNING id, status, created_at
+    `;
+
+    return Response.json({
+      ok: true,
+      cotacao: {
+        id: cotacao.id,
+        status: cotacao.status,
+        valorTotal: preco.valorTotal,
+        valorParcela: preco.valorParcela,
+        qtdParcelas: preco.qtdParcelas,
+        renewedFromCotacaoId,
+        createdAt: cotacao.created_at,
+      },
+    }, { status: 201 });
+  } catch (err) {
+    logger.error({ err }, 'api.internal.rc.quotes.failed');
+    return Response.json({ error: 'Erro interno ao criar cotação RC' }, { status: 500 });
+  }
+}
