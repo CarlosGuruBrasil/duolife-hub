@@ -4,6 +4,7 @@ import { sql } from '@/lib/pg';
 import { logger } from '@/lib/logger';
 import { ensureSaleForPaidQuote, handleAsaasPaymentRefund } from '@/lib/insurance-ops';
 import { verifyWebhookToken } from '@/lib/webhook-auth';
+import { notifyWorkSystemEvent } from '@/lib/worksystem-sync';
 import { dispatchDomainEvent } from '@/lib/triggers/dispatcher';
 import { getAsaasConfig } from '@/lib/system-settings';
 import { BILLING_MODELS, isV2Model, resolveEffectivePaymentDate, shouldKeepPaidStatus } from '@/lib/billing-v2/rules';
@@ -744,6 +745,12 @@ export async function POST(req: NextRequest) {
             } catch (dispatchErr) {
               logger.error({ dispatchErr, cotacaoId: cotacao.id }, 'Falha ao despachar gatilhos para pagamento confirmado em background');
             }
+
+            void notifyWorkSystemEvent({
+              event: 'payment_confirmed',
+              cotacao: { ...cotacao, status: 'aprovada' },
+              linkBoleto: payment.invoiceUrl || payment.bankSlipUrl || null,
+            });
           });
         }
       } catch (err) {

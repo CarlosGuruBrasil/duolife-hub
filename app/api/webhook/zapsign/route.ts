@@ -9,6 +9,7 @@ import { dispatchDomainEvent } from '@/lib/triggers/dispatcher';
 import { getZapSignConfig, sanitizeApiToken } from '@/lib/system-settings';
 import { generateAsaasPaymentForQuote } from '@/lib/asaas-service';
 import { identificarRequisitosAssinatura } from '@/lib/assinatura-status';
+import { notifyWorkSystemEvent } from '@/lib/worksystem-sync';
 import { claimSignatureCompletionEffects, shouldRunCompletionEffects } from '@/lib/signature-completion-claim';
 import {
   buildHeldMessage,
@@ -625,6 +626,15 @@ export async function POST(req: NextRequest) {
               assinadoEm: clientData.assinadoEm,
             },
           });
+
+          if (cotacaoCompleta) {
+            void notifyWorkSystemEvent({
+              event: 'contract_signed',
+              cotacao: { ...cotacaoCompleta, status: 'assinado' },
+              contratoPdf: canonicalSignedFile,
+              docToken: externalDocumentId,
+            });
+          }
         } catch (dispatchErr) {
           logger.error({ dispatchErr, cotacaoId }, 'Falha ao despachar evento CONTRATO_ASSINADO');
         }

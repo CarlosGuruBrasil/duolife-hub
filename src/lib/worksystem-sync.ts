@@ -1,0 +1,70 @@
+import { logger } from '@/lib/logger';
+import { parseJsonbField } from '@/lib/json-safe';
+
+export const NET4LIFE_PARTNER_IDS = [
+  'partner_net4life_master',
+  '53c6bf01-4415-40a2-baee-88b04237e8bb',
+] as const;
+
+export function isNet4LifePartner(partnerId?: string | null): boolean {
+  if (!partnerId) return false;
+  const target = process.env.WORKSYSTEM_PARTNER_ID?.trim();
+  if (target && partnerId === target) return true;
+  return (NET4LIFE_PARTNER_IDS as readonly string[]).includes(partnerId);
+}
+
+export type WorkSystemEventType =
+  | 'quote_created'
+  | 'contract_generated'
+  | 'contract_signed'
+  | 'payment_generated'
+  | 'payment_confirmed'
+  | 'quote_approved';
+
+export async function notifyWorkSystemEvent(params: {
+  event: WorkSystemEventType;
+  cotacao: Record<string, any>;
+  contratoPdf?: string | null;
+  linkBoleto?: string | null;
+  docToken?: string | null;
+}) {
+  const { event, cotacao } = params;
+  if (!isNet4LifePartner(cotacao?.partner_id)) return;
+
+  const baseUrl = (process.env.WORKSYSTEM_API_URL || '').trim().replace(/\/+$/, '');
+  const token = (process.env.WORKSYSTEM_API_TOKEN || process.env.POLICY_LOOKUP_TOKEN || '').trim();
+  if (!baseUrl || !token) return;
+
+  const cd = parseJsonbField<Record<string, any>>(cotacao.client_data);
+
+  try {
+    const res = await fetch(`${baseUrl}/api/integrations/duolife/events`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        event,
+        cotacaoId: String(cotacao.id),
+        partnerId: String(cotacao.partner_id),
+        clientName: String(cotacao.client_name || ''),
+        clientCpfCnpj: String(cotacao.client_cpf_cnpj || ''),
+        status: String(cotacao.status || ''),
+        valorTotal: Number(cotacao.premio_calculado) || 0,
+        contratoPdf: params.contratoPdf || cd.contratoPdf || null,
+        linkBoleto: params.linkBoleto || cd.linkBoleto || null,
+        docToken: params.docToken || cd.contratoToken || null,
+        worksystemRef: cd.worksystemRef || null,
+      }),
+      signal: AbortSignal.timeout(6000),
+    });
+
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      logger.warn({ status: res.status, event, cotacaoId: cotacao.id, txt }, 'worksystem-sync.rejected');
+    }
+  } catch (err) {
+    logger.warn({ err, event, cotacaoId: cotacao.id }, 'worksystem-sync.failed');
+  }
+}

@@ -5,7 +5,28 @@ import { upsertInsuranceClient } from '@/lib/insurance-ops';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { calcularPrecoServidor } from '@/lib/pricing';
+import { listRcQuotes } from '@/lib/rc-service';
 import { ensureSchema, seedInitialData } from '@/lib/schema';
+
+export async function GET(request: NextRequest) {
+  if (!isInternalAuthorized(request)) {
+    return Response.json({ error: 'Acesso não autorizado.' }, { status: 401 });
+  }
+
+  try {
+    const sp = request.nextUrl.searchParams;
+    const cotacoes = await listRcQuotes({
+      cpfCnpj: sp.get('cpfCnpj') || undefined,
+      policyId: sp.get('policyId') || undefined,
+      dealId: sp.get('dealId') || undefined,
+      limit: sp.get('limit') ? Number(sp.get('limit')) : undefined,
+    });
+    return Response.json({ ok: true, cotacoes });
+  } catch (err) {
+    logger.error({ err }, 'api.internal.rc.quotes.list_failed');
+    return Response.json({ error: 'Erro interno ao listar cotações RC' }, { status: 500 });
+  }
+}
 
 const requestSchema = z.object({
   clientName: z.string().trim().min(2),
@@ -15,6 +36,7 @@ const requestSchema = z.object({
   tipoDePlano: z.string().trim().min(1),
   parcela: z.coerce.number().int().min(1).max(6).default(1),
   cupomCodigo: z.string().trim().optional(),
+  descontoManualPercent: z.coerce.number().min(0).max(40).optional(),
   importanciaSegurada: z.coerce.number().positive().optional(),
   notes: z.string().trim().optional(),
   isRenewal: z.boolean().optional(),
@@ -22,6 +44,7 @@ const requestSchema = z.object({
   externalRef: z.object({
     policyId: z.string().trim().optional(),
     dealId: z.string().trim().optional(),
+    customerId: z.string().trim().optional(),
   }).optional(),
   clientData: z.record(z.string(), z.unknown()).optional(),
 });
@@ -33,7 +56,7 @@ async function resolveTargetPartnerId(explicitPartnerId?: string): Promise<strin
   const [partner] = await sql<{ id: string }[]>`
     SELECT id FROM partners
     WHERE status = 'active'
-    ORDER BY (razao_social ILIKE '%work%' OR coalesce(nome_fantasia, '') ILIKE '%work%') DESC, created_at ASC
+    ORDER BY (id = 'partner_net4life_master') DESC, (razao_social ILIKE '%net4life%' OR coalesce(nome_fantasia, '') ILIKE '%net4life%') DESC, created_at ASC
     LIMIT 1
   `;
   return partner?.id ?? null;
@@ -59,10 +82,13 @@ export async function POST(request: NextRequest) {
       return Response.json({ error: 'Nenhum parceiro ativo encontrado no DuoLife' }, { status: 422 });
     }
 
+    const descontoManualPercent = Math.min(40, Math.max(0, Number(data.descontoManualPercent || 0)));
+
     const preco = await calcularPrecoServidor({
       tipoDePlano: data.tipoDePlano,
       qtdParcelasSolicitada: data.parcela,
       cupomCodigo: data.cupomCodigo || null,
+      descontoManualPercent,
     });
     if (!preco) {
       return Response.json({ error: 'Plano de RC não encontrado ou indisponível' }, { status: 422 });
@@ -97,6 +123,10 @@ export async function POST(request: NextRequest) {
       tipoDePlano: data.tipoDePlano,
       tipo: data.tipoDePlano,
       ...(data.cupomCodigo ? { cupomCodigo: data.cupomCodigo } : {}),
+      ...(descontoManualPercent > 0 ? {
+        descontoManualPercent,
+        descontoPercentual: preco.descontoPercentual,
+      } : {}),
       ...(data.externalRef ? { worksystemRef: data.externalRef } : {}),
       renovacao: isRenewal,
       valor: preco.valorTotal,

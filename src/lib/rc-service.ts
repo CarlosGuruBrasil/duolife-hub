@@ -17,6 +17,7 @@ import {
   listInstallmentPayments,
   type AsaasPayment,
 } from '@/lib/asaas-client';
+import { NET4LIFE_PARTNER_IDS, notifyWorkSystemEvent } from '@/lib/worksystem-sync';
 
 export type RcServiceError = {
   ok: false;
@@ -192,11 +193,15 @@ export async function generateRcContract(cotacao: Record<string, any>) {
   let valorParcelaContrato = Number(clientData.valorParcela) || valorTotal;
   let qtdParcelasContrato = qtdParcelasSolicitada;
 
+  const descontoManualPercent =
+    Math.min(40, Math.max(0, Number(clientData.descontoManualPercent ?? clientData.descontoPercentual) || 0));
+
   if (tipoDePlano) {
     const preco = await calcularPrecoServidor({
       tipoDePlano,
       qtdParcelasSolicitada,
       cupomCodigo,
+      descontoManualPercent,
     });
     if (preco) {
       valorTotal = preco.valorTotal;
@@ -649,11 +654,15 @@ export async function generateRcPayment(cotacao: Record<string, any>) {
     let valorParcela = Number(clientData.valorParcela) || valorTotal;
     let qtdParcelas = qtdParcelasSolicitada;
 
+    const descontoManualPercent =
+      Math.min(40, Math.max(0, Number(clientData.descontoManualPercent ?? clientData.descontoPercentual) || 0));
+
     if (tipoDePlano) {
       const preco = await calcularPrecoServidor({
         tipoDePlano,
         qtdParcelasSolicitada,
         cupomCodigo,
+        descontoManualPercent,
       });
       if (preco) {
         valorTotal = preco.valorTotal;
@@ -871,4 +880,164 @@ export async function generateRcPayment(cotacao: Record<string, any>) {
     }
     throw err;
   }
+}
+
+export async function listRcQuotes(filters: {
+  cpfCnpj?: string;
+  policyId?: string;
+  dealId?: string;
+  limit?: number;
+}) {
+  const cleanDoc = filters.cpfCnpj ? filters.cpfCnpj.replace(/\D/g, '') : '';
+  const limit = Math.min(100, Math.max(1, filters.limit ?? 30));
+
+  const rows = await sql<Record<string, any>[]>`
+    SELECT
+      c.id,
+      c.client_name,
+      c.client_cpf_cnpj,
+      c.client_email,
+      c.client_phone,
+      c.status,
+      c.premio_calculado,
+      c.importancia_segurada,
+      c.is_renewal,
+      c.renewed_from_cotacao_id,
+      c.client_data,
+      c.created_at,
+      c.updated_at,
+      sd.external_document_id AS zapsign_doc_token,
+      sd.sign_url AS zapsign_sign_url,
+      sd.status AS zapsign_status,
+      sd.signed_file_url AS zapsign_pdf_url,
+      sd.signed_at AS zapsign_signed_at,
+      po.external_payment_id AS asaas_payment_id,
+      po.status AS asaas_status,
+      po.installment_count AS asaas_installment_count,
+      po.due_date AS asaas_due_date,
+      po.invoice_url AS asaas_invoice_url,
+      po.bank_slip_url AS asaas_bank_slip_url,
+      (
+        SELECT count(*)::int FROM payment_installments pi
+        WHERE pi.cotacao_id = c.id AND pi.status IN ('received', 'confirmed', 'received_in_cash')
+      ) AS paid_installments,
+      (
+        SELECT count(*)::int FROM payment_installments pi
+        WHERE pi.cotacao_id = c.id
+      ) AS total_installments
+    FROM cotacoes c
+    LEFT JOIN LATERAL (
+      SELECT external_document_id, sign_url, status, signed_file_url, signed_at
+      FROM signature_documents
+      WHERE cotacao_id = c.id AND provider = 'zapsign'
+      ORDER BY created_at DESC
+      LIMIT 1
+    ) sd ON true
+    LEFT JOIN payment_orders po ON po.cotacao_id = c.id
+    WHERE c.product_id = 'prod-rc-001'
+      AND c.partner_id = ANY(${NET4LIFE_PARTNER_IDS as unknown as string[]})
+      AND (${cleanDoc} = '' OR regexp_replace(c.client_cpf_cnpj, '\D', '', 'g') = ${cleanDoc})
+      AND (${filters.policyId || ''} = '' OR c.client_data->'worksystemRef'->>'policyId' = ${filters.policyId || ''})
+      AND (${filters.dealId || ''} = '' OR c.client_data->'worksystemRef'->>'dealId' = ${filters.dealId || ''})
+    ORDER BY c.created_at DESC
+    LIMIT ${limit}
+  `;
+
+  return rows.map((row) => {
+    const cd = parseJsonbField<Record<string, any>>(row.client_data);
+    return {
+      id: String(row.id),
+      clientName: String(row.client_name || ''),
+      clientCpfCnpj: String(row.client_cpf_cnpj || ''),
+      clientEmail: row.client_email ? String(row.client_email) : null,
+      clientPhone: row.client_phone ? String(row.client_phone) : null,
+      status: String(row.status || ''),
+      tipoDePlano: String(cd.tipoDePlano || cd.tipo || ''),
+      valorCobertura: String(cd.valorCobertura || ''),
+      valorTotal: Number(row.premio_calculado) || 0,
+      valorParcela: Number(cd.valorParcela) || Number(row.premio_calculado) || 0,
+      qtdParcelas: Number(cd.parcela) || 1,
+      descontoPercentual: Number(cd.descontoManualPercent ?? cd.descontoPercentual) || 0,
+      cupomCodigo: cd.cupomCodigo ? String(cd.cupomCodigo) : null,
+      isRenewal: Boolean(row.is_renewal),
+      signUrl: String(row.zapsign_sign_url || cd.signUrl || ''),
+      docToken: String(row.zapsign_doc_token || cd.contratoToken || ''),
+      contratoPdf: String(row.zapsign_pdf_url || cd.contratoPdf || ''),
+      zapsignStatus: row.zapsign_status ? String(row.zapsign_status) : null,
+      linkBoleto: String(row.asaas_invoice_url || row.asaas_bank_slip_url || cd.linkBoleto || ''),
+      checkoutId: String(row.asaas_payment_id || cd.checkoutId || ''),
+      dueDate: String(row.asaas_due_date || cd.dataVencimento || ''),
+      asaasStatus: row.asaas_status ? String(row.asaas_status) : null,
+      paidInstallments: Number(row.paid_installments) || 0,
+      totalInstallments: Number(row.total_installments) || 0,
+      worksystemRef: cd.worksystemRef || null,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    };
+  });
+}
+
+export async function getRcQuoteDetail(id: string) {
+  const [cotacao] = await sql<Record<string, any>[]>`
+    SELECT * FROM cotacoes WHERE id = ${id} AND product_id = 'prod-rc-001' LIMIT 1
+  `;
+  if (!cotacao) return null;
+
+  const cd = parseJsonbField<Record<string, any>>(cotacao.client_data);
+  const [signatureDocument] = await sql<Record<string, any>[]>`
+    SELECT external_document_id, sign_url, status, signed_file_url, signed_at
+    FROM signature_documents
+    WHERE cotacao_id = ${id} AND provider = 'zapsign'
+    ORDER BY created_at DESC
+    LIMIT 1
+  `;
+  const [paymentOrder] = await sql<Record<string, any>[]>`
+    SELECT external_payment_id, external_installment_id, billing_type, status, amount_total, installment_count, due_date, invoice_url, bank_slip_url
+    FROM payment_orders
+    WHERE cotacao_id = ${id}
+    LIMIT 1
+  `;
+  const installments = await sql<Record<string, any>[]>`
+    SELECT installment_number, status, billing_type, amount, due_date, payment_date, invoice_url, bank_slip_url
+    FROM payment_installments
+    WHERE cotacao_id = ${id}
+    ORDER BY installment_number ASC
+  `;
+
+  return {
+    id: String(cotacao.id),
+    clientName: String(cotacao.client_name || ''),
+    clientCpfCnpj: String(cotacao.client_cpf_cnpj || ''),
+    clientEmail: cotacao.client_email ? String(cotacao.client_email) : null,
+    clientPhone: cotacao.client_phone ? String(cotacao.client_phone) : null,
+    status: String(cotacao.status || ''),
+    tipoDePlano: String(cd.tipoDePlano || cd.tipo || ''),
+    valorCobertura: String(cd.valorCobertura || ''),
+    valorTotal: Number(cotacao.premio_calculado) || 0,
+    valorParcela: Number(cd.valorParcela) || Number(cotacao.premio_calculado) || 0,
+    qtdParcelas: Number(cd.parcela) || 1,
+    descontoPercentual: Number(cd.descontoManualPercent ?? cd.descontoPercentual) || 0,
+    cupomCodigo: cd.cupomCodigo ? String(cd.cupomCodigo) : null,
+    isRenewal: Boolean(cotacao.is_renewal),
+    signUrl: String(signatureDocument?.sign_url || cd.signUrl || ''),
+    docToken: String(signatureDocument?.external_document_id || cd.contratoToken || ''),
+    contratoPdf: String(signatureDocument?.signed_file_url || cd.contratoPdf || ''),
+    zapsignStatus: signatureDocument?.status ? String(signatureDocument.status) : null,
+    linkBoleto: String(paymentOrder?.invoice_url || paymentOrder?.bank_slip_url || cd.linkBoleto || ''),
+    checkoutId: String(paymentOrder?.external_payment_id || cd.checkoutId || ''),
+    dueDate: String(paymentOrder?.due_date || cd.dataVencimento || ''),
+    asaasStatus: paymentOrder?.status ? String(paymentOrder.status) : null,
+    installments: installments.map((inst) => ({
+      number: Number(inst.installment_number) || 1,
+      status: String(inst.status || 'pending'),
+      billingType: String(inst.billing_type || 'BOLETO'),
+      amount: Number(inst.amount) || 0,
+      dueDate: inst.due_date ? String(inst.due_date).slice(0, 10) : '',
+      paymentDate: inst.payment_date ? String(inst.payment_date).slice(0, 10) : null,
+      invoiceUrl: inst.invoice_url ? String(inst.invoice_url) : null,
+      bankSlipUrl: inst.bank_slip_url ? String(inst.bank_slip_url) : null,
+    })),
+    worksystemRef: cd.worksystemRef || null,
+    createdAt: cotacao.created_at,
+  };
 }
