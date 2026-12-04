@@ -17,7 +17,7 @@ import {
   listInstallmentPayments,
   type AsaasPayment,
 } from '@/lib/asaas-client';
-import { NET4LIFE_PARTNER_IDS, notifyWorkSystemEvent } from '@/lib/worksystem-sync';
+import { NET4LIFE_CORRETORA_ID, NET4LIFE_PARTNER_IDS, notifyWorkSystemEvent } from '@/lib/worksystem-sync';
 
 export type RcServiceError = {
   ok: false;
@@ -891,6 +891,7 @@ export async function listRcQuotes(filters: {
   const cleanDoc = filters.cpfCnpj ? filters.cpfCnpj.replace(/\D/g, '') : '';
   const limit = Math.min(100, Math.max(1, filters.limit ?? 30));
 
+  const targetCorretoraId = process.env.WORKSYSTEM_CORRETORA_ID?.trim() || NET4LIFE_CORRETORA_ID;
   const rows = await sql<Record<string, any>[]>`
     SELECT
       c.id,
@@ -935,7 +936,7 @@ export async function listRcQuotes(filters: {
     ) sd ON true
     LEFT JOIN payment_orders po ON po.cotacao_id = c.id
     WHERE c.product_id = 'prod-rc-001'
-      AND c.partner_id = ANY(${NET4LIFE_PARTNER_IDS as unknown as string[]})
+      AND (c.corretora_id = ${targetCorretoraId} OR (c.corretora_id IS NULL AND c.partner_id = ANY(${NET4LIFE_PARTNER_IDS as unknown as string[]})))
       AND (${cleanDoc} = '' OR regexp_replace(c.client_cpf_cnpj, '\D', '', 'g') = ${cleanDoc})
       AND (${filters.policyId || ''} = '' OR c.client_data->'worksystemRef'->>'policyId' = ${filters.policyId || ''})
       AND (${filters.dealId || ''} = '' OR c.client_data->'worksystemRef'->>'dealId' = ${filters.dealId || ''})

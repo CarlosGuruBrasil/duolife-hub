@@ -152,7 +152,8 @@ export async function POST(request: NextRequest) {
         flow_type,
         source_token,
         is_renewal,
-        renewed_from_cotacao_id
+        renewed_from_cotacao_id,
+        corretora_id
       )
       VALUES (
         ${client.id},
@@ -171,7 +172,8 @@ export async function POST(request: NextRequest) {
         'worksystem',
         NULL,
         ${isRenewal},
-        ${renewedFromCotacaoId}
+        ${renewedFromCotacaoId},
+        ${process.env.WORKSYSTEM_CORRETORA_ID?.trim() || 'corretora_net4life_001'}
       )
       RETURNING id, status, created_at
     `;

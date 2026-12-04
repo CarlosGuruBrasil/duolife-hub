@@ -1,12 +1,18 @@
 import { logger } from '@/lib/logger';
 import { parseJsonbField } from '@/lib/json-safe';
 
+export const NET4LIFE_CORRETORA_ID = 'corretora_net4life_001';
+
 export const NET4LIFE_PARTNER_IDS = [
   'partner_net4life_master',
   '53c6bf01-4415-40a2-baee-88b04237e8bb',
 ] as const;
 
-export function isNet4LifePartner(partnerId?: string | null): boolean {
+export function isNet4LifePartner(partnerId?: string | null, corretoraId?: string | null): boolean {
+  const targetCorretora = process.env.WORKSYSTEM_CORRETORA_ID?.trim() || NET4LIFE_CORRETORA_ID;
+  if (corretoraId) {
+    return corretoraId === targetCorretora;
+  }
   if (!partnerId) return false;
   const target = process.env.WORKSYSTEM_PARTNER_ID?.trim();
   if (target && partnerId === target) return true;
@@ -29,7 +35,7 @@ export async function notifyWorkSystemEvent(params: {
   docToken?: string | null;
 }) {
   const { event, cotacao } = params;
-  if (!isNet4LifePartner(cotacao?.partner_id)) return;
+  if (!isNet4LifePartner(cotacao?.partner_id, cotacao?.corretora_id)) return;
 
   const baseUrl = (process.env.WORKSYSTEM_API_URL || '').trim().replace(/\/+$/, '');
   const token = (process.env.WORKSYSTEM_API_TOKEN || process.env.POLICY_LOOKUP_TOKEN || '').trim();
