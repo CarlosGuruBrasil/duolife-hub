@@ -1,8 +1,7 @@
 import { NextRequest } from 'next/server';
 import { isInternalAuthorized } from '@/lib/internal-auth';
 import { logger } from '@/lib/logger';
-import { sql } from '@/lib/pg';
-import { generateRcPayment } from '@/lib/rc-service';
+import { generateRcPayment, getNet4LifeRcQuoteById } from '@/lib/rc-service';
 
 export async function POST(
   request: NextRequest,
@@ -15,7 +14,7 @@ export async function POST(
   const { id } = await params;
 
   try {
-    const [cotacao] = await sql`SELECT * FROM cotacoes WHERE id = ${id} LIMIT 1`;
+    const cotacao = await getNet4LifeRcQuoteById(id);
     if (!cotacao) {
       return Response.json({ error: 'Cotação não encontrada' }, { status: 404 });
     }

@@ -936,7 +936,7 @@ export async function listRcQuotes(filters: {
     ) sd ON true
     LEFT JOIN payment_orders po ON po.cotacao_id = c.id
     WHERE c.product_id = 'prod-rc-001'
-      AND (c.corretora_id = ${targetCorretoraId} OR (c.corretora_id IS NULL AND c.partner_id = ANY(${NET4LIFE_PARTNER_IDS as unknown as string[]})))
+      AND c.corretora_id = ${targetCorretoraId}
       AND (${cleanDoc} = '' OR regexp_replace(c.client_cpf_cnpj, '\D', '', 'g') = ${cleanDoc})
       AND (${filters.policyId || ''} = '' OR c.client_data->'worksystemRef'->>'policyId' = ${filters.policyId || ''})
       AND (${filters.dealId || ''} = '' OR c.client_data->'worksystemRef'->>'dealId' = ${filters.dealId || ''})
@@ -978,10 +978,20 @@ export async function listRcQuotes(filters: {
   });
 }
 
-export async function getRcQuoteDetail(id: string) {
+export async function getNet4LifeRcQuoteById(id: string) {
+  const targetCorretoraId = process.env.WORKSYSTEM_CORRETORA_ID?.trim() || NET4LIFE_CORRETORA_ID;
   const [cotacao] = await sql<Record<string, any>[]>`
-    SELECT * FROM cotacoes WHERE id = ${id} AND product_id = 'prod-rc-001' LIMIT 1
+    SELECT * FROM cotacoes
+    WHERE id = ${id}
+      AND product_id = 'prod-rc-001'
+      AND corretora_id = ${targetCorretoraId}
+    LIMIT 1
   `;
+  return cotacao ?? null;
+}
+
+export async function getRcQuoteDetail(id: string) {
+  const cotacao = await getNet4LifeRcQuoteById(id);
   if (!cotacao) return null;
 
   const cd = parseJsonbField<Record<string, any>>(cotacao.client_data);

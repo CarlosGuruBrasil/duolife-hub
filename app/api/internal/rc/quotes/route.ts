@@ -106,12 +106,15 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    const targetCorretoraId = process.env.WORKSYSTEM_CORRETORA_ID?.trim() || 'corretora_net4life_001';
     const isRenewal = Boolean(data.isRenewal || data.clientData?.renovacao === true || data.clientData?.renovacao === 'true');
     let renewedFromCotacaoId: string | null = null;
     if (isRenewal) {
       const [previous] = await sql<{ id: string }[]>`
         SELECT id FROM cotacoes
-        WHERE client_id = ${client.id} AND status = 'aprovada'
+        WHERE client_id = ${client.id}
+          AND corretora_id = ${targetCorretoraId}
+          AND status = 'aprovada'
         ORDER BY created_at DESC
         LIMIT 1
       `;
