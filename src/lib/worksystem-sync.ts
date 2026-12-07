@@ -1,5 +1,6 @@
 import { logger } from '@/lib/logger';
 import { parseJsonbField } from '@/lib/json-safe';
+import { sql } from '@/lib/pg';
 
 export const NET4LIFE_CORRETORA_ID = 'corretora_net4life_001';
 
@@ -34,16 +35,19 @@ export async function notifyWorkSystemEvent(params: {
   linkBoleto?: string | null;
   docToken?: string | null;
 }) {
-  const { event, cotacao } = params;
-  if (!isNet4LifePartner(cotacao?.partner_id, cotacao?.corretora_id)) return;
-
+  const { event } = params;
   const baseUrl = (process.env.WORKSYSTEM_API_URL || '').trim().replace(/\/+$/, '');
   const token = (process.env.WORKSYSTEM_API_TOKEN || process.env.POLICY_LOOKUP_TOKEN || '').trim();
   if (!baseUrl || !token) return;
 
-  const cd = parseJsonbField<Record<string, any>>(cotacao.client_data);
-
+  const cotacaoId = params.cotacao?.id;
   try {
+    // Quem chama manda a linha parcial; a corretora, o CPF e o client_data vêm do banco.
+    const [row] = await sql<Record<string, any>[]>`SELECT * FROM cotacoes WHERE id = ${cotacaoId} LIMIT 1`;
+    const cotacao: Record<string, any> = { ...row, ...params.cotacao };
+    if (!isNet4LifePartner(cotacao.partner_id, cotacao.corretora_id)) return;
+    const cd = parseJsonbField<Record<string, any>>(cotacao.client_data);
+
     const res = await fetch(`${baseUrl}/api/integrations/duolife/events`, {
       method: 'POST',
       headers: {
@@ -82,9 +86,9 @@ export async function notifyWorkSystemEvent(params: {
 
     if (!res.ok) {
       const txt = await res.text().catch(() => '');
-      logger.warn({ status: res.status, event, cotacaoId: cotacao.id, txt }, 'worksystem-sync.rejected');
+      logger.warn({ status: res.status, event, cotacaoId, txt }, 'worksystem-sync.rejected');
     }
   } catch (err) {
-    logger.warn({ err, event, cotacaoId: cotacao.id }, 'worksystem-sync.failed');
+    logger.warn({ err, event, cotacaoId }, 'worksystem-sync.failed');
   }
 }

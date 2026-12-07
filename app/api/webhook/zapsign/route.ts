@@ -630,7 +630,7 @@ export async function POST(req: NextRequest) {
           if (cotacaoCompleta) {
             void notifyWorkSystemEvent({
               event: 'contract_signed',
-              cotacao: { ...cotacaoCompleta, status: 'assinado' },
+              cotacao: { ...cotacaoCompleta, id: cotacaoId, status: 'assinado' },
               contratoPdf: canonicalSignedFile,
               docToken: externalDocumentId,
             });
