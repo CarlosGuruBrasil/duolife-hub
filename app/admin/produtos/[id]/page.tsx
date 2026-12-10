@@ -424,13 +424,19 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
           </p>
         </div>
 
-        <Link
-          href="/admin/produtos"
-          className="act act-secondary"
-        >
-          <ArrowLeft className="h-4 w-4 text-[var(--brand-sage)]" />
-          <span>Voltar aos Produtos</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/admin/produtos/${product.id}/tabela-de-precos`} className="act act-primary">
+            <Sliders className="h-4 w-4" />
+            <span>Tabela de preços</span>
+          </Link>
+          <Link
+            href="/admin/produtos"
+            className="act act-secondary"
+          >
+            <ArrowLeft className="h-4 w-4 text-[var(--brand-sage)]" />
+            <span>Voltar aos Produtos</span>
+          </Link>
+        </div>
       </section>
 
       {/* 2. Métricas Padronizadas em Cards de 4 Colunas */}

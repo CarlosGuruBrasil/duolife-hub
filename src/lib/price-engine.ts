@@ -1,0 +1,63 @@
+// Motor de preço e distribuição por tabela (docs/superpowers/specs/2026-12-09-tabela-precos-por-produto-design.md).
+// Função pura: recebe as linhas da tabela publicada e devolve preço, parcela e distribuição. NÃO está ligado ao sistema.
+// Método da planilha: cada beneficiário recebe um percentual fixo da PARCELA cobrada (por faixa de desconto e nº de parcelas);
+// o beneficiário `residual` (ADM) recebe o que sobra, então a soma sempre fecha em 100%.
+
+export type PartyMethod = 'fixed_amount' | 'pct_of_net' | 'pct_of_price' | 'residual';
+export interface PricePartyRow { code: string; method: PartyMethod; fixedAmount?: number }
+export interface PriceRateRow { party: string; fromInstallments: number; rate: number }
+
+export interface PriceInput {
+  listPrice: number;           // valor de tabela do plano (price_plans.list_price)
+  discountPct: number;         // faixa (0/10/20/30/40)
+  installments: number;        // 1 = à vista
+  iofRate: number;             // price_tables.iof_rate
+  interestMonth: number;       // juros a.m. da tabela, ou da promoção (0 = sem juros)
+  parties: PricePartyRow[];
+  rates: PriceRateRow[];       // taxas DA FAIXA escolhida
+}
+
+export interface PriceResult {
+  price: number;               // preço à vista com desconto
+  installmentValue: number;    // valor de cada parcela
+  total: number;               // parcela x quantidade (é o que o billing cobra)
+  distributionPerInstallment: Record<string, number>;
+  distributionTotal: Record<string, number>;
+}
+
+const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+export function computePrice(i: PriceInput): PriceResult {
+  if (i.installments < 1) throw new Error('installments < 1');
+  const price = r2(i.listPrice * (1 - i.discountPct / 100));
+  const n = i.installments;
+  const installmentValue = n === 1 ? price
+    : i.interestMonth > 0
+      ? r2((price * i.interestMonth) / (1 - Math.pow(1 + i.interestMonth, -n)))   // PMT, igual à planilha
+      : r2(price / n);
+  const net = installmentValue / (1 + i.iofRate);
+
+  const rateOf = (party: string) => {
+    const r = i.rates.filter(x => x.party === party && x.fromInstallments <= n)
+      .sort((a, b) => b.fromInstallments - a.fromInstallments)[0];
+    if (!r) throw new Error(`sem taxa para ${party} em ${n}x`);
+    return r.rate;
+  };
+
+  const per: Record<string, number> = {};
+  let used = 0, residual: string | null = null;
+  for (const p of i.parties) {
+    if (p.method === 'residual') { residual = p.code; continue; }
+    const v = p.method === 'fixed_amount' ? (p.fixedAmount ?? 0) / n
+      : p.method === 'pct_of_net' ? net * rateOf(p.code)
+      : installmentValue * rateOf(p.code);
+    per[p.code] = r2(v); used += per[p.code];
+  }
+  if (!residual) throw new Error('tabela sem beneficiário residual');
+  per[residual] = r2(installmentValue - used);
+  if (per[residual] < 0) throw new Error('distribuição excede a parcela');
+  const total = r2(installmentValue * n);
+  const dist: Record<string, number> = {};
+  for (const k of Object.keys(per)) dist[k] = r2(per[k] * n);
+  return { price, installmentValue, total, distributionPerInstallment: per, distributionTotal: dist };
+}
