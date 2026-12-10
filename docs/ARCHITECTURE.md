@@ -163,7 +163,7 @@ sequenceDiagram
 - **Next.js 16 (App Router):** Roteamento baseado em pastas com separação estrutural entre rotas públicas `(site)`, auto-contratação `/contratar/[token]`, portal autenticado do parceiro `/portal` e administração geral `/admin`.
 - **Server Components por Padrão:** Todas as páginas realizam checagem de perfil e busca inicial de dados diretamente no servidor (`async Page()`), enviando apenas o HTML hidratado e JSON serializado ao navegador, maximizando a segurança contra exposição de queries.
 - **Client Components (`'use client'`):** Utilizados pontualmente para formulários dinâmicos (`DynamicCotacaoForm.tsx`), gavetas interativas (`DescontoDrawer.tsx`), seletores de busca com debounce (`ClienteSearchSelector.tsx`) e componentes de tabela com ordenação e filtros em tempo real.
-- **Design System Light Mode Estrito:** Cores fixadas em tokens no `globals.css` (`--surface: #f7faf9; --primary: #0e4a5a; --accent: #00d4e0;`). Bloqueio intencional de modo escuro via `color-scheme: light;`.
+- **Design System Light Mode Estrito:** Cores fixadas em tokens no `globals.css` (`--surface: #f5f8f8; --primary: #003848; --accent: #00d4e0;`). Bloqueio intencional de modo escuro via `color-scheme: light;`.
 
 ### 4.2 Backend e Serviços de Domínio
 - **Motor de Precificação (`src/lib/pricing.ts`):** Centraliza o cálculo matemático de parcelamento, juros progressivos, deduções e aplicação de cupons. Bloqueia sumariamente valores alterados no client-side.

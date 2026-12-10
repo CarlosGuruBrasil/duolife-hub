@@ -28,13 +28,13 @@
 
 ### 2.2 Dicionário Obrigatório de Classes Tailwind (Design System Light Mode)
 Para manter total consistência com o Design System corporativo:
-- **Fundo Principal de Páginas:** `bg-[var(--surface)]` ou `#f7faf9`.
+- **Fundo Principal de Páginas:** `bg-[var(--surface)]` ou `#f5f8f8`.
 - **Fundo de Cards e Contêineres:** `bg-white` ou `bg-gray-50`. **NUNCA utilize** `bg-slate-900`, `bg-slate-950` ou `zinc-900`.
 - **Bordas:** `border-gray-200` ou `border-gray-300`.
 - **Textos Principais:** `text-gray-900` ou `text-slate-900`.
 - **Textos Secundários / Apoio:** `text-gray-500`, `text-gray-600` ou `text-gray-700`.
 - **Cores de Marca:**
-  - Primária (Petróleo): `text-primary` (`#0e4a5a`) ou classes utilitárias baseadas em `[#0e4a5a]`.
+  - Primária (Petróleo): `text-primary` (`#003848`) ou classes utilitárias baseadas em `[#003848]`.
   - Acento (Ciano): `text-accent` (`#00d4e0`).
   - Sucesso (Esmeralda): `text-emerald-600` / `bg-emerald-50` / `border-emerald-200`.
 - **Cartões Clicáveis:** Aplicar sempre `border-2 rounded-xl p-5 cursor-pointer transition-all hover:-translate-y-1 hover:shadow-md`.

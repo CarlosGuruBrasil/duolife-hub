@@ -138,12 +138,12 @@ Para novas páginas e mudanças visuais significativas, revisar ao menos estas l
 
 ## 8. Identidade visual — padrão claro do DuoLife
 
-O projeto informou como padrão de painel e formulários um **tema claro**, baseado nos tokens existentes em `globals.css` (por exemplo, `var(--surface)` e `#f7faf9`). **Confirmar os tokens atuais antes de alterar estilos.**
+O projeto informou como padrão de painel e formulários um **tema claro**, baseado nos tokens existentes em `globals.css` (por exemplo, `var(--surface)` e `#f5f8f8`). **Confirmar os tokens atuais antes de alterar estilos.**
 
 - Usar preferencialmente tokens semânticos do design system. Quando não houver token adequado, seguir a paleta clara já aplicada no projeto.
 - Superfícies habituais: `bg-white`, `bg-gray-50` ou equivalentes tokenizados; bordas: `border-gray-200`/`border-gray-300` ou tokens equivalentes.
 - Textos principais: tons escuros de alto contraste, como `text-gray-900` ou `text-slate-900`; secundários: `text-gray-600`/`text-gray-700` conforme o fundo.
-- Destaques: token `text-primary` (cor informada `#0e4a5a`) ou tonalidade verde compatível com o contexto e contraste.
+- Destaques: token `text-primary` (cor informada `#003848`) ou tonalidade verde compatível com o contexto e contraste.
 - Em avisos claros, preferir combinações de fundo suave, borda perceptível e texto escuro (por exemplo, `bg-amber-50 border-amber-200 text-amber-800`), validadas quanto ao contraste.
 - **Não aplicar cards escuros em telas de padrão claro, salvo componente intencional e aprovado**; isso não proíbe cores escuras em textos, ícones e elementos específicos.
 - Para cartões interativos, preservar o componente padrão; `border-2 rounded-xl p-5` e efeitos sutis de hover podem servir como referência, **não como classes obrigatórias em todos os cards**.

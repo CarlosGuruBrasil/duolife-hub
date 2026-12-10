@@ -29,7 +29,7 @@ Todo agente de IA operando neste repositório deve seguir rigorosamente as 3 fas
 - **Não Duplique Regras de Negócio:** Se um cálculo de prêmio já existe em `src/lib/pricing.ts`, reutilize a função existente em vez de reescrever a lógica no route handler ou no frontend.
 - **Nunca Deixe Regras Críticas Apenas no Frontend:** Toda validação de formulário (teto de desconto de 40%, parcelamento de 100k, cálculos de IOF) **deve obrigatoriamente existir no backend** com validação Zod e rejeição HTTP 400.
 - **Preserve Contratos de API:** Se alterar o retorno de um endpoint consumido por telas ativas ou webhooks, certifique-se de manter compatibilidade retroativa com campos legados.
-- **Respeite o Design System Light Mode:** Nunca adicione fundos escuros (`slate-900`, `zinc-900`) a cards ou painéis. Todo o painel administrativo e formulários devem seguir o fundo claro do `globals.css` (`#f7faf9` e `bg-white`).
+- **Respeite o Design System Light Mode:** Nunca adicione fundos escuros (`slate-900`, `zinc-900`) a cards ou painéis. Todo o painel administrativo e formulários devem seguir o fundo claro do `globals.css` (`#f5f8f8` e `bg-white`).
 - **Respeite a Codificação UTF-8:** Todos os arquivos de texto e código gerados devem ser estritamente codificados em **UTF-8**.
 - **Respostas em Português Brasileiro:** Toda comunicação com o usuário deve ser conduzida em **português do Brasil**.
 
