@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getPartnerAccessContext, verifyPartnerAuth } from '@/lib/auth';
 import { sql } from '@/lib/pg';
 import { ensureSchema } from '@/lib/schema';
+import { canViewCommission } from '@/lib/commission-visibility';
 import { formatStatusLabel, apoliceLegivel } from '@/lib/format';
 import { TableScrollContainer } from '@/components/ui/TableScrollContainer';
 
@@ -42,6 +43,7 @@ export default async function ComissoesPage() {
   if (!user) redirect('/login');
   const access = await getPartnerAccessContext(user);
   if (!access) redirect('/login');
+  if (!canViewCommission(access)) redirect('/portal/vendas');
 
   await ensureSchema();
 

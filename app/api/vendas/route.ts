@@ -2,6 +2,7 @@ import { getPartnerAccessContext, verifyPartnerAuth, unauthorized } from '@/lib/
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { ensureSchema } from '@/lib/schema';
+import { canViewCommission } from '@/lib/commission-visibility';
 
 export async function GET() {
   const user = await verifyPartnerAuth();
@@ -81,7 +82,12 @@ export async function GET() {
           LIMIT 100
         `;
 
-    return Response.json({ vendas });
+    const podeVerComissao = canViewCommission(access);
+    return Response.json({
+      vendas: podeVerComissao
+        ? vendas
+        : vendas.map(({ commission_rate: _r, commission_amount: _a, ...resto }) => resto),
+    });
   } catch (err) {
     logger.error({ err, partnerId: user.partnerId }, 'sales.list.failed');
     return Response.json({ error: 'Erro interno' }, { status: 500 });

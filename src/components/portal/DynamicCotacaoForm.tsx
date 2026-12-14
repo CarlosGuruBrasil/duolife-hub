@@ -443,7 +443,7 @@ export default function DynamicCotacaoForm({
     Math.min(40, Math.max(0, initialDiscountPercent || 0))
   );
   const [isDescontoDrawerOpen, setIsDescontoDrawerOpen] = useState<boolean>(false);
-  const [commissionRate, setCommissionRate] = useState<number>(20);
+  const [commissionRate, setCommissionRate] = useState<number | null>(null); // null = usuário não vê comissão
 
   // Status de Processos e Loading
   const [loading, setLoading] = useState(false);
@@ -2046,7 +2046,7 @@ export default function DynamicCotacaoForm({
                     type="button"
                     onClick={() => setIsDescontoDrawerOpen(true)}
                     className="p-1 rounded-lg text-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer"
-                    title="Ajustar desconto e simular comissão"
+                    title={commissionRate !== null ? 'Ajustar desconto e simular comissão' : 'Ajustar desconto'}
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5" />
                   </button>
@@ -2239,7 +2239,7 @@ export default function DynamicCotacaoForm({
                       onClick={() => setIsDescontoDrawerOpen(true)}
                       className="underline font-bold hover:text-emerald-950 ml-1 cursor-pointer"
                     >
-                      Ver Comissão
+                      {commissionRate !== null ? 'Ver Comissão' : 'Ver desconto'}
                     </button>
                   )}
                 </div>

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Plus, RefreshCw, FileText, Search, ExternalLink } from 'lucide-react';
 import { getPartnerAccessContext, verifyPartnerAuth } from '@/lib/auth';
+import { canViewCommission } from '@/lib/commission-visibility';
 import { sql } from '@/lib/pg';
 import { ensureSchema } from '@/lib/schema';
 import { PortalVendasFilterSection } from './_components/PortalVendasFilterSection';
@@ -86,6 +87,7 @@ export default async function PortalVendasPage({
   await ensureSchema();
 
   const isCorretora = Boolean(access.isCorretoraUser && access.corretoraId);
+  const podeVerComissao = canViewCommission(access);
 
   const params = searchParams ? await searchParams : {};
   const rawStatus = typeof params.status === 'string' ? params.status.toLowerCase().trim() : '';
@@ -363,7 +365,7 @@ export default async function PortalVendasPage({
       </div>
 
       {/* Cards de Métricas Reativos (calculados sobre os filtros atuais) */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className={`grid gap-4 ${podeVerComissao ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
         <div className="card bg-white border border-gray-200 shadow-2xs">
           <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">Apólices</div>
           <div className="mt-2 text-2xl font-black text-[var(--primary)]">{totalRecords}</div>
@@ -378,13 +380,15 @@ export default async function PortalVendasPage({
             {isFilteredPeriod ? `emitido (${periodLabel.toLowerCase()})` : 'acumulado total'}
           </div>
         </div>
-        <div className="card bg-white border border-gray-200 shadow-2xs">
-          <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">Comissões Geradas</div>
-          <div className="mt-2 text-2xl font-black text-emerald-700">{formatCurrency(totalComissoes)}</div>
-          <div className="mt-1 text-xs text-emerald-600/80">
-            {isFilteredPeriod ? `repasse (${periodLabel.toLowerCase()})` : 'acumulado total'}
+        {podeVerComissao && (
+          <div className="card bg-white border border-gray-200 shadow-2xs">
+            <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">Comissões Geradas</div>
+            <div className="mt-2 text-2xl font-black text-emerald-700">{formatCurrency(totalComissoes)}</div>
+            <div className="mt-1 text-xs text-emerald-600/80">
+              {isFilteredPeriod ? `repasse (${periodLabel.toLowerCase()})` : 'acumulado total'}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Barra de Filtros Reativa e Inteligente */}
@@ -407,7 +411,7 @@ export default async function PortalVendasPage({
             <p className="muted mx-auto mt-2 max-w-md text-sm text-gray-500">
               {hasActiveFilters
                 ? 'Tente ajustar ou limpar os filtros para encontrar o que procura.'
-                : 'As vendas emitidas pela DuoLife aparecerão aqui com apólice, prêmio e comissão.'}
+                : (podeVerComissao ? 'As vendas emitidas pela DuoLife aparecerão aqui com apólice, prêmio e comissão.' : 'As vendas emitidas pela DuoLife aparecerão aqui com apólice e prêmio.')}
             </p>
             {hasActiveFilters && (
               <Link
@@ -464,7 +468,7 @@ export default async function PortalVendasPage({
                       <td data-label="Situação" className="border-b border-[var(--border)] px-4 py-3 align-middle"><StatusSelo status={STATUS_UNICO[matrixStatus.ruleId]} apoio={isExpiringSoon ? (expiryDays <= 0 ? 'vence hoje' : `vence em ${expiryDays} dias`) : undefined} /></td>
                       <td data-label="Prêmio" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right tabular-nums">
                         <span className="block font-medium">{formatCurrency(venda.premio_total)}</span>
-                        <span className="block text-xs text-[var(--text-secondary)]">comissão {formatCurrency(venda.commission_amount)}{venda.commission_rate ? ` (${Number(venda.commission_rate)}%)` : ''}</span>
+                        {podeVerComissao && <span className="block text-xs text-[var(--text-secondary)]">comissão {formatCurrency(venda.commission_amount)}{venda.commission_rate ? ` (${Number(venda.commission_rate)}%)` : ''}</span>}
                       </td>
                       {isCorretora && <td data-label="Corretor" className="border-b border-[var(--border)] px-4 py-3 align-middle">{venda.partner_name || 'Corretora'}</td>}
                       <td data-label="Próximo passo" className="border-b border-[var(--border)] px-4 py-3 align-middle text-right">

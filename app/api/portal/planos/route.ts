@@ -1,4 +1,5 @@
-import { verifyAuth, unauthorized, isInternalUser } from '@/lib/auth';
+import { verifyAuth, unauthorized, isInternalUser, roleIsCorretora } from '@/lib/auth';
+import { canViewCommission } from '@/lib/commission-visibility';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { getRamoConfig, rcAdvogadosConfig } from '@/lib/product-schemas';
@@ -14,6 +15,7 @@ export async function GET(req: Request) {
   let targetPartnerId: string | null = null;
   let linkedProductId: string | null = null;
   let publicDiscountPercent = 0;
+  let podeVerComissao = false;
 
   if (publicToken) {
     const [link] = await sql`
@@ -28,6 +30,12 @@ export async function GET(req: Request) {
   } else {
     const user = await verifyAuth();
     if (!user) return unauthorized();
+
+    podeVerComissao = canViewCommission({
+      isCorretoraUser: roleIsCorretora(user.role),
+      isInternal: isInternalUser(user),
+      corretoraId: user.corretoraId || null,
+    });
 
     if (isInternalUser(user)) {
       targetPartnerId = requestedPartnerId || user.partnerId || null;
@@ -200,7 +208,7 @@ export async function GET(req: Request) {
       gruposTarifarios: ramoConfig?.gruposTarifarios || undefined,
       gruposTarifariosLabel: ramoConfig?.gruposTarifariosLabel || undefined,
       grupoTarifarioSelecionado: effectiveGrupoTarifario,
-      commissionRate: publicToken ? undefined : commissionRate,
+      commissionRate: podeVerComissao ? commissionRate : undefined,
       flowKey: resolvedFlowKey,
       code: productCode,
       category: productCategory,

@@ -2,12 +2,14 @@ import { getPartnerAccessContext, verifyPartnerAuth, unauthorized } from '@/lib/
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { ensureSchema } from '@/lib/schema';
+import { canViewCommission } from '@/lib/commission-visibility';
 
 export async function GET() {
   const user = await verifyPartnerAuth();
   if (!user) return unauthorized();
   const access = await getPartnerAccessContext(user);
   if (!access) return unauthorized();
+  if (!canViewCommission(access)) return Response.json({ error: 'Acesso negado' }, { status: 403 });
 
   try {
     await ensureSchema();

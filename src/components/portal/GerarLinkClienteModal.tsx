@@ -44,6 +44,7 @@ export interface GeneratedLinkData {
 }
 
 interface GerarLinkClienteModalProps {
+  showCommission?: boolean; // somente corretora e corretor autônomo
   isOpen: boolean;
   onClose: () => void;
   products: ProductOption[];
@@ -58,6 +59,7 @@ export default function GerarLinkClienteModal({
   products,
   defaultProductId,
   canManageCompany = false,
+  showCommission = false,
   onLinkCreated,
 }: GerarLinkClienteModalProps) {
   const [linkType, setLinkType] = useState<'seller' | 'corretora'>('seller');
@@ -479,11 +481,13 @@ export default function GerarLinkClienteModal({
                         ✨ Todos os clientes que abrirem este link receberão{' '}
                         <strong>{discountPercent}% de desconto</strong> em qualquer plano escolhido.
                       </p>
-                      <p className="text-gray-500 text-xs">
-                        Comissão líquida estimada do corretor:{' '}
-                        <strong className="text-gray-700 font-mono">~{estimatedCommission}%</strong> sobre o prêmio
-                        final.
-                      </p>
+                      {showCommission && (
+                        <p className="text-gray-500 text-xs">
+                          Comissão líquida estimada do corretor:{' '}
+                          <strong className="text-gray-700 font-mono">~{estimatedCommission}%</strong> sobre o prêmio
+                          final.
+                        </p>
+                      )}
                     </div>
                   ) : (
                     <p className="text-gray-500 text-xs">

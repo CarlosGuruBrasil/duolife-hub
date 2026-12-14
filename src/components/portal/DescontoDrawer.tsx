@@ -22,7 +22,7 @@ interface DescontoDrawerProps {
   planoSel: Plano | null;
   planos: Plano[];
   onSelectPlano?: (plano: Plano) => void;
-  commissionRate: number; // Taxa percentual, ex: 20
+  commissionRate?: number | null; // Taxa percentual, ex: 20. Ausente = usuário não pode ver comissão
 }
 
 function parseMoneyToNumber(v?: string | null): number {
@@ -41,8 +41,9 @@ export default function DescontoDrawer({
   planoSel,
   planos,
   onSelectPlano,
-  commissionRate = 20,
+  commissionRate = null,
 }: DescontoDrawerProps) {
+  const mostrarComissao = commissionRate !== null;
   // Fecha com a tecla ESC
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -71,7 +72,7 @@ export default function DescontoDrawer({
   const valorEconomizado = Math.round((valorOriginal - valorComDesconto) * 100) / 100;
 
   // Simulação de comissão do parceiro (regra proporcional sobre prêmio líquido final)
-  const taxaComissaoFracionada = (commissionRate || 20) / 100;
+  const taxaComissaoFracionada = (commissionRate || 0) / 100;
   const comissaoOriginal = Math.round(valorOriginal * taxaComissaoFracionada * 100) / 100;
   const comissaoComDesconto = Math.round(valorComDesconto * taxaComissaoFracionada * 100) / 100;
   const diferencaComissao = Math.round((comissaoOriginal - comissaoComDesconto) * 100) / 100;
@@ -118,7 +119,7 @@ export default function DescontoDrawer({
                   </span>
                 </div>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  Simule o prêmio final e o impacto na comissão
+                  {mostrarComissao ? 'Simule o prêmio final e o impacto na comissão' : 'Simule o prêmio final com desconto'}
                 </p>
               </div>
             </div>
@@ -284,7 +285,8 @@ export default function DescontoDrawer({
               </div>
             </div>
 
-            {/* Demonstrativo de Comissão do Parceiro */}
+            {/* Demonstrativo de Comissão do Parceiro (somente corretora e corretor autônomo) */}
+            {mostrarComissao && (
             <div className="bg-blue-50/60 border border-blue-200 rounded-2xl p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
@@ -323,6 +325,7 @@ export default function DescontoDrawer({
                 * A comissão do parceiro é calculada proporcionalmente sobre o prêmio líquido efetivamente contratado pelo cliente.
               </p>
             </div>
+            )}
 
           </div>
 
