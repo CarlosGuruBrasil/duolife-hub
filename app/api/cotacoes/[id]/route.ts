@@ -21,6 +21,7 @@ import {
   MENSAGEM_MOTIVO_OBRIGATORIO,
   type RegistroCorrecaoContrato,
 } from '@/lib/contrato-correcao';
+import { parseDateInput } from '@/lib/client-data-atividade';
 
 export async function GET(
   req: NextRequest,
@@ -948,6 +949,8 @@ export async function PATCH(
       metadata: {
         address: updatedAddress,
         partnerId: cotacao.partner_id,
+        // Mantém a ficha do cliente alinhada à data editada na proposta (ficha lê metadata primeiro).
+        ...(parseDateInput(mergedClientData.dataAtividade) ? { dataAtividade: parseDateInput(mergedClientData.dataAtividade) } : {}),
         // Perfil profissional fica no cadastro: a próxima cotação já abre preenchida.
         perfil: buildClientePerfil(mergedClientData as Record<string, unknown>),
       },
