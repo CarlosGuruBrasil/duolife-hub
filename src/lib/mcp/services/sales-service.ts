@@ -904,7 +904,7 @@ export async function confirmQuote(input: {
           valorTotal: preco.valorTotal,
           valorParcela: preco.valorParcela,
           formaPagamento: currentData.formaPagamento || 'BOLETO',
-        })}::jsonb,
+        })}::text::jsonb,
         ${'mcp_' + session.id.slice(0, 8)},
         CURRENT_DATE + interval '7 days',
         NOW(),

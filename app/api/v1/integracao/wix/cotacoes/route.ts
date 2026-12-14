@@ -351,7 +351,7 @@ export async function POST(req: NextRequest) {
         'rascunho',
         'wix_s2s',
         ${sourceToken},
-        ${JSON.stringify(clientData)}::jsonb,
+        ${JSON.stringify(clientData)}::text::jsonb,
         CURRENT_DATE + interval '7 days',
         NOW(),
         NOW()

@@ -142,7 +142,7 @@ export async function POST(
           partner_id = ${newPartner.id},
           partner_user_id = ${targetPartnerUserId},
           corretora_id = ${newPartner.corretora_id},
-          client_data = ${JSON.stringify(updatedClientData)}::jsonb,
+          client_data = ${JSON.stringify(updatedClientData)}::text::jsonb,
           metadata = ${JSON.stringify({ ...currentMeta, historicoTransferencias })}::jsonb,
           updated_at = NOW()
         WHERE id = ${id}

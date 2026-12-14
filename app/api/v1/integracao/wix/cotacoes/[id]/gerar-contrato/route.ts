@@ -237,7 +237,7 @@ export async function POST(
     await sql`
       UPDATE cotacoes
       SET status = 'contrato_gerado',
-          client_data = ${JSON.stringify(clientData)}::jsonb,
+          client_data = ${JSON.stringify(clientData)}::text::jsonb,
           updated_at = NOW()
       WHERE id = ${cotacao.id}
     `;

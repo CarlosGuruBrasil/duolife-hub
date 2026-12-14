@@ -511,7 +511,7 @@ export async function PATCH(
               client_cpf_cnpj = ${documentNumber},
               client_email = ${email},
               client_phone = ${phone},
-              client_data = ${JSON.stringify(updatedCd)}::jsonb,
+              client_data = ${JSON.stringify(updatedCd)}::text::jsonb,
               updated_at = NOW()
             WHERE id = ${q.id}
           `;

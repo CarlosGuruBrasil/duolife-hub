@@ -167,7 +167,7 @@ export async function POST(request: NextRequest) {
         ${data.clientCpfCnpj},
         ${data.clientEmail || null},
         ${data.clientPhone || null},
-        ${JSON.stringify(clientDataFinal)}::jsonb,
+        ${JSON.stringify(clientDataFinal)}::text::jsonb,
         ${data.importanciaSegurada ?? null},
         ${preco.valorTotal},
         'rascunho',

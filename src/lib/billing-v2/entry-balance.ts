@@ -175,7 +175,7 @@ async function persistEntryCharge(orderId: string, params: CreateEntryParams, en
       UPDATE cotacoes
       SET status = CASE WHEN status IN ('aprovada', 'emitida') THEN status ELSE 'pagamento_gerado' END,
           premio_final = ${params.premioFinal},
-          client_data = ${JSON.stringify(cd)}::jsonb,
+          client_data = ${JSON.stringify(cd)}::text::jsonb,
           updated_at = NOW()
       WHERE id = ${params.cotacao.id}
     `;

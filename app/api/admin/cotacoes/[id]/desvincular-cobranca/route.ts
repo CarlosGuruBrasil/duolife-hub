@@ -81,7 +81,7 @@ export async function POST(
       await tx`
         UPDATE cotacoes
         SET status = ${restoredStatus},
-            client_data = ${JSON.stringify(clientData)}::jsonb,
+            client_data = ${JSON.stringify(clientData)}::text::jsonb,
             updated_at = NOW()
         WHERE id = ${id}
       `;

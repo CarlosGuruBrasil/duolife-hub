@@ -787,7 +787,7 @@ export async function syncWixSalesToLocalDb(options?: WixSalesSyncOptions): Prom
               client_cpf_cnpj = ${documentNumber},
               client_email = ${email},
               client_phone = ${phoneFinal},
-              client_data = COALESCE(client_data, '{}'::jsonb) || ${JSON.stringify(quoteClientData)}::jsonb,
+              client_data = COALESCE(client_data, '{}'::jsonb) || ${JSON.stringify(quoteClientData)}::text::jsonb,
               importancia_segurada = ${coverageFinal},
               premio_calculado = ${revenue},
               premio_final = ${revenue},
@@ -834,7 +834,7 @@ export async function syncWixSalesToLocalDb(options?: WixSalesSyncOptions): Prom
             ${documentNumber},
             ${email},
             ${phoneFinal},
-            ${JSON.stringify(quoteClientData)}::jsonb,
+            ${JSON.stringify(quoteClientData)}::text::jsonb,
             ${coverageFinal},
             ${revenue},
             ${revenue},
@@ -1356,7 +1356,7 @@ export async function syncWixTokensToContracts(): Promise<WixTokenSyncResult> {
             contratoPdf: signedUrl,
             urlAssinado: signedUrl,
             assinadoEm: wixDate.toISOString(),
-          })}::jsonb,
+          })}::text::jsonb,
           status = ${nextStatus},
           updated_at = NOW()
         WHERE id = ${cotacao.id}

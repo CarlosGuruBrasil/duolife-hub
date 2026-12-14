@@ -663,7 +663,7 @@ export async function POST(
       UPDATE cotacoes
       SET
         status = ${novoStatus},
-        client_data = ${JSON.stringify(clientData)}::jsonb,
+        client_data = ${JSON.stringify(clientData)}::text::jsonb,
         updated_at = NOW()
       WHERE id = ${cotacao.id}
     `;

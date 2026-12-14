@@ -286,7 +286,7 @@ function toIsoDateString(val: unknown): string {
             WHEN status IN ('aprovada', 'emitida') THEN status
             ELSE 'pagamento_gerado'
           END,
-          client_data = ${JSON.stringify(clientData)}::jsonb,
+          client_data = ${JSON.stringify(clientData)}::text::jsonb,
           updated_at = NOW()
         WHERE id = ${id}
       `;

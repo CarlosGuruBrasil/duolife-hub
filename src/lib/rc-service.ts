@@ -437,7 +437,7 @@ export async function generateRcContract(cotacao: Record<string, any>) {
     UPDATE cotacoes
     SET
       status = 'contrato_gerado',
-      client_data = ${JSON.stringify(clientData)}::jsonb,
+      client_data = ${JSON.stringify(clientData)}::text::jsonb,
       updated_at = NOW()
     WHERE id = ${cotacao.id}
   `;
@@ -551,7 +551,7 @@ export async function verifyRcSignature(cotacao: Record<string, any>) {
         UPDATE cotacoes
         SET
           status = 'assinado',
-          client_data = ${JSON.stringify(clientData)}::jsonb,
+          client_data = ${JSON.stringify(clientData)}::text::jsonb,
           updated_at = NOW()
         WHERE id = ${cotacao.id}
       `;
@@ -861,7 +861,7 @@ export async function generateRcPayment(cotacao: Record<string, any>) {
       UPDATE cotacoes
       SET
         status = 'pagamento_gerado',
-        client_data = ${JSON.stringify(clientData)}::jsonb,
+        client_data = ${JSON.stringify(clientData)}::text::jsonb,
         updated_at = NOW()
       WHERE id = ${cotacao.id}
     `;

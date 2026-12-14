@@ -172,7 +172,7 @@ export async function handleContratoPdfRequest(
             if (changed) {
               await sql`
                 UPDATE cotacoes
-                SET client_data = ${JSON.stringify(clientData)}::jsonb, updated_at = NOW()
+                SET client_data = ${JSON.stringify(clientData)}::text::jsonb, updated_at = NOW()
                 WHERE id = ${cotacao.id}
               `;
             }

@@ -969,7 +969,7 @@ export async function PATCH(
         client_cpf_cnpj = ${clientCpfCnpj},
         client_email = ${clientEmail},
         client_phone = ${clientPhone},
-        client_data = ${JSON.stringify(mergedClientData)}::jsonb,
+        client_data = ${JSON.stringify(mergedClientData)}::text::jsonb,
         importancia_segurada = ${importanciaSegurada},
         premio_final = ${premioFinal},
         is_renewal = ${isRenewalDb},

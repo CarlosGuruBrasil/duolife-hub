@@ -527,7 +527,7 @@ export async function POST(req: NextRequest) {
           UPDATE cotacoes
           SET
             status = 'assinado',
-            client_data = ${JSON.stringify(clientData)}::jsonb,
+            client_data = ${JSON.stringify(clientData)}::text::jsonb,
             updated_at = NOW()
           WHERE id = ${cotacaoId}
         `;
@@ -535,7 +535,7 @@ export async function POST(req: NextRequest) {
         await sql`
           UPDATE cotacoes
           SET
-            client_data = ${JSON.stringify(clientData)}::jsonb,
+            client_data = ${JSON.stringify(clientData)}::text::jsonb,
             updated_at = NOW()
           WHERE id = ${cotacaoId}
         `;
@@ -704,7 +704,7 @@ export async function POST(req: NextRequest) {
       await sql`
         UPDATE cotacoes
         SET
-          client_data = ${JSON.stringify(clientData)}::jsonb,
+          client_data = ${JSON.stringify(clientData)}::text::jsonb,
           updated_at = NOW()
         WHERE id = ${cotacaoId}
       `;

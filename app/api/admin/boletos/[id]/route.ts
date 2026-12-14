@@ -131,7 +131,7 @@ export async function DELETE(
           const newStatus = c.status === 'pagamento_gerado' ? 'assinado' : c.status;
           await tx`
             UPDATE cotacoes
-            SET client_data = ${JSON.stringify(cd)}::jsonb,
+            SET client_data = ${JSON.stringify(cd)}::text::jsonb,
                 status = ${newStatus},
                 updated_at = NOW()
             WHERE id = ${order.cotacao_id}
@@ -205,7 +205,7 @@ export async function DELETE(
           const newStatus = c.status === 'pagamento_gerado' ? 'assinado' : c.status;
           await tx`
             UPDATE cotacoes
-            SET client_data = ${JSON.stringify(cd)}::jsonb,
+            SET client_data = ${JSON.stringify(cd)}::text::jsonb,
                 status = ${newStatus},
                 updated_at = NOW()
             WHERE id = ${installment.cotacao_id}

@@ -149,7 +149,7 @@ export async function POST(
             client_name = ${origName},
             client_email = ${origEmail || null},
             client_phone = ${origPhone || null},
-            client_data = ${JSON.stringify(updatedClientData)}::jsonb,
+            client_data = ${JSON.stringify(updatedClientData)}::text::jsonb,
             cadastral_conflict = ${JSON.stringify(updatedConflict)}::jsonb,
             status = 'rascunho',
             updated_at = NOW()

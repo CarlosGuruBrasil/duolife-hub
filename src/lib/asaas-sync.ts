@@ -440,7 +440,7 @@ async function reconcileAsaasForQuoteCore(
         await tx`
           UPDATE cotacoes
           SET status = ${restoredStatus},
-              client_data = ${JSON.stringify(clientData)}::jsonb,
+              client_data = ${JSON.stringify(clientData)}::text::jsonb,
               updated_at = NOW()
           WHERE id = ${cotacao.id}
         `;
@@ -788,7 +788,7 @@ async function reconcileAsaasForQuoteCore(
       await sql`
         UPDATE cotacoes
         SET
-          client_data = ${JSON.stringify(clientData)}::jsonb,
+          client_data = ${JSON.stringify(clientData)}::text::jsonb,
           updated_at = NOW()
         WHERE id = ${cotacao.id}
       `;
@@ -812,7 +812,7 @@ async function reconcileAsaasForQuoteCore(
       SET
         status = ${nextQuoteStatus},
         premio_final = ${totalApolice},
-        client_data = ${JSON.stringify(clientData)}::jsonb,
+        client_data = ${JSON.stringify(clientData)}::text::jsonb,
         updated_at = NOW()
       WHERE id = ${cotacao.id}
     `;
@@ -1322,7 +1322,7 @@ export async function purgeAndReconcileAnachronicBatch(options: {
 
         await tx`
           UPDATE cotacoes
-          SET status = ${restoredStatus},\n              client_data = ${JSON.stringify(cData)}::jsonb,\n              updated_at = NOW()
+          SET status = ${restoredStatus},\n              client_data = ${JSON.stringify(cData)}::text::jsonb,\n              updated_at = NOW()
           WHERE id = ${item.cotacaoId}
         `;
       });

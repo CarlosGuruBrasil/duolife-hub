@@ -269,7 +269,7 @@ async function executeGenerateAsaasPayment(
               WHEN status IN ('rascunho', 'enviada', 'contrato_gerado', 'assinado') THEN 'pagamento_gerado'
               ELSE status
             END,
-            client_data = ${JSON.stringify(clientData)}::jsonb,
+            client_data = ${JSON.stringify(clientData)}::text::jsonb,
             updated_at = NOW()
           WHERE id = ${cotacao.id}
         `;
@@ -978,7 +978,7 @@ async function executeGenerateAsaasPayment(
               ELSE 'pagamento_gerado'
             END,
             premio_final = ${valorTotal},
-            client_data = ${JSON.stringify(clientData)}::jsonb,
+            client_data = ${JSON.stringify(clientData)}::text::jsonb,
             updated_at = NOW()
           WHERE id = ${cotacao.id}
         `;

@@ -259,7 +259,7 @@ export async function POST(req: NextRequest) {
             WHEN status IN ('aprovada', 'emitida', 'ativa') THEN status
             ELSE ${cotacaoStatus}
           END,
-          client_data = ${JSON.stringify(mergedClientData)}::jsonb,
+          client_data = ${JSON.stringify(mergedClientData)}::text::jsonb,
           updated_at = NOW()
         WHERE id = ${cotacaoId}
       `;
@@ -301,7 +301,7 @@ export async function POST(req: NextRequest) {
           ${cotacaoStatus},
           'wix_s2s',
           ${sourceToken},
-          ${JSON.stringify(mergedClientData)}::jsonb,
+          ${JSON.stringify(mergedClientData)}::text::jsonb,
           CURRENT_DATE + interval '30 days',
           NOW(),
           NOW()

@@ -309,7 +309,7 @@ export async function reconcileZapSignDocuments(
           await sql`
             UPDATE cotacoes
             SET
-              client_data = ${JSON.stringify(clientData)}::jsonb,
+              client_data = ${JSON.stringify(clientData)}::text::jsonb,
               status = ${nextQuoteStatus},
               updated_at = NOW()
             WHERE id = ${doc.cotacao_id}
