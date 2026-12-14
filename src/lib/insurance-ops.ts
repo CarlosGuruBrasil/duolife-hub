@@ -1,6 +1,7 @@
 import { sql } from './pg';
 import { isHealthQuote } from './product-schemas';
 import { logger } from './logger';
+import { parseJsonbField } from './json-safe';
 import { generateClientSessionToken } from './client-draft-storage';
 import { decideDelinquencyOutcome } from './billing-v2/rules';
 import { getAsaasPayment } from './asaas-charges';
@@ -419,7 +420,7 @@ export async function ensureSaleForPaidQuote(input: {
 
     // Extrai data de início da vigência indicada na proposta, com fallback obrigatório para a data de inclusão no sistema (created_at).
     // NUNCA utilizar data de vencimento da cobrança ou data de pagamento do segurado.
-    const clientData = (quote?.client_data || {}) as Record<string, any>;
+    const clientData = parseJsonbField<Record<string, any>>(quote?.client_data);
     const rawInicioVigencia =
       clientData.dataInicioVigencia ||
       clientData.dataVigencia ||
