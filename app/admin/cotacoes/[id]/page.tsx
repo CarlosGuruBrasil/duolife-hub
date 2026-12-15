@@ -245,7 +245,7 @@ export default async function AdminCotacaoDetailPage({
         UPDATE payment_installments
         SET status = ${DELETED_INSTALLMENT_STATUS}, updated_at = NOW()
         WHERE id = ANY(${orphanIds}) AND paid_at IS NULL
-      `.catch(() => {});
+      `.catch(() => { });
     }
   }
 
@@ -293,7 +293,7 @@ export default async function AdminCotacaoDetailPage({
       UPDATE cotacoes
       SET client_data = client_data - 'grupoTarifario' - 'grupoTarifarioLabel' - 'grupo' - 'crm' - 'crmUf' - 'cro' - 'croUf'
       WHERE id = ${id}
-    `.catch(() => {});
+    `.catch(() => { });
   }
 
   const seguradoraNome = cotacao.product_insurer_name || (isMedicoQuote ? 'Kovr Seguradora' : 'KEV Seguros');
@@ -330,12 +330,12 @@ export default async function AdminCotacaoDetailPage({
   let rawTotalAmountNum = !isQuoteMutable && paymentOrder?.amount_total
     ? parseFloat(paymentOrder.amount_total)
     : (cotacao.premio_final !== null && cotacao.premio_final !== undefined
-        ? Number(cotacao.premio_final)
-        : (clientData.valor !== undefined && clientData.valor !== null
-            ? Number(clientData.valor)
-            : (paymentOrder?.amount_total
-                ? parseFloat(paymentOrder.amount_total)
-                : Number(cotacao.premio_calculado ?? 0))));
+      ? Number(cotacao.premio_final)
+      : (clientData.valor !== undefined && clientData.valor !== null
+        ? Number(clientData.valor)
+        : (paymentOrder?.amount_total
+          ? parseFloat(paymentOrder.amount_total)
+          : Number(cotacao.premio_calculado ?? 0))));
 
   const { cobertura: sanitizedCobNum, premio: sanitizedPremNum } = sanitizePlanFinancials({
     planoNome,
@@ -373,10 +373,10 @@ export default async function AdminCotacaoDetailPage({
 
   const parcelaInfo = numParcelas > 1
     ? (rawValorParcela > 0
-        ? `${numParcelas}x de ${formatCurrency(rawValorParcela)}`
-        : `${numParcelas}x parcelas`)
+      ? `${numParcelas}x de ${formatCurrency(rawValorParcela)}`
+      : `${numParcelas}x parcelas`)
     : 'à vista';
-  
+
   const linkBoleto = safeExternalUrl(clientData.linkBoleto as string | undefined);
   const checkoutId = String(clientData.checkoutId || '');
 
@@ -404,20 +404,20 @@ export default async function AdminCotacaoDetailPage({
     : (rawStatusAssinatura === 'falta_corretora'
       ? false
       : (Boolean(clientData.corretoraAssinou) ||
-         rawStatusAssinatura === 'falta_cliente' ||
-         rawStatusAssinatura === 'todas_assinadas' ||
-         (isAprovadaOuEmitida && rawStatusAssinatura !== 'falta_corretora' && rawStatusAssinatura !== 'faltam_ambas')));
+        rawStatusAssinatura === 'falta_cliente' ||
+        rawStatusAssinatura === 'todas_assinadas' ||
+        (isAprovadaOuEmitida && rawStatusAssinatura !== 'falta_corretora' && rawStatusAssinatura !== 'faltam_ambas')));
 
   const statusAssinatura = rawStatusAssinatura || (
     requisitosAssinatura.total === 1
       ? (isProponenteAssinado ? 'todas_assinadas' : 'falta_cliente')
       : (isProponenteAssinado && isCorretoraAssinada
-          ? 'todas_assinadas'
-          : isProponenteAssinado
+        ? 'todas_assinadas'
+        : isProponenteAssinado
           ? 'falta_corretora'
           : isCorretoraAssinada
-          ? 'falta_cliente'
-          : 'faltam_ambas')
+            ? 'falta_cliente'
+            : 'faltam_ambas')
   );
 
   // O contrato é considerado totalmente assinado conforme a regra do tipo de contrato:
@@ -550,8 +550,8 @@ export default async function AdminCotacaoDetailPage({
   const chargeDateMs = chargeCreatedAtStr
     ? new Date(chargeCreatedAtStr).getTime()
     : (chargePaidAtStr
-        ? new Date(chargePaidAtStr).getTime()
-        : (chargeDueDateStr ? new Date(chargeDueDateStr).getTime() : 0));
+      ? new Date(chargePaidAtStr).getTime()
+      : (chargeDueDateStr ? new Date(chargeDueDateStr).getTime() : 0));
 
   const isAnachronicCharge = Boolean(
     minValidTimestampMs > 0 &&
@@ -598,10 +598,10 @@ export default async function AdminCotacaoDetailPage({
     paymentBillingType === 'BOLETO'
       ? 'Boleto Bancário (com PIX)'
       : paymentBillingType === 'PIX'
-      ? 'PIX Instantâneo'
-      : paymentBillingType === 'CREDIT_CARD'
-      ? 'Cartão de Crédito'
-      : 'Fatura (Cliente escolhe)';
+        ? 'PIX Instantâneo'
+        : paymentBillingType === 'CREDIT_CARD'
+          ? 'Cartão de Crédito'
+          : 'Fatura (Cliente escolhe)';
 
   const maxOverdueDays = overdueInstallments.reduce((max, inst) => {
     if (!inst.due_date) return max;
@@ -627,125 +627,125 @@ export default async function AdminCotacaoDetailPage({
   return (
     <div className="space-y-6">
       {/* Cabeçalho: nome, status, contato, valor e ações numa faixa (DESIGN_SYSTEM.md §7) */}
-      <header className="relative flex flex-col gap-4 rounded-[14px] border border-[var(--border)] bg-white p-6">
+      <header className="relative flex flex-col gap-4 rounded-[14px] border border-(--border) bg-white p-6">
         {/* Situação do negócio: pílula centrada sobre a borda de baixo */}
-        <div className="absolute bottom-0 left-1/2 z-10 flex -translate-x-1/2 translate-y-1/2 whitespace-nowrap rounded-full border border-[var(--border)] bg-white p-1">
+        <div className="absolute bottom-0 left-1/2 z-10 flex -translate-x-1/2 translate-y-1/2 whitespace-nowrap rounded-full border border-(--border) bg-white p-1">
           <StatusSelo status={statusDaCotacao(matrixStatus.ruleId, cotacao.status)} />
         </div>
         <div className="flex flex-col gap-3 lg:flex-row lg:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="admin-page-title">{cotacao.client_name}</h1>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="admin-page-title">{cotacao.client_name}</h1>
+            </div>
+            <ul className="mt-2 space-y-0.5 text-sm tabular-nums text-(--text-secondary) wrap-anywhere">
+              {([
+                [String(cotacao.client_cpf_cnpj || '').replace(/\D/g, '').length > 11 ? 'CNPJ' : 'CPF', formatarDocumento(cotacao.client_cpf_cnpj)],
+                ['Telefone', cotacao.client_phone],
+                ['E-mail', cotacao.client_email],
+                [registroProfissionalLabel.split(' /')[0], registroProfissionalValor.replace(/^(OAB|CRM|CRO|CRC|CREA|CAU)\s+/i, '')],
+              ] as const)
+                .filter(([, dado]) => dado)
+                .map(([rotulo, dado]) => (
+                  <li key={rotulo}>{rotulo}: <span className="break-all font-medium text-(--text)">{String(dado)}</span></li>
+                ))}
+            </ul>
           </div>
-          <ul className="mt-2 space-y-0.5 text-sm tabular-nums text-[var(--text-secondary)] [overflow-wrap:anywhere]">
-            {([
-              [String(cotacao.client_cpf_cnpj || '').replace(/\D/g, '').length > 11 ? 'CNPJ' : 'CPF', formatarDocumento(cotacao.client_cpf_cnpj)],
-              ['Telefone', cotacao.client_phone],
-              ['E-mail', cotacao.client_email],
-              [registroProfissionalLabel.split(' /')[0], registroProfissionalValor.replace(/^(OAB|CRM|CRO|CRC|CREA|CAU)\s+/i, '')],
-            ] as const)
-              .filter(([, dado]) => dado)
-              .map(([rotulo, dado]) => (
-                <li key={rotulo}>{rotulo}: <span className="break-all font-medium text-[var(--text)]">{String(dado)}</span></li>
-              ))}
-          </ul>
-        </div>
 
-        <div className="flex shrink-0 flex-col justify-between gap-3 lg:items-end">
-          <div className="shrink-0 lg:text-right">
-            <p className="text-sm font-medium text-[var(--text-secondary)]">{sale ? '' : 'Proposta de '}{/\bRC\b/i.test(String(cotacao.product_name || '')) ? (sale ? 'Seguro RC' : 'seguro RC') : cotacao.product_name || 'seguro'}</p>
-            <p className="text-2xl font-bold tabular-nums text-[var(--text)]">{coberturaCurta(sanitizedCobNum || cotacao.importancia_segurada) || planoNome}</p>
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2 lg:justify-end">
-            {cotacao.client_id && (
-              <Link href={`/admin/clientes/${cotacao.client_id}?de=${cotacao.id}`} className="act act-secondary" title="Dados do cliente">
-                <UserRound size={16} /> Cliente
-              </Link>
-            )}
-            {cotacao.status === 'rascunho' && (
-              <Link href={`/admin/cotacoes/nova?cotacaoId=${cotacao.id}`} className="act act-primary">Continuar</Link>
-            )}
-            <EditarPropostaButton
-              podeCorrigirFinanceiro={podeCorrigirFinanceiro}
-              cotacao={{
-                id: cotacao.id,
-                status: cotacao.status,
-                client_name: cotacao.client_name,
-                client_cpf_cnpj: cotacao.client_cpf_cnpj,
-                client_email: cotacao.client_email,
-                client_phone: cotacao.client_phone,
-                importancia_segurada: cotacao.importancia_segurada,
-                premio_final: cotacao.premio_final ?? cotacao.premio_calculado ?? (clientData.valor ? Number(clientData.valor) : null),
-                notes: cotacao.notes,
-                client_data: clientData,
-                product_id: cotacao.product_id,
-                product_flow_key: cotacao.product_flow_key,
-                partner_id: cotacao.partner_id,
-              }}
-              variant="outline"
-              className="act act-secondary"
-              size="sm"
-            />
-            <details className="mais">
-              <summary className="act act-secondary" aria-label="Mais ações"><MoreHorizontal size={18} /></summary>
-              <div className="mais-itens">
-                <TransferirParceiroCotacaoButton
-              cotacaoId={cotacao.id}
-              cotacaoTitle={`Cotação #${cotacao.id.slice(0, 8)} · ${cotacao.client_name}`}
-              currentPartner={{
-                id: cotacao.partner_id,
-                name: cotacao.partner_name,
-                userName: cotacao.partner_user_name,
-                isActive: cotacao.partner_status === 'active',
-              }}
-              variant="outline"
-              size="sm"
-                  className="act act-secondary act-sm"
-            />
-                {isDev && (
-                  <ExcluirCotacaoButton
-                cotacaoId={cotacao.id}
-                clientName={cotacao.client_name}
-                variant="table"
-                redirectTo="/admin/cotacoes"
+          <div className="flex shrink-0 flex-col justify-between gap-3 lg:items-end">
+            <div className="shrink-0 lg:text-right">
+              <p className="text-sm font-medium text-(--text-secondary)">{sale ? '' : 'Proposta de '}{/\bRC\b/i.test(String(cotacao.product_name || '')) ? (sale ? 'Seguro RC' : 'seguro RC') : cotacao.product_name || 'seguro'}</p>
+              <p className="text-2xl font-bold tabular-nums text-(--text)">{coberturaCurta(sanitizedCobNum || cotacao.importancia_segurada) || planoNome}</p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2 lg:justify-end">
+              {cotacao.client_id && (
+                <Link href={`/admin/clientes/${cotacao.client_id}?de=${cotacao.id}`} className="act act-secondary" title="Dados do cliente">
+                  <UserRound size={16} /> Cliente
+                </Link>
+              )}
+              {cotacao.status === 'rascunho' && (
+                <Link href={`/admin/cotacoes/nova?cotacaoId=${cotacao.id}`} className="act act-primary">Continuar</Link>
+              )}
+              <EditarPropostaButton
+                podeCorrigirFinanceiro={podeCorrigirFinanceiro}
+                cotacao={{
+                  id: cotacao.id,
+                  status: cotacao.status,
+                  client_name: cotacao.client_name,
+                  client_cpf_cnpj: cotacao.client_cpf_cnpj,
+                  client_email: cotacao.client_email,
+                  client_phone: cotacao.client_phone,
+                  importancia_segurada: cotacao.importancia_segurada,
+                  premio_final: cotacao.premio_final ?? cotacao.premio_calculado ?? (clientData.valor ? Number(clientData.valor) : null),
+                  notes: cotacao.notes,
+                  client_data: clientData,
+                  product_id: cotacao.product_id,
+                  product_flow_key: cotacao.product_flow_key,
+                  partner_id: cotacao.partner_id,
+                }}
+                variant="outline"
+                className="act act-secondary"
+                size="sm"
               />
-                )}
-              </div>
-            </details>
+              <details className="mais">
+                <summary className="act act-secondary" aria-label="Mais ações"><MoreHorizontal size={18} /></summary>
+                <div className="mais-itens">
+                  <TransferirParceiroCotacaoButton
+                    cotacaoId={cotacao.id}
+                    cotacaoTitle={`Cotação #${cotacao.id.slice(0, 8)} · ${cotacao.client_name}`}
+                    currentPartner={{
+                      id: cotacao.partner_id,
+                      name: cotacao.partner_name,
+                      userName: cotacao.partner_user_name,
+                      isActive: cotacao.partner_status === 'active',
+                    }}
+                    variant="outline"
+                    size="sm"
+                    className="act act-secondary act-sm"
+                  />
+                  {isDev && (
+                    <ExcluirCotacaoButton
+                      cotacaoId={cotacao.id}
+                      clientName={cotacao.client_name}
+                      variant="table"
+                      redirectTo="/admin/cotacoes"
+                    />
+                  )}
+                </div>
+              </details>
+            </div>
           </div>
-        </div>
         </div>
       </header>
 
       {/* Card Destaque: Venda & Apólice Emitida */}
       <section className={`flex flex-wrap items-center gap-x-8 gap-y-3 rounded-[0.875rem] border px-5 py-4 ${sale ? 'border-emerald-200 bg-emerald-50/80 text-emerald-950' : 'border-dashed border-slate-300 bg-white text-slate-900'}`} aria-label={sale ? 'Dados do seguro' : 'Dados da proposta'}>
-          {sale ? <ShieldCheck size={22} className="hidden shrink-0 text-emerald-800 sm:block" aria-hidden="true" /> : <FileText size={22} className="hidden shrink-0 text-slate-500 sm:block" aria-hidden="true" />}
-          <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-3 xl:flex xl:items-center xl:justify-between">
-            {([
-              [sale ? 'Plano contratado' : 'Plano proposto', planoNome],
-              ['Seguradora', seguradoraNome],
-              ['Corretora', cotacao.corretora_name],
-              ['Corretor', cotacao.corretor_name || cotacao.partner_name],
-              ...(sale ? [
-                ['Início da vigência', formatDate(sale.issue_date)],
-                ['Fim da vigência', formatDate(resolvePolicyExpiryDate(sale.issue_date, sale.expiry_date))],
-              ] : []),
-            ] as [string, string | null | undefined][]).map(([rotulo, valor]) => (
-              <div key={rotulo} className="min-w-0">
-                <dt className={`text-xs ${sale ? 'text-emerald-800' : 'text-[var(--text-secondary)]'}`}>{rotulo}</dt>
-                <dd className="text-sm font-bold tabular-nums [overflow-wrap:anywhere]">{valor || '—'}</dd>
-              </div>
-            ))}
-          </dl>
-          {sale && sale.status !== 'ativa' && <span className="selo selo-atencao">{sale.status}</span>}
-            {sale?.metadata?.financialSplit && (
-              <div className="w-full border-t border-emerald-200/60 pt-2 flex flex-wrap gap-4 text-xs text-emerald-900">
-                <span><strong>Repasse Seguradora ({sale.metadata.financialSplit.insurerName}):</strong> {formatCurrency(sale.metadata.financialSplit.insurerAmount)} ({sale.metadata.financialSplit.insurerPct}%)</span>
-                <span><strong>Estipulante:</strong> {formatCurrency(sale.metadata.financialSplit.estipulanteAmount)} ({sale.metadata.financialSplit.estipulantePct}%)</span>
-                <span><strong>ADM:</strong> {formatCurrency(sale.metadata.financialSplit.admAmount)} ({sale.metadata.financialSplit.admPct}%)</span>
-              </div>
-            )}
-        </section>
+        {sale ? <ShieldCheck size={22} className="hidden shrink-0 text-emerald-800 sm:block" aria-hidden="true" /> : <FileText size={22} className="hidden shrink-0 text-slate-500 sm:block" aria-hidden="true" />}
+        <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-3 xl:flex xl:items-center xl:justify-between">
+          {([
+            [sale ? 'Plano contratado' : 'Plano proposto', planoNome],
+            ['Seguradora', seguradoraNome],
+            ['Corretora', cotacao.corretora_name],
+            ['Corretor', cotacao.corretor_name || cotacao.partner_name],
+            ...(sale ? [
+              ['Início da vigência', formatDate(sale.issue_date)],
+              ['Fim da vigência', formatDate(resolvePolicyExpiryDate(sale.issue_date, sale.expiry_date))],
+            ] : []),
+          ] as [string, string | null | undefined][]).map(([rotulo, valor]) => (
+            <div key={rotulo} className="min-w-0">
+              <dt className={`text-xs ${sale ? 'text-emerald-800' : 'text-(--text-secondary)'}`}>{rotulo}</dt>
+              <dd className="text-sm font-bold tabular-nums wrap-anywhere">{valor || '—'}</dd>
+            </div>
+          ))}
+        </dl>
+        {sale && sale.status !== 'ativa' && <span className="selo selo-atencao">{sale.status}</span>}
+        {sale?.metadata?.financialSplit && (
+          <div className="w-full border-t border-emerald-200/60 pt-2 flex flex-wrap gap-4 text-xs text-emerald-900">
+            <span><strong>Repasse Seguradora ({sale.metadata.financialSplit.insurerName}):</strong> {formatCurrency(sale.metadata.financialSplit.insurerAmount)} ({sale.metadata.financialSplit.insurerPct}%)</span>
+            <span><strong>Estipulante:</strong> {formatCurrency(sale.metadata.financialSplit.estipulanteAmount)} ({sale.metadata.financialSplit.estipulantePct}%)</span>
+            <span><strong>ADM:</strong> {formatCurrency(sale.metadata.financialSplit.admAmount)} ({sale.metadata.financialSplit.admPct}%)</span>
+          </div>
+        )}
+      </section>
 
       {riscos.length > 0 && (
         <a href="#respostas" className="flex flex-wrap items-center justify-between gap-2 rounded-[0.875rem] bg-amber-50 px-5 py-3 text-sm text-amber-800">
@@ -769,21 +769,21 @@ export default async function AdminCotacaoDetailPage({
             </div>
 
             {!isTotalmenteAssinado && !(signUrl || docToken || cotacao.status === 'contrato_gerado' || isProponenteAssinado) && (
-            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 border-b border-slate-100 pb-4 text-sm">
-              {([
-                ['Franquia', franquia],
-                ['Retroatividade', dataDaResposta(clientData.dataRetroativa) || 'Início de vigência'],
-                ['Proposta criada', formatDate(cotacao.created_at)],
-                ['Observações', cotacao.notes ? String(cotacao.notes) : ''],
-              ] as const)
-                .filter(([, valor]) => valor)
-                .map(([rotulo, valor]) => (
-                  <div key={rotulo} className={rotulo === 'Observações' ? 'col-span-full min-w-0' : 'min-w-0'}>
-                    <dt className="text-xs text-[var(--text-secondary)]">{rotulo}</dt>
-                    <dd className="font-medium [overflow-wrap:anywhere]">{valor}</dd>
-                  </div>
-                ))}
-            </dl>
+              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 border-b border-slate-100 pb-4 text-sm">
+                {([
+                  ['Franquia', franquia],
+                  ['Retroatividade', dataDaResposta(clientData.dataRetroativa) || 'Início de vigência'],
+                  ['Proposta criada', formatDate(cotacao.created_at)],
+                  ['Observações', cotacao.notes ? String(cotacao.notes) : ''],
+                ] as const)
+                  .filter(([, valor]) => valor)
+                  .map(([rotulo, valor]) => (
+                    <div key={rotulo} className={rotulo === 'Observações' ? 'col-span-full min-w-0' : 'min-w-0'}>
+                      <dt className="text-xs text-(--text-secondary)">{rotulo}</dt>
+                      <dd className="font-medium wrap-anywhere">{valor}</dd>
+                    </div>
+                  ))}
+              </dl>
             )}
 
             {isTotalmenteAssinado ? (
@@ -834,7 +834,7 @@ export default async function AdminCotacaoDetailPage({
                   </div>
 
                   {cotacao.notes && (
-                    <p className="pt-2 border-t border-emerald-200/80 text-xs [overflow-wrap:anywhere]">{String(cotacao.notes)}</p>
+                    <p className="pt-2 border-t border-emerald-200/80 text-xs wrap-anywhere">{String(cotacao.notes)}</p>
                   )}
 
                   <div className="pt-3 border-t border-emerald-200/80 flex flex-wrap items-center gap-2">
@@ -951,7 +951,7 @@ export default async function AdminCotacaoDetailPage({
                 {cotacao.status === 'rascunho' && (
                   <Link
                     href={`/admin/cotacoes/nova?cotacaoId=${cotacao.id}`}
-                    className="inline-flex items-center gap-1.5 text-xs text-[var(--primary)] font-bold hover:underline mt-1"
+                    className="inline-flex items-center gap-1.5 text-xs text-(--primary) font-bold hover:underline mt-1"
                   >
                     <span>Continuar</span>
                   </Link>
@@ -962,7 +962,7 @@ export default async function AdminCotacaoDetailPage({
         </div>
         <div className="space-y-6">
 
-          
+
           {/* Fatura & Pagamento Asaas */}
           <div className="par-caixa bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 gap-2 flex-wrap">
@@ -1528,10 +1528,10 @@ export default async function AdminCotacaoDetailPage({
                           {paymentBillingType === 'CREDIT_CARD'
                             ? 'Abrir Fatura / Cartão'
                             : paymentBillingType === 'PIX'
-                            ? 'Abrir PIX'
-                            : paymentBillingType === 'BOLETO'
-                            ? 'Abrir Boleto / Pix'
-                            : 'Abrir Fatura'}
+                              ? 'Abrir PIX'
+                              : paymentBillingType === 'BOLETO'
+                                ? 'Abrir Boleto / Pix'
+                                : 'Abrir Fatura'}
                         </span>
                         <ExternalLink size={12} className="shrink-0" aria-hidden="true" />
                       </a>
@@ -1587,56 +1587,56 @@ export default async function AdminCotacaoDetailPage({
                       <strong className="block text-slate-900">{formaPagamentoPreferida === 'BOLETO' ? 'Boleto ou Pix' : formaPagamentoPreferida === 'PIX' ? 'Pix' : formaPagamentoPreferida === 'CREDIT_CARD' ? 'Cartão' : 'A definir'}</strong>
                     </div>
                   </div>
-                <div className="pt-1 space-y-2">
-                  {billingDueDateCheck.isPastVigencia && (
-                    <div className={`text-xs p-3 rounded-lg border ${billingDueDateCheck.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
-                      <strong className="block mb-0.5">
-                        Vigência já começou{rawVigencia ? ` em ${dataDaResposta(String(rawVigencia))}` : ''}
-                      </strong>
-                      {billingDueDateCheck.ok
-                        ? `Assinado no prazo tolerado. Vencimento sugerido: ${formatDate(billingDueDateCheck.dueDate || '')}.`
-                        : 'Revise o vencimento e os valores antes de cobrar.'}
+                  <div className="pt-1 space-y-2">
+                    {billingDueDateCheck.isPastVigencia && (
+                      <div className={`text-xs p-3 rounded-lg border ${billingDueDateCheck.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
+                        <strong className="block mb-0.5">
+                          Vigência já começou{rawVigencia ? ` em ${dataDaResposta(String(rawVigencia))}` : ''}
+                        </strong>
+                        {billingDueDateCheck.ok
+                          ? `Assinado no prazo tolerado. Vencimento sugerido: ${formatDate(billingDueDateCheck.dueDate || '')}.`
+                          : 'Revise o vencimento e os valores antes de cobrar.'}
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <GerenciarCobrancaButton
+                        cotacaoId={cotacao.id}
+                        clientName={cotacao.client_name}
+                        mode="create"
+                        variant="card"
+                        initialData={cobrancaInitialData}
+                        label="Criar cobrança"
+                      />
                     </div>
-                  )}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <GerenciarCobrancaButton
-                      cotacaoId={cotacao.id}
-                      clientName={cotacao.client_name}
-                      mode="create"
-                      variant="card"
-                      initialData={cobrancaInitialData}
-                      label="Criar cobrança"
-                    />
                   </div>
                 </div>
               </div>
-                </div>
             )}
           </div>
         </div>
       </div>
 
       {/* Card 2: Informações de Escritório, Atuação & Histórico de Risco */}
-        <CotacaoInformacoesProfissionaisCard
-          cotacao={{
-            id: cotacao.id,
-            status: cotacao.status,
-            client_name: cotacao.client_name,
-            client_cpf_cnpj: cotacao.client_cpf_cnpj,
-            client_email: cotacao.client_email,
-            client_phone: cotacao.client_phone,
-            importancia_segurada: cotacao.importancia_segurada,
-            premio_final: cotacao.premio_final ?? cotacao.premio_calculado ?? (clientData.valor ? Number(clientData.valor) : null),
-            premio_calculado: cotacao.premio_calculado,
-            notes: cotacao.notes,
-            client_data: clientData,
-            product_id: cotacao.product_id,
-            product_flow_key: cotacao.product_flow_key,
-            partner_id: cotacao.partner_id,
-          }}
-          clientData={clientData}
-          readOnlyFinancials={['assinado', 'pagamento_gerado', 'aprovada', 'emitida'].includes(String(cotacao.status))}
-        />
+      <CotacaoInformacoesProfissionaisCard
+        cotacao={{
+          id: cotacao.id,
+          status: cotacao.status,
+          client_name: cotacao.client_name,
+          client_cpf_cnpj: cotacao.client_cpf_cnpj,
+          client_email: cotacao.client_email,
+          client_phone: cotacao.client_phone,
+          importancia_segurada: cotacao.importancia_segurada,
+          premio_final: cotacao.premio_final ?? cotacao.premio_calculado ?? (clientData.valor ? Number(clientData.valor) : null),
+          premio_calculado: cotacao.premio_calculado,
+          notes: cotacao.notes,
+          client_data: clientData,
+          product_id: cotacao.product_id,
+          product_flow_key: cotacao.product_flow_key,
+          partner_id: cotacao.partner_id,
+        }}
+        clientData={clientData}
+        readOnlyFinancials={['assinado', 'pagamento_gerado', 'aprovada', 'emitida'].includes(String(cotacao.status))}
+      />
 
       {/* Histórico: linha do tempo; cobranças detalhadas ficam recolhidas */}
       <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
@@ -1654,13 +1654,13 @@ export default async function AdminCotacaoDetailPage({
             .sort(([, a], [, b]) => new Date(String(b)).getTime() - new Date(String(a)).getTime())
             .map(([evento, quando]) => (
               <li key={evento} className="flex gap-4">
-                <span className="w-36 shrink-0 tabular-nums text-[var(--text-secondary)]">{formatDateTime(String(quando))}</span>
+                <span className="w-36 shrink-0 tabular-nums text-(--text-secondary)">{formatDateTime(String(quando))}</span>
                 <span>{evento}</span>
               </li>
             ))}
         </ol>
         <details className="mt-4 text-sm">
-          <summary className="cursor-pointer font-medium text-[var(--primary)]">Cobranças e parcelas</summary>
+          <summary className="cursor-pointer font-medium text-(--primary)">Cobranças e parcelas</summary>
           <div className="mt-3">
             <PagamentosPanel cotacaoId={cotacao.id} liveAsaas canDeleteBoleto={isDev} />
           </div>

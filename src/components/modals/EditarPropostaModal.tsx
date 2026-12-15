@@ -320,7 +320,7 @@ export default function EditarPropostaModal({
   const isFinancialLocked =
     Boolean(
       readOnlyFinancials ||
-        ['assinado', 'pagamento_gerado', 'aprovada', 'emitida'].includes(statusAtual)
+      ['assinado', 'pagamento_gerado', 'aprovada', 'emitida'].includes(statusAtual)
     ) && !correcaoFinanceiraAtiva;
 
   // Identificação do Ramo de Atuação
@@ -461,16 +461,16 @@ export default function EditarPropostaModal({
         sanitized.cobertura > 0
           ? sanitized.cobertura
           : rawCob !== undefined && rawCob !== null
-          ? parseCurrencyToNumber(rawCob)
-          : 0;
+            ? parseCurrencyToNumber(rawCob)
+            : 0;
       setImportanciaSegurada(parsedCobNum > 0 ? String(parsedCobNum) : '');
 
       const parsedPremNum =
         sanitized.premio > 0
           ? sanitized.premio
           : rawPrem !== undefined && rawPrem !== null
-          ? parseCurrencyToNumber(rawPrem)
-          : 0;
+            ? parseCurrencyToNumber(rawPrem)
+            : 0;
       setPremioFinal(parsedPremNum > 0 ? String(parsedPremNum) : '');
 
       // Identifica o plano correspondente na lista (por tipo, nome ou cobertura oficial)
@@ -548,19 +548,19 @@ export default function EditarPropostaModal({
 
       const isAssoc =
         cd.associadoEscritorio === 'Sim' ||
-        (Boolean(cd.escritorioAssociado) &&
-          cd.escritorioAssociado !== 'Não associado' &&
-          cd.escritorioAssociado !== 'Não')
+          (Boolean(cd.escritorioAssociado) &&
+            cd.escritorioAssociado !== 'Não associado' &&
+            cd.escritorioAssociado !== 'Não')
           ? 'Sim'
           : 'Não';
       setAssociadoEscritorio(isAssoc);
       setNomeEscritorio(
         cd.nomeEscritorio ||
-          (cd.escritorioAssociado && cd.escritorioAssociado !== 'Não associado'
-            ? cd.escritorioAssociado
-            : '') ||
-          cd.escritorio ||
-          ''
+        (cd.escritorioAssociado && cd.escritorioAssociado !== 'Não associado'
+          ? cd.escritorioAssociado
+          : '') ||
+        cd.escritorio ||
+        ''
       );
 
       const titularidadeGravada = cd.titularidadeTipo || cd.titularidade || 'Graduação';
@@ -901,8 +901,8 @@ export default function EditarPropostaModal({
         parseAtuacaoList(atuacao.trim()).length > 0
           ? parseAtuacaoList(atuacao.trim())
           : labelsEspecialidades.length > 0
-          ? labelsEspecialidades
-          : existingClientData.atuacao;
+            ? labelsEspecialidades
+            : existingClientData.atuacao;
 
       const regKey = regConfig.key;
       const ufKey = regConfig.ufKey || `${regKey}Uf`;
@@ -1172,7 +1172,7 @@ export default function EditarPropostaModal({
         if (!resContrato.ok || !dataContrato.ok) {
           throw new Error(
             dataContrato.error ||
-              'Proposta salva, mas ocorreu uma falha ao regerar a minuta no ZapSign.'
+            'Proposta salva, mas ocorreu uma falha ao regerar a minuta no ZapSign.'
           );
         }
 
@@ -1210,7 +1210,7 @@ export default function EditarPropostaModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto"
+      className="fixed inset-0 z-100 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-editar-proposta-titulo"
@@ -1232,7 +1232,7 @@ export default function EditarPropostaModal({
         {/* Header com Identificação */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200 bg-white rounded-t-2xl">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--brand-sage)]/10 border border-[var(--brand-sage)]/30 flex items-center justify-center text-[var(--primary)] shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-(--brand-sage)/10 border border-(--brand-sage)/30 flex items-center justify-center text-(--primary) shrink-0">
               <FileText className="w-5 h-5" />
             </div>
             <div>
@@ -1248,7 +1248,7 @@ export default function EditarPropostaModal({
                 </span>
               </div>
               <p className="text-xs text-gray-500 mt-0.5">
-                {cotacao.client_name} · <span className="text-[var(--primary)] font-semibold">{resolvedRamoConfig.name}</span>
+                {cotacao.client_name} · <span className="text-(--primary) font-semibold">{resolvedRamoConfig.name}</span>
               </p>
             </div>
           </div>
@@ -1257,7 +1257,7 @@ export default function EditarPropostaModal({
             type="button"
             onClick={onClose}
             disabled={saving || regerandoMinuta}
-            className="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer disabled:opacity-50"
+            className="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors min-w-11 min-h-11 flex items-center justify-center cursor-pointer disabled:opacity-50"
             aria-label="Fechar modal"
           >
             <X className="w-5 h-5" />
@@ -1272,7 +1272,7 @@ export default function EditarPropostaModal({
               <span className="font-bold text-amber-950 block mb-1">
                 Valores Financeiros Preservados:
               </span>
-              <p className="text-amber-800 leading-relaxed break-words whitespace-normal m-0">
+              <p className="text-amber-800 leading-relaxed wrap-break-word whitespace-normal m-0">
                 Esta proposta possui contrato assinado ou cobrança gerada. Os dados cadastrais, escritório, declarações de risco e vigência podem ser alterados livremente. Os valores financeiros (cobertura e prêmio) estão preservados para manter a conformidade legal.
               </p>
             </div>
@@ -1294,7 +1294,7 @@ export default function EditarPropostaModal({
               <fieldset className="space-y-1.5">
                 <legend className="font-semibold text-gray-900 mb-1">Tipo de correção</legend>
                 <div className="flex flex-col sm:flex-row gap-2">
-                  <label className="flex items-center gap-2 min-h-[44px] px-3 rounded-lg border border-gray-300 cursor-pointer text-gray-800 focus-within:ring-2 focus-within:ring-teal-500">
+                  <label className="flex items-center gap-2 min-h-11 px-3 rounded-lg border border-gray-300 cursor-pointer text-gray-800 focus-within:ring-2 focus-within:ring-teal-500">
                     <input
                       type="radio"
                       name="tipo-correcao"
@@ -1304,7 +1304,7 @@ export default function EditarPropostaModal({
                     />
                     <span>Cadastral (valores e cobrança mantidos)</span>
                   </label>
-                  <label className="flex items-center gap-2 min-h-[44px] px-3 rounded-lg border border-gray-300 cursor-pointer text-gray-800 focus-within:ring-2 focus-within:ring-teal-500">
+                  <label className="flex items-center gap-2 min-h-11 px-3 rounded-lg border border-gray-300 cursor-pointer text-gray-800 focus-within:ring-2 focus-within:ring-teal-500">
                     <input
                       type="radio"
                       name="tipo-correcao"
@@ -1352,11 +1352,10 @@ export default function EditarPropostaModal({
             <button
               type="button"
               onClick={() => setActiveTab('cliente')}
-              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-t-xl transition-all border-b-2 -mb-[2px] min-h-[44px] cursor-pointer ${
-                activeTab === 'cliente'
-                  ? 'border-[var(--primary)] text-[var(--primary)] bg-teal-50/50'
-                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-gray-50'
-              }`}
+              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-t-xl transition-all border-b-2 -mb-0.5 min-h-11 cursor-pointer ${activeTab === 'cliente'
+                ? 'border-(--primary) text-(--primary) bg-teal-50/50'
+                : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                }`}
             >
               <User className="w-4 h-4" />
               <span>1. Cliente & Endereço</span>
@@ -1365,11 +1364,10 @@ export default function EditarPropostaModal({
             <button
               type="button"
               onClick={() => setActiveTab('proposta')}
-              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-t-xl transition-all border-b-2 -mb-[2px] min-h-[44px] cursor-pointer ${
-                activeTab === 'proposta'
-                  ? 'border-[var(--primary)] text-[var(--primary)] bg-teal-50/50'
-                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-gray-50'
-              }`}
+              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-t-xl transition-all border-b-2 -mb-0.5 min-h-11 cursor-pointer ${activeTab === 'proposta'
+                ? 'border-(--primary) text-(--primary) bg-teal-50/50'
+                : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                }`}
             >
               <Shield className="w-4 h-4" />
               <span>2. Proposta & Seguro</span>
@@ -1383,11 +1381,10 @@ export default function EditarPropostaModal({
             <button
               type="button"
               onClick={() => setActiveTab('escritorio')}
-              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-t-xl transition-all border-b-2 -mb-[2px] min-h-[44px] cursor-pointer ${
-                activeTab === 'escritorio'
-                  ? 'border-[var(--primary)] text-[var(--primary)] bg-teal-50/50'
-                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-gray-50'
-              }`}
+              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-t-xl transition-all border-b-2 -mb-0.5 min-h-11 cursor-pointer ${activeTab === 'escritorio'
+                ? 'border-(--primary) text-(--primary) bg-teal-50/50'
+                : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                }`}
             >
               <Briefcase className="w-4 h-4" />
               <span>3. Escritório & Atuação</span>
@@ -1396,11 +1393,10 @@ export default function EditarPropostaModal({
             <button
               type="button"
               onClick={() => setActiveTab('risco')}
-              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-t-xl transition-all border-b-2 -mb-[2px] min-h-[44px] cursor-pointer ${
-                activeTab === 'risco'
-                  ? 'border-[var(--primary)] text-[var(--primary)] bg-teal-50/50'
-                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-gray-50'
-              }`}
+              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold rounded-t-xl transition-all border-b-2 -mb-0.5 min-h-11 cursor-pointer ${activeTab === 'risco'
+                ? 'border-(--primary) text-(--primary) bg-teal-50/50'
+                : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                }`}
             >
               <ClipboardCheck className="w-4 h-4" />
               <span>4. Risco & Declarações</span>
@@ -1410,8 +1406,8 @@ export default function EditarPropostaModal({
                 riskAnswers.fatoTerceiros === 'Sim' ||
                 riskAnswers.pagouReclamacao === 'Sim' ||
                 isRenovacao === 'Sim') && (
-                <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
-              )}
+                  <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
+                )}
             </button>
           </div>
         </div>
@@ -1423,7 +1419,7 @@ export default function EditarPropostaModal({
             {errorMessage && (
               <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3.5 flex items-start gap-2.5 text-xs overflow-hidden">
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                <span className="flex-1 min-w-0 break-words">{errorMessage}</span>
+                <span className="flex-1 min-w-0 wrap-break-word">{errorMessage}</span>
               </div>
             )}
 
@@ -1431,7 +1427,7 @@ export default function EditarPropostaModal({
             {successMessage && (
               <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3.5 flex items-start gap-2.5 text-xs overflow-hidden">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                <span className="flex-1 min-w-0 break-words">{successMessage}</span>
+                <span className="flex-1 min-w-0 wrap-break-word">{successMessage}</span>
               </div>
             )}
 
@@ -1441,7 +1437,7 @@ export default function EditarPropostaModal({
             {activeTab === 'cliente' && (
               <div className="space-y-6 animate-in fade-in duration-150">
                 <div className="space-y-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5 pb-1 border-b border-gray-100">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-(--primary) flex items-center gap-1.5 pb-1 border-b border-gray-100">
                     Identificação do Segurado
                   </h3>
 
@@ -1456,7 +1452,7 @@ export default function EditarPropostaModal({
                         value={clientName}
                         onChange={(e) => setClientName(e.target.value)}
                         placeholder="Ex: Dra. Ana Paula Silva"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                       />
                     </div>
 
@@ -1470,7 +1466,7 @@ export default function EditarPropostaModal({
                         value={clientCpfCnpj}
                         onChange={(e) => setClientCpfCnpj(maskCpfCnpj(e.target.value))}
                         placeholder="000.000.000-00 ou CNPJ"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all font-mono"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all font-mono"
                       />
                     </div>
 
@@ -1482,7 +1478,7 @@ export default function EditarPropostaModal({
                         type="date"
                         value={birthDate}
                         onChange={(e) => setBirthDate(e.target.value)}
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                       />
                     </div>
 
@@ -1507,7 +1503,7 @@ export default function EditarPropostaModal({
                         value={clientEmail}
                         onChange={(e) => setClientEmail(e.target.value)}
                         placeholder="cliente@email.com"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                       />
                     </div>
 
@@ -1520,7 +1516,7 @@ export default function EditarPropostaModal({
                         value={clientPhone}
                         onChange={(e) => setClientPhone(maskPhone(e.target.value))}
                         placeholder="(00) 00000-0000"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                       />
                     </div>
                   </div>
@@ -1528,12 +1524,12 @@ export default function EditarPropostaModal({
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between pb-1 border-b border-gray-100">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-(--primary) flex items-center gap-1.5">
                       Endereço Cadastrado
                     </h3>
                     {loadingCep && (
-                      <span className="inline-flex items-center gap-1 text-xs text-[var(--primary)] font-medium animate-pulse">
-                        <Loader2 className="w-3 h-3 animate-spin text-[var(--brand-sage)]" /> Buscando CEP...
+                      <span className="inline-flex items-center gap-1 text-xs text-(--primary) font-medium animate-pulse">
+                        <Loader2 className="w-3 h-3 animate-spin text-(--brand-sage)" /> Buscando CEP...
                       </span>
                     )}
                     {cepSuccess && !loadingCep && (
@@ -1553,11 +1549,11 @@ export default function EditarPropostaModal({
                           onChange={handleCepChange}
                           placeholder="00000-000"
                           maxLength={9}
-                          className="w-full rounded-xl border border-gray-300 bg-white pl-3.5 pr-9 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all font-mono"
+                          className="w-full rounded-xl border border-gray-300 bg-white pl-3.5 pr-9 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all font-mono"
                         />
                         <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
                           {loadingCep ? (
-                            <Loader2 className="w-4 h-4 animate-spin text-[var(--brand-sage)]" />
+                            <Loader2 className="w-4 h-4 animate-spin text-(--brand-sage)" />
                           ) : (
                             <Search className="w-4 h-4" />
                           )}
@@ -1574,7 +1570,7 @@ export default function EditarPropostaModal({
                         value={logradouro}
                         onChange={(e) => setLogradouro(e.target.value)}
                         placeholder="Rua, Avenida, Praça..."
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                       />
                     </div>
 
@@ -1586,7 +1582,7 @@ export default function EditarPropostaModal({
                         value={numero}
                         onChange={(e) => setNumero(e.target.value)}
                         placeholder="123"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                       />
                     </div>
 
@@ -1599,7 +1595,7 @@ export default function EditarPropostaModal({
                         value={complemento}
                         onChange={(e) => setComplemento(e.target.value)}
                         placeholder="Sala 302, Andar 3"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                       />
                     </div>
 
@@ -1610,7 +1606,7 @@ export default function EditarPropostaModal({
                         value={bairro}
                         onChange={(e) => setBairro(e.target.value)}
                         placeholder="Centro"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                       />
                     </div>
 
@@ -1621,7 +1617,7 @@ export default function EditarPropostaModal({
                         value={cidade}
                         onChange={(e) => setCidade(e.target.value)}
                         placeholder="São Paulo"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                       />
                     </div>
 
@@ -1630,7 +1626,7 @@ export default function EditarPropostaModal({
                       <select
                         value={uf}
                         onChange={(e) => setUf(e.target.value)}
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all cursor-pointer"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all cursor-pointer"
                       >
                         <option value="">Selecione</option>
                         {BRAZILIAN_UFS.map((sigla) => (
@@ -1650,16 +1646,122 @@ export default function EditarPropostaModal({
             {/* ================================================================== */}
             {activeTab === 'proposta' && (
               <div className="space-y-6 animate-in fade-in duration-150">
+                {/* 1. Bloco de Seguro Anterior (Renovação) */}
+                <div className="bg-gray-50 border border-gray-200 p-5 rounded-2xl space-y-4 shadow-2xs">
+                  <div className="flex items-center justify-between pb-1 border-b border-gray-200/60">
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-(--primary) flex items-center gap-1.5">
+                        <History className="w-4 h-4 text-(--brand-sage)" />
+                        Seguro Anterior (Renovação)
+                      </h4>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        Trata-se de renovação de apólice de seguro emitida por outra seguradora?
+                      </p>
+                    </div>
+
+                    <div className="inline-flex items-center gap-1.5 bg-gray-200/80 p-1 rounded-xl border border-gray-200 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setIsRenovacao('Não')}
+                        className={`min-w-16 min-h-11 px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center ${isRenovacao === 'Não'
+                          ? 'bg-white text-gray-900 shadow-xs border border-gray-200/80 font-bold'
+                          : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+                          }`}
+                      >
+                        Não
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsRenovacao('Sim')}
+                        className={`min-w-16 min-h-11 px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center ${isRenovacao === 'Sim'
+                          ? 'bg-(--primary) text-white shadow-xs font-bold'
+                          : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+                          }`}
+                      >
+                        Sim
+                      </button>
+                    </div>
+                  </div>
+
+                  {isRenovacao === 'Sim' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2 animate-in fade-in duration-150">
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                          Seguradora Anterior <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={seguradoraAnterior}
+                          onChange={(e) => setSeguradoraAnterior(e.target.value)}
+                          placeholder="Ex: Porto Seguro, Kovr, Tokio Marine"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all font-semibold"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                          Vigência Anterior
+                        </label>
+                        <input
+                          type="date"
+                          value={vigenciaAnterior}
+                          onChange={(e) => setVigenciaAnterior(e.target.value)}
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                          Limite Segurado Anterior (R$)
+                        </label>
+                        <input
+                          type="text"
+                          value={limiteAnterior}
+                          onChange={(e) => setLimiteAnterior(formatMoneyInput(e.target.value))}
+                          placeholder="R$ 0,00"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all font-semibold"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                          Franquia Anterior (R$)
+                        </label>
+                        <input
+                          type="text"
+                          value={franquiaAnterior}
+                          onChange={(e) => setFranquiaAnterior(formatMoneyInput(e.target.value))}
+                          placeholder="R$ 0,00"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all font-semibold"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                          Data de Retroatividade
+                        </label>
+                        <input
+                          type="date"
+                          value={dataRetroativa}
+                          onChange={(e) => setDataRetroativa(e.target.value)}
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {/* Seção 1: Serviço & Plano de Cobertura */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between pb-1 border-b border-gray-100">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
-                      <Layers className="w-4 h-4 text-[var(--brand-sage)]" />
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-(--primary) flex items-center gap-1.5">
+                      <Layers className="w-4 h-4 text-(--brand-sage)" />
                       Serviço / Plano de Cobertura
                     </h3>
                     {loadingPlanos && (
-                      <span className="inline-flex items-center gap-1 text-xs text-[var(--primary)] font-medium animate-pulse">
-                        <Loader2 className="w-3 h-3 animate-spin text-[var(--brand-sage)]" /> Buscando planos do produto...
+                      <span className="inline-flex items-center gap-1 text-xs text-(--primary) font-medium animate-pulse">
+                        <Loader2 className="w-3 h-3 animate-spin text-(--brand-sage)" /> Buscando planos do produto...
                       </span>
                     )}
                     {isFinancialLocked && (
@@ -1678,11 +1780,10 @@ export default function EditarPropostaModal({
                         disabled={isFinancialLocked}
                         value={selectedPlanoTipo}
                         onChange={(e) => handleSelectPlano(e.target.value)}
-                        className={`w-full rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                          isFinancialLocked
-                            ? 'bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed'
-                            : 'bg-white border-gray-300 text-gray-900 focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20'
-                        }`}
+                        className={`w-full rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-all cursor-pointer ${isFinancialLocked
+                          ? 'bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed'
+                          : 'bg-white border-gray-300 text-gray-900 focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20'
+                          }`}
                       >
                         {planosDisponiveis.map((p) => (
                           <option key={p.tipoDePlano} value={p.tipoDePlano}>
@@ -1703,7 +1804,7 @@ export default function EditarPropostaModal({
                           value={nomePlano}
                           onChange={(e) => setNomePlano(e.target.value)}
                           placeholder="Ex: RC Advogados Especial"
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                         />
                       </div>
                     )}
@@ -1750,11 +1851,10 @@ export default function EditarPropostaModal({
                         disabled={isFinancialLocked}
                         value={descontoPercent}
                         onChange={(e) => handleDescontoChange(Number(e.target.value))}
-                        className={`flex-1 h-2 bg-emerald-200 rounded-lg appearance-none cursor-pointer accent-[var(--primary)] ${
-                          isFinancialLocked ? 'opacity-50 cursor-not-allowed' : ''
-                        }`}
+                        className={`flex-1 h-2 bg-emerald-200 rounded-lg appearance-none cursor-pointer accent-(--primary) ${isFinancialLocked ? 'opacity-50 cursor-not-allowed' : ''
+                          }`}
                       />
-                      <div className="flex items-center gap-1 min-w-[90px] bg-white border border-emerald-300 rounded-xl px-2.5 py-1.5 shadow-2xs">
+                      <div className="flex items-center gap-1 min-w-22.5 bg-white border border-emerald-300 rounded-xl px-2.5 py-1.5 shadow-2xs">
                         <input
                           type="number"
                           min={0}
@@ -1780,11 +1880,10 @@ export default function EditarPropostaModal({
                             type="button"
                             disabled={isFinancialLocked}
                             onClick={() => handleDescontoChange(pct)}
-                            className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all cursor-pointer ${
-                              isCurrent
-                                ? 'bg-[var(--primary)] text-white shadow-xs scale-105'
-                                : 'bg-white border border-emerald-200 text-emerald-900 hover:bg-emerald-100 hover:border-emerald-300'
-                            } disabled:opacity-50 disabled:cursor-not-allowed min-h-[32px]`}
+                            className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all cursor-pointer ${isCurrent
+                              ? 'bg-(--primary) text-white shadow-xs scale-105'
+                              : 'bg-white border border-emerald-200 text-emerald-900 hover:bg-emerald-100 hover:border-emerald-300'
+                              } disabled:opacity-50 disabled:cursor-not-allowed min-h-8`}
                           >
                             {pct}%
                           </button>
@@ -1812,8 +1911,8 @@ export default function EditarPropostaModal({
                             isEditingPremioBase
                               ? premioBaseInput
                               : premioBase > 0
-                              ? formatCurrencyBRL(premioBase)
-                              : ''
+                                ? formatCurrencyBRL(premioBase)
+                                : ''
                           }
                           onFocus={() => {
                             setIsEditingPremioBase(true);
@@ -1834,9 +1933,8 @@ export default function EditarPropostaModal({
                             }
                           }}
                           placeholder="R$ 680,00"
-                          className={`w-full text-sm font-bold text-gray-900 bg-white border border-gray-200 rounded-lg px-2.5 py-1 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-1 focus:ring-[var(--brand-sage)]/20 ${
-                            isFinancialLocked ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : ''
-                          }`}
+                          className={`w-full text-sm font-bold text-gray-900 bg-white border border-gray-200 rounded-lg px-2.5 py-1 focus:outline-none focus:border-(--brand-sage) focus:ring-1 focus:ring-(--brand-sage)/20 ${isFinancialLocked ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : ''
+                            }`}
                         />
                       </div>
 
@@ -1849,8 +1947,8 @@ export default function EditarPropostaModal({
                           {formatCurrencyBRL(
                             Math.round(
                               (premioBase > 0 ? premioBase : parseCurrencyToNumber(premioFinal)) *
-                                (descontoPercent / 100) *
-                                100
+                              (descontoPercent / 100) *
+                              100
                             ) / 100
                           )}
                         </span>
@@ -1860,7 +1958,7 @@ export default function EditarPropostaModal({
                         <span className="text-emerald-950 block text-xs font-bold mb-1">
                           Prêmio Final Líquido
                         </span>
-                        <span className="font-extrabold text-[var(--primary)] text-sm py-1">
+                        <span className="font-extrabold text-(--primary) text-sm py-1">
                           {formatCurrencyBRL(parseCurrencyToNumber(premioFinal))}
                         </span>
                       </div>
@@ -1870,7 +1968,7 @@ export default function EditarPropostaModal({
 
                 {/* Seção 3: Condições do Seguro & Vigência */}
                 <div className="space-y-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5 pb-1 border-b border-gray-100">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-(--primary) flex items-center gap-1.5 pb-1 border-b border-gray-100">
                     Condições do Seguro & Vigência
                   </h3>
 
@@ -1883,7 +1981,7 @@ export default function EditarPropostaModal({
                         type="date"
                         value={dataInicioVigencia}
                         onChange={(e) => setDataInicioVigencia(e.target.value)}
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                       />
                       {dataInicioVigencia && (
                         <span className="text-xs text-gray-500 mt-1 block">
@@ -1909,20 +2007,19 @@ export default function EditarPropostaModal({
                         value={
                           isFinancialLocked
                             ? formatCurrencyBRL(
-                                sanitizePlanFinancials({
-                                  planoNome: nomePlano,
-                                  cobertura: importanciaSegurada,
-                                }).cobertura || importanciaSegurada
-                              )
+                              sanitizePlanFinancials({
+                                planoNome: nomePlano,
+                                cobertura: importanciaSegurada,
+                              }).cobertura || importanciaSegurada
+                            )
                             : importanciaSegurada
                         }
                         onChange={(e) => setImportanciaSegurada(e.target.value)}
                         placeholder="R$ 100.000,00"
-                        className={`w-full rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-all ${
-                          isFinancialLocked
-                            ? 'bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed'
-                            : 'bg-white border-gray-300 text-gray-900 focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20'
-                        }`}
+                        className={`w-full rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-all ${isFinancialLocked
+                          ? 'bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed'
+                          : 'bg-white border-gray-300 text-gray-900 focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20'
+                          }`}
                       />
                     </div>
 
@@ -1935,7 +2032,7 @@ export default function EditarPropostaModal({
                         value={planoFranquia}
                         onChange={(e) => setPlanoFranquia(e.target.value)}
                         placeholder="Ex: R$ 1.000,00"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                       />
                     </div>
                   </div>
@@ -1943,8 +2040,8 @@ export default function EditarPropostaModal({
 
                 {/* Seção 4: Formas de Pagamento & Parcelamento */}
                 <div className="space-y-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5 pb-1 border-b border-gray-100">
-                    <CreditCard className="w-4 h-4 text-[var(--brand-sage)]" />
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-(--primary) flex items-center gap-1.5 pb-1 border-b border-gray-100">
+                    <CreditCard className="w-4 h-4 text-(--brand-sage)" />
                     Formas de Pagamento & Prêmio Final
                   </h3>
 
@@ -1966,20 +2063,19 @@ export default function EditarPropostaModal({
                         value={
                           isFinancialLocked
                             ? formatCurrencyBRL(
-                                sanitizePlanFinancials({
-                                  planoNome: nomePlano,
-                                  premio: premioFinal,
-                                }).premio || premioFinal
-                              )
+                              sanitizePlanFinancials({
+                                planoNome: nomePlano,
+                                premio: premioFinal,
+                              }).premio || premioFinal
+                            )
                             : premioFinal
                         }
                         onChange={(e) => handlePremioFinalChange(e.target.value)}
                         placeholder="R$ 361,67"
-                        className={`w-full rounded-xl border px-3.5 py-2.5 text-sm font-bold transition-all ${
-                          isFinancialLocked
-                            ? 'bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed'
-                            : 'bg-white border-gray-300 text-gray-900 focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20'
-                        }`}
+                        className={`w-full rounded-xl border px-3.5 py-2.5 text-sm font-bold transition-all ${isFinancialLocked
+                          ? 'bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed'
+                          : 'bg-white border-gray-300 text-gray-900 focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20'
+                          }`}
                       />
                     </div>
 
@@ -1990,7 +2086,7 @@ export default function EditarPropostaModal({
                       <select
                         value={parcelas}
                         onChange={(e) => setParcelas(e.target.value)}
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 font-semibold focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all cursor-pointer"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 font-semibold focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all cursor-pointer"
                       >
                         {opcoesParcelamento.map((op) => (
                           <option key={op.qtd} value={String(op.qtd)}>
@@ -2019,7 +2115,7 @@ export default function EditarPropostaModal({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Informações adicionais, histórico de negociação ou anotações da equipe..."
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                   />
                 </div>
               </div>
@@ -2033,11 +2129,11 @@ export default function EditarPropostaModal({
                 {/* Ramo e Registro Profissional */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between pb-1 border-b border-gray-100">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
-                      <Briefcase className="w-4 h-4 text-[var(--brand-sage)]" />
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-(--primary) flex items-center gap-1.5">
+                      <Briefcase className="w-4 h-4 text-(--brand-sage)" />
                       Registro de Classe & Ramo Profissional
                     </h3>
-                    <span className="text-xs font-semibold text-[var(--primary)] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
+                    <span className="text-xs font-semibold text-(--primary) bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
                       {resolvedRamoConfig.name}
                     </span>
                   </div>
@@ -2052,7 +2148,7 @@ export default function EditarPropostaModal({
                         value={registroProfissionalNumero}
                         onChange={(e) => setRegistroProfissionalNumero(e.target.value)}
                         placeholder={regConfig.placeholder}
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all font-mono"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all font-mono"
                       />
                     </div>
 
@@ -2063,7 +2159,7 @@ export default function EditarPropostaModal({
                       <select
                         value={registroProfissionalUf}
                         onChange={(e) => setRegistroProfissionalUf(e.target.value)}
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all cursor-pointer font-semibold"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all cursor-pointer font-semibold"
                       >
                         <option value="">Selecione UF</option>
                         {BRAZILIAN_UFS.map((sigla) => (
@@ -2084,7 +2180,7 @@ export default function EditarPropostaModal({
                           value={rqe}
                           onChange={(e) => setRqe(e.target.value)}
                           placeholder="Número RQE (opcional)"
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                         />
                       </div>
                     )}
@@ -2105,13 +2201,12 @@ export default function EditarPropostaModal({
                       <button
                         type="button"
                         onClick={() => setAssociadoEscritorio('Sim')}
-                        className={`min-h-[44px] min-w-[80px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                          associadoEscritorio === 'Sim'
-                            ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-xs'
-                            : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
-                        }`}
+                        className={`min-h-11 min-w-20 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all flex items-center justify-center gap-2 cursor-pointer ${associadoEscritorio === 'Sim'
+                          ? 'bg-(--primary) text-white border-(--primary) shadow-xs'
+                          : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
+                          }`}
                       >
-                        {associadoEscritorio === 'Sim' && <Check className="w-4 h-4 text-[var(--brand-sage)]" />}
+                        {associadoEscritorio === 'Sim' && <Check className="w-4 h-4 text-(--brand-sage)" />}
                         Sim
                       </button>
 
@@ -2121,13 +2216,12 @@ export default function EditarPropostaModal({
                           setAssociadoEscritorio('Não');
                           setNomeEscritorio('');
                         }}
-                        className={`min-h-[44px] min-w-[80px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                          associadoEscritorio === 'Não'
-                            ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-xs'
-                            : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
-                        }`}
+                        className={`min-h-11 min-w-20 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all flex items-center justify-center gap-2 cursor-pointer ${associadoEscritorio === 'Não'
+                          ? 'bg-(--primary) text-white border-(--primary) shadow-xs'
+                          : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
+                          }`}
                       >
-                        {associadoEscritorio === 'Não' && <Check className="w-4 h-4 text-[var(--brand-sage)]" />}
+                        {associadoEscritorio === 'Não' && <Check className="w-4 h-4 text-(--brand-sage)" />}
                         Não
                       </button>
                     </div>
@@ -2144,7 +2238,7 @@ export default function EditarPropostaModal({
                         value={nomeEscritorio}
                         onChange={(e) => setNomeEscritorio(e.target.value)}
                         placeholder="Ex: Albuquerque & Silveira Sociedade de Advogados"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all font-semibold"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all font-semibold"
                       />
                       <span className="text-xs text-gray-500 mt-1 block">
                         Informe o nome completo da sociedade de advogados ou pessoa jurídica conveniada.
@@ -2171,7 +2265,7 @@ export default function EditarPropostaModal({
                           setTitularidadeOutro('');
                         }
                       }}
-                      className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 font-semibold focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all cursor-pointer"
+                      className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 font-semibold focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all cursor-pointer"
                     >
                       <option value="Graduação">Graduação</option>
                       <option value="Especialização">Especialização</option>
@@ -2193,7 +2287,7 @@ export default function EditarPropostaModal({
                         value={titularidadeOutro}
                         onChange={(e) => setTitularidadeOutro(e.target.value)}
                         placeholder="Ex: Residência Médica, MBA Executivo, etc."
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all font-semibold"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all font-semibold"
                       />
                     </div>
                   )}
@@ -2202,7 +2296,7 @@ export default function EditarPropostaModal({
                 {/* Faturamento Anual (se aplicável ao ramo) */}
                 {resolvedRamoConfig.hasFaturamento !== false && (
                   <div className="space-y-4">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5 pb-1 border-b border-gray-100">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-(--primary) flex items-center gap-1.5 pb-1 border-b border-gray-100">
                       {resolvedRamoConfig.faturamentoLabel || 'Faturamento Bruto Anual'}
                     </h3>
 
@@ -2216,7 +2310,7 @@ export default function EditarPropostaModal({
                           value={faturamentoAntes}
                           onChange={(e) => setFaturamentoAntes(formatMoneyInput(e.target.value))}
                           placeholder="R$ 0,00"
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all font-semibold"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all font-semibold"
                         />
                       </div>
 
@@ -2229,7 +2323,7 @@ export default function EditarPropostaModal({
                           value={faturamentoDepois}
                           onChange={(e) => setFaturamentoDepois(formatMoneyInput(e.target.value))}
                           placeholder="R$ 0,00"
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all font-semibold"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all font-semibold"
                         />
                       </div>
                     </div>
@@ -2239,8 +2333,8 @@ export default function EditarPropostaModal({
                 {/* Áreas de Atuação e Especialidades Dinâmicas */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between pb-1 border-b border-gray-100">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
-                      <Award className="w-4 h-4 text-[var(--brand-sage)]" />
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-(--primary) flex items-center gap-1.5">
+                      <Award className="w-4 h-4 text-(--brand-sage)" />
                       {resolvedRamoConfig.especialidadesLabel || 'Áreas de Atuação e Especialidades'}
                     </h3>
                     <span className="text-xs font-semibold text-gray-500">
@@ -2255,18 +2349,17 @@ export default function EditarPropostaModal({
                         return (
                           <label
                             key={esp.key}
-                            className={`flex flex-col justify-between p-3.5 rounded-xl border transition-all cursor-pointer min-h-[44px] ${
-                              isChecked
-                                ? 'border-[var(--primary)] bg-teal-50/50 shadow-2xs ring-1 ring-[var(--primary)]/20'
-                                : 'border-gray-200 bg-white hover:border-gray-300'
-                            }`}
+                            className={`flex flex-col justify-between p-3.5 rounded-xl border transition-all cursor-pointer min-h-11 ${isChecked
+                              ? 'border-(--primary) bg-teal-50/50 shadow-2xs ring-1 ring-(--primary)/20'
+                              : 'border-gray-200 bg-white hover:border-gray-300'
+                              }`}
                           >
                             <div className="flex items-start space-x-2.5">
                               <input
                                 type="checkbox"
                                 checked={isChecked}
                                 onChange={() => handleToggleEspecialidade(esp.key)}
-                                className="mt-0.5 rounded border-gray-300 text-[var(--primary)] focus:ring-[var(--brand-sage)] h-4 w-4 cursor-pointer"
+                                className="mt-0.5 rounded border-gray-300 text-(--primary) focus:ring-(--brand-sage) h-4 w-4 cursor-pointer"
                               />
                               <div className="flex-1 min-w-0">
                                 <span className="text-xs font-bold text-gray-900 block leading-snug">
@@ -2300,7 +2393,7 @@ export default function EditarPropostaModal({
                       value={atuacao}
                       onChange={(e) => setAtuacao(e.target.value)}
                       placeholder="Ex: Civil, Trabalhista, Tributário..."
-                      className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                      className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                     />
                     <datalist id="atuacao-options">
                       {AREAS_ATUACAO_SUGESTOES.map((area) => (
@@ -2321,8 +2414,8 @@ export default function EditarPropostaModal({
                 <div className="space-y-4">
                   <div className="flex items-center justify-between pb-1 border-b border-gray-100">
                     <div>
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
-                        <ClipboardCheck className="w-4 h-4 text-[var(--brand-sage)]" />
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-(--primary) flex items-center gap-1.5">
+                        <ClipboardCheck className="w-4 h-4 text-(--brand-sage)" />
                         Questionário de Risco & Underwriting
                       </h3>
                       <p className="text-xs text-gray-500 mt-0.5">
@@ -2340,11 +2433,10 @@ export default function EditarPropostaModal({
                       return (
                         <div
                           key={item.id}
-                          className={`p-4 rounded-xl border transition-all ${
-                            isSim
-                              ? 'bg-rose-50/40 border-rose-200 shadow-2xs'
-                              : 'bg-gray-50 border-gray-200 hover:border-gray-300'
-                          } space-y-3`}
+                          className={`p-4 rounded-xl border transition-all ${isSim
+                            ? 'bg-rose-50/40 border-rose-200 shadow-2xs'
+                            : 'bg-gray-50 border-gray-200 hover:border-gray-300'
+                            } space-y-3`}
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <p className="text-xs sm:text-sm text-gray-800 font-medium leading-relaxed flex-1 min-w-0 pr-0 sm:pr-4">
@@ -2361,11 +2453,10 @@ export default function EditarPropostaModal({
                                 role="radio"
                                 aria-checked={!isSim}
                                 onClick={() => handleSetRiskAnswer(item.id, 'Não')}
-                                className={`min-w-[64px] min-h-[44px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center ${
-                                  !isSim
-                                    ? 'bg-white text-gray-900 shadow-xs border border-gray-200/80 font-bold'
-                                    : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
-                                }`}
+                                className={`min-w-16 min-h-11 px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center ${!isSim
+                                  ? 'bg-white text-gray-900 shadow-xs border border-gray-200/80 font-bold'
+                                  : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+                                  }`}
                               >
                                 Não
                               </button>
@@ -2374,11 +2465,10 @@ export default function EditarPropostaModal({
                                 role="radio"
                                 aria-checked={isSim}
                                 onClick={() => handleSetRiskAnswer(item.id, 'Sim')}
-                                className={`min-w-[64px] min-h-[44px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center ${
-                                  isSim
-                                    ? 'bg-rose-600 text-white shadow-xs font-bold'
-                                    : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
-                                }`}
+                                className={`min-w-16 min-h-11 px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center ${isSim
+                                  ? 'bg-rose-600 text-white shadow-xs font-bold'
+                                  : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+                                  }`}
                               >
                                 Sim
                               </button>
@@ -2406,120 +2496,12 @@ export default function EditarPropostaModal({
                   </div>
                 </div>
 
-                {/* 2. Bloco de Seguro Anterior (Renovação) */}
-                <div className="bg-gray-50 border border-gray-200 p-5 rounded-2xl space-y-4 shadow-2xs">
-                  <div className="flex items-center justify-between pb-1 border-b border-gray-200/60">
-                    <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
-                        <History className="w-4 h-4 text-[var(--brand-sage)]" />
-                        Seguro Anterior (Renovação)
-                      </h4>
-                      <p className="text-xs text-gray-500 mt-0.5">
-                        Trata-se de renovação de apólice de seguro emitida por outra seguradora?
-                      </p>
-                    </div>
-
-                    <div className="inline-flex items-center gap-1.5 bg-gray-200/80 p-1 rounded-xl border border-gray-200 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setIsRenovacao('Não')}
-                        className={`min-w-[64px] min-h-[44px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center ${
-                          isRenovacao === 'Não'
-                            ? 'bg-white text-gray-900 shadow-xs border border-gray-200/80 font-bold'
-                            : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
-                        }`}
-                      >
-                        Não
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsRenovacao('Sim')}
-                        className={`min-w-[64px] min-h-[44px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center ${
-                          isRenovacao === 'Sim'
-                            ? 'bg-[var(--primary)] text-white shadow-xs font-bold'
-                            : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
-                        }`}
-                      >
-                        Sim
-                      </button>
-                    </div>
-                  </div>
-
-                  {isRenovacao === 'Sim' && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2 animate-in fade-in duration-150">
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                          Seguradora Anterior <span className="text-rose-500">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={seguradoraAnterior}
-                          onChange={(e) => setSeguradoraAnterior(e.target.value)}
-                          placeholder="Ex: Porto Seguro, Kovr, Tokio Marine"
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all font-semibold"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                          Vigência Anterior
-                        </label>
-                        <input
-                          type="date"
-                          value={vigenciaAnterior}
-                          onChange={(e) => setVigenciaAnterior(e.target.value)}
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                          Limite Segurado Anterior (R$)
-                        </label>
-                        <input
-                          type="text"
-                          value={limiteAnterior}
-                          onChange={(e) => setLimiteAnterior(formatMoneyInput(e.target.value))}
-                          placeholder="R$ 0,00"
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all font-semibold"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                          Franquia Anterior (R$)
-                        </label>
-                        <input
-                          type="text"
-                          value={franquiaAnterior}
-                          onChange={(e) => setFranquiaAnterior(formatMoneyInput(e.target.value))}
-                          placeholder="R$ 0,00"
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all font-semibold"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                          Data de Retroatividade
-                        </label>
-                        <input
-                          type="date"
-                          value={dataRetroativa}
-                          onChange={(e) => setDataRetroativa(e.target.value)}
-                          className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* 3. Bloco PPE (Pessoa Politicamente Exposta) */}
+                {/* 2. Bloco PPE (Pessoa Politicamente Exposta) */}
                 {resolvedRamoConfig.hasPpe !== false && (
                   <div className="bg-gray-50 border border-gray-200 p-5 rounded-2xl space-y-4 shadow-2xs">
                     <div className="border-b border-gray-200/60 pb-2">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
-                        <Building2 className="w-4 h-4 text-[var(--brand-sage)]" />
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-(--primary) flex items-center gap-1.5">
+                        <Building2 className="w-4 h-4 text-(--brand-sage)" />
                         Pessoa Politicamente Exposta (PPE)
                       </h4>
                       <p className="text-xs text-gray-500 mt-0.5">
@@ -2536,22 +2518,20 @@ export default function EditarPropostaModal({
                           <button
                             type="button"
                             onClick={() => setPpeCargos('Não')}
-                            className={`min-h-[44px] px-4 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-                              ppeCargos === 'Não'
-                                ? 'bg-primary text-white border-primary'
-                                : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
-                            }`}
+                            className={`min-h-11 px-4 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${ppeCargos === 'Não'
+                              ? 'bg-primary text-white border-primary'
+                              : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                              }`}
                           >
                             Não
                           </button>
                           <button
                             type="button"
                             onClick={() => setPpeCargos('Sim')}
-                            className={`min-h-[44px] px-4 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-                              ppeCargos === 'Sim'
-                                ? 'bg-amber-600 text-white border-amber-600'
-                                : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
-                            }`}
+                            className={`min-h-11 px-4 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${ppeCargos === 'Sim'
+                              ? 'bg-amber-600 text-white border-amber-600'
+                              : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                              }`}
                           >
                             Sim
                           </button>
@@ -2566,22 +2546,20 @@ export default function EditarPropostaModal({
                           <button
                             type="button"
                             onClick={() => setPpeRepresenta('Não')}
-                            className={`min-h-[44px] px-4 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-                              ppeRepresenta === 'Não'
-                                ? 'bg-primary text-white border-primary'
-                                : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
-                            }`}
+                            className={`min-h-11 px-4 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${ppeRepresenta === 'Não'
+                              ? 'bg-primary text-white border-primary'
+                              : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                              }`}
                           >
                             Não
                           </button>
                           <button
                             type="button"
                             onClick={() => setPpeRepresenta('Sim')}
-                            className={`min-h-[44px] px-4 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-                              ppeRepresenta === 'Sim'
-                                ? 'bg-amber-600 text-white border-amber-600'
-                                : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
-                            }`}
+                            className={`min-h-11 px-4 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${ppeRepresenta === 'Sim'
+                              ? 'bg-amber-600 text-white border-amber-600'
+                              : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                              }`}
                           >
                             Sim
                           </button>
@@ -2598,13 +2576,13 @@ export default function EditarPropostaModal({
                           {cargosPpe.map((cargo) => (
                             <label
                               key={cargo.id}
-                              className="flex items-start gap-2.5 p-1.5 rounded-lg hover:bg-gray-50 cursor-pointer text-xs text-gray-700 select-none min-h-[36px]"
+                              className="flex items-start gap-2.5 p-1.5 rounded-lg hover:bg-gray-50 cursor-pointer text-xs text-gray-700 select-none min-h-9"
                             >
                               <input
                                 type="checkbox"
                                 checked={ppeCargoSelect.includes(cargo.id)}
                                 onChange={() => handleTogglePpeCargo(cargo.id)}
-                                className="mt-0.5 rounded border-gray-300 text-[var(--primary)] focus:ring-[var(--brand-sage)] cursor-pointer"
+                                className="mt-0.5 rounded border-gray-300 text-(--primary) focus:ring-(--brand-sage) cursor-pointer"
                               />
                               <span className="leading-tight">{cargo.text}</span>
                             </label>
@@ -2622,9 +2600,9 @@ export default function EditarPropostaModal({
           <div className="bg-gray-50 border-t border-gray-200 px-6 py-4 flex flex-col-reverse sm:flex-row items-center justify-between gap-3 rounded-b-2xl">
             <div className="text-xs text-gray-500 text-center sm:text-left">
               {activeTab === 'cliente' && <span>Dados cadastrais e endereço do proponente.</span>}
-              {activeTab === 'proposta' && <span>Plano, prêmio, descontos e vigência da apólice.</span>}
+              {activeTab === 'proposta' && <span>Seguro anterior, plano, prêmio, descontos e vigência da apólice.</span>}
               {activeTab === 'escritorio' && <span>Inscrição de classe, associação a escritório e especialidades.</span>}
-              {activeTab === 'risco' && <span>Questionário de underwriting, renovação e declarações PPE.</span>}
+              {activeTab === 'risco' && <span>Questionário de underwriting e declarações PPE.</span>}
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2.5 w-full sm:w-auto">
@@ -2639,43 +2617,43 @@ export default function EditarPropostaModal({
 
               {hasContratoGerado && (
                 <button
-                  type="button"
+                  type="submit"
                   onClick={() => salvarDados(true)}
                   disabled={saving || regerandoMinuta}
-                  className="act act-secondary act-lg w-full sm:w-auto"
+                  className="act act-primary w-full sm:w-auto"
                   title="Salva as alterações e gera uma nova minuta ZapSign atualizada"
                 >
                   {regerandoMinuta ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin text-[var(--brand-sage)]" />
+                      <Loader2 className="w-4 h-4 animate-spin text-(--brand-sage)" />
                       <span>Regerando Minuta...</span>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4 h-4 text-[var(--brand-sage)]" />
-                      <span>Salvar e regerar</span>
+                      <Sparkles className="w-4 h-4 text-(--brand-sage)" />
+                      <span>Salvar e Regerar Cotação</span>
                     </>
                   )}
                 </button>
               )}
 
-              <button
+              {/*<button
                 type="submit"
                 disabled={saving || regerandoMinuta}
                 className="act act-primary w-full sm:w-auto"
               >
                 {saving ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin text-[var(--brand-sage)]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-(--brand-sage)" />
                     <span>Salvando Alterações...</span>
                   </>
                 ) : (
                   <>
-                    <Save className="w-4 h-4 text-[var(--brand-sage)]" />
+                    <Save className="w-4 h-4 text-(--brand-sage)" />
                     <span>Salvar</span>
                   </>
                 )}
-              </button>
+              </button>*/}
             </div>
           </div>
         </form>
