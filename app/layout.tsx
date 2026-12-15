@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import ReferralTracker from '@/components/public/ReferralTracker';
 import { ToastContainer } from '@/components/ui/toast';
 import './globals.css';
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+// Fonte local (variável 200–800): evita buscar no Google Fonts durante o build.
+const jakarta = localFont({
+  src: './fonts/PlusJakartaSans-latin-wght.woff2',
+  weight: '200 800',
   variable: '--font-jakarta',
   display: 'swap',
 });
