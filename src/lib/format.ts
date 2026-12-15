@@ -372,6 +372,18 @@ export function resolveDataInicioVigencia(
 }
 
 /**
+ * Seguro novo não pode ter vigência retroativa: a data de início efetiva precisa ser hoje ou depois.
+ * Renovação pode começar no passado (continua a cobertura a partir do fim da apólice anterior).
+ */
+export function isInicioVigenciaPermitido(
+  input: { isRenovacao?: string | null; vigencia?: string | null; dataInicioVigencia?: string | null },
+  todayIso: string
+): boolean {
+  if (input.isRenovacao === 'Sim') return true;
+  return resolveDataInicioVigencia(input, todayIso) >= todayIso;
+}
+
+/**
  * Normaliza e resolve a data de término de vigência de uma apólice.
  * Se o expiryDate gravado for exatamente o mesmo dia do próximo ano (ex.: 06/10/2026 a 06/10/2027),
  * auto-corrige para o dia anterior (05/10/2027), cumprindo a regra regulatória de 1 ano.

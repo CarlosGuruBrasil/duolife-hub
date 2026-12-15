@@ -34,6 +34,7 @@ import {
   formatDate,
   addDaysIso,
   resolveDataInicioVigencia,
+  isInicioVigenciaPermitido,
 } from '@/lib/format';
 import { buildProfilePrefill, PROFILE_PREFILL_DEFAULTS } from '@/lib/cliente-busca-profile';
 import ClienteSearchSelector, { type ClienteBuscaResult, type RenewalData } from '@/components/portal/ClienteSearchSelector';
@@ -1377,6 +1378,11 @@ export default function DynamicCotacaoForm({
         return;
       }
 
+      if (!isInicioVigenciaPermitido(form, getTodayIsoDate())) {
+        setError('Seguro novo não pode ter vigência retroativa: a data de início deve ser hoje ou uma data futura.');
+        return;
+      }
+
       if (!isPlano100k) {
         if (form.associadoEscritorio === 'Sim' && (!form.nomeEscritorio || !form.nomeEscritorio.trim())) {
           const isMed = resolvedRamoConfig.ramoId === 'rc-medicos' || (resolvedRamoConfig as any).key === 'rc-medicos';
@@ -1480,6 +1486,12 @@ export default function DynamicCotacaoForm({
     if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setError('O endereço de e-mail informado na etapa de identificação é inválido.');
       setStep(2);
+      return;
+    }
+
+    if (!isInicioVigenciaPermitido(form, getTodayIsoDate())) {
+      setError('Seguro novo não pode ter vigência retroativa: ajuste a data de início para hoje ou uma data futura.');
+      setStep(3);
       return;
     }
 
@@ -2709,13 +2721,17 @@ export default function DynamicCotacaoForm({
                 <input
                   type="date"
                   required
-                  min="2000-01-01"
+                  min={getTodayIsoDate()}
                   max="2100-12-31"
                   value={form.dataInicioVigencia}
                   onChange={(e) => updateField('dataInicioVigencia', e.target.value)}
                   className="form-input mt-2"
                 />
-                {isVigenciaValida(form.dataInicioVigencia) ? (
+                {isVigenciaValida(form.dataInicioVigencia) && !isInicioVigenciaPermitido(form, getTodayIsoDate()) ? (
+                  <span className="text-xs text-red-600 mt-1 block font-normal">
+                    Seguro novo não pode começar antes de hoje ({formatDate(getTodayIsoDate())}). Só renovações aceitam data anterior.
+                  </span>
+                ) : isVigenciaValida(form.dataInicioVigencia) ? (
                   <span className="text-xs text-gray-500 mt-1 block font-normal">
                     Vigência anual: a partir de {formatDate(form.dataInicioVigencia)} até{' '}
                     <strong className="text-gray-700 font-semibold">
