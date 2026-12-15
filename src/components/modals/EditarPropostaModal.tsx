@@ -1490,7 +1490,7 @@ export default function EditarPropostaModal({
                         type="date"
                         value={dataAtividade}
                         onChange={(e) => setDataAtividade(e.target.value)}
-                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[var(--brand-sage)] focus:ring-2 focus:ring-[var(--brand-sage)]/20 transition-all"
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
                       />
                     </div>
 
@@ -2631,7 +2631,7 @@ export default function EditarPropostaModal({
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4 text-(--brand-sage)" />
-                      <span>Salvar e Regerar Cotação</span>
+                      <span>Salvar e gerar nova proposta</span>
                     </>
                   )}
                 </button>
