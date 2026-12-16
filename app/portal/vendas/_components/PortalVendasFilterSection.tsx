@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { PortalVendasFilterBar } from './PortalVendasFilterBar';
 import { PortalVendasAdvancedFilters } from './PortalVendasAdvancedFilters';
 import { PortalVendasActiveBadges } from './PortalVendasActiveBadges';
+import { filtrosDeData } from '@/lib/filtros-data';
 
 interface Option {
   id: string;
@@ -29,7 +30,7 @@ export function PortalVendasFilterSection({
     searchParams.get('status'),
     searchParams.get('productId'),
     searchParams.get('periodPreset') === 'custom' || searchParams.get('startDate') || searchParams.get('endDate'),
-    searchParams.get('vigenciaDe') || searchParams.get('vigenciaAte'),
+    ...filtrosDeData((chave) => searchParams.get(chave)),
   ].filter(Boolean).length;
 
   return (

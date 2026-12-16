@@ -11,7 +11,8 @@ import {
   STATUS_GERAL_OPTIONS,
   STATUS_PAGAMENTO_OPTIONS,
 } from '@/lib/status-matrix';
-import { FiltroVigencia } from '@/components/common/FiltroVigencia';
+import { FiltrosDeData } from '@/components/common/FiltrosDeData';
+import { chavesDeData } from '@/lib/filtros-data';
 
 export interface CorretoraOption {
   id: string;
@@ -186,8 +187,7 @@ export function VendasAdvancedFilters({
     params.delete('isRenewal');
     params.delete('startDate');
     params.delete('endDate');
-    params.delete('vigenciaDe');
-    params.delete('vigenciaAte');
+    chavesDeData().forEach((chave) => params.delete(chave));
     // Volta para o período padrão dos últimos 30 dias
     params.set('periodPreset', '30d');
     params.set('page', '1');
@@ -364,7 +364,7 @@ export function VendasAdvancedFilters({
         {/* Período de Emissão / Criação */}
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-            Período de Emissão
+            Data da venda (registro)
           </label>
           <select
             value={currentPreset}
@@ -407,7 +407,7 @@ export function VendasAdvancedFilters({
           </div>
         </div>
       )}
-      <FiltroVigencia abrirPeriodo />
+      <FiltrosDeData abrirPeriodo />
     </div>
   );
 }

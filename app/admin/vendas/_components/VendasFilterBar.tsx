@@ -179,12 +179,13 @@ export function VendasFilterBar({
           <select
             value={currentPreset}
             onChange={(e) => handlePeriodPresetChange(e.target.value)}
-            aria-label="Selecionar período"
+            aria-label="Data da venda"
+            title="Data da venda"
             className="h-10 appearance-none rounded-xl border border-gray-200 bg-white pl-8.5 pr-8 text-xs font-semibold text-gray-800 shadow-2xs hover:border-[var(--primary)] focus:border-[var(--primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/15 cursor-pointer transition-all"
           >
             {DATE_PRESET_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.label}
+                Venda: {opt.label}
               </option>
             ))}
           </select>

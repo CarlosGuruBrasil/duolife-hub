@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { CotacoesFilterBar } from './CotacoesFilterBar';
 import { CotacoesAdvancedFilters, CorretoraOption, PartnerOption } from './CotacoesAdvancedFilters';
 import { CotacoesActiveBadges } from './CotacoesActiveBadges';
+import { filtrosDeData } from '@/lib/filtros-data';
 
 interface Option {
   id: string;
@@ -39,7 +40,7 @@ export function CotacoesFilterSection({
     searchParams.get('partnerId'),
     searchParams.get('isRenewal'),
     searchParams.get('periodPreset') && searchParams.get('periodPreset') !== 'all',
-    searchParams.get('vigenciaDe') || searchParams.get('vigenciaAte'),
+    ...filtrosDeData((chave) => searchParams.get(chave)),
   ].filter(Boolean).length;
 
   return (

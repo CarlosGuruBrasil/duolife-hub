@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { PortalCotacoesFilterBar } from './PortalCotacoesFilterBar';
 import { PortalCotacoesAdvancedFilters } from './PortalCotacoesAdvancedFilters';
 import { PortalCotacoesActiveBadges } from './PortalCotacoesActiveBadges';
+import { filtrosDeData } from '@/lib/filtros-data';
 
 interface Option {
   id: string;
@@ -32,7 +33,7 @@ export function PortalCotacoesFilterSection({
     searchParams.get('statusAssinatura'),
     searchParams.get('productId'),
     searchParams.get('periodPreset') && searchParams.get('periodPreset') !== 'all',
-    searchParams.get('vigenciaDe') || searchParams.get('vigenciaAte'),
+    ...filtrosDeData((chave) => searchParams.get(chave)),
   ].filter(Boolean).length;
 
   return (

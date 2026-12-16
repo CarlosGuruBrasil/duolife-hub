@@ -7,12 +7,13 @@ import { ensureSchema } from '@/lib/schema';
 import { VendasFilterSection } from './_components/VendasFilterSection';
 import { VendasPagination } from './_components/VendasPagination';
 import { PeriodPreset, resolveDateRange, getPeriodLabel } from '@/lib/date-filters';
-import { formatCurrency, formatDate, formatStatusLabel, formatPlanLabel, formatPolicyValidity, formatarDocumento } from '@/lib/format';
+import { formatCurrency, formatDate, formatStatusLabel, formatPlanLabel, formatarDocumento } from '@/lib/format';
 import { StatusSelo } from '@/components/common/StatusSelo';
 import { STATUS_UNICO, statusDaCotacao, coberturaCurta } from '@/lib/status-unico';
 import { CopiarLinkAssinaturaButton } from '@/components/cotacao/CopiarLinkAssinaturaButton';
 import { calculateMatrixStatus, getSaleMatrixFilterSql } from '@/lib/status-matrix';
-import { lerVigencia } from '@/lib/vigencia';
+import { dataDeRegistro } from '@/lib/vigencia';
+import { filtrosDeData } from '@/lib/filtros-data';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +28,7 @@ interface VendaRow {
   status: string;
   issue_date: string | null;
   expiry_date: string | null;
+  [data: `data_${string}`]: string | null | undefined;
   created_at: string;
   client_name: string;
   product_name: string;
@@ -146,9 +148,11 @@ export default async function AdminVendasPage({
   if (start) conditions.push(sql`s.created_at >= ${start}::timestamptz`);
   if (end) conditions.push(sql`s.created_at <= ${end}::timestamptz`);
 
-  const vigencia = lerVigencia(params.vigenciaDe, params.vigenciaAte);
-  if (vigencia.de) conditions.push(sql`s.issue_date >= ${vigencia.de}::date`);
-  if (vigencia.ate) conditions.push(sql`s.issue_date <= ${vigencia.ate}::date`);
+  const datas = filtrosDeData((chave) => params[chave]);
+  for (const filtro of datas) conditions.push(sql`${sql.unsafe(filtro.sql('vendas'))} IS NOT NULL`);
+  const ordem = datas.at(-1);
+  const ordenarPor = sql.unsafe(ordem ? ordem.coluna : 's.created_at');
+  const extras = datas.filter((filtro) => filtro.id !== 'vigencia' && filtro.id !== 'fim');
 
   if (q) {
     const textLike = `%${q.replace(/([\\%_])/g, '\\$1')}%`;
@@ -230,6 +234,7 @@ export default async function AdminVendasPage({
       s.issue_date,
       s.expiry_date,
       s.created_at,
+      ${sql.unsafe(datas.map((filtro) => `${filtro.sql('vendas')} AS ${filtro.coluna},`).join(' '))}
       COALESCE(p.razao_social, 'Sem parceiro') AS partner_name,
       pr.name AS product_name,
       c.client_name,
@@ -352,12 +357,12 @@ export default async function AdminVendasPage({
     JOIN cotacoes c ON c.id = s.cotacao_id
     LEFT JOIN partners p ON p.id = s.partner_id
     WHERE ${where}
-    ORDER BY s.created_at DESC
+    ORDER BY ${ordenarPor} ASC, s.created_at ASC
     LIMIT ${pageSize}
     OFFSET ${offset}
   `;
 
-  const hasActiveFilters = Boolean(vigencia.de || vigencia.ate || q || status || productId || corretoraId || partnerId || isRenewal || periodPreset !== '30d');
+  const hasActiveFilters = Boolean(datas.length || q || status || productId || corretoraId || partnerId || isRenewal || periodPreset !== '30d');
 
   return (
     <div className="space-y-6">
@@ -430,16 +435,22 @@ export default async function AdminVendasPage({
           </div>
         ) : (
           <>
-            <div>
+            <div className={extras.length ? 'overflow-x-auto' : undefined}>
               <table className="table-cards w-full text-left text-sm">
                 <thead className="text-xs text-[var(--text-secondary)]">
                   <tr>
-                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Cliente</th>
-                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Cobertura</th>
-                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Situação</th>
-                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium text-right">Prêmio</th>
-                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Parceiro</th>
-                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium text-right">Próximo passo</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Cliente</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Cobertura</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={!ordem ? 'ascending' : undefined}>Data da venda{!ordem ? ' ↑' : ''}</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={ordem?.id === 'vigencia' ? 'ascending' : undefined}>Início de vigência{ordem?.id === 'vigencia' ? ' ↑' : ''}</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={ordem?.id === 'fim' ? 'ascending' : undefined}>Fim de vigência{ordem?.id === 'fim' ? ' ↑' : ''}</th>
+                    {extras.map((filtro) => (
+                      <th key={filtro.id} className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={ordem?.id === filtro.id ? 'ascending' : undefined}>{filtro.rotulo}{ordem?.id === filtro.id ? ' ↑' : ''}</th>
+                    ))}
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Situação</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium text-right">Prêmio</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Parceiro</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium text-right">Próximo passo</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -457,22 +468,27 @@ export default async function AdminVendasPage({
                     const detalhe = venda.cotacao_id ? `/admin/cotacoes/${venda.cotacao_id}?from=vendas` : `/admin/vendas/${venda.id}`;
                     return (
                     <tr key={venda.id} className="hover:bg-[var(--bg)]">
-                      <td data-label="Cliente" className="border-b border-[var(--border)] px-4 py-3 align-middle">
+                      <td data-label="Cliente" className="border-b border-[var(--border)] px-2.5 py-3 align-middle">
                         <Link href={detalhe} className="block font-medium text-[var(--text)] hover:underline">{venda.client_name}</Link>
                         {venda.client_cpf_cnpj && <span className="block text-xs text-[var(--text-secondary)] tabular-nums">{formatarDocumento(venda.client_cpf_cnpj)}</span>}
                       </td>
-                      <td data-label="Cobertura" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap">
+                      <td data-label="Cobertura" className="min-w-40 border-b border-[var(--border)] px-2.5 py-3 align-middle">
                         <span className="block">{coberturaCurta(venda.importancia_segurada) || formatPlanLabel(venda.importancia_segurada, venda.client_data, venda.product_name)}</span>
-                        <span className="block text-xs text-[var(--text-secondary)] tabular-nums">{formatPolicyValidity(venda.issue_date, venda.expiry_date)}</span>
                       </td>
-                      <td data-label="Situação" className="border-b border-[var(--border)] px-4 py-3 align-middle"><StatusSelo status={STATUS_UNICO[matrixStatus.ruleId]} apoio={undefined} /></td>
-                      <td data-label="Prêmio" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right tabular-nums">
+                      <td data-label="Data da venda" className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap tabular-nums">{dataDeRegistro(venda.created_at)}</td>
+                      <td data-label="Início de vigência" className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap tabular-nums">{formatDate(venda.issue_date)}</td>
+                      <td data-label="Fim de vigência" className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap tabular-nums">{formatDate(venda.expiry_date)}</td>
+                      {extras.map((filtro) => (
+                        <td key={filtro.id} data-label={filtro.rotulo} className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap tabular-nums">{formatDate(venda[filtro.coluna])}</td>
+                      ))}
+                      <td data-label="Situação" className="border-b border-[var(--border)] px-2.5 py-3 align-middle"><StatusSelo status={STATUS_UNICO[matrixStatus.ruleId]} apoio={undefined} /></td>
+                      <td data-label="Prêmio" className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap text-right tabular-nums">
                         <span className="block font-medium">{formatCurrency(venda.premio_total)}</span>
                         <span className="block text-xs text-[var(--text-secondary)]">comissão {formatCurrency(venda.commission_amount)}{venda.commission_rate ? ` (${Number(venda.commission_rate)}%)` : ''}</span>
                       </td>
-                      <td data-label="Parceiro" className="border-b border-[var(--border)] px-4 py-3 align-middle">{venda.partner_name || 'DuoLife'}</td>
-                      <td data-label="Próximo passo" className="border-b border-[var(--border)] px-4 py-3 align-middle text-right">
-                        <Link href={detalhe} className="act act-secondary act-sm w-32">Ver</Link>
+                      <td data-label="Parceiro" className="border-b border-[var(--border)] px-2.5 py-3 align-middle">{venda.partner_name || 'DuoLife'}</td>
+                      <td data-label="Próximo passo" className="border-b border-[var(--border)] px-2.5 py-3 align-middle text-right">
+                        <Link href={detalhe} className="act act-secondary act-sm w-20">Ver</Link>
                       </td>
                     </tr>
                   );

@@ -16,7 +16,8 @@ import { calculateMatrixStatus, getCotacaoMatrixFilterSql } from '@/lib/status-m
 import { getCotacaoAssinaturaInfo } from '@/lib/assinatura-status';
 import { safeExternalUrl } from '@/lib/safe-url';
 import RascunhosEmAndamento from '@/components/cotacoes/RascunhosEmAndamento';
-import { lerVigencia, INICIO_VIGENCIA_COTACAO_SQL } from '@/lib/vigencia';
+import { INICIO_VIGENCIA_COTACAO_SQL, dataDeRegistro } from '@/lib/vigencia';
+import { filtrosDeData } from '@/lib/filtros-data';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,6 +37,8 @@ interface CotacaoRow {
   sale_id?: string | null;
   sale_status?: string | null;
   sale_expiry_date?: string | null;
+  inicio_vigencia?: string | null;
+  [data: `data_${string}`]: string | null | undefined;
   days_overdue?: number | null;
   is_fully_paid?: boolean | null;
   payment_order_status?: string | null;
@@ -201,9 +204,11 @@ export default async function CotacoesPage({
   if (start) conditions.push(sql`c.created_at >= ${start}::timestamptz`);
   if (end) conditions.push(sql`c.created_at <= ${end}::timestamptz`);
 
-  const vigencia = lerVigencia(params.vigenciaDe, params.vigenciaAte);
-  if (vigencia.de) conditions.push(sql`${sql.unsafe(INICIO_VIGENCIA_COTACAO_SQL)} >= ${vigencia.de}`);
-  if (vigencia.ate) conditions.push(sql`${sql.unsafe(INICIO_VIGENCIA_COTACAO_SQL)} <= ${vigencia.ate}`);
+  const datas = filtrosDeData((chave) => params[chave]);
+  for (const filtro of datas) conditions.push(sql`${sql.unsafe(filtro.sql('cotacoes'))} IS NOT NULL`);
+  const ordem = datas.at(-1);
+  const ordenarPor = sql.unsafe(ordem ? ordem.coluna : 'c.created_at');
+  const extras = datas.filter((filtro) => filtro.id !== 'vigencia');
 
   if (q) {
     const textLike = `%${q.replace(/([\\%_])/g, '\\$1')}%`;
@@ -269,6 +274,8 @@ export default async function CotacoesPage({
       s.id AS sale_id,
       s.status AS sale_status,
       s.expiry_date::text AS sale_expiry_date,
+      ${sql.unsafe(INICIO_VIGENCIA_COTACAO_SQL)} AS inicio_vigencia,
+      ${sql.unsafe(datas.map((filtro) => `${filtro.sql('cotacoes')} AS ${filtro.coluna},`).join(' '))}
       COALESCE(
         (
           SELECT CASE
@@ -380,14 +387,13 @@ export default async function CotacoesPage({
     LEFT JOIN partners pt ON pt.id = c.partner_id
     LEFT JOIN sales s ON s.cotacao_id = c.id
     WHERE ${where}
-    ORDER BY c.created_at DESC
+    ORDER BY ${ordenarPor} ASC NULLS LAST, c.created_at ASC
     LIMIT ${pageSize}
     OFFSET ${offset}
   `;
 
   const hasActiveFilters = Boolean(
-    vigencia.de ||
-    vigencia.ate ||
+    datas.length ||
     q ||
     status ||
     statusGeral ||
@@ -463,16 +469,21 @@ export default async function CotacoesPage({
           </div>
         ) : (
           <>
-            <div>
+            <div className={extras.length ? 'overflow-x-auto' : undefined}>
               <table className="table-cards w-full text-left text-sm">
                 <thead className="text-xs text-[var(--text-secondary)]">
                   <tr>
-                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Cliente</th>
-                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Cobertura</th>
-                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Situação</th>
-                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium text-right">Prêmio</th>
-                    {isCorretora && <th className="border-b border-[var(--border)] px-4 py-3 font-medium">Corretor</th>}
-                    <th className="border-b border-[var(--border)] px-4 py-3 font-medium text-right">Próximo passo</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Cliente</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Cobertura</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={!ordem ? 'ascending' : undefined}>Data da cotação{!ordem ? ' ↑' : ''}</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={ordem?.id === 'vigencia' ? 'ascending' : undefined}>Início de vigência{ordem?.id === 'vigencia' ? ' ↑' : ''}</th>
+                    {extras.map((filtro) => (
+                      <th key={filtro.id} className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={ordem?.id === filtro.id ? 'ascending' : undefined}>{filtro.rotulo}{ordem?.id === filtro.id ? ' ↑' : ''}</th>
+                    ))}
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Situação</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium text-right">Prêmio</th>
+                    {isCorretora && <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Corretor</th>}
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium text-right">Próximo passo</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -517,7 +528,7 @@ export default async function CotacoesPage({
                     const detalhe = `/portal/cotacoes/${cotacao.id}`;
                     const contratoUrl = signedPdfUrl || signUrl;
                     const linkBoleto = safeExternalUrl(clientData.linkBoleto as string | undefined);
-                    const BTN = 'act act-secondary act-sm w-32';
+                    const BTN = 'act act-secondary act-sm w-20';
                     const proximo =
                       cotacao.status === 'rascunho' ? <Link href={`/portal/cotacoes/nova?product=${encodeURIComponent(cotacao.product_id)}&cotacaoId=${cotacao.id}`} className={BTN}>Continuar</Link>
                       : status.passo === 'assinatura' && signUrl ? <CopiarLinkAssinaturaButton signUrl={signUrl} label="Copiar link" className={BTN} />
@@ -526,21 +537,25 @@ export default async function CotacoesPage({
                       : <Link href={detalhe} className={BTN}>Ver</Link>;
                     return (
                     <tr key={cotacao.id} className="hover:bg-[var(--bg)]">
-                      <td data-label="Cliente" className="border-b border-[var(--border)] px-4 py-3 align-middle">
+                      <td data-label="Cliente" className="border-b border-[var(--border)] px-2.5 py-3 align-middle">
                         <Link href={detalhe} className="block font-medium text-[var(--text)] hover:underline">{cotacao.client_name}</Link>
                         <span className="block text-xs text-[var(--text-secondary)] tabular-nums">{formatarDocumento(cotacao.client_cpf_cnpj)}</span>
                       </td>
-                      <td data-label="Cobertura" className="border-b border-[var(--border)] px-4 py-3 align-middle">
-                        <span className="block whitespace-nowrap">{coberturaCurta(cotacao.importancia_segurada) || '—'}</span>
+                      <td data-label="Cobertura" className="min-w-40 border-b border-[var(--border)] px-2.5 py-3 align-middle">
+                        <span className="block">{coberturaCurta(cotacao.importancia_segurada) || '—'}</span>
                         <span className="block text-xs text-[var(--text-secondary)]">{cotacao.product_name}</span>
                       </td>
-                      <td data-label="Situação" className="border-b border-[var(--border)] px-4 py-3 align-middle"><StatusSelo status={status} apoio={apoioAssinatura} /></td>
-                      <td data-label="Prêmio" className="border-b border-[var(--border)] px-4 py-3 align-middle whitespace-nowrap text-right tabular-nums">
+                      <td data-label="Data da cotação" className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap tabular-nums">{dataDeRegistro(cotacao.created_at)}</td>
+                      <td data-label="Início de vigência" className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap tabular-nums">{formatDate(cotacao.inicio_vigencia)}</td>
+                      {extras.map((filtro) => (
+                        <td key={filtro.id} data-label={filtro.rotulo} className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap tabular-nums">{formatDate(cotacao[filtro.coluna])}</td>
+                      ))}
+                      <td data-label="Situação" className="border-b border-[var(--border)] px-2.5 py-3 align-middle"><StatusSelo status={status} apoio={apoioAssinatura} /></td>
+                      <td data-label="Prêmio" className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap text-right tabular-nums">
                         <span className="block font-medium">{formatCurrency(cotacao.premio_final ?? cotacao.premio_calculado ?? (cotacao.client_data as any)?.valor ?? null)}</span>
-                        <span className="block text-xs text-[var(--text-secondary)]">{formatDate(cotacao.created_at)}</span>
                       </td>
-                      {isCorretora && <td data-label="Corretor" className="border-b border-[var(--border)] px-4 py-3 align-middle">{cotacao.partner_name || 'Corretora'}</td>}
-                      <td data-label="Próximo passo" className="border-b border-[var(--border)] px-4 py-3 align-middle text-right">{proximo}</td>
+                      {isCorretora && <td data-label="Corretor" className="border-b border-[var(--border)] px-2.5 py-3 align-middle">{cotacao.partner_name || 'Corretora'}</td>}
+                      <td data-label="Próximo passo" className="border-b border-[var(--border)] px-2.5 py-3 align-middle text-right">{proximo}</td>
                     </tr>
                   );
                   })}

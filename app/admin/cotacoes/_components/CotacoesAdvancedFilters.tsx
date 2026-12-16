@@ -12,7 +12,8 @@ import {
   STATUS_PAGAMENTO_OPTIONS,
 } from '@/lib/status-matrix';
 import { STATUS_ASSINATURA_FILTER_OPTIONS } from '@/lib/assinatura-status';
-import { FiltroVigencia } from '@/components/common/FiltroVigencia';
+import { FiltrosDeData } from '@/components/common/FiltrosDeData';
+import { chavesDeData } from '@/lib/filtros-data';
 
 export interface CorretoraOption {
   id: string;
@@ -193,8 +194,7 @@ export function CotacoesAdvancedFilters({
     params.delete('periodPreset');
     params.delete('startDate');
     params.delete('endDate');
-    params.delete('vigenciaDe');
-    params.delete('vigenciaAte');
+    chavesDeData().forEach((chave) => params.delete(chave));
     params.set('page', '1');
 
     startTransition(() => {
@@ -412,7 +412,7 @@ export function CotacoesAdvancedFilters({
       <div className="pt-2 border-t border-gray-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-gray-600 mr-1">
-            Data:
+            Data da cotação:
           </span>
           {[
             { key: 'all', label: 'Todo o período' },
@@ -475,7 +475,7 @@ export function CotacoesAdvancedFilters({
           </button>
         </div>
       </div>
-      <FiltroVigencia />
+      <FiltrosDeData />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { ensureSchema } from '@/lib/schema';
 import { PeriodPreset, resolveDateRange } from '@/lib/date-filters';
 import { gerarVendasCSV, obterMapaPremioNetConfigurado, VendaExportRow } from '@/lib/vendas-csv';
 import { getSaleMatrixFilterSql } from '@/lib/status-matrix';
-import { lerVigencia } from '@/lib/vigencia';
+import { filtrosDeData } from '@/lib/filtros-data';
 
 export const dynamic = 'force-dynamic';
 
@@ -91,9 +91,10 @@ export async function GET(request: NextRequest) {
   if (start) conditions.push(sql`s.created_at >= ${start}::timestamptz`);
   if (end) conditions.push(sql`s.created_at <= ${end}::timestamptz`);
 
-  const vigencia = lerVigencia(searchParams.get('vigenciaDe'), searchParams.get('vigenciaAte'));
-  if (vigencia.de) conditions.push(sql`s.issue_date >= ${vigencia.de}::date`);
-  if (vigencia.ate) conditions.push(sql`s.issue_date <= ${vigencia.ate}::date`);
+  const datas = filtrosDeData((chave) => searchParams.get(chave));
+  for (const filtro of datas) conditions.push(sql`${sql.unsafe(filtro.sql('vendas'))} IS NOT NULL`);
+  const ordem = datas.at(-1);
+  const ordenarPor = sql.unsafe(ordem ? ordem.coluna : 's.created_at');
 
   if (q) {
     const textLike = `%${q.replace(/([\\%_])/g, '\\$1')}%`;
@@ -137,6 +138,7 @@ export async function GET(request: NextRequest) {
       s.issue_date,
       s.expiry_date,
       s.created_at,
+      ${sql.unsafe(datas.map((filtro) => `${filtro.sql('vendas')} AS ${filtro.coluna},`).join(' '))}
       COALESCE(p.razao_social, 'Sem parceiro') AS partner_name,
       pr.name AS product_name,
       c.client_name,
@@ -148,11 +150,15 @@ export async function GET(request: NextRequest) {
     JOIN cotacoes c ON c.id = s.cotacao_id
     LEFT JOIN partners p ON p.id = s.partner_id
     WHERE ${where}
-    ORDER BY s.created_at DESC
+    ORDER BY ${ordenarPor} ASC, s.created_at ASC
   `;
 
   const netMap = await obterMapaPremioNetConfigurado();
-  const csv = gerarVendasCSV(vendas, netMap);
+  const colunasData = [
+    ...(periodPreset !== 'all' ? [{ titulo: 'Data da venda', chave: 'created_at' }] : []),
+    ...datas.map((filtro) => ({ titulo: filtro.rotulo, chave: filtro.coluna })),
+  ];
+  const csv = gerarVendasCSV(vendas, netMap, colunasData);
   const dataHoje = new Date().toISOString().slice(0, 10);
   const filename = `relatorio-vendas-${dataHoje}.csv`;
 

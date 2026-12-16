@@ -2,6 +2,7 @@ import { brParaIso, formatCurrency, parseCurrencyToNumber, formatStatusLabel, fo
 import { sql } from './pg';
 import { logger } from './logger';
 import { calculateMatrixStatus } from './status-matrix';
+import { dataDeRegistro } from './vigencia';
 
 export interface VendaExportRow {
   id: string;
@@ -272,7 +273,8 @@ function resolverPremioNet(
  */
 export function gerarVendasCSV(
   vendas: VendaExportRow[],
-  customNetMap?: Record<string, string>
+  customNetMap?: Record<string, string>,
+  colunasData: Array<{ titulo: string; chave: string }> = []
 ): string {
   const header = [
     'Nº',
@@ -284,6 +286,7 @@ export function gerarVendasCSV(
     'Vigência',
     'Retroatividade',
     'Renovação',
+    ...colunasData.map((coluna) => coluna.titulo),
   ].join(';');
 
   const linhas = vendas.map((venda, index) => {
@@ -374,6 +377,11 @@ export function gerarVendasCSV(
       escapeCsv(vigenciaFormatada),
       escapeCsv(retroFormatada),
       escapeCsv(renovacao),
+      ...colunasData.map(({ chave }) => {
+        const valor = (venda as unknown as Record<string, string | Date | null | undefined>)[chave];
+        // `created_at` é um instante: o dia é o de Brasília.
+        return escapeCsv(chave === 'created_at' ? dataDeRegistro(valor) : formatarDataCsv(valor));
+      }),
     ].join(';');
   });
 

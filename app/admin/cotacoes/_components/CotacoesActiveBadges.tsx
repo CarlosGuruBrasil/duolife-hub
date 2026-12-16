@@ -9,7 +9,7 @@ import {
   formatStatusPagamentoLabel,
 } from '@/lib/status-matrix';
 import { formatStatusAssinaturaFilterLabel } from '@/lib/assinatura-status';
-import { lerVigencia, rotuloVigencia } from '@/lib/vigencia';
+import { filtrosDeData, parametrosDeData } from '@/lib/filtros-data';
 
 interface Option {
   id: string;
@@ -60,7 +60,7 @@ export function CotacoesActiveBadges({
   const removeFilter = (key: string) => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete(key);
-    if (key === 'vigenciaDe') params.delete('vigenciaAte');
+    if (key.endsWith('De')) params.delete(`${key.slice(0, -2)}Ate`);
     if (key === 'periodPreset') {
       params.delete('startDate');
       params.delete('endDate');
@@ -175,24 +175,23 @@ export function CotacoesActiveBadges({
     if (periodPreset === 'custom' && (startDate || endDate)) {
       badges.push({
         id: 'periodPreset',
-        label: `Data: ${isoParaBr(startDate || '') || 'início'} até ${isoParaBr(endDate || '') || 'fim'}`,
+        label: `Data da cotação: ${isoParaBr(startDate || '') || 'início'} até ${isoParaBr(endDate || '') || 'fim'}`,
         onRemove: () => removeFilter('periodPreset'),
       });
     } else {
       badges.push({
         id: 'periodPreset',
-        label: `Data: ${periodPresetLabel[periodPreset] || periodPreset}`,
+        label: `Data da cotação: ${periodPresetLabel[periodPreset] || periodPreset}`,
         onRemove: () => removeFilter('periodPreset'),
       });
     }
   }
 
-  const vigencia = lerVigencia(searchParams.get('vigenciaDe'), searchParams.get('vigenciaAte'));
-  if (vigencia.de || vigencia.ate) {
+  for (const filtro of filtrosDeData((chave) => searchParams.get(chave))) {
     badges.push({
-      id: 'vigencia',
-      label: rotuloVigencia(vigencia.de, vigencia.ate),
-      onRemove: () => removeFilter('vigenciaDe'),
+      id: filtro.id,
+      label: filtro.selo,
+      onRemove: () => removeFilter(parametrosDeData(filtro.id)[0]),
     });
   }
 

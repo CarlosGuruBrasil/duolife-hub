@@ -12,11 +12,18 @@ export function lerVigencia(de: unknown, ate: unknown) {
 
 const br = (iso: string) => iso.split('-').reverse().join('/');
 
-export function rotuloVigencia(de: string | null, ate: string | null): string {
-  if (de && ate) return `Início de vigência: ${br(de)} até ${br(ate)}`;
-  if (de) return `Início de vigência: a partir de ${br(de)}`;
-  if (ate) return `Início de vigência: até ${br(ate)}`;
+export function rotuloVigencia(de: string | null, ate: string | null, nome = 'Início de vigência'): string {
+  if (de && ate) return `${nome}: ${br(de)} até ${br(ate)}`;
+  if (de) return `${nome}: a partir de ${br(de)}`;
+  if (ate) return `${nome}: até ${br(ate)}`;
   return '';
+}
+
+/** Data em que o registro foi criado, no dia de Brasília (o servidor roda em UTC). */
+export function dataDeRegistro(valor: string | Date | null | undefined): string {
+  const data = valor ? new Date(valor) : null;
+  if (!data || Number.isNaN(data.getTime())) return '-';
+  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' }).format(data);
 }
 
 /**

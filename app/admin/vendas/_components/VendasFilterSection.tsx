@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { VendasFilterBar } from './VendasFilterBar';
 import { VendasAdvancedFilters, CorretoraOption, PartnerOption } from './VendasAdvancedFilters';
 import { VendasActiveBadges } from './VendasActiveBadges';
+import { filtrosDeData } from '@/lib/filtros-data';
 
 interface Option {
   id: string;
@@ -36,7 +37,7 @@ export function VendasFilterSection({
     searchParams.get('partnerId'),
     searchParams.get('isRenewal'),
     searchParams.get('periodPreset') === 'custom' || searchParams.get('startDate') || searchParams.get('endDate'),
-    searchParams.get('vigenciaDe') || searchParams.get('vigenciaAte'),
+    ...filtrosDeData((chave) => searchParams.get(chave)),
   ].filter(Boolean).length;
 
   return (

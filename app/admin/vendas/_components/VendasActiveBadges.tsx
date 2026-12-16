@@ -9,7 +9,7 @@ import {
   formatStatusGeralLabel,
   formatStatusPagamentoLabel,
 } from '@/lib/status-matrix';
-import { lerVigencia, rotuloVigencia } from '@/lib/vigencia';
+import { filtrosDeData, parametrosDeData } from '@/lib/filtros-data';
 
 interface Option {
   id: string;
@@ -136,13 +136,13 @@ export function VendasActiveBadges({
 
   if (effectivePreset !== 'all') {
     if (effectivePreset === 'custom') {
-      let dateLabel = 'Período: Personalizado';
+      let dateLabel = 'Data da venda: Personalizado';
       if (startDate && endDate) {
-        dateLabel = `Período: ${formatDateBR(startDate)} até ${formatDateBR(endDate)}`;
+        dateLabel = `Data da venda: ${formatDateBR(startDate)} até ${formatDateBR(endDate)}`;
       } else if (startDate) {
-        dateLabel = `Período: A partir de ${formatDateBR(startDate)}`;
+        dateLabel = `Data da venda: A partir de ${formatDateBR(startDate)}`;
       } else if (endDate) {
-        dateLabel = `Período: Até ${formatDateBR(endDate)}`;
+        dateLabel = `Data da venda: Até ${formatDateBR(endDate)}`;
       }
       badges.push({
         label: dateLabel,
@@ -160,7 +160,7 @@ export function VendasActiveBadges({
     } else {
       const preset = DATE_PRESET_OPTIONS.find((o) => o.value === effectivePreset);
       badges.push({
-        label: `Período: ${preset ? preset.label : effectivePreset}`,
+        label: `Data da venda: ${preset ? preset.label : effectivePreset}`,
         onRemove: () => {
           const params = new URLSearchParams(searchParams.toString());
           params.set('periodPreset', 'all');
@@ -175,7 +175,7 @@ export function VendasActiveBadges({
     }
   } else if (rawPeriodPreset === 'all') {
     badges.push({
-      label: 'Período: Todo o histórico',
+      label: 'Data da venda: Todo o histórico',
       onRemove: () => {
         const params = new URLSearchParams(searchParams.toString());
         params.delete('periodPreset');
@@ -189,11 +189,10 @@ export function VendasActiveBadges({
     });
   }
 
-  const vigencia = lerVigencia(searchParams.get('vigenciaDe'), searchParams.get('vigenciaAte'));
-  if (vigencia.de || vigencia.ate) {
+  for (const filtro of filtrosDeData((chave) => searchParams.get(chave))) {
     badges.push({
-      label: rotuloVigencia(vigencia.de, vigencia.ate),
-      onRemove: () => removeParam(['vigenciaDe', 'vigenciaAte']),
+      label: filtro.selo,
+      onRemove: () => removeParam(parametrosDeData(filtro.id) as unknown as string[]),
     });
   }
 
