@@ -19,7 +19,11 @@ describe('filtros por data', () => {
   });
 
   it('o intervalo entra na própria consulta, com os dois limites', () => {
-    const [f] = filtrosDeData(ler({ comissaoDe: '2026-01-01', comissaoAte: '2026-01-31' }));
+    const [f] = filtrosDeData(ler({ vencimentoDe: '2026-01-01', vencimentoAte: '2026-01-31' }));
     expect(f.sql('vendas')).toContain("x.d >= '2026-01-01' AND x.d <= '2026-01-31'");
+  });
+
+  it('não oferece pagamento da comissão, que o sistema ainda não registra', () => {
+    expect(filtrosDeData(ler({ comissaoDe: '2026-01-01' }))).toEqual([]);
   });
 });

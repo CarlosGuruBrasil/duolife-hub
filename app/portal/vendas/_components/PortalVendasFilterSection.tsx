@@ -1,5 +1,6 @@
 'use client';
 
+import { ItensPorPagina } from '@/components/common/ItensPorPagina';
 import React, { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { PortalVendasFilterBar } from './PortalVendasFilterBar';
@@ -39,8 +40,6 @@ export function PortalVendasFilterSection({
         activeFiltersCount={activeFiltersCount}
         isOpenAdvanced={isOpenAdvanced}
         onToggleAdvanced={() => setIsOpenAdvanced((prev) => !prev)}
-        onOpenAdvanced={() => setIsOpenAdvanced(true)}
-        pageSize={pageSize}
       />
 
       <PortalVendasAdvancedFilters
@@ -49,10 +48,15 @@ export function PortalVendasFilterSection({
         isOpen={isOpenAdvanced}
       />
 
-      <PortalVendasActiveBadges
-        products={products}
-        statusLabels={statusLabels}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <PortalVendasActiveBadges
+            products={products}
+            statusLabels={statusLabels}
+          />
+        </div>
+        <ItensPorPagina pageSize={pageSize} />
+      </div>
     </div>
   );
 }

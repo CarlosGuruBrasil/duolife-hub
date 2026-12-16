@@ -1,5 +1,6 @@
 'use client';
 
+import { ItensPorPagina } from '@/components/common/ItensPorPagina';
 import React, { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CotacoesFilterBar } from './CotacoesFilterBar';
@@ -49,7 +50,6 @@ export function CotacoesFilterSection({
         activeFiltersCount={activeFiltersCount}
         isOpenAdvanced={isOpenAdvanced}
         onToggleAdvanced={() => setIsOpenAdvanced((prev) => !prev)}
-        pageSize={pageSize}
       />
 
       <CotacoesAdvancedFilters
@@ -60,12 +60,17 @@ export function CotacoesFilterSection({
         isOpen={isOpenAdvanced}
       />
 
-      <CotacoesActiveBadges
-        products={products}
-        corretoras={corretoras}
-        partners={partners}
-        statusLabels={statusLabels}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <CotacoesActiveBadges
+            products={products}
+            corretoras={corretoras}
+            partners={partners}
+            statusLabels={statusLabels}
+          />
+        </div>
+        <ItensPorPagina pageSize={pageSize} />
+      </div>
     </div>
   );
 }

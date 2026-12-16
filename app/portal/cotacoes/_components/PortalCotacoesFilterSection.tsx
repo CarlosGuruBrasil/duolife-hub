@@ -1,5 +1,6 @@
 'use client';
 
+import { ItensPorPagina } from '@/components/common/ItensPorPagina';
 import React, { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { PortalCotacoesFilterBar } from './PortalCotacoesFilterBar';
@@ -42,7 +43,6 @@ export function PortalCotacoesFilterSection({
         activeFiltersCount={activeFiltersCount}
         isOpenAdvanced={isOpenAdvanced}
         onToggleAdvanced={() => setIsOpenAdvanced((prev) => !prev)}
-        pageSize={pageSize}
       />
 
       <PortalCotacoesAdvancedFilters
@@ -51,10 +51,15 @@ export function PortalCotacoesFilterSection({
         isOpen={isOpenAdvanced}
       />
 
-      <PortalCotacoesActiveBadges
-        products={products}
-        statusLabels={statusLabels}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <PortalCotacoesActiveBadges
+            products={products}
+            statusLabels={statusLabels}
+          />
+        </div>
+        <ItensPorPagina pageSize={pageSize} />
+      </div>
     </div>
   );
 }

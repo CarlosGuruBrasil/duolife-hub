@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import TransferirParceiroCotacaoButton from '@/components/modals/TransferirParceiroCotacaoButton';
+import { linksDaCotacao } from '@/lib/links-cotacao';
 import { redirect } from 'next/navigation';
 import { FileText, Search, ExternalLink } from 'lucide-react';
 import { verifyAdminAuth } from '@/lib/auth';
@@ -9,7 +11,7 @@ import { VendasPagination } from './_components/VendasPagination';
 import { PeriodPreset, resolveDateRange, getPeriodLabel } from '@/lib/date-filters';
 import { formatCurrency, formatDate, formatStatusLabel, formatPlanLabel, formatarDocumento } from '@/lib/format';
 import { StatusSelo } from '@/components/common/StatusSelo';
-import { STATUS_UNICO, statusDaCotacao, coberturaCurta } from '@/lib/status-unico';
+import { STATUS_UNICO, statusDaCotacao } from '@/lib/status-unico';
 import { CopiarLinkAssinaturaButton } from '@/components/cotacao/CopiarLinkAssinaturaButton';
 import { calculateMatrixStatus, getSaleMatrixFilterSql } from '@/lib/status-matrix';
 import { dataDeRegistro } from '@/lib/vigencia';
@@ -19,6 +21,9 @@ export const dynamic = 'force-dynamic';
 
 interface VendaRow {
   id: string;
+  partner_id: string | null;
+  partner_status: string | null;
+  partner_user_name: string | null;
   cotacao_id?: string;
   policy_number: string;
   importancia_segurada?: number | string | null;
@@ -224,6 +229,9 @@ export default async function AdminVendasPage({
     SELECT
       s.id,
       s.cotacao_id,
+      s.partner_id,
+      p.status AS partner_status,
+      pu.name AS partner_user_name,
       s.policy_number,
       COALESCE(s.importancia_segurada, c.importancia_segurada) AS importancia_segurada,
       s.premio_total,
@@ -356,6 +364,7 @@ export default async function AdminVendasPage({
     JOIN products pr ON pr.id = s.product_id
     JOIN cotacoes c ON c.id = s.cotacao_id
     LEFT JOIN partners p ON p.id = s.partner_id
+    LEFT JOIN partner_users pu ON pu.id = c.partner_user_id
     WHERE ${where}
     ORDER BY ${ordenarPor} ASC, s.created_at ASC
     LIMIT ${pageSize}
@@ -374,7 +383,7 @@ export default async function AdminVendasPage({
       </section>
 
       {/* Cards de Métricas Grid Padronizado (Baseado nos filtros aplicados) */}
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <section className="resumo-compacto grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="admin-metric-card">
           <div className="admin-metric-label">Total Vendas</div>
           <div className="admin-metric-value">{totalRecords}</div>
@@ -436,21 +445,18 @@ export default async function AdminVendasPage({
         ) : (
           <>
             <div className={extras.length ? 'overflow-x-auto' : undefined}>
-              <table className="table-cards w-full text-left text-sm">
+              <table className="table-cards-grade w-full text-left text-sm">
                 <thead className="text-xs text-[var(--text-secondary)]">
                   <tr>
                     <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Cliente</th>
-                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Cobertura</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Plano</th>
                     <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={!ordem ? 'ascending' : undefined}>Data da venda{!ordem ? ' ↑' : ''}</th>
-                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={ordem?.id === 'vigencia' ? 'ascending' : undefined}>Início de vigência{ordem?.id === 'vigencia' ? ' ↑' : ''}</th>
-                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={ordem?.id === 'fim' ? 'ascending' : undefined}>Fim de vigência{ordem?.id === 'fim' ? ' ↑' : ''}</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={ordem?.id === 'vigencia' || ordem?.id === 'fim' ? 'ascending' : undefined}>Vigência{ordem?.id === 'vigencia' ? ' (início) ↑' : ordem?.id === 'fim' ? ' (fim) ↑' : ''}</th>
                     {extras.map((filtro) => (
                       <th key={filtro.id} className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={ordem?.id === filtro.id ? 'ascending' : undefined}>{filtro.rotulo}{ordem?.id === filtro.id ? ' ↑' : ''}</th>
                     ))}
-                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Situação</th>
                     <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium text-right">Prêmio</th>
-                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Parceiro</th>
-                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium text-right">Próximo passo</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium text-right">Parceiro e ações</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -465,30 +471,48 @@ export default async function AdminVendasPage({
                       hasCotacao: Boolean(venda.cotacao_id),
                       cotacaoStatus: 'emitida',
                     });
+                    const documentos = linksDaCotacao(venda.client_data);
                     const detalhe = venda.cotacao_id ? `/admin/cotacoes/${venda.cotacao_id}?from=vendas` : `/admin/vendas/${venda.id}`;
                     return (
                     <tr key={venda.id} className="hover:bg-[var(--bg)]">
-                      <td data-label="Cliente" className="border-b border-[var(--border)] px-2.5 py-3 align-middle">
-                        <Link href={detalhe} className="block font-medium text-[var(--text)] hover:underline">{venda.client_name}</Link>
+                      <td data-label="Cliente" className="min-w-48 border-b border-[var(--border)] px-2.5 py-3 align-middle">
+                        <span className="flex w-full flex-wrap items-center justify-between gap-2">
+                          <Link href={detalhe} className="font-medium text-[var(--text)] hover:underline">{venda.client_name}</Link>
+                          <StatusSelo status={STATUS_UNICO[matrixStatus.ruleId]} apoio={undefined} />
+                        </span>
                         {venda.client_cpf_cnpj && <span className="block text-xs text-[var(--text-secondary)] tabular-nums">{formatarDocumento(venda.client_cpf_cnpj)}</span>}
                       </td>
-                      <td data-label="Cobertura" className="min-w-40 border-b border-[var(--border)] px-2.5 py-3 align-middle">
-                        <span className="block">{coberturaCurta(venda.importancia_segurada) || formatPlanLabel(venda.importancia_segurada, venda.client_data, venda.product_name)}</span>
+                      <td data-label="Plano" className="border-b border-[var(--border)] px-2.5 py-3 align-middle">
+                        <span className="block">{formatPlanLabel(venda.importancia_segurada, venda.client_data)}</span>
                       </td>
                       <td data-label="Data da venda" className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap tabular-nums">{dataDeRegistro(venda.created_at)}</td>
-                      <td data-label="Início de vigência" className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap tabular-nums">{formatDate(venda.issue_date)}</td>
-                      <td data-label="Fim de vigência" className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap tabular-nums">{formatDate(venda.expiry_date)}</td>
+                      <td data-label="Vigência" className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap tabular-nums">
+                        <span className="block"><span className="mr-2 inline-block w-10 text-xs text-[var(--text-secondary)]">Início</span>{formatDate(venda.issue_date)}</span>
+                        <span className="block"><span className="mr-2 inline-block w-10 text-xs text-[var(--text-secondary)]">Fim</span>{formatDate(venda.expiry_date)}</span>
+                      </td>
                       {extras.map((filtro) => (
                         <td key={filtro.id} data-label={filtro.rotulo} className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap tabular-nums">{formatDate(venda[filtro.coluna])}</td>
                       ))}
-                      <td data-label="Situação" className="border-b border-[var(--border)] px-2.5 py-3 align-middle"><StatusSelo status={STATUS_UNICO[matrixStatus.ruleId]} apoio={undefined} /></td>
                       <td data-label="Prêmio" className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap text-right tabular-nums">
                         <span className="block font-medium">{formatCurrency(venda.premio_total)}</span>
-                        <span className="block text-xs text-[var(--text-secondary)]">comissão {formatCurrency(venda.commission_amount)}{venda.commission_rate ? ` (${Number(venda.commission_rate)}%)` : ''}</span>
                       </td>
-                      <td data-label="Parceiro" className="border-b border-[var(--border)] px-2.5 py-3 align-middle">{venda.partner_name || 'DuoLife'}</td>
-                      <td data-label="Próximo passo" className="border-b border-[var(--border)] px-2.5 py-3 align-middle text-right">
-                        <Link href={detalhe} className="act act-secondary act-sm w-20">Ver</Link>
+                      <td data-label="Ações" className="border-b border-[var(--border)] px-2.5 py-3 align-middle text-right">
+                        <div className="acoes-registro">
+                          <span className="quem-fechou">{venda.partner_name || 'DuoLife'}</span>
+                          {documentos.contrato && <a href={documentos.contrato} target="_blank" rel="noopener noreferrer" className="act act-secondary act-sm">Contrato</a>}
+                          {documentos.boleto && <a href={documentos.boleto} target="_blank" rel="noopener noreferrer" className="act act-secondary act-sm">Boleto</a>}
+                          {venda.cotacao_id && venda.partner_id && (
+                            <TransferirParceiroCotacaoButton
+                              cotacaoId={venda.cotacao_id}
+                              cotacaoTitle={`Venda ${venda.policy_number || venda.cotacao_id.slice(0, 8)} · ${venda.client_name}`}
+                              currentPartner={{ id: venda.partner_id, name: venda.partner_name, userName: venda.partner_user_name, isActive: venda.partner_status === 'active' }}
+                              variant="outline"
+                              size="sm"
+                              className="act act-secondary act-sm"
+                            />
+                          )}
+                          <Link href={detalhe} className="act act-secondary act-sm">Ver detalhes</Link>
+                        </div>
                       </td>
                     </tr>
                   );

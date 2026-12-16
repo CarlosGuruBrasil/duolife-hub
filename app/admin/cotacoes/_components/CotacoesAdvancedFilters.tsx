@@ -220,7 +220,7 @@ export function CotacoesAdvancedFilters({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         {/* 1. Status do Cliente / Cotação */}
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">

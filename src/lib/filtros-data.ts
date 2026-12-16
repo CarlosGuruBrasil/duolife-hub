@@ -43,12 +43,6 @@ export const CAMPOS_DATA = [
     rotulo: 'Cancelamento de parcela',
     cotacoes: `SELECT ${diaBr('COALESCE(pi.admin_cancelled_at, pi.bank_slip_cancelled_at)')} FROM payment_installments pi WHERE pi.cotacao_id = c.id`,
   },
-  {
-    id: 'comissao',
-    rotulo: 'Pagamento da comissão',
-    cotacoes: 'SELECT co.payment_date::text FROM commissions co JOIN sales sv ON sv.id = co.sale_id WHERE sv.cotacao_id = c.id',
-    vendas: 'SELECT co.payment_date::text FROM commissions co WHERE co.sale_id = s.id',
-  },
   { id: 'validade', rotulo: 'Validade da cotação', cotacoes: 'SELECT substr(c.valid_until::text, 1, 10)' },
   {
     id: 'nascimento',
