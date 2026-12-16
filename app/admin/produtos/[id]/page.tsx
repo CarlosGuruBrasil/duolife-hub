@@ -1,5 +1,6 @@
 'use client';
 
+import { DateInput } from '@/components/common/DateInput';
 import { FormEvent, useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -1047,8 +1048,7 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
 
               <div>
                 <label className="block font-bold text-gray-700 mb-1">Validade (Opcional)</label>
-                <input
-                  type="date"
+                <DateInput
                   value={couponForm.validade}
                   onChange={(e) => setCouponForm({ ...couponForm, validade: e.target.value })}
                   className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 font-bold text-gray-900 focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] focus:outline-none text-xs"

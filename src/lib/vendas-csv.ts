@@ -1,4 +1,4 @@
-import { formatCurrency, parseCurrencyToNumber, formatStatusLabel, formatPlanLabel, resolvePolicyExpiryDate, formatPolicyValidity } from './format';
+import { brParaIso, formatCurrency, parseCurrencyToNumber, formatStatusLabel, formatPlanLabel, resolvePolicyExpiryDate, formatPolicyValidity } from './format';
 import { sql } from './pg';
 import { logger } from './logger';
 import { calculateMatrixStatus } from './status-matrix';
@@ -92,19 +92,8 @@ function formatarDataCsv(value: unknown): string {
     return value.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   }
 
-  const str = String(value).trim();
+  const str = brParaIso(String(value));
   if (!str || str === '-') return '-';
-
-  // Se já for DD/MM/YYYY
-  if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) {
-    return str;
-  }
-
-  // Se vier com DD/MM/YYYY HH:mm...
-  const brMatch = str.match(/^(\d{2}\/\d{2}\/\d{4})/);
-  if (brMatch) {
-    return brMatch[1];
-  }
 
   // Formato YYYY-MM-DD ou ISO
   const isoDateMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -351,7 +340,7 @@ export function gerarVendasCSV(
       clientData.dataInicioVigencia ??
       clientData.inicioVigencia ??
       clientData.dataVigencia ??
-      (venda.created_at ? String(venda.created_at).slice(0, 10) : null);
+      venda.created_at;
     const rawExpiry = venda.expiry_date ?? clientData.fimVigencia;
     const vigenciaFormatada = formatPolicyValidity(rawIssueDate, rawExpiry);
 

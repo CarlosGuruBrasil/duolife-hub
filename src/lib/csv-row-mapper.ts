@@ -1,3 +1,4 @@
+import { brParaIso } from '@/lib/format';
 import type { RawCsvRow } from './csv-parser';
 import { parseAtuacaoList } from './atuacao';
 
@@ -65,13 +66,9 @@ export function toIsoDate(value: string | null | undefined): string | null {
   const trimmed = value.trim();
   if (!trimmed || /^0{4}-0{2}-0{2}/.test(trimmed)) return null;
 
-  let d = new Date(trimmed);
-  if (isNaN(d.getTime())) {
-    const br = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
-    if (!br) return null;
-    d = new Date(`${br[3]}-${br[2]}-${br[1]}T12:00:00Z`);
-    if (isNaN(d.getTime())) return null;
-  }
+  const iso = brParaIso(trimmed);
+  const d = new Date(iso === trimmed ? trimmed : `${iso.slice(0, 10)}T12:00:00Z`);
+  if (isNaN(d.getTime())) return null;
 
   const year = d.getUTCFullYear();
   if (year < 1900 || year > 2100) return null;

@@ -1,5 +1,6 @@
 'use client';
 
+import { DateInput } from '@/components/common/DateInput';
 import { useState } from 'react';
 import {
   RefreshCw,
@@ -840,8 +841,7 @@ export default function WixPullClient({
                 </label>
 
                 {createdAfterMode === 'custom' && (
-                  <input
-                    type="date"
+                  <DateInput
                     value={createdAfterDate}
                     onChange={(e) => setCreatedAfterDate(e.target.value)}
                     className="mt-1 w-full text-xs font-medium px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-primary/20"

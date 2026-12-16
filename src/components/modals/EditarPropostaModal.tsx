@@ -1,5 +1,6 @@
 'use client';
 
+import { DateInput } from '@/components/common/DateInput';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
@@ -1474,8 +1475,7 @@ export default function EditarPropostaModal({
                       <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                         Data de Nascimento
                       </label>
-                      <input
-                        type="date"
+                      <DateInput
                         value={birthDate}
                         onChange={(e) => setBirthDate(e.target.value)}
                         className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
@@ -1486,8 +1486,7 @@ export default function EditarPropostaModal({
                       <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                         Início da Atividade Profissional
                       </label>
-                      <input
-                        type="date"
+                      <DateInput
                         value={dataAtividade}
                         onChange={(e) => setDataAtividade(e.target.value)}
                         className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
@@ -1703,8 +1702,7 @@ export default function EditarPropostaModal({
                         <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                           Vigência Anterior
                         </label>
-                        <input
-                          type="date"
+                        <DateInput
                           value={vigenciaAnterior}
                           onChange={(e) => setVigenciaAnterior(e.target.value)}
                           className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
@@ -1741,8 +1739,7 @@ export default function EditarPropostaModal({
                         <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                           Data de Retroatividade
                         </label>
-                        <input
-                          type="date"
+                        <DateInput
                           value={dataRetroativa}
                           onChange={(e) => setDataRetroativa(e.target.value)}
                           className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"
@@ -1977,8 +1974,7 @@ export default function EditarPropostaModal({
                       <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                         Início da Vigência
                       </label>
-                      <input
-                        type="date"
+                      <DateInput
                         value={dataInicioVigencia}
                         onChange={(e) => setDataInicioVigencia(e.target.value)}
                         className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-(--brand-sage) focus:ring-2 focus:ring-(--brand-sage)/20 transition-all"

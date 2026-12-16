@@ -1,5 +1,6 @@
 'use client';
 
+import { DateInput } from '@/components/common/DateInput';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -453,9 +454,8 @@ export function GerenciarCobrancaAsaasModal({
                   Data de Vencimento *
                 </label>
                 <div className="relative">
-                  <input
+                  <DateInput
                     id="input-due-date"
-                    type="date"
                     required
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}

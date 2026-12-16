@@ -1,5 +1,6 @@
 'use client';
 
+import { isoParaBr } from '@/lib/date-filters';
 import React, { useTransition } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
@@ -123,7 +124,7 @@ export function PortalClientesActiveBadges({ products }: PortalClientesActiveBad
     if (periodPreset === 'custom' && (startDate || endDate)) {
       badges.push({
         id: 'periodPreset',
-        label: `Cadastro: ${startDate || 'início'} até ${endDate || 'fim'}`,
+        label: `Cadastro: ${isoParaBr(startDate || '') || 'início'} até ${isoParaBr(endDate || '') || 'fim'}`,
         onRemove: () => removeFilter('periodPreset'),
       });
     } else {

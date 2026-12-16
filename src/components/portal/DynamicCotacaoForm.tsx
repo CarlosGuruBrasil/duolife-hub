@@ -1,5 +1,6 @@
 'use client';
 
+import { DateInput } from '@/components/common/DateInput';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
@@ -2502,8 +2503,7 @@ export default function DynamicCotacaoForm({
 
             <label className="block">
               <span className="field-label">Data de Nascimento *</span>
-              <input
-                type="date"
+              <DateInput
                 required
                 value={form.dataNascto}
                 onChange={(e) => updateField('dataNascto', e.target.value)}
@@ -2513,8 +2513,7 @@ export default function DynamicCotacaoForm({
 
             <label className="block">
               <span className="field-label">Início da Atividade Profissional *</span>
-              <input
-                type="date"
+              <DateInput
                 required
                 value={form.dataAtividade}
                 onChange={(e) => updateField('dataAtividade', e.target.value)}
@@ -2718,8 +2717,7 @@ export default function DynamicCotacaoForm({
             {form.isRenovacao !== 'Sim' && (
               <label className="block">
                 <span className="field-label text-gray-900">Data de Início da Vigência</span>
-                <input
-                  type="date"
+                <DateInput
                   required
                   min={getTodayIsoDate()}
                   max="2100-12-31"
@@ -2765,8 +2763,7 @@ export default function DynamicCotacaoForm({
 
                 <label className="block">
                   <span className="field-label">Término da Vigência Anterior *</span>
-                  <input
-                    type="date"
+                  <DateInput
                     required
                     value={form.vigencia}
                     onChange={(e) => {
@@ -2799,8 +2796,7 @@ export default function DynamicCotacaoForm({
 
                 <label className="block">
                   <span className="field-label">Data de Retroatividade *</span>
-                  <input
-                    type="date"
+                  <DateInput
                     required
                     value={form.dataRetroativa}
                     onChange={(e) => updateField('dataRetroativa', e.target.value)}
@@ -3287,8 +3283,7 @@ export default function DynamicCotacaoForm({
                       <div className="pt-3 border-t border-rose-200 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 animate-fadeIn">
                         <label className="block">
                           <span className="field-label text-rose-800">Data Ocorrência</span>
-                          <input
-                            type="date"
+                          <DateInput
                             value={form.dataOcorrenciaReclamacao || ''}
                             onChange={(e) => updateField('dataOcorrenciaReclamacao', e.target.value)}
                             className="form-input text-xs"
@@ -3296,8 +3291,7 @@ export default function DynamicCotacaoForm({
                         </label>
                         <label className="block">
                           <span className="field-label text-rose-800">Data Reclamação</span>
-                          <input
-                            type="date"
+                          <DateInput
                             value={form.dataReclamacao || ''}
                             onChange={(e) => updateField('dataReclamacao', e.target.value)}
                             className="form-input text-xs"
@@ -3361,8 +3355,7 @@ export default function DynamicCotacaoForm({
                       <div className="pt-3 border-t border-rose-200 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 animate-fadeIn">
                         <label className="block">
                           <span className="field-label text-rose-800">Data Ocorrência / Conhecimento</span>
-                          <input
-                            type="date"
+                          <DateInput
                             value={form.dataOcorrenciaFato || ''}
                             onChange={(e) => updateField('dataOcorrenciaFato', e.target.value)}
                             className="form-input text-xs"
@@ -3370,8 +3363,7 @@ export default function DynamicCotacaoForm({
                         </label>
                         <label className="block">
                           <span className="field-label text-rose-800">Data Notificação</span>
-                          <input
-                            type="date"
+                          <DateInput
                             value={form.dataReclamacaoFato || ''}
                             onChange={(e) => updateField('dataReclamacaoFato', e.target.value)}
                             className="form-input text-xs"

@@ -92,3 +92,26 @@ export function resolveDateRange(preset?: string, startDate?: string, endDate?: 
   }
   return { start: null, end: null };
 }
+
+/** 'aaaa-mm-dd...' → 'dd/mm/aaaa'; qualquer outra coisa vira vazio. */
+export function isoParaBr(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+}
+
+/** Formata o que está sendo digitado como dd/mm/aaaa. */
+export function mascaraDataBr(texto: string): string {
+  if (/^\d{4}-\d{2}-\d{2}/.test(texto)) return isoParaBr(texto);
+  const d = texto.replace(/\D/g, '').slice(0, 8);
+  return [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('/');
+}
+
+/** 'dd/mm/aaaa' completo e existente (ano >= 1900) → 'aaaa-mm-dd'; senão null. */
+export function brDigitadoParaIso(texto: string): string | null {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
+  if (!m) return null;
+  const [, dia, mes, ano] = m;
+  const data = new Date(Date.UTC(Number(ano), Number(mes) - 1, Number(dia)));
+  const existe = data.getUTCDate() === Number(dia) && data.getUTCMonth() === Number(mes) - 1;
+  return existe && Number(ano) >= 1900 ? `${ano}-${mes}-${dia}` : null;
+}

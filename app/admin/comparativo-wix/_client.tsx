@@ -46,7 +46,8 @@ function formatDocument(value: string | null | undefined) {
 function formatDateTime(value: string | null | undefined) {
   if (!value) return '-';
   try {
-    let d = new Date(value);
+    // com barra é dd/mm: cai direto no parser BR abaixo
+    let d = new Date(value.includes('/') ? NaN : value);
     if (isNaN(d.getTime()) && typeof value === 'string') {
       const brMatch = value.trim().match(
         /^(\d{1,2})[\/\.-](\d{1,2})[\/\.-](\d{4})(?:[\sT\-]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/

@@ -3,7 +3,7 @@ import { runBalanceIssuanceRecovery } from './billing-v2/entry-balance';
 import { logger } from './logger';
 import { getSystemSetting } from './system-settings';
 import { dispatchDomainEvent } from './triggers/dispatcher';
-import { parseCurrencyToNumber } from './format';
+import { brParaIso, parseCurrencyToNumber } from './format';
 import { isInstallmentPastCancellationDeadline } from './business-days';
 import { cancelSaleAndQuoteForDelinquency } from './insurance-ops';
 import { purgeExpiredRascunhos } from '@/lib/cotacao-rascunhos-service';
@@ -74,7 +74,7 @@ function formatCurrency(val: unknown): string {
 function formatDateBr(dateVal: unknown): string {
   if (!dateVal) return '';
   try {
-    const s = String(dateVal).trim();
+    const s = brParaIso(String(dateVal));
     if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
       const [y, m, d] = s.slice(0, 10).split('-');
       return `${d}/${m}/${y}`;

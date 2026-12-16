@@ -56,9 +56,19 @@ export function parseCurrencyToNumber(value: unknown, fallback = 0): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
+/**
+ * Data com barra é sempre dd/mm/aaaa: vira aaaa-mm-dd (o resto do texto fica).
+ * `new Date('01/11/2026')` lê mm/dd (11 de janeiro); passar por aqui antes.
+ */
+export function brParaIso(value: string): string {
+  return value
+    .trim()
+    .replace(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/, (_, d, m, y) => `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`);
+}
+
 export function formatDateTime(value: string | Date | null | undefined): string {
   if (!value) return '-';
-  const date = value instanceof Date ? value : new Date(value);
+  const date = value instanceof Date ? value : new Date(brParaIso(value));
   if (isNaN(date.getTime())) return '-';
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(date);
 }
@@ -67,8 +77,9 @@ export function formatDate(value: string | Date | null | undefined): string {
   if (!value) return '-';
   // 'YYYY-MM-DD' é parseado como UTC pelo JS; no fuso -03 isso exibe o dia
   // anterior. Datas sem hora (vencimento, vigência) viram meio-dia local.
+  const texto = typeof value === 'string' ? brParaIso(value) : value;
   const normalized =
-    typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value;
+    typeof texto === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(texto) ? `${texto}T12:00:00` : texto;
   const date = normalized instanceof Date ? normalized : new Date(normalized);
   if (isNaN(date.getTime())) return '-';
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' }).format(date);
@@ -396,14 +407,14 @@ export function resolvePolicyExpiryDate(
     issueDate instanceof Date
       ? issueDate.toISOString().slice(0, 10)
       : typeof issueDate === 'string'
-      ? issueDate.slice(0, 10)
+      ? brParaIso(issueDate).slice(0, 10)
       : null;
 
   const expiryIso =
     expiryDate instanceof Date
       ? expiryDate.toISOString().slice(0, 10)
       : typeof expiryDate === 'string'
-      ? expiryDate.slice(0, 10)
+      ? brParaIso(expiryDate).slice(0, 10)
       : null;
 
   // Se não temos data de expiração, calculamos a partir da data de emissão/início

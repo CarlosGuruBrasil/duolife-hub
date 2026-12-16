@@ -1,5 +1,6 @@
 'use client';
 
+import { DateFilterInput } from '@/components/common/DateFilterInput';
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, X, Filter, Calendar, ChevronDown, ChevronUp } from 'lucide-react';
 import type { PendenciasFiltros, PendenciaTab, TipoRegistro } from '@/types/pendencias-cancelamentos';
@@ -244,12 +245,11 @@ export function PendenciasFiltrosBar({
             >
               Vencimento A Partir De:
             </label>
-            <input
+            <DateFilterInput
               id="filtro-vencimento-de"
-              type="date"
               value={filtros.vencimentoDe || ''}
-              onChange={(e) =>
-                onChange({ vencimentoDe: e.target.value || undefined, page: 1 })
+              onCommit={(valor) =>
+                onChange({ vencimentoDe: valor || undefined, page: 1 })
               }
               className="w-full py-2 px-2.5 min-h-[40px] text-xs text-gray-800 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
@@ -262,12 +262,11 @@ export function PendenciasFiltrosBar({
             >
               Vencimento Até:
             </label>
-            <input
+            <DateFilterInput
               id="filtro-vencimento-ate"
-              type="date"
               value={filtros.vencimentoAte || ''}
-              onChange={(e) =>
-                onChange({ vencimentoAte: e.target.value || undefined, page: 1 })
+              onCommit={(valor) =>
+                onChange({ vencimentoAte: valor || undefined, page: 1 })
               }
               className="w-full py-2 px-2.5 min-h-[40px] text-xs text-gray-800 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
@@ -281,12 +280,11 @@ export function PendenciasFiltrosBar({
             >
               Cancelado A Partir De:
             </label>
-            <input
+            <DateFilterInput
               id="filtro-cancelamento-de"
-              type="date"
               value={filtros.cancelamentoDe || ''}
-              onChange={(e) =>
-                onChange({ cancelamentoDe: e.target.value || undefined, page: 1 })
+              onCommit={(valor) =>
+                onChange({ cancelamentoDe: valor || undefined, page: 1 })
               }
               className="w-full py-2 px-2.5 min-h-[40px] text-xs text-gray-800 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
@@ -299,12 +297,11 @@ export function PendenciasFiltrosBar({
             >
               Cancelado Até:
             </label>
-            <input
+            <DateFilterInput
               id="filtro-cancelamento-ate"
-              type="date"
               value={filtros.cancelamentoAte || ''}
-              onChange={(e) =>
-                onChange({ cancelamentoAte: e.target.value || undefined, page: 1 })
+              onCommit={(valor) =>
+                onChange({ cancelamentoAte: valor || undefined, page: 1 })
               }
               className="w-full py-2 px-2.5 min-h-[40px] text-xs text-gray-800 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
             />

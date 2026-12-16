@@ -1,5 +1,6 @@
 'use client';
 
+import { isoParaBr } from '@/lib/date-filters';
 import React, { useTransition } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
@@ -172,7 +173,7 @@ export function CotacoesActiveBadges({
     if (periodPreset === 'custom' && (startDate || endDate)) {
       badges.push({
         id: 'periodPreset',
-        label: `Data: ${startDate || 'início'} até ${endDate || 'fim'}`,
+        label: `Data: ${isoParaBr(startDate || '') || 'início'} até ${isoParaBr(endDate || '') || 'fim'}`,
         onRemove: () => removeFilter('periodPreset'),
       });
     } else {

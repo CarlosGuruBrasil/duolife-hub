@@ -2,7 +2,7 @@ import { sql } from '@/lib/pg';
 import { ensureSchema } from '@/lib/schema';
 import { normalizeDigits, normalizeMaybeString } from '@/lib/wix-sync';
 import { logger } from '@/lib/logger';
-import { calculatePolicyExpiryDate, resolvePolicyExpiryDate } from '@/lib/format';
+import { brParaIso, calculatePolicyExpiryDate, resolvePolicyExpiryDate } from '@/lib/format';
 import { parseCsvContent, type RawCsvRow } from './csv-parser';
 import {
   loadPartnerResolutionContext,
@@ -62,18 +62,9 @@ export function parseDateFlexible(val: string | undefined | null): Date | null {
   const trimmed = val.trim();
   if (!trimmed) return null;
 
-  try {
-    const d = new Date(trimmed);
-    if (!isNaN(d.getTime())) return d;
-  } catch {}
-
-  // Tenta formato brasileiro DD/MM/AAAA
-  const brMatch = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
-  if (brMatch) {
-    const [, day, month, year] = brMatch;
-    const d = new Date(`${year}-${month}-${day}T12:00:00Z`);
-    if (!isNaN(d.getTime())) return d;
-  }
+  const iso = brParaIso(trimmed);
+  const d = new Date(iso === trimmed ? trimmed : `${iso.slice(0, 10)}T12:00:00Z`);
+  if (!isNaN(d.getTime())) return d;
 
   return null;
 }

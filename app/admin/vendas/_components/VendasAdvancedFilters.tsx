@@ -1,5 +1,6 @@
 'use client';
 
+import { DateFilterInput } from '@/components/common/DateFilterInput';
 import React, { useTransition } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Calendar, Filter, RotateCcw } from 'lucide-react';
@@ -384,10 +385,9 @@ export function VendasAdvancedFilters({
               <Calendar className="h-3.5 w-3.5 text-gray-400" />
               <span>Data Inicial</span>
             </label>
-            <input
-              type="date"
+            <DateFilterInput
               value={currentStart}
-              onChange={(e) => handleCustomDateChange(e.target.value, currentEnd)}
+              onCommit={(valor) => handleCustomDateChange(valor, currentEnd)}
               className="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-800 font-medium focus:border-[var(--primary)] focus:outline-hidden"
             />
           </div>
@@ -396,10 +396,9 @@ export function VendasAdvancedFilters({
               <Calendar className="h-3.5 w-3.5 text-gray-400" />
               <span>Data Final</span>
             </label>
-            <input
-              type="date"
+            <DateFilterInput
               value={currentEnd}
-              onChange={(e) => handleCustomDateChange(currentStart, e.target.value)}
+              onCommit={(valor) => handleCustomDateChange(currentStart, valor)}
               className="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-800 font-medium focus:border-[var(--primary)] focus:outline-hidden"
             />
           </div>

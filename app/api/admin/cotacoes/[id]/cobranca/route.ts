@@ -1,3 +1,4 @@
+import { brParaIso } from '@/lib/format';
 import { NextRequest } from 'next/server';
 import { verifyAdminAuth, unauthorized } from '@/lib/auth';
 import { sql } from '@/lib/pg';
@@ -41,7 +42,7 @@ function toIsoDateString(val: unknown): string {
     const d = String(val.getUTCDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
   }
-  const s = String(val).trim();
+  const s = brParaIso(String(val));
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
     return s.slice(0, 10);
   }

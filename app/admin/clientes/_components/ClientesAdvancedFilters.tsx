@@ -1,5 +1,6 @@
 'use client';
 
+import { DateFilterInput } from '@/components/common/DateFilterInput';
 import React, { useState, useEffect, useTransition } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Filter, RotateCcw, Loader2 } from 'lucide-react';
@@ -449,18 +450,16 @@ export function ClientesAdvancedFilters({ products, corretoras, partners, isOpen
 
         {periodPreset === 'custom' && (
           <div className="flex items-center gap-2">
-            <input
-              type="date"
+            <DateFilterInput
               value={startDate}
-              onChange={(e) => handleDateChange('startDate', e.target.value)}
+              onCommit={(valor) => handleDateChange('startDate', valor)}
               aria-label="Data inicial"
               className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[var(--brand-sage)]/20"
             />
             <span className="text-xs text-gray-400">até</span>
-            <input
-              type="date"
+            <DateFilterInput
               value={endDate}
-              onChange={(e) => handleDateChange('endDate', e.target.value)}
+              onCommit={(valor) => handleDateChange('endDate', valor)}
               aria-label="Data final"
               className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[var(--brand-sage)]/20"
             />

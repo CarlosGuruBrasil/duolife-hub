@@ -4,7 +4,7 @@ import { sql } from '@/lib/pg';
 import { parseJsonbField } from '@/lib/json-safe';
 import { parseAtuacaoList } from '@/lib/atuacao';
 import { buildClientePerfil } from '@/lib/client-perfil';
-import { parseCurrencyToNumber, resolvePolicyExpiryDate } from '@/lib/format';
+import { brParaIso, parseCurrencyToNumber, resolvePolicyExpiryDate } from '@/lib/format';
 import { buildClienteProfile, normalizeUf, resolveRegistroUf } from '@/lib/cliente-busca-profile';
 import { getRamoConfig } from '@/lib/product-schemas';
 
@@ -15,7 +15,7 @@ function escapeLike(value: string): string {
 function formatDateToIso(dateVal: unknown): string {
   if (!dateVal) return '';
   try {
-    const s = String(dateVal).trim();
+    const s = brParaIso(String(dateVal));
     if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
     const d = new Date(s);
     if (!isNaN(d.getTime())) return d.toISOString().split('T')[0];

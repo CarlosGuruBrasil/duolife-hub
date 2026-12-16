@@ -1,5 +1,6 @@
 'use client';
 
+import { DateInput } from '@/components/common/DateInput';
 import { useState, useEffect, useTransition, Suspense } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { Calendar, Filter, ChevronDown, Check, RefreshCw } from 'lucide-react';
@@ -203,8 +204,7 @@ function AdminPeriodFilterBarInner({
         >
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <span className="text-xs font-extrabold text-gray-600">De:</span>
-            <input
-              type="date"
+            <DateInput
               required
               value={customStart}
               onChange={(e) => setCustomStart(e.target.value)}
@@ -214,8 +214,7 @@ function AdminPeriodFilterBarInner({
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <span className="text-xs font-extrabold text-gray-600">Até:</span>
-            <input
-              type="date"
+            <DateInput
               required
               value={customEnd}
               onChange={(e) => setCustomEnd(e.target.value)}
