@@ -9,6 +9,7 @@ import {
   formatStatusPagamentoLabel,
 } from '@/lib/status-matrix';
 import { formatStatusAssinaturaFilterLabel } from '@/lib/assinatura-status';
+import { lerVigencia, rotuloVigencia } from '@/lib/vigencia';
 
 interface Option {
   id: string;
@@ -59,6 +60,7 @@ export function CotacoesActiveBadges({
   const removeFilter = (key: string) => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete(key);
+    if (key === 'vigenciaDe') params.delete('vigenciaAte');
     if (key === 'periodPreset') {
       params.delete('startDate');
       params.delete('endDate');
@@ -183,6 +185,15 @@ export function CotacoesActiveBadges({
         onRemove: () => removeFilter('periodPreset'),
       });
     }
+  }
+
+  const vigencia = lerVigencia(searchParams.get('vigenciaDe'), searchParams.get('vigenciaAte'));
+  if (vigencia.de || vigencia.ate) {
+    badges.push({
+      id: 'vigencia',
+      label: rotuloVigencia(vigencia.de, vigencia.ate),
+      onRemove: () => removeFilter('vigenciaDe'),
+    });
   }
 
   if (badges.length === 0) return null;

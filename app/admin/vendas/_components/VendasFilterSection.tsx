@@ -36,6 +36,7 @@ export function VendasFilterSection({
     searchParams.get('partnerId'),
     searchParams.get('isRenewal'),
     searchParams.get('periodPreset') === 'custom' || searchParams.get('startDate') || searchParams.get('endDate'),
+    searchParams.get('vigenciaDe') || searchParams.get('vigenciaAte'),
   ].filter(Boolean).length;
 
   return (

@@ -23,6 +23,7 @@ import {
 import type { AuthUser } from '@/lib/auth';
 import { roleIsCorretora } from '@/lib/roles';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
+import { VoltarLink } from '@/components/common/VoltarLink';
 
 const InsidePortalShellContext = createContext(false);
 
@@ -99,9 +100,9 @@ export default function PortalShell({ children, user }: PortalShellProps) {
       <div className="console w-full flex-1 h-screen flex flex-col bg-[var(--bg)] overflow-hidden">
         <FechaMenusFora />
         {/* 1. Full-Width Top Header Bar (100% Tela Cheia no topo com Logo DuoLife Oficial) */}
-        <header className="fixed top-0 left-0 right-0 z-50 flex h-16 w-full items-center justify-between border-b border-gray-200/80 bg-white/95 px-6 backdrop-blur-md shadow-xs">
+        <header className="fixed top-0 left-0 right-0 z-50 flex h-16 w-full items-center justify-between border-b border-gray-200/80 bg-white/95 px-3 sm:px-6 backdrop-blur-md shadow-xs">
           {/* Left Side: Logo + Sidebar Toggle + Breadcrumb */}
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-2 sm:gap-5">
             <button
               type="button"
               aria-label="Abrir menu mobile"
@@ -117,17 +118,17 @@ export default function PortalShell({ children, user }: PortalShellProps) {
                 alt="DuoLife Hub de Negócios"
                 width={160}
                 height={40}
-                className="h-8 w-auto object-contain"
+                className="h-7 w-auto object-contain sm:h-8"
                 priority
               />
             </Link>
 
             {pathname.split('/').length > 3 && (
-              <nav aria-label="Caminho" className="hidden items-center gap-2 border-l border-gray-200 pl-4 text-sm sm:flex">
-                <Link href={pathname.split('/').slice(0, 3).join('/')} className="act act-link">
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" /> {nav.find((n) => n.href === pathname.split('/').slice(0, 3).join('/'))?.label ?? 'Voltar'}
-                </Link>
-                <span className="text-[var(--text-secondary)]">/ {pathname.endsWith('/nova') || pathname.endsWith('/novo') ? 'Novo' : 'Detalhe'}</span>
+              <nav aria-label="Caminho" className="flex shrink-0 items-center gap-2 text-sm sm:border-l sm:border-gray-200 sm:pl-4">
+                <VoltarLink href={pathname.split('/').slice(0, 3).join('/')} className="act act-link">
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" /> <span className="sr-only sm:not-sr-only">Voltar</span>
+                </VoltarLink>
+                <span className="hidden text-[var(--text-secondary)] sm:inline">/ {pathname.endsWith('/nova') || pathname.endsWith('/novo') ? 'Novo' : 'Detalhe'}</span>
               </nav>
             )}
           </div>

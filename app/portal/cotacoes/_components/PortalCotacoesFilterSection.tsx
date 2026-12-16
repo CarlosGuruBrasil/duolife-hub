@@ -32,6 +32,7 @@ export function PortalCotacoesFilterSection({
     searchParams.get('statusAssinatura'),
     searchParams.get('productId'),
     searchParams.get('periodPreset') && searchParams.get('periodPreset') !== 'all',
+    searchParams.get('vigenciaDe') || searchParams.get('vigenciaAte'),
   ].filter(Boolean).length;
 
   return (

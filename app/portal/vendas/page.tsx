@@ -13,6 +13,7 @@ import { StatusSelo } from '@/components/common/StatusSelo';
 import { STATUS_UNICO, statusDaCotacao, coberturaCurta } from '@/lib/status-unico';
 import { CopiarLinkAssinaturaButton } from '@/components/cotacao/CopiarLinkAssinaturaButton';
 import { calculateMatrixStatus, getSaleMatrixFilterSql } from '@/lib/status-matrix';
+import { lerVigencia } from '@/lib/vigencia';
 
 export const dynamic = 'force-dynamic';
 
@@ -145,6 +146,10 @@ export default async function PortalVendasPage({
   const { start, end } = resolveDateRange(periodPreset, startDate, endDate);
   if (start) conditions.push(sql`s.created_at >= ${start}::timestamptz`);
   if (end) conditions.push(sql`s.created_at <= ${end}::timestamptz`);
+
+  const vigencia = lerVigencia(params.vigenciaDe, params.vigenciaAte);
+  if (vigencia.de) conditions.push(sql`s.issue_date >= ${vigencia.de}::date`);
+  if (vigencia.ate) conditions.push(sql`s.issue_date <= ${vigencia.ate}::date`);
 
   if (q) {
     const textLike = `%${q.replace(/([\\%_])/g, '\\$1')}%`;
@@ -339,7 +344,7 @@ export default async function PortalVendasPage({
     OFFSET ${offset}
   `;
 
-  const hasActiveFilters = Boolean(q || status || productId || periodPreset !== '30d');
+  const hasActiveFilters = Boolean(vigencia.de || vigencia.ate || q || status || productId || periodPreset !== '30d');
 
   return (
     <div className="space-y-6">

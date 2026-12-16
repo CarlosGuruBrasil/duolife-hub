@@ -13,6 +13,7 @@ import { formatCurrency, formatDateTime as formatDate, formatStatusLabel, format
 import { safeExternalUrl } from '@/lib/safe-url';
 import EditarClienteButton from '@/components/modals/EditarClienteButton';
 import EditarPropostaButton from '@/components/modals/EditarPropostaButton';
+import { VoltarLink } from '@/components/common/VoltarLink';
 
 function parseJsonField<T>(field: unknown): T {
   if (!field) return {} as T;
@@ -218,9 +219,9 @@ export default async function PortalClienteDetalhePage({ params, searchParams }:
   return (
     <div className="space-y-8">
       {voltar && (
-        <Link href={`/portal/cotacoes/${voltar}`} className="act act-secondary w-fit">
+        <VoltarLink href={`/portal/cotacoes/${voltar}`} className="act act-secondary w-fit">
           <ArrowLeft size={16} /> Voltar
-        </Link>
+        </VoltarLink>
       )}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>

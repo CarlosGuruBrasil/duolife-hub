@@ -39,6 +39,7 @@ export function CotacoesFilterSection({
     searchParams.get('partnerId'),
     searchParams.get('isRenewal'),
     searchParams.get('periodPreset') && searchParams.get('periodPreset') !== 'all',
+    searchParams.get('vigenciaDe') || searchParams.get('vigenciaAte'),
   ].filter(Boolean).length;
 
   return (

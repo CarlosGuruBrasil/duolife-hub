@@ -16,6 +16,7 @@ import { calculateMatrixStatus, getCotacaoMatrixFilterSql } from '@/lib/status-m
 import { getCotacaoAssinaturaInfo } from '@/lib/assinatura-status';
 import { safeExternalUrl } from '@/lib/safe-url';
 import RascunhosEmAndamento from '@/components/cotacoes/RascunhosEmAndamento';
+import { lerVigencia, INICIO_VIGENCIA_COTACAO_SQL } from '@/lib/vigencia';
 
 export const dynamic = 'force-dynamic';
 
@@ -200,6 +201,10 @@ export default async function CotacoesPage({
   if (start) conditions.push(sql`c.created_at >= ${start}::timestamptz`);
   if (end) conditions.push(sql`c.created_at <= ${end}::timestamptz`);
 
+  const vigencia = lerVigencia(params.vigenciaDe, params.vigenciaAte);
+  if (vigencia.de) conditions.push(sql`${sql.unsafe(INICIO_VIGENCIA_COTACAO_SQL)} >= ${vigencia.de}`);
+  if (vigencia.ate) conditions.push(sql`${sql.unsafe(INICIO_VIGENCIA_COTACAO_SQL)} <= ${vigencia.ate}`);
+
   if (q) {
     const textLike = `%${q.replace(/([\\%_])/g, '\\$1')}%`;
     const digitsOnly = q.replace(/\D/g, '');
@@ -381,6 +386,8 @@ export default async function CotacoesPage({
   `;
 
   const hasActiveFilters = Boolean(
+    vigencia.de ||
+    vigencia.ate ||
     q ||
     status ||
     statusGeral ||

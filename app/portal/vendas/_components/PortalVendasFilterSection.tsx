@@ -29,6 +29,7 @@ export function PortalVendasFilterSection({
     searchParams.get('status'),
     searchParams.get('productId'),
     searchParams.get('periodPreset') === 'custom' || searchParams.get('startDate') || searchParams.get('endDate'),
+    searchParams.get('vigenciaDe') || searchParams.get('vigenciaAte'),
   ].filter(Boolean).length;
 
   return (

@@ -10,6 +10,7 @@ import {
   STATUS_PAGAMENTO_OPTIONS,
 } from '@/lib/status-matrix';
 import { STATUS_ASSINATURA_FILTER_OPTIONS } from '@/lib/assinatura-status';
+import { FiltroVigencia } from '@/components/common/FiltroVigencia';
 
 interface Option {
   id: string;
@@ -129,6 +130,8 @@ export function PortalCotacoesAdvancedFilters({
     params.delete('periodPreset');
     params.delete('startDate');
     params.delete('endDate');
+    params.delete('vigenciaDe');
+    params.delete('vigenciaAte');
     params.set('page', '1');
 
     startTransition(() => {
@@ -346,6 +349,7 @@ export function PortalCotacoesAdvancedFilters({
           </button>
         </div>
       </div>
+      <FiltroVigencia />
     </div>
   );
 }

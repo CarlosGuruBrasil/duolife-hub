@@ -9,6 +9,7 @@ import {
   formatStatusGeralLabel,
   formatStatusPagamentoLabel,
 } from '@/lib/status-matrix';
+import { lerVigencia, rotuloVigencia } from '@/lib/vigencia';
 
 interface Option {
   id: string;
@@ -185,6 +186,14 @@ export function VendasActiveBadges({
           router.replace(`${pathname}?${params.toString()}`, { scroll: false });
         });
       },
+    });
+  }
+
+  const vigencia = lerVigencia(searchParams.get('vigenciaDe'), searchParams.get('vigenciaAte'));
+  if (vigencia.de || vigencia.ate) {
+    badges.push({
+      label: rotuloVigencia(vigencia.de, vigencia.ate),
+      onRemove: () => removeParam(['vigenciaDe', 'vigenciaAte']),
     });
   }
 

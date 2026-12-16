@@ -5,6 +5,7 @@ import { ensureSchema } from '@/lib/schema';
 import { PeriodPreset, resolveDateRange } from '@/lib/date-filters';
 import { gerarVendasCSV, obterMapaPremioNetConfigurado, VendaExportRow } from '@/lib/vendas-csv';
 import { getSaleMatrixFilterSql } from '@/lib/status-matrix';
+import { lerVigencia } from '@/lib/vigencia';
 
 export const dynamic = 'force-dynamic';
 
@@ -92,6 +93,10 @@ export async function GET(request: NextRequest) {
   const { start, end } = resolveDateRange(periodPreset, startDate, endDate);
   if (start) conditions.push(sql`s.created_at >= ${start}::timestamptz`);
   if (end) conditions.push(sql`s.created_at <= ${end}::timestamptz`);
+
+  const vigencia = lerVigencia(searchParams.get('vigenciaDe'), searchParams.get('vigenciaAte'));
+  if (vigencia.de) conditions.push(sql`s.issue_date >= ${vigencia.de}::date`);
+  if (vigencia.ate) conditions.push(sql`s.issue_date <= ${vigencia.ate}::date`);
 
   if (q) {
     const textLike = `%${q.replace(/([\\%_])/g, '\\$1')}%`;

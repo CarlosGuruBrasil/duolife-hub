@@ -16,6 +16,7 @@ import EditarPropostaButton from '@/components/modals/EditarPropostaButton';
 import TransferirParceiroClienteButton from '@/components/modals/TransferirParceiroClienteButton';
 import TransferirParceiroCotacaoButton from '@/components/modals/TransferirParceiroCotacaoButton';
 import { ExcluirClienteButton, ExcluirCotacaoButton, ExcluirBoletoButton } from '@/components/dev';
+import { VoltarLink } from '@/components/common/VoltarLink';
 
 function parseJsonField<T>(field: unknown): T {
   if (!field) return {} as T;
@@ -139,9 +140,9 @@ export default async function AdminClienteDetalhePage({ params, searchParams }: 
     <div>
       <div className="space-y-6">
         {voltar && (
-          <Link href={`/admin/cotacoes/${voltar}`} className="act act-secondary w-fit">
+          <VoltarLink href={`/admin/cotacoes/${voltar}`} className="act act-secondary w-fit">
             <ArrowLeft size={16} /> Voltar
-          </Link>
+          </VoltarLink>
         )}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>

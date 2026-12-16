@@ -21,6 +21,7 @@ import { statusDaCotacao, coberturaCurta } from '@/lib/status-unico';
 import { CopiarLinkAssinaturaButton } from '@/components/cotacao/CopiarLinkAssinaturaButton';
 import { calculateMatrixStatus, getCotacaoMatrixFilterSql } from '@/lib/status-matrix';
 import { getCotacaoAssinaturaInfo } from '@/lib/assinatura-status';
+import { lerVigencia, INICIO_VIGENCIA_COTACAO_SQL } from '@/lib/vigencia';
 
 export const dynamic = 'force-dynamic';
 
@@ -228,6 +229,10 @@ export default async function AdminCotacoesPage({
   if (start) conditions.push(sql`c.created_at >= ${start}::timestamptz`);
   if (end) conditions.push(sql`c.created_at <= ${end}::timestamptz`);
 
+  const vigencia = lerVigencia(params.vigenciaDe, params.vigenciaAte);
+  if (vigencia.de) conditions.push(sql`${sql.unsafe(INICIO_VIGENCIA_COTACAO_SQL)} >= ${vigencia.de}`);
+  if (vigencia.ate) conditions.push(sql`${sql.unsafe(INICIO_VIGENCIA_COTACAO_SQL)} <= ${vigencia.ate}`);
+
   if (q) {
     const textLike = `%${q.replace(/([\\%_])/g, '\\$1')}%`;
     const digitsOnly = q.replace(/\D/g, '');
@@ -426,7 +431,9 @@ export default async function AdminCotacoesPage({
     corretoraId ||
     partnerId ||
     isRenewal ||
-    (periodPreset && periodPreset !== 'all')
+    (periodPreset && periodPreset !== 'all') ||
+    vigencia.de ||
+    vigencia.ate
   );
 
   return (
