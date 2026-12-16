@@ -58,7 +58,7 @@ async function resolvePartnerId(user: AuthUser, requested?: string | null): Prom
 
 export async function listRascunhos(user: AuthUser): Promise<RascunhoResumo[]> {
   const rows = await sql<RascunhoResumo[]>`
-    SELECT r.id, r.product_id, r.partner_id, p.name AS partner_name, r.step,
+    SELECT r.id, r.product_id, r.partner_id, COALESCE(NULLIF(TRIM(p.nome_fantasia), ''), p.razao_social) AS partner_name, r.step,
            r.client_name, r.client_cpf_cnpj, r.created_at, r.updated_at, r.expires_at
     FROM cotacao_rascunhos r
     LEFT JOIN partners p ON p.id = r.partner_id

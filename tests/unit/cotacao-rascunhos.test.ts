@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
 import { NextRequest } from 'next/server';
 
 vi.mock('@/lib/schema', () => ({ ensureSchema: vi.fn().mockResolvedValue(undefined) }));
@@ -19,7 +20,7 @@ import { GET as LIST, PUT } from '../../app/api/portal/rascunhos/route';
 import { GET as GET_ONE, DELETE } from '../../app/api/portal/rascunhos/[id]/route';
 import { verifyAuth, verifyPartnerAuth } from '@/lib/auth';
 import { sql } from '@/lib/pg';
-import { saveRascunho } from '@/lib/cotacao-rascunhos-service';
+import { listRascunhos, saveRascunho } from '@/lib/cotacao-rascunhos-service';
 
 const mockSql = vi.mocked(sql as any);
 
@@ -122,5 +123,24 @@ describe('Rascunhos de cotação (TD-009)', () => {
     const res = await LIST();
     expect(res.status).toBe(200);
     expect(verifyPartnerAuth).not.toHaveBeenCalled();
+  });
+
+  // O sql é mockado: sem isto, coluna inexistente só aparece em produção (500 na listagem).
+  it('a listagem só usa colunas de partners que existem nas migrações', async () => {
+    mockSql.mockResolvedValueOnce([]);
+    await listRascunhos(broker);
+
+    const dir = 'db/migrations';
+    const ddl = readdirSync(dir).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join('\n');
+    const create = ddl.match(/CREATE TABLE (?:IF NOT EXISTS )?partners\s*\(([\s\S]*?)\n\);/)![1];
+    const alters = [...ddl.matchAll(/ALTER TABLE (?:IF EXISTS )?partners\b([^;]*);/g)].map((m) => m[1]).join(',');
+    const columns = new Set([
+      ...[...create.matchAll(/^\s*([a-z_]+)\s/gm)].map((m) => m[1]),
+      ...[...alters.matchAll(/ADD COLUMN (?:IF NOT EXISTS )?([a-z_]+)/g)].map((m) => m[1]),
+    ]);
+
+    const used = [...sqlText(0).matchAll(/\bp\.([a-z_]+)/g)].map((m) => m[1]);
+    expect(used.length).toBeGreaterThan(0);
+    expect(used.filter((c) => !columns.has(c))).toEqual([]);
   });
 });
