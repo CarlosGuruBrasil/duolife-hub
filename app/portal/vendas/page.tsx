@@ -152,8 +152,6 @@ export default async function PortalVendasPage({
 
   const datas = filtrosDeData((chave) => params[chave]);
   for (const filtro of datas) conditions.push(sql`${sql.unsafe(filtro.sql('vendas'))} IS NOT NULL`);
-  const ordem = datas.at(-1);
-  const ordenarPor = sql.unsafe(ordem ? ordem.coluna : 's.created_at');
   const extras = datas.filter((filtro) => filtro.id !== 'vigencia' && filtro.id !== 'fim');
 
   if (q) {
@@ -346,7 +344,7 @@ export default async function PortalVendasPage({
     JOIN cotacoes c ON c.id = s.cotacao_id
     LEFT JOIN partners pt ON pt.id = s.partner_id
     WHERE ${where}
-    ORDER BY ${ordenarPor} ASC, s.created_at ASC
+    ORDER BY s.created_at DESC
     LIMIT ${pageSize}
     OFFSET ${offset}
   `;
@@ -442,10 +440,10 @@ export default async function PortalVendasPage({
                   <tr>
                     <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Cliente</th>
                     <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Plano</th>
-                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={!ordem ? 'ascending' : undefined}>Data da venda{!ordem ? ' ↑' : ''}</th>
-                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={ordem?.id === 'vigencia' || ordem?.id === 'fim' ? 'ascending' : undefined}>Vigência{ordem?.id === 'vigencia' ? ' (início) ↑' : ordem?.id === 'fim' ? ' (fim) ↑' : ''}</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort="descending">Data da venda ↓</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Vigência</th>
                     {extras.map((filtro) => (
-                      <th key={filtro.id} className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={ordem?.id === filtro.id ? 'ascending' : undefined}>{filtro.rotulo}{ordem?.id === filtro.id ? ' ↑' : ''}</th>
+                      <th key={filtro.id} className="border-b border-[var(--border)] px-2.5 py-3 font-medium">{filtro.rotulo}</th>
                     ))}
                     <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium text-right">Prêmio</th>
                     <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium text-right">Parceiro e ações</th>

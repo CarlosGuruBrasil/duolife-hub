@@ -234,8 +234,6 @@ export default async function AdminCotacoesPage({
 
   const datas = filtrosDeData((chave) => params[chave]);
   for (const filtro of datas) conditions.push(sql`${sql.unsafe(filtro.sql('cotacoes'))} IS NOT NULL`);
-  const ordem = datas.at(-1);
-  const ordenarPor = sql.unsafe(ordem ? ordem.coluna : 'c.created_at');
   const extras = datas.filter((filtro) => filtro.id !== 'vigencia');
 
   if (q) {
@@ -424,7 +422,7 @@ export default async function AdminCotacoesPage({
     LEFT JOIN partner_users pu ON pu.id = c.partner_user_id
     LEFT JOIN sales s ON s.cotacao_id = c.id
     WHERE ${where}
-    ORDER BY ${ordenarPor} ASC NULLS LAST, c.created_at ASC
+    ORDER BY c.created_at DESC
     LIMIT ${pageSize} OFFSET ${(currentPage - 1) * pageSize}
   `;
 
@@ -502,10 +500,10 @@ export default async function AdminCotacoesPage({
                 <tr>
                   <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Cliente</th>
                     <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Plano</th>
-                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={!ordem ? 'ascending' : undefined}>Data da cotação{!ordem ? ' ↑' : ''}</th>
-                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={ordem?.id === 'vigencia' ? 'ascending' : undefined}>Início de vigência{ordem?.id === 'vigencia' ? ' ↑' : ''}</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort="descending">Data da cotação ↓</th>
+                    <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium">Início de vigência</th>
                     {extras.map((filtro) => (
-                      <th key={filtro.id} className="border-b border-[var(--border)] px-2.5 py-3 font-medium" aria-sort={ordem?.id === filtro.id ? 'ascending' : undefined}>{filtro.rotulo}{ordem?.id === filtro.id ? ' ↑' : ''}</th>
+                      <th key={filtro.id} className="border-b border-[var(--border)] px-2.5 py-3 font-medium">{filtro.rotulo}</th>
                     ))}
                     <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium text-right">Prêmio</th>
                     <th className="border-b border-[var(--border)] px-2.5 py-3 font-medium text-right">Parceiro e ações</th>

@@ -96,8 +96,6 @@ export async function GET(request: NextRequest) {
 
   const datas = filtrosDeData((chave) => searchParams.get(chave));
   for (const filtro of datas) conditions.push(sql`${sql.unsafe(filtro.sql('vendas'))} IS NOT NULL`);
-  const ordem = datas.at(-1);
-  const ordenarPor = sql.unsafe(ordem ? ordem.coluna : 's.created_at');
 
   if (q) {
     const textLike = `%${q.replace(/([\\%_])/g, '\\$1')}%`;
@@ -151,7 +149,7 @@ export async function GET(request: NextRequest) {
     JOIN cotacoes c ON c.id = s.cotacao_id
     LEFT JOIN partners pt ON pt.id = s.partner_id
     WHERE ${where}
-    ORDER BY ${ordenarPor} ASC, s.created_at ASC
+    ORDER BY s.created_at DESC
   `;
 
   const netMap = await obterMapaPremioNetConfigurado();
