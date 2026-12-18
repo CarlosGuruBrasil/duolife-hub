@@ -68,12 +68,26 @@ Pré: tabela publicada. A chave `price_table_enabled` segue desligada.
 ## (c) Cupons de 5% no Wix
 
 - [ ] Trocar ou apagar os 2 cupons de 5% no Wix (coleção de cupons). Com a tabela ligada, cupom só vale 10/20/30/40; os de
-      5% passam a ser recusados na venda.
+      5% passam a ser recusados na venda e na validação do cupom na tela (`/api/portal/validar-cupom`). Com a chave
+      desligada nada muda: os cupons de 5% seguem aceitos até a virada.
 - [ ] Lembrar: cupom e desconto do vendedor não se combinam (erro `cupom_com_desconto_vendedor`).
 
 ## (d) Ligar `price_table_enabled`
 
 - [ ] Etapas (a) a (c) concluídas e tabela publicada conferida.
+- [ ] Conferir links públicos de venda ativos com desconto fora das faixas 0/10/20/30/40 (com a tabela ligada eles não
+      têm preço na grade e a cotação por eles é recusada). Trocar o desconto ou desativar o link antes de ligar:
+
+```sql
+SELECT id, token, partner_id, product_id, label, discount_percent, expires_at
+FROM public_sale_links
+WHERE status = 'active'
+  AND (expires_at IS NULL OR expires_at > NOW())
+  AND discount_percent NOT IN (0, 10, 20, 30, 40);
+```
+
+- [ ] Ligar em horário de pouco movimento, depois de publicar a tabela e esperar 30 s (cache da tabela publicada por
+      instância), para que nenhuma cotação seja feita no meio da troca.
 - [ ] Ligar `price_table_enabled` (SQL acima) e fazer uma cotação de teste: 300k, desconto 40%, 6x deve dar
       **R$ 771,24 (6x de R$ 128,54)** com `fonte: 'tabela'`. 300k, 40%, 2x deve dar 2x de R$ 360,00.
 - [ ] Efeito: só valem para cotações **novas**. Cotação antiga sem snapshot segue no cálculo antigo; cotação nova grava
