@@ -14,6 +14,7 @@ Hoje o preço que o cliente vê e paga no RC Advogados vem do Wix "Planos" (`wix
 - **6x com juros de 2% a.m.** (como a planilha oficial). Hoje o Wix vende 6x sem juros, então o 6x sobe ~7,1% no total.
 - **Existe a opção "6x sem juros (promoção)".**
 - **Corte por partes** (recomendação aceita): primeiro em paralelo sem efeito, depois virar a chave com volta imediata, depois aposentar o Wix.
+- **O site Wix continua vendendo, com a tabela própria dele, temporariamente.** O sistema está sendo refeito em React e vai usar 100% a API do DuoLife no futuro. Portanto, nesta fase a tabela nova é a única fonte de verdade **para tudo que passa pelo DuoLife** (portal, vendedores, links, MCP); as vendas que chegam do site Wix seguem com o preço do Wix até o site ser substituído.
 - Os **cupons continuam no Wix** (migrá-los é outra fase). Link do parceiro continua como está (hoje 0% e 30%).
 - Cupons de 5% hoje existentes no Wix (2) não se encaixam: o sistema os **recusa** ("desconto não disponível") até serem trocados no Wix.
 
@@ -21,7 +22,7 @@ Hoje o preço que o cliente vê e paga no RC Advogados vem do Wix "Planos" (`wix
 
 **Objetivos:** preço do RC Advogados lido só da tabela publicada; mesma conta no servidor, no formulário e no contrato; corte reversível; nenhuma cobrança com valor errado.
 
-**Não objetivos (fases futuras):** RC Médicos e demais ramos (continuam como estão); comissões/split no Asaas (a tabela guarda os percentuais, mas a comissão paga continua pelo mecanismo atual); migrar cupons do Wix; preço/desconto por parceiro, atribuições e promoções por escopo; apagar dados do Wix.
+**Não objetivos (fases futuras):** mudar o site Wix nem a tabela dele; a integração `/api/v1/integracao/wix/*` mantém o cálculo antigo; RC Médicos e demais ramos (continuam como estão); comissões/split no Asaas (a tabela guarda os percentuais, mas a comissão paga continua pelo mecanismo atual); migrar cupons do Wix; preço/desconto por parceiro, atribuições e promoções por escopo; apagar dados do Wix.
 
 **Anti-objetivos (seria falha mesmo funcionando):** mudar o preço de cotação/contrato já emitido; aceitar em silêncio desconto fora das faixas; o formulário mostrar um valor e o servidor cobrar outro; ficar sem preço de venda se a tabela estiver indisponível.
 
@@ -61,6 +62,8 @@ Escolha: 1. Uma conta só, no servidor, usando `computePrice` (a mesma do teste 
 - **Passo 3 (aposentar o Wix) fica fora deste trabalho.** O leitor do Wix permanece, só para cotações antigas sem versão gravada, até elas serem emitidas ou vencerem. Remoção é uma fase posterior, quando não restar nenhuma.
 - **Escopo do corte:** entram `prod-rc-001` e as chamadas que hoje caem como RC Advogados (`rc_professional_v1`, sem `flowKey`, sem produto). RC Médicos e demais ramos não mudam. O plano 200k, que só existe no catálogo de reserva, é **recusado** ("plano não disponível") com a chave ligada, porque não consta na planilha oficial.
 
+**6.9 Origem da venda: o site Wix fica no cálculo antigo.** O cliente do site Wix vê os preços da tabela do Wix e o DuoLife recalcula o preço ao receber a venda; se esse recálculo usasse a tabela nova, o cliente veria um valor e seria cobrado outro (o 6x, por exemplo). Por isso `calcularPrecoServidor` ganha o parâmetro `origem`: vendas vindas da integração Wix (`/api/v1/integracao/wix/cotacoes` e a rota de planos que serve o site) usam o cálculo antigo; todo o resto (portal, vendedores, links públicos, MCP, edição de proposta, contrato e Asaas das cotações do DuoLife) usa a tabela. A cotação guarda a origem. O espelho do Wix (`wix_items`/sincronização de Planos e cupons) continua existindo para isso e para os cupons. Quando o React com a API do DuoLife substituir o site Wix, a origem Wix deixa de existir e o caminho antigo pode ser removido. **Consequência a aceitar:** até lá existem duas tabelas de preço vivas, e mudar um valor na tela nova **não** muda o que o site Wix mostra; alinhar o Wix é manual e fora deste trabalho. Em contrapartida, a API de planos (`/api/portal/planos`) é desenhada já como a API que o React vai consumir: a grade por desconto e parcelas, com as regras de 6.2 e 6.3, vem pronta do servidor.
+
 ## 7. Restrições
 
 Migrações rodam sozinhas no boot de produção: este trabalho não deve exigir migração destrutiva; nenhum merge/deploy sem pedido explícito; textos de UI e erros em pt-BR; valores monetários com ≥ 4 casas internamente e cobrança arredondada uma vez a centavos (regras já em vigor no motor); o 6x subir ~7,1% deve ser comunicado a parceiros/corretores antes de ligar a chave.
@@ -77,7 +80,7 @@ Migrações rodam sozinhas no boot de produção: este trabalho não deve exigir
 ## 9. Em aberto (decisão do usuário)
 
 1. ~~Quem oferece o 6x sem juros~~ — **decidido:** administradores; vale para todas as vendas durante a promoção (6.3).
-2. Confirmar se o site Wix ainda vende e o que ele envia (integração `/api/v1/integracao/wix/*`): decide se a rota de planos mantém o formato Wix e se descontos fora das faixas chegam por ali.
+2. ~~O site Wix ainda vende?~~ — **decidido:** sim, com tabela própria, temporariamente (6.9).
 3. Confirmar que os cupons de 5% existentes ficam recusados até serem ajustados no Wix.
 
 ## 10. Fica para quem constrói
