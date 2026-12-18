@@ -147,6 +147,12 @@ export async function generateRcContract(cotacao: Record<string, any>) {
     };
   }
 
+  // Conflito cadastral aberto bloqueia o contrato (JSON malformado ou ausente = sem conflito).
+  const conflito = parseJsonbField<Record<string, any>>(cotacao.cadastral_conflict);
+  if (conflito.hasConflict === true && conflito.resolved !== true) {
+    return { ok: false as const, error: 'CONFLITO_CADASTRAL_ABERTO', status: 409 };
+  }
+
   const clientData = parseJsonbField<Record<string, any>>(cotacao.client_data);
   const existingToken = clientData.contratoToken || '';
   const existingSignUrl = clientData.signUrl || '';
