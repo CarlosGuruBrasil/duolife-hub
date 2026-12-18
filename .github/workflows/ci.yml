@@ -19,6 +19,22 @@ jobs:
     name: Build, Typecheck & Test
     runs-on: ubuntu-latest
 
+    # Banco descartável para os testes de integração (gatilhos e carga das tabelas de preço).
+    # Cada suíte cria e apaga o próprio schema, então nada persiste entre execuções.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: duolife_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,6 +53,8 @@ jobs:
 
       - name: Run automated tests (Vitest)
         run: npm test
+        env:
+          TEST_DATABASE_URL: "postgres://postgres:ci@localhost:5432/duolife_test"
 
       - name: Verify Next.js build
         run: npm run build
