@@ -1,12 +1,12 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { isInternalAuthorized } from '@/lib/internal-auth';
-import { buildCadastralConflictSnapshot, registerClientFromWhatsapp } from '@/lib/insurance-ops';
+import { buildCadastralConflictSnapshot, registerClientFromWhatsapp, type SqlExecutor } from '@/lib/insurance-ops';
 import { parseJsonbField } from '@/lib/json-safe';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { calcularPrecoServidor } from '@/lib/pricing';
-import { getNet4LifeRcQuoteById, getRcQuoteDetail } from '@/lib/rc-service';
+import { getRcQuoteDetail } from '@/lib/rc-service';
 import { ensureSchema } from '@/lib/schema';
 import { normalizePhoneKey, type IdentityReason } from '@/lib/whatsapp-identity';
 
@@ -79,6 +79,18 @@ function openConflictOf(quote: Record<string, any>): OpenConflict | null {
     : null;
 }
 
+async function lockQuote(tx: SqlExecutor, id: string, corretoraId: string) {
+  const [row] = await tx<Record<string, any>[]>`
+    SELECT * FROM cotacoes
+    WHERE id = ${id}
+      AND product_id = 'prod-rc-001'
+      AND corretora_id = ${corretoraId}
+    LIMIT 1
+    FOR UPDATE
+  `;
+  return row ?? null;
+}
+
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -98,169 +110,175 @@ export async function PATCH(
     }
     const data = parsed.data;
 
-    const quote = await getNet4LifeRcQuoteById(id);
-    if (!quote) {
-      return Response.json({ error: 'Cotação não encontrada' }, { status: 404 });
-    }
-    if (quote.status !== 'rascunho') {
-      return Response.json({ error: 'Cotação não está em rascunho' }, { status: 409 });
-    }
-
-    const metadata = parseJsonbField<Record<string, any>>(quote.metadata);
-    const storedVersion = Number(metadata.whatsappDataVersion ?? 0);
-    if (data.dataVersion <= storedVersion) {
-      return patchResponse(quote, storedVersion, { applied: false, stale: true }, openConflictOf(quote));
-    }
-
-    const clientData = parseJsonbField<Record<string, any>>(quote.client_data);
     const corretoraId = process.env.WORKSYSTEM_CORRETORA_ID?.trim() || 'corretora_net4life_001';
-    const fields = data.fields ?? {};
 
-    // Cadastro mestre: só passa pela regra de identidade quando há campo do cadastro.
-    let quoteName: string = quote.client_name;
-    let quoteEmail: string | null = quote.client_email ?? null;
-    let quotePhone: string | null = quote.client_phone ?? null;
-    let newConflict: (OpenConflict & { snapshot: unknown }) | null = null;
-
-    const hasMasterFields = Boolean(
-      fields.clientName || fields.clientEmail || fields.clientPhone || fields.dataNascto,
-    );
-    if (hasMasterFields) {
-      const [master] = await sql<
-        { id: string; full_name: string; email: string | null; phone: string | null; birth_date: string | Date | null }[]
-      >`
-        SELECT id, full_name, email, phone, birth_date
-        FROM insurance_clients
-        WHERE id = ${quote.client_id}
-        LIMIT 1
-      `;
-      if (!master) {
-        return Response.json({ error: 'Cadastro do cliente não encontrado' }, { status: 422 });
+    // Serializa por cotação: o cadastro mestre e a cotação gravam na mesma transação,
+    // sob a trava da linha, então uma versão antiga nunca desfaz uma nova.
+    return await sql.begin(async (txRaw) => {
+      const tx = txRaw as unknown as SqlExecutor;
+      const quote = await lockQuote(tx, id, corretoraId);
+      if (!quote) {
+        return Response.json({ error: 'Cotação não encontrada' }, { status: 404 });
+      }
+      if (quote.status !== 'rascunho') {
+        return Response.json({ error: 'Cotação não está em rascunho' }, { status: 409 });
       }
 
-      // O telefone é a credencial de identidade: um telefone novo nunca é aplicado ao mestre.
-      const phoneChanged = Boolean(fields.clientPhone)
-        && normalizePhoneKey(fields.clientPhone) !== normalizePhoneKey(master.phone);
-      const needsRegistration = Boolean(
-        fields.clientName || fields.clientEmail || fields.dataNascto || (fields.clientPhone && !phoneChanged),
+      const metadata = parseJsonbField<Record<string, any>>(quote.metadata);
+      const storedVersion = Number(metadata.whatsappDataVersion ?? 0);
+      if (data.dataVersion <= storedVersion) {
+        return patchResponse(quote, storedVersion, { applied: false, stale: true }, openConflictOf(quote));
+      }
+
+      const clientData = parseJsonbField<Record<string, any>>(quote.client_data);
+      const fields = data.fields ?? {};
+
+      // Cadastro mestre: só passa pela regra de identidade quando há campo do cadastro.
+      let quoteName: string = quote.client_name;
+      let quoteEmail: string | null = quote.client_email ?? null;
+      let quotePhone: string | null = quote.client_phone ?? null;
+      let newConflict: (OpenConflict & { snapshot: unknown }) | null = null;
+
+      const hasMasterFields = Boolean(
+        fields.clientName || fields.clientEmail || fields.clientPhone || fields.dataNascto,
       );
+      if (hasMasterFields) {
+        const [master] = await tx<
+          { id: string; full_name: string; email: string | null; phone: string | null; birth_date: string | Date | null }[]
+        >`
+          SELECT id, full_name, email, phone, birth_date
+          FROM insurance_clients
+          WHERE id = ${quote.client_id}
+          LIMIT 1
+        `;
+        if (!master) {
+          return Response.json({ error: 'Cadastro do cliente não encontrado' }, { status: 422 });
+        }
 
-      let client = { id: master.id, full_name: master.full_name, email: master.email, phone: master.phone };
-      let snapshot: (ReturnType<typeof buildCadastralConflictSnapshot> & { reason: IdentityReason }) | null = null;
+        // O telefone é a credencial de identidade: um telefone novo nunca é aplicado ao mestre.
+        const phoneChanged = Boolean(fields.clientPhone)
+          && normalizePhoneKey(fields.clientPhone) !== normalizePhoneKey(master.phone);
+        const needsRegistration = Boolean(
+          fields.clientName || fields.clientEmail || fields.dataNascto || (fields.clientPhone && !phoneChanged),
+        );
 
-      if (needsRegistration) {
-        const registered = await registerClientFromWhatsapp({
-          documentNumber: quote.client_cpf_cnpj,
-          fullName: fields.clientName ?? master.full_name,
-          email: fields.clientEmail || null,
-          phone: phoneChanged ? null : fields.clientPhone || null,
-          birthDate: fields.dataNascto ?? null,
-          whatsappPhone: data.whatsappPhone,
-          corretoraId,
-          partnerId: quote.partner_id ?? null,
-        });
-        client = {
-          id: registered.client.id,
-          full_name: registered.client.full_name,
-          email: registered.client.email ?? master.email,
-          phone: registered.client.phone ?? master.phone,
-        };
-        snapshot = registered.conflict ?? null;
-      }
+        let client = { id: master.id, full_name: master.full_name, email: master.email, phone: master.phone };
+        let snapshot: (ReturnType<typeof buildCadastralConflictSnapshot> & { reason: IdentityReason }) | null = null;
 
-      if (phoneChanged) {
-        if (snapshot) {
-          if (!snapshot.divergentFields.includes('celular')) snapshot.divergentFields.push('celular');
-          snapshot.submittedData.phone = fields.clientPhone;
-        } else {
-          snapshot = {
-            ...buildCadastralConflictSnapshot(
-              { ...master, full_name: client.full_name, email: client.email, phone: client.phone },
-              { fullName: client.full_name, phone: fields.clientPhone },
-            ),
-            reason: 'PHONE_MISMATCH',
+        if (needsRegistration) {
+          const registered = await registerClientFromWhatsapp({
+            documentNumber: quote.client_cpf_cnpj,
+            fullName: fields.clientName ?? master.full_name,
+            email: fields.clientEmail || null,
+            phone: phoneChanged ? null : fields.clientPhone || null,
+            birthDate: fields.dataNascto ?? null,
+            whatsappPhone: data.whatsappPhone,
+            corretoraId,
+            partnerId: quote.partner_id ?? null,
+          }, tx);
+          client = {
+            id: registered.client.id,
+            full_name: registered.client.full_name,
+            email: registered.client.email ?? master.email,
+            phone: registered.client.phone ?? master.phone,
           };
+          snapshot = registered.conflict ?? null;
+        }
+
+        if (phoneChanged) {
+          if (snapshot) {
+            if (!snapshot.divergentFields.includes('celular')) snapshot.divergentFields.push('celular');
+            snapshot.submittedData.phone = fields.clientPhone;
+          } else {
+            snapshot = {
+              ...buildCadastralConflictSnapshot(
+                { ...master, full_name: client.full_name, email: client.email, phone: client.phone },
+                { fullName: client.full_name, phone: fields.clientPhone },
+              ),
+              reason: 'PHONE_MISMATCH',
+            };
+          }
+        }
+
+        quoteName = client.full_name;
+        quoteEmail = client.email;
+        quotePhone = client.phone;
+        if (snapshot) {
+          newConflict = { fields: snapshot.divergentFields, reason: snapshot.reason, snapshot };
         }
       }
 
-      quoteName = client.full_name;
-      quoteEmail = client.email;
-      quotePhone = client.phone;
-      if (snapshot) {
-        newConflict = { fields: snapshot.divergentFields, reason: snapshot.reason, snapshot };
+      // Recalcula o preço só quando plano, parcela ou cupom foram informados.
+      const repricing = data.tipoDePlano !== undefined || data.parcela !== undefined || data.cupomCodigo !== undefined;
+      let price: { valorTotal: number; valorParcela: number; qtdParcelas: number; descontoPercentual?: number } | undefined;
+      const pricingPatch: Record<string, unknown> = {};
+      if (repricing) {
+        const tipoDePlano = data.tipoDePlano ?? String(clientData.tipoDePlano ?? clientData.tipo ?? '');
+        const cupomCodigo = data.cupomCodigo ?? (clientData.cupomCodigo ? String(clientData.cupomCodigo) : null);
+        const descontoManualPercent = Math.min(40, Math.max(0, Number(clientData.descontoManualPercent || 0)));
+        const calculated = await calcularPrecoServidor({
+          tipoDePlano,
+          qtdParcelasSolicitada: data.parcela ?? Number(clientData.parcela ?? 1),
+          cupomCodigo: cupomCodigo || null,
+          descontoManualPercent,
+        });
+        if (!calculated) {
+          return Response.json({ error: 'Plano de RC não encontrado ou indisponível' }, { status: 422 });
+        }
+        price = calculated;
+        Object.assign(pricingPatch, {
+          tipoDePlano,
+          tipo: tipoDePlano,
+          ...(cupomCodigo ? { cupomCodigo } : {}),
+          ...(descontoManualPercent > 0 ? { descontoPercentual: calculated.descontoPercentual } : {}),
+          valor: calculated.valorTotal,
+          valorParcela: calculated.valorParcela,
+          parcela: calculated.qtdParcelas,
+        });
       }
-    }
 
-    // Recalcula o preço só quando plano, parcela ou cupom foram informados.
-    const repricing = data.tipoDePlano !== undefined || data.parcela !== undefined || data.cupomCodigo !== undefined;
-    let price: { valorTotal: number; valorParcela: number; qtdParcelas: number; descontoPercentual?: number } | undefined;
-    const pricingPatch: Record<string, unknown> = {};
-    if (repricing) {
-      const tipoDePlano = data.tipoDePlano ?? String(clientData.tipoDePlano ?? clientData.tipo ?? '');
-      const cupomCodigo = data.cupomCodigo ?? (clientData.cupomCodigo ? String(clientData.cupomCodigo) : null);
-      const descontoManualPercent = Math.min(40, Math.max(0, Number(clientData.descontoManualPercent || 0)));
-      const calculated = await calcularPrecoServidor({
-        tipoDePlano,
-        qtdParcelasSolicitada: data.parcela ?? Number(clientData.parcela ?? 1),
-        cupomCodigo: cupomCodigo || null,
-        descontoManualPercent,
-      });
-      if (!calculated) {
-        return Response.json({ error: 'Plano de RC não encontrado ou indisponível' }, { status: 422 });
+      const mergedClientData = { ...clientData, ...(data.clientData ?? {}), ...pricingPatch };
+      const conflictJson = newConflict ? JSON.stringify(newConflict.snapshot) : null;
+
+      const updated = await tx<{ id: string }[]>`
+        UPDATE cotacoes
+        SET client_name = ${quoteName},
+            client_email = ${quoteEmail},
+            client_phone = ${quotePhone},
+            client_data = ${JSON.stringify(mergedClientData)}::text::jsonb,
+            premio_calculado = ${price?.valorTotal ?? Number(quote.premio_calculado)},
+            metadata = metadata || ${JSON.stringify({ whatsappDataVersion: data.dataVersion })}::text::jsonb,
+            cadastral_conflict = CASE WHEN ${conflictJson}::text IS NULL THEN cadastral_conflict ELSE ${conflictJson}::text::jsonb END,
+            updated_at = NOW()
+        WHERE id = ${id}
+          AND status = 'rascunho'
+          AND coalesce((metadata->>'whatsappDataVersion')::int, 0) < ${data.dataVersion}
+        RETURNING id
+      `;
+
+      if (updated.length === 0) {
+        // Outra requisição gravou uma versão igual ou mais nova entre a leitura e a gravação.
+        const current = (await lockQuote(tx, id, corretoraId)) ?? quote;
+        const currentMeta = parseJsonbField<Record<string, any>>(current.metadata);
+        return patchResponse(
+          current,
+          Number(currentMeta.whatsappDataVersion ?? storedVersion),
+          { applied: false, stale: true },
+          openConflictOf(current),
+        );
       }
-      price = calculated;
-      Object.assign(pricingPatch, {
-        tipoDePlano,
-        tipo: tipoDePlano,
-        ...(cupomCodigo ? { cupomCodigo } : {}),
-        ...(descontoManualPercent > 0 ? { descontoPercentual: calculated.descontoPercentual } : {}),
-        valor: calculated.valorTotal,
-        valorParcela: calculated.valorParcela,
-        parcela: calculated.qtdParcelas,
-      });
-    }
 
-    const mergedClientData = { ...clientData, ...(data.clientData ?? {}), ...pricingPatch };
-    const conflictJson = newConflict ? JSON.stringify(newConflict.snapshot) : null;
-
-    const updated = await sql<{ id: string }[]>`
-      UPDATE cotacoes
-      SET client_name = ${quoteName},
-          client_email = ${quoteEmail},
-          client_phone = ${quotePhone},
-          client_data = ${JSON.stringify(mergedClientData)}::text::jsonb,
-          premio_calculado = ${price?.valorTotal ?? Number(quote.premio_calculado)},
-          metadata = metadata || ${JSON.stringify({ whatsappDataVersion: data.dataVersion })}::text::jsonb,
-          cadastral_conflict = CASE WHEN ${conflictJson}::text IS NULL THEN cadastral_conflict ELSE ${conflictJson}::text::jsonb END,
-          updated_at = NOW()
-      WHERE id = ${id}
-        AND status = 'rascunho'
-        AND coalesce((metadata->>'whatsappDataVersion')::int, 0) < ${data.dataVersion}
-      RETURNING id
-    `;
-
-    if (updated.length === 0) {
-      // Outra requisição gravou uma versão igual ou mais nova entre a leitura e a gravação.
-      const current = (await getNet4LifeRcQuoteById(id)) ?? quote;
-      const currentMeta = parseJsonbField<Record<string, any>>(current.metadata);
+      const conflict: OpenConflict | null = newConflict
+        ? { fields: newConflict.fields, reason: newConflict.reason }
+        : openConflictOf(quote);
       return patchResponse(
-        current,
-        Number(currentMeta.whatsappDataVersion ?? storedVersion),
-        { applied: false, stale: true },
-        openConflictOf(current),
+        { ...quote, premio_calculado: price?.valorTotal ?? quote.premio_calculado, client_data: mergedClientData },
+        data.dataVersion,
+        { applied: true, stale: false },
+        conflict,
+        price,
       );
-    }
-
-    const conflict: OpenConflict | null = newConflict
-      ? { fields: newConflict.fields, reason: newConflict.reason }
-      : openConflictOf(quote);
-    return patchResponse(
-      { ...quote, premio_calculado: price?.valorTotal ?? quote.premio_calculado, client_data: mergedClientData },
-      data.dataVersion,
-      { applied: true, stale: false },
-      conflict,
-      price,
-    );
+    });
   } catch (err) {
     logger.error({ err, cotacaoId: id }, 'api.internal.rc.quotes.patch_failed');
     return Response.json({ error: 'Erro interno ao atualizar cotação RC' }, { status: 500 });

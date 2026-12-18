@@ -8,6 +8,9 @@ import { getAsaasPayment } from './asaas-charges';
 import { recordFinancialOccurrence } from './billing-v2/support';
 import { decideRegistrationUpdate, type IdentityDecision, type IdentityReason } from './whatsapp-identity';
 
+/** Executor SQL: o `sql` global ou a transação de `sql.begin`. */
+export type SqlExecutor = typeof sql;
+
 function normalizeDocument(value: string) {
   return value.replace(/\D/g, '');
 }
@@ -206,16 +209,17 @@ export function maskBirthDate(value?: string | Date | null): string | null {
  */
 export async function getClientBlockers(
   clientId: string,
-  ctx: { corretoraId: string; partnerId: string | null }
+  ctx: { corretoraId: string; partnerId: string | null },
+  db: SqlExecutor = sql
 ): Promise<{ hasActivePolicy: boolean; hasOtherBrokerLink: boolean }> {
-  const [activeSale] = await sql<{ id: string }[]>`
+  const [activeSale] = await db<{ id: string }[]>`
     SELECT id
     FROM sales
     WHERE client_id = ${clientId}
       AND status = 'ativa'
     LIMIT 1
   `;
-  const [otherTenantQuote] = await sql<{ id: string }[]>`
+  const [otherTenantQuote] = await db<{ id: string }[]>`
     SELECT id FROM cotacoes
     WHERE client_id = ${clientId}
       AND (
@@ -418,7 +422,7 @@ export async function upsertInsuranceClient(input: {
   phone?: string | null;
   birthDate?: string | null;
   metadata?: Record<string, unknown>;
-}) {
+}, db: SqlExecutor = sql) {
   const documentNumber = normalizeDocument(input.documentNumber);
   const documentType = inferDocumentType(documentNumber);
   const birthDate =
@@ -426,7 +430,7 @@ export async function upsertInsuranceClient(input: {
       ? input.birthDate.slice(0, 10)
       : null;
 
-  const [client] = await sql`
+  const [client] = await db`
     INSERT INTO insurance_clients (
       document_number,
       document_type,
@@ -477,7 +481,7 @@ export async function registerClientFromWhatsapp(input: {
   whatsappPhone: string;
   corretoraId: string;
   partnerId: string | null;
-}): Promise<{
+}, db: SqlExecutor = sql): Promise<{
   client: ClientSummary;
   isNew: boolean;
   decision: IdentityDecision;
@@ -486,7 +490,7 @@ export async function registerClientFromWhatsapp(input: {
   const documentNumber = normalizeDocument(input.documentNumber);
   const metadata = { source: 'whatsapp', partnerId: input.partnerId };
 
-  const [existing] = await sql<
+  const [existing] = await db<
     {
       id: string;
       full_name: string;
@@ -502,14 +506,14 @@ export async function registerClientFromWhatsapp(input: {
   `;
 
   if (!existing) {
-    const created = (await upsertInsuranceClient({ ...input, metadata })) as ClientSummary;
+    const created = (await upsertInsuranceClient({ ...input, metadata }, db)) as ClientSummary;
     return { client: created, isNew: true, decision: { action: 'apply' } };
   }
 
   const blockers = await getClientBlockers(existing.id, {
     corretoraId: input.corretoraId,
     partnerId: input.partnerId,
-  });
+  }, db);
   const decision = decideRegistrationUpdate({
     existingPhone: existing.phone,
     whatsappPhone: input.whatsappPhone,
@@ -517,7 +521,7 @@ export async function registerClientFromWhatsapp(input: {
   });
 
   if (decision.action === 'apply') {
-    const updated = (await upsertInsuranceClient({ ...input, metadata })) as ClientSummary;
+    const updated = (await upsertInsuranceClient({ ...input, metadata }, db)) as ClientSummary;
     return { client: updated, isNew: false, decision };
   }
 

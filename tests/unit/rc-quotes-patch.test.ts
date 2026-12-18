@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
 const state = vi.hoisted(() => ({
-  calls: [] as { q: string; values: unknown[] }[],
+  calls: [] as { q: string; values: unknown[]; via: 'global' | 'tx' }[],
+  updateThrows: false,
   quote: null as null | Record<string, unknown>,
   client: null as null | Record<string, unknown>,
   activeSale: false,
@@ -11,18 +12,25 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/pg', () => {
-  const sql = vi.fn(async (strings: TemplateStringsArray, ...values: unknown[]) => {
-    const q = strings.join('?');
-    state.calls.push({ q, values });
-    if (q.includes('UPDATE cotacoes')) return state.updateRows ? [{ id: 'q1' }] : [];
-    if (q.includes('INSERT INTO insurance_clients')) {
-      return [{ id: 'cli1', full_name: values[2], email: values[3], phone: values[4] }];
-    }
-    if (q.includes('FROM insurance_clients')) return state.client ? [state.client] : [];
-    if (q.includes('FROM sales')) return state.activeSale ? [{ id: 's1' }] : [];
-    if (q.includes('IS DISTINCT FROM')) return state.otherQuote ? [{ id: 'c9' }] : [];
-    if (q.includes('FROM cotacoes')) return state.quote ? [state.quote] : [];
-    return [];
+  const make = (via: 'global' | 'tx') =>
+    vi.fn(async (strings: TemplateStringsArray, ...values: unknown[]) => {
+      const q = strings.join('?');
+      state.calls.push({ q, values, via });
+      if (q.includes('UPDATE cotacoes')) {
+        if (state.updateThrows) throw new Error('falha no update');
+        return state.updateRows ? [{ id: 'q1' }] : [];
+      }
+      if (q.includes('INSERT INTO insurance_clients')) {
+        return [{ id: 'cli1', full_name: values[2], email: values[3], phone: values[4] }];
+      }
+      if (q.includes('FROM insurance_clients')) return state.client ? [state.client] : [];
+      if (q.includes('FROM sales')) return state.activeSale ? [{ id: 's1' }] : [];
+      if (q.includes('IS DISTINCT FROM')) return state.otherQuote ? [{ id: 'c9' }] : [];
+      if (q.includes('FROM cotacoes')) return state.quote ? [state.quote] : [];
+      return [];
+    });
+  const sql = Object.assign(make('global'), {
+    begin: async (fn: (tx: unknown) => Promise<unknown>) => fn(make('tx')),
   });
   return { sql };
 });
@@ -93,6 +101,7 @@ beforeEach(() => {
   state.activeSale = false;
   state.otherQuote = false;
   state.updateRows = 1;
+  state.updateThrows = false;
   vi.mocked(calcularPrecoServidor).mockClear();
 });
 
@@ -227,5 +236,31 @@ describe('PATCH /api/internal/rc/quotes/{id}', () => {
   it('sem mudança de plano, parcela ou cupom não recalcula o preço', async () => {
     await call({ ...body, clientData: { cidade: 'Z' } });
     expect(calcularPrecoServidor).not.toHaveBeenCalled();
+  });
+
+  it('FOR UPDATE da cotação é emitido antes de qualquer escrita no cadastro mestre', async () => {
+    await call({ ...body, fields: { clientEmail: EMAIL_NEW } });
+    const lockIdx = state.calls.findIndex((c) => /FROM cotacoes[\s\S]*FOR UPDATE/.test(c.q));
+    const writeIdx = state.calls.findIndex((c) => /INSERT INTO insurance_clients|UPDATE insurance_clients/.test(c.q));
+    expect(lockIdx).toBeGreaterThanOrEqual(0);
+    expect(writeIdx).toBeGreaterThan(lockIdx);
+  });
+
+  it('pedido stale sob a trava não emite nenhuma escrita', async () => {
+    state.quote = makeQuote({ metadata: { whatsappDataVersion: 3 } });
+    await call({ ...body, dataVersion: 2, fields: { clientEmail: EMAIL_NEW } });
+    expect(issued()).toMatch(/FOR UPDATE/);
+    expect(issued()).not.toMatch(/UPDATE cotacoes|INSERT INTO insurance_clients|UPDATE insurance_clients/);
+  });
+
+  it('cadastro mestre e cotação gravam pelo mesmo executor da transação; falha no UPDATE da cotação dá 500', async () => {
+    state.updateThrows = true;
+    const res = await call({ ...body, fields: { clientEmail: EMAIL_NEW } });
+    expect(res.status).toBe(500);
+    const writes = state.calls.filter((c) =>
+      /INSERT INTO insurance_clients|UPDATE insurance_clients|UPDATE cotacoes|FOR UPDATE|FROM sales|FROM insurance_clients/.test(c.q),
+    );
+    expect(writes.length).toBeGreaterThan(3);
+    expect(writes.every((c) => c.via === 'tx')).toBe(true);
   });
 });
