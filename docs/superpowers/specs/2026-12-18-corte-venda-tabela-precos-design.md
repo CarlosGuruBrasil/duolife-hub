@@ -45,7 +45,7 @@ Escolha: 1. Uma conta só, no servidor, usando `computePrice` (a mesma do teste 
 
 **6.2 Regras de desconto (servidor é a autoridade).** Desconto do vendedor ∈ {0,10,20,30,40}; cupom ∈ {10,20,30,40} (o valor do Wix precisa ser uma faixa da tabela, senão o cupom é recusado); o link do parceiro conta como desconto do vendedor. Se houver desconto do vendedor (>0) **e** cupom, o cupom é recusado com mensagem clara (substitui o `Math.max`). Valor fora das faixas = erro, nunca arredondamento.
 
-**6.3 Juros.** 6x com juros da tabela (2% a.m. a partir do 5x, só o 6x permitido). Promoção "6x sem juros": o motor já aceita juros zero; **quem a oferece está em aberto (seção 9)**.
+**6.3 Juros.** 6x com juros da tabela (2% a.m. a partir do 5x, só o 6x permitido). Promoção "6x sem juros" (decidido): **só administradores a criam**, e **durante a promoção todas as vendas** (diretas e por vendedores) são cobradas no 6x sem juros. Como a tabela publicada é imutável, a promoção **não é um campo da tabela**: é um registro à parte, editável e auditado (tipo "sem juros", parcelas afetadas, início e fim opcionais, ativa/inativa, quem criou), com uma tela de administração. Cotação criada durante a promoção guarda que foi sem juros (6.5) e mantém esse valor mesmo depois que a promoção acaba. A promoção não altera desconto nem comissão por faixa.
 
 **6.4 Formulário.** `/api/portal/planos` passa a incluir, por plano, a grade `opcoes[desconto][parcelas] = {parcela, total}` calculada no servidor, mais as parcelas permitidas e se há promoção de 6x. O formulário e a edição de proposta usam a grade e param de multiplicar strings. O seletor de desconto do vendedor mostra só 0/10/20/30/40; o campo de cupom valida contra a regra de exclusividade. A integração Wix de planos serve os mesmos dados da tabela.
 
@@ -76,8 +76,9 @@ Migrações rodam sozinhas no boot de produção: este trabalho não deve exigir
 
 ## 9. Em aberto (decisão do usuário)
 
-1. **Quem oferece o "6x sem juros (promoção)"** — recomendação: o administrador liga/desliga na tabela (com período opcional), valendo para todas as vendas; o vendedor não escolhe sozinho. Alternativas: o vendedor marca por cotação, ou atrelada a cupom/link.
-2. Confirmar que os cupons de 5% existentes ficam recusados até serem ajustados no Wix.
+1. ~~Quem oferece o 6x sem juros~~ — **decidido:** administradores; vale para todas as vendas durante a promoção (6.3).
+2. Confirmar se o site Wix ainda vende e o que ele envia (integração `/api/v1/integracao/wix/*`): decide se a rota de planos mantém o formato Wix e se descontos fora das faixas chegam por ali.
+3. Confirmar que os cupons de 5% existentes ficam recusados até serem ajustados no Wix.
 
 ## 10. Fica para quem constrói
 
