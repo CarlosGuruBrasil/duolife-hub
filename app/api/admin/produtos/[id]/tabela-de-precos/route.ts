@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { parsePriceTableInput } from '@/lib/price-table-input';
 import { isPlatformAdmin, verifyAdminAuth, unauthorized } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
@@ -43,7 +44,7 @@ export async function GET(req: NextRequest, { params }: Ctx) {
     if (!chosen) return Response.json({ product, versions: [], table: null });
 
     const [table] = await sql`
-      SELECT id, version, name, status, iof_rate, interest_month, interest_party, max_installments,
+      SELECT id, version, name, status, iof_rate, interest_month, interest_from_installments, interest_party, max_installments, allowed_installments,
              source_type, source_ref, published_at, parent_table_id
       FROM price_tables WHERE id = ${chosen.id}`;
     const [parties, plans, tiers, rates, fixed] = await Promise.all([
@@ -58,8 +59,8 @@ export async function GET(req: NextRequest, { params }: Ctx) {
       product, versions,
       table: {
         id: table.id, version: table.version, name: table.name, status: table.status,
-        iofRate: num(table.iof_rate), interestMonth: num(table.interest_month), interestParty: table.interest_party,
-        maxInstallments: table.max_installments, sourceType: table.source_type, sourceRef: table.source_ref,
+        iofRate: num(table.iof_rate), interestMonth: num(table.interest_month), interestFromInstallments: table.interest_from_installments, interestParty: table.interest_party,
+        maxInstallments: table.max_installments, allowedInstallments: table.allowed_installments, sourceType: table.source_type, sourceRef: table.source_ref,
         publishedAt: table.published_at, hasFixedAmounts: fixed[0].n > 0,
         parties: parties.map(p => ({ code: p.party_code, label: p.label, method: p.method, payeeKind: p.payee_kind })),
         plans: plans.map(p => ({ code: p.plan_code, groupCode: p.group_code, name: p.display_name, coverage: num(p.coverage), deductible: num(p.deductible), listPrice: num(p.list_price), maxInstallments: p.max_installments })),
@@ -72,48 +73,12 @@ export async function GET(req: NextRequest, { params }: Ctx) {
   } catch (error) { return fail(error, 'admin.price-table.get.failed'); }
 }
 
-const putSchema = z.object({
-  tableId: z.string().min(1),
-  name: z.string().trim().min(2).max(120),
-  iofRate: z.number().min(0).max(1),
-  interestMonth: z.number().min(0).max(0.2),
-  interestParty: z.string().nullable(),
-  maxInstallments: z.number().int().min(1).max(12),
-  parties: z.array(z.object({
-    code: z.string().trim().regex(/^[a-z0-9_]{2,30}$/),
-    label: z.string().trim().min(2).max(60),
-    method: z.enum(['pct_of_price', 'pct_of_net', 'residual']),
-    payeeKind: z.enum(['insurer', 'sale_partner', 'sale_corretora', 'company', 'external']).default('external'),
-  })).min(2).max(10),
-  plans: z.array(z.object({
-    code: z.string().trim().min(1).max(30),
-    groupCode: z.string().trim().max(10).nullable(),
-    name: z.string().trim().min(1).max(80),
-    coverage: z.number().positive(),
-    deductible: z.number().min(0).nullable(),
-    listPrice: z.number().positive(),
-    maxInstallments: z.number().int().min(1).max(12).nullable(),
-  })).max(200),
-  tiers: z.array(z.object({
-    discountPct: z.number().min(0).max(40),
-    rates: z.array(z.object({ party: z.string(), from: z.number().int().min(1).max(12), rate: z.number().min(0).max(1) })),
-  })).min(1).max(12),
-});
-
 export async function PUT(req: NextRequest, { params }: Ctx) {
   const g = await gate(); if (g.res) return g.res;
   const { id } = await params;
-  const parsed = putSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return Response.json({ error: 'Dados inválidos', details: parsed.error.issues.slice(0, 5).map(i => `${i.path.join('.')}: ${i.message}`) }, { status: 400 });
+  const parsed = parsePriceTableInput(await req.json().catch(() => null));
+  if (!parsed.ok) return Response.json({ error: parsed.error, details: parsed.details }, { status: 400 });
   const b = parsed.data;
-  const codes = new Set(b.parties.map(p => p.code));
-  if (codes.size !== b.parties.length) return Response.json({ error: 'Códigos de beneficiário repetidos' }, { status: 400 });
-  if (b.parties.filter(p => p.method === 'residual').length !== 1) return Response.json({ error: 'É obrigatório exatamente um beneficiário "resto" (ADM)' }, { status: 400 });
-  if (b.interestMonth > 0 && (!b.interestParty || !codes.has(b.interestParty))) return Response.json({ error: 'Juros maior que zero exige escolher quem recebe o juros' }, { status: 400 });
-  if (new Set(b.tiers.map(t => t.discountPct)).size !== b.tiers.length) return Response.json({ error: 'Faixas de desconto repetidas' }, { status: 400 });
-  const planKeys = b.plans.map(p => `${p.groupCode ?? ''}|${p.code}`);
-  if (new Set(planKeys).size !== planKeys.length) return Response.json({ error: 'Plano repetido no mesmo grupo' }, { status: 400 });
-  if (b.tiers.some(t => t.rates.some(r => !codes.has(r.party)))) return Response.json({ error: 'Percentual para beneficiário inexistente' }, { status: 400 });
 
   try {
     await sql.begin(async tx => {
@@ -128,7 +93,9 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
       await tx`DELETE FROM price_plans WHERE price_table_id = ${b.tableId}`;
       await tx`DELETE FROM price_parties WHERE price_table_id = ${b.tableId}`;
       await tx`UPDATE price_tables SET name = ${b.name}, iof_rate = ${b.iofRate}, interest_month = ${b.interestMonth},
-               interest_party = ${b.interestMonth > 0 ? b.interestParty : null}, max_installments = ${b.maxInstallments}
+               interest_from_installments = ${b.interestFromInstallments},
+               interest_party = ${b.interestMonth > 0 ? b.interestParty : null}, max_installments = ${b.maxInstallments},
+               allowed_installments = ${tx.array([...b.allowedInstallments].sort((a, c) => a - c), 23)}
                WHERE id = ${b.tableId}`;
       for (const [i, p] of b.parties.entries())
         await tx`INSERT INTO price_parties (price_table_id, party_code, label, method, payee_kind, sort_order)
@@ -195,8 +162,8 @@ export async function POST(req: NextRequest, { params }: Ctx) {
         if (!src) throw Object.assign(new Error('Tabela de origem não encontrada'), { code: '23000' });
         const [fx] = await tx`SELECT count(*)::int AS n FROM price_plan_fixed WHERE price_table_id = ${b.fromTableId}`;
         if (fx.n > 0) throw Object.assign(new Error('Tabela com valor fixo por plano ainda não pode ser copiada por esta tela.'), { code: '23000' });
-        await tx`INSERT INTO price_tables (id, product_id, version, name, status, iof_rate, interest_month, interest_party, max_installments, parent_table_id, source_type, source_ref, created_by)
-                 SELECT ${newId}, product_id, ${v}, name, 'draft', iof_rate, interest_month, interest_party, max_installments, id, 'copy', 'cópia de versão anterior', ${g.admin!.userId}
+        await tx`INSERT INTO price_tables (id, product_id, version, name, status, iof_rate, interest_month, interest_from_installments, interest_party, max_installments, allowed_installments, parent_table_id, source_type, source_ref, created_by)
+                 SELECT ${newId}, product_id, ${v}, name, 'draft', iof_rate, interest_month, interest_from_installments, interest_party, max_installments, allowed_installments, id, 'copy', 'cópia de versão anterior', ${g.admin!.userId}
                  FROM price_tables WHERE id = ${b.fromTableId}`;
         await tx`INSERT INTO price_parties (price_table_id, party_code, label, method, payee_kind, sort_order)
                  SELECT ${newId}, party_code, label, method, payee_kind, sort_order FROM price_parties WHERE price_table_id = ${b.fromTableId}`;

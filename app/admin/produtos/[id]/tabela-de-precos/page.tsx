@@ -28,6 +28,7 @@ type Edit = {
   id: string; version: number; status: Version['status']; name: string; iofPct: number | null; interestPct: number | null;
   interestParty: string | null; maxInstallments: number | null; sourceRef: string | null; hasFixedAmounts: boolean;
   parties: Party[]; plans: Plan[]; tiers: Tier[]; useAlt: boolean; altFrom: number;
+  interestFrom: number; allowed: number[];
 };
 
 const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -81,6 +82,8 @@ function fromApi(t: any): Edit {
     id: t.id, version: t.version, status: t.status, name: t.name, iofPct: r4(t.iofRate * 100), interestPct: r4(t.interestMonth * 100),
     interestParty: t.interestParty, maxInstallments: t.maxInstallments, sourceRef: t.sourceRef, hasFixedAmounts: t.hasFixedAmounts,
     parties: t.parties, useAlt: alt, altFrom,
+    interestFrom: t.interestFromInstallments ?? 2,
+    allowed: [...(t.allowedInstallments ?? Array.from({ length: t.maxInstallments ?? 6 }, (_, i) => i + 1))].sort((a: number, b: number) => a - b),
     plans: t.plans.map((p: any) => ({ ...p, groupCode: p.groupCode ?? '' })),
     tiers: t.tiers.map((x: any) => {
       const mk = (from: number) => Object.fromEntries(partyCodes.map((c) => {
@@ -149,6 +152,7 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
       const body = {
         tableId: t.id, name: t.name, iofRate: r4((t.iofPct ?? 0) / 100), interestMonth: r4((t.interestPct ?? 0) / 100),
         interestParty: t.interestParty, maxInstallments: t.maxInstallments ?? 6,
+        interestFromInstallments: t.interestFrom, allowedInstallments: t.allowed,
         parties: t.parties,
         plans: planCodes(t.plans).map((p) => ({ code: p.code, groupCode: p.groupCode.trim() || null, name: p.name.trim(), coverage: p.coverage, deductible: p.deductible, listPrice: p.listPrice, maxInstallments: p.maxInstallments })),
         tiers: t.tiers.map((x) => ({
@@ -197,7 +201,9 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
       ]);
       return computePrice({
         listPrice: plan.listPrice!, discountPct: tier.discountPct, installments: sim.n, iofRate: (t.iofPct ?? 0) / 100,
-        interestMonth: sim.noInterest ? 0 : (t.interestPct ?? 0) / 100, parties: t.parties.map((p) => ({ code: p.code, method: p.method })), rates,
+        interestMonth: sim.noInterest ? 0 : (t.interestPct ?? 0) / 100, interestFromInstallments: t.interestFrom,
+        maxInstallments: plan.maxInstallments ?? t.maxInstallments ?? undefined, allowedInstallments: t.allowed,
+        parties: t.parties.map((p) => ({ code: p.code, method: p.method })), rates,
       });
     } catch (e) { return (e as Error).message; }
   }, [t, sim, simPlans, pctParties]);
@@ -247,13 +253,15 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
     if (p.maxInstallments && sh.n > p.maxInstallments) return 'max' as const;
     try {
       return computePrice({ listPrice: p.listPrice, discountPct: shTier.discountPct, installments: sh.n, iofRate: (t.iofPct ?? 0) / 100,
-        interestMonth: sh.noInterest ? 0 : (t.interestPct ?? 0) / 100, parties: t.parties.map((q) => ({ code: q.code, method: q.method })), rates: gridRates });
+        interestMonth: sh.noInterest ? 0 : (t.interestPct ?? 0) / 100, interestFromInstallments: t.interestFrom,
+        maxInstallments: p.maxInstallments ?? t.maxInstallments ?? undefined, allowedInstallments: t.allowed,
+        parties: t.parties.map((q) => ({ code: q.code, method: q.method })), rates: gridRates });
     } catch { return null; }
   };
   const cmpPlans = t.plans.filter((p) => p.listPrice && (!cmp.group || p.groupCode === cmp.group));
   const cmpIdx = cmp.plan < 0 ? Math.max(cmpPlans.findIndex((p) => (p.maxInstallments ?? 99) > 1), 0) : Math.min(cmp.plan, Math.max(cmpPlans.length - 1, 0));
   const cmpPlan = cmpPlans[cmpIdx];
-  const cmpCols = Array.from({ length: t.maxInstallments ?? 6 }, (_, i) => i + 1).filter((n) => !((t.interestPct ?? 0) > 0 && n === 5)).filter((n) => !cmpPlan?.maxInstallments || n <= cmpPlan.maxInstallments);
+  const cmpCols = t.allowed.filter((n) => !cmpPlan?.maxInstallments || n <= cmpPlan.maxInstallments);
   const cmpCell = (tier: Tier, n: number) => {
     if (!cmpPlan || tier.discountPct === null) return null;
     try {
@@ -262,7 +270,9 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
         ...(t.useAlt ? [{ party: p.code, fromInstallments: t.altFrom, rate: (tier.r5[p.code] ?? 0) / 100 }] : []),
       ]);
       return computePrice({ listPrice: cmpPlan.listPrice!, discountPct: tier.discountPct, installments: n, iofRate: (t.iofPct ?? 0) / 100,
-        interestMonth: cmp.noInterest ? 0 : (t.interestPct ?? 0) / 100, parties: t.parties.map((q) => ({ code: q.code, method: q.method })), rates });
+        interestMonth: cmp.noInterest ? 0 : (t.interestPct ?? 0) / 100, interestFromInstallments: t.interestFrom,
+        maxInstallments: cmpPlan.maxInstallments ?? t.maxInstallments ?? undefined, allowedInstallments: t.allowed,
+        parties: t.parties.map((q) => ({ code: q.code, method: q.method })), rates });
     } catch { return null; }
   };
   const showParc = sh.n > 1;
@@ -370,7 +380,7 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
             </div>
             <div className="flex items-center gap-2 flex-wrap lg:justify-end">
             <Pill label="Desconto"><select aria-label="Desconto (faixa)" className={pillSel} value={sh.tier} onChange={(e) => setSh({ ...sh, tier: Number(e.target.value) })}>{t.tiers.map((x, i) => <option key={i} value={i}>{x.discountPct ?? '?'}%{x.discountPct === 0 ? ' (tabela comercial)' : ''}</option>)}</select></Pill>
-            <Pill label="Parcelas"><select aria-label="Parcelas" className={pillSel} value={sh.n} onChange={(e) => setSh({ ...sh, n: Number(e.target.value) })}>{Array.from({ length: t.maxInstallments ?? 6 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n === 1 ? 'À vista' : `${n}x`}</option>)}</select></Pill>
+            <Pill label="Parcelas"><select aria-label="Parcelas" className={pillSel} value={sh.n} onChange={(e) => setSh({ ...sh, n: Number(e.target.value) })}>{t.allowed.map((n) => <option key={n} value={n}>{n === 1 ? 'À vista' : `${n}x`}</option>)}</select></Pill>
             {(t.interestPct ?? 0) > 0 && <Pill label="Juros"><select aria-label="Juros" className={pillSel} value={sh.noInterest ? '0' : '1'} onChange={(e) => setSh({ ...sh, noInterest: e.target.value === '0' })}><option value="1">Da tabela ({String(t.interestPct).replace('.', ',')}% a.m.)</option><option value="0">Sem juros (promoção)</option></select></Pill>}
             {groups.length > 0 && <Pill label="Grupo"><select aria-label="Grupo" className={pillSel} value={sh.group} onChange={(e) => setSh({ ...sh, group: e.target.value })}><option value="">Todos</option>{groups.map((g) => <option key={g} value={g}>{g}</option>)}</select></Pill>}
             </div>
@@ -488,7 +498,20 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
           <div className="sm:col-span-2"><label className={labelCls}>Nome da tabela</label><input className={inputCls} disabled={!editable} value={t.name} onChange={(e) => upd({ name: e.target.value })} /></div>
           <div><label className={labelCls}>IOF (%)</label><Num suffix="%" label="IOF" value={t.iofPct} max={100} disabled={!editable} onChange={(v) => upd({ iofPct: v })} /></div>
           <div><label className={labelCls}>Máx. de parcelas</label><Num label="Máximo de parcelas" step={1} min={1} max={12} value={t.maxInstallments} disabled={!editable} onChange={(v) => upd({ maxInstallments: v })} /></div>
+          <div className="sm:col-span-2">
+            <label className={labelCls}>Parcelamentos oferecidos</label>
+            <div className="flex flex-wrap gap-2 px-1 py-1.5">
+              {Array.from({ length: t.maxInstallments ?? 6 }, (_, i) => i + 1).map((n) => (
+                <label key={n} className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-900">
+                  <input type="checkbox" className="h-4 w-4" disabled={!editable} checked={t.allowed.includes(n)}
+                    onChange={(e) => upd({ allowed: (e.target.checked ? [...t.allowed, n] : t.allowed.filter((x) => x !== n)).sort((a, b) => a - b) })} />
+                  {n === 1 ? 'À vista' : `${n}x`}
+                </label>
+              ))}
+            </div>
+          </div>
           <div><label className={labelCls}>Juros ao mês (%)</label><Num suffix="%" label="Juros ao mês" max={20} value={t.interestPct} disabled={!editable} onChange={(v) => upd({ interestPct: v })} /></div>
+          <div><label className={labelCls}>Juros a partir de (parcelas)</label><Num label="Juros a partir de quantas parcelas" step={1} min={2} max={12} value={t.interestFrom} disabled={!editable || !(t.interestPct && t.interestPct > 0)} onChange={(v) => upd({ interestFrom: v ?? 2 })} /></div>
           <div>
             <label className={labelCls}>Quem recebe o juros</label>
             <select className={selectCls} disabled={!editable || !(t.interestPct && t.interestPct > 0)} value={t.interestParty ?? ''} onChange={(e) => upd({ interestParty: e.target.value || null })}>
@@ -582,7 +605,7 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div><label className={labelCls}>Plano</label><select className={selectCls} value={sim.plan} onChange={(e) => setSim({ ...sim, plan: Number(e.target.value) })}>{simPlans.map((p, i) => <option key={i} value={i}>{p.groupCode ? `${p.groupCode} · ` : ''}{p.name || p.code} — {brl(p.listPrice!)}</option>)}</select></div>
             <div><label className={labelCls}>Desconto</label><select className={selectCls} value={sim.tier} onChange={(e) => setSim({ ...sim, tier: Number(e.target.value) })}>{t.tiers.map((x, i) => <option key={i} value={i}>{x.discountPct ?? '?'}%</option>)}</select></div>
-            <div><label className={labelCls}>Parcelas</label><select className={selectCls} value={sim.n} onChange={(e) => setSim({ ...sim, n: Number(e.target.value) })}>{Array.from({ length: t.maxInstallments ?? 6 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n === 1 ? 'À vista' : `${n}x`}</option>)}</select></div>
+            <div><label className={labelCls}>Parcelas</label><select className={selectCls} value={sim.n} onChange={(e) => setSim({ ...sim, n: Number(e.target.value) })}>{t.allowed.map((n) => <option key={n} value={n}>{n === 1 ? 'À vista' : `${n}x`}</option>)}</select></div>
             {(t.interestPct ?? 0) > 0 && <div><label className={labelCls}>Juros</label><select className={selectCls} value={sim.noInterest ? '0' : '1'} onChange={(e) => setSim({ ...sim, noInterest: e.target.value === '0' })}><option value="1">Da tabela ({t.interestPct}% a.m.)</option><option value="0">Sem juros (promoção)</option></select></div>}
           </div>
           {typeof simResult === 'string' ? <p className="text-sm text-red-600" role="alert">{simResult}</p> : simResult && (

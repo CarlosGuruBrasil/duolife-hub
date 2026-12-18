@@ -11,8 +11,8 @@ export async function createScratchDb(migrations: string[]) {
   const admin = postgres(TEST_DB_URL!, { max: 1, onnotice: () => {} });
   await admin.unsafe(`CREATE SCHEMA ${schema}`);
   const sql = postgres(TEST_DB_URL!, { max: 1, onnotice: () => {}, connection: { search_path: schema } });
-  await sql.unsafe(`CREATE TABLE products (id TEXT PRIMARY KEY, name TEXT)`);
-  await sql`INSERT INTO products (id, name) VALUES ('prod-rc-001', 'RC Advogados'), ('prod-x', 'Outro')`;
+  await sql.unsafe(`CREATE TABLE products (id TEXT PRIMARY KEY, name TEXT, code TEXT)`);
+  await sql`INSERT INTO products (id, name, code) VALUES ('prod-rc-001', 'RC Advogados', 'RC-ADV-001'), ('prod-x', 'Outro', 'X-001')`;
   for (const file of migrations) {
     const text = (await readFile(join(process.cwd(), 'db', 'migrations', file), 'utf8')).replace(/^\uFEFF/, '');
     await sql.begin((tx) => tx.unsafe(text));
