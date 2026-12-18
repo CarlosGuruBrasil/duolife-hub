@@ -2,7 +2,7 @@
 // Só lê (consultas simples às tabelas da migração 039/041). Valores NUMERIC chegam como string e viram number
 // com precisão total; só o computePrice arredonda o que é cobrado.
 import { sql } from '@/lib/pg'
-import { computePrice, type PricePartyRow, type PriceRateRow, type PriceResult } from '@/lib/price-engine'
+import { computePrice, PARCELAMENTO_NAO_PERMITIDO_MSG, type PricePartyRow, type PriceRateRow, type PriceResult } from '@/lib/price-engine'
 import { PrecoRegraError } from '@/lib/price-discount-rules'
 
 export interface LoadedPriceTable {
@@ -104,7 +104,7 @@ export function priceFromTable(
   const tier = t.tiers.find((x) => x.discountPct === i.discountPct)
   if (!tier) throw new Error('faixa de desconto não encontrada')
   const maxInstallments = plan.maxInstallments ?? t.maxInstallments
-  if (!t.allowedInstallments.includes(i.installments) || i.installments > maxInstallments) throw naoPermitido(i.installments)
+  // O limite de parcelas (permitidas e máximo do plano) é aplicado por computePrice; o erro dele vira PrecoRegraError abaixo.
   try {
     const r = computePrice({
       listPrice: plan.listPrice,
@@ -120,7 +120,8 @@ export function priceFromTable(
     })
     return { ...r, listPrice: plan.listPrice }
   } catch (e) {
-    if (e instanceof Error && e.message === 'parcelamento não permitido') throw naoPermitido(i.installments)
+    // Acoplado a PARCELAMENTO_NAO_PERMITIDO_MSG (price-engine.ts): mesma constante nos dois lados.
+    if (e instanceof Error && e.message === PARCELAMENTO_NAO_PERMITIDO_MSG) throw naoPermitido(i.installments)
     throw e
   }
 }

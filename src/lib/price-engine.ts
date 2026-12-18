@@ -8,6 +8,9 @@ export type PartyMethod = 'fixed_amount' | 'pct_of_net' | 'pct_of_price' | 'resi
 export interface PricePartyRow { code: string; method: PartyMethod; fixedAmount?: number }
 export interface PriceRateRow { party: string; fromInstallments: number; rate: number }
 
+// Mensagem do erro de parcelamento; price-table-runtime.ts a reconhece para virar PrecoRegraError.
+export const PARCELAMENTO_NAO_PERMITIDO_MSG = 'parcelamento não permitido';
+
 export interface PriceInput {
   listPrice: number;           // valor de tabela do plano (price_plans.list_price)
   discountPct: number;         // faixa (0/10/20/30/40)
@@ -36,7 +39,7 @@ const r2 = (n: number) => Math.round(Number((n * 100).toPrecision(12))) / 100;
 export function computePrice(i: PriceInput): PriceResult {
   if (i.installments < 1) throw new Error('installments < 1');
   if ((i.allowedInstallments && !i.allowedInstallments.includes(i.installments))
-    || (i.maxInstallments !== undefined && i.installments > i.maxInstallments)) throw new Error('parcelamento não permitido');
+    || (i.maxInstallments !== undefined && i.installments > i.maxInstallments)) throw new Error(PARCELAMENTO_NAO_PERMITIDO_MSG);
   const price = r2(i.listPrice * (1 - i.discountPct / 100));
   const n = i.installments;
   const installmentValue = n === 1 ? price

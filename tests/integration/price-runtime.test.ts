@@ -88,6 +88,16 @@ d('leitor da tabela publicada e promoções', () => {
       try { bad('300k', 5)(); } catch (e: any) { expect(e.code).toBe('parcelamento_nao_permitido'); }
     });
 
+    it('erro de parcelamento do próprio motor (teto do plano) vira PrecoRegraError', () => {
+      const t = { ...table, plans: table.plans.map((p) => (p.planCode === '300k' ? { ...p, maxInstallments: 2 } : p)) };
+      expect(t.allowedInstallments).toContain(3);
+      let err: any;
+      try { rt.priceFromTable(t, { planCode: '300k', installments: 3, discountPct: 0, semJuros: false }); } catch (e) { err = e; }
+      expect(err).toBeInstanceOf(PrecoRegraError);
+      expect(err.code).toBe('parcelamento_nao_permitido');
+      expect(err.message).toBe('Parcelamento em 3x não está disponível para este plano.');
+    });
+
     it('buildPriceGrid', () => {
       const g = rt.buildPriceGrid(table, { semJuros: false });
       expect(g['300k']['40']['6']).toEqual({ parcela: 128.54, total: 771.24 });
