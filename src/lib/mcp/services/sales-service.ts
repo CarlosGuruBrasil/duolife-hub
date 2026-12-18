@@ -34,22 +34,26 @@ import {
 
 // Erros de preço (regra de desconto/parcelamento ou tabela indisponível) chegam ao agente com a mensagem em pt-BR,
 // em vez de virar INTERNAL_ERROR genérico no servidor MCP.
+function precoErroParaMcp(err: unknown): McpException | null {
+  if (err instanceof PrecoRegraError) {
+    return new McpException({
+      errorCode: 'PRICING_FAILED',
+      recoverable: true,
+      message: err.message,
+      details: { code: err.code },
+    }, 422);
+  }
+  if (err instanceof PrecoTabelaIndisponivelError) {
+    return new McpException({ errorCode: 'PRICING_FAILED', recoverable: true, message: err.message }, 503);
+  }
+  return null;
+}
+
 async function calcularPrecoMcp(params: CalcularPrecoServidorParams) {
   try {
     return await calcularPrecoServidor(params);
   } catch (err) {
-    if (err instanceof PrecoRegraError) {
-      throw new McpException({
-        errorCode: 'PRICING_FAILED',
-        recoverable: true,
-        message: err.message,
-        details: { code: err.code },
-      }, 422);
-    }
-    if (err instanceof PrecoTabelaIndisponivelError) {
-      throw new McpException({ errorCode: 'PRICING_FAILED', recoverable: true, message: err.message }, 503);
-    }
-    throw err;
+    throw precoErroParaMcp(err) ?? err;
   }
 }
 
@@ -1122,8 +1126,11 @@ export async function createContract(saleSessionId: string) {
         WHERE id = ${cotacao.id}
       `;
     }
-  } catch {
-    // Modo resiliente
+  } catch (err) {
+    // Erro de preço (regra ou tabela gravada indisponível) nunca vira contrato "aguardando assinatura" com link fictício.
+    const erroPreco = precoErroParaMcp(err);
+    if (erroPreco) throw erroPreco;
+    // Demais falhas: modo resiliente (comportamento anterior)
   }
 
   session.signature_document_id = externalDocId;

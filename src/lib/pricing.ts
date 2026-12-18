@@ -224,6 +224,29 @@ export function precoEmissaoParams(cd: Record<string, any>): { snapshot: PriceSn
   return { snapshot, origem: snapshot ? 'duolife' : 'wix' };
 }
 
+// Origens gravadas em client_data.origem pelas entradas do Wix (integração S2S, espelho wix-sales-sync, sincronização do painel).
+const ORIGENS_WIX = ['wix_s2s', 'wix_sync', 'wix_painel_sincronizacao'];
+
+// Cotação vendida pelo site Wix (o cliente viu o preço do Wix): segue no cálculo antigo. Única regra de detecção.
+export function isWixQuote(q: { flow_type?: unknown; client_data?: unknown }): boolean {
+  let cd: Record<string, any> = {};
+  if (typeof q?.client_data === 'string') {
+    try {
+      cd = JSON.parse(q.client_data) || {};
+    } catch {
+      cd = {};
+    }
+  } else if (q?.client_data && typeof q.client_data === 'object') {
+    cd = q.client_data as Record<string, any>;
+  }
+  return (
+    cd.origemVenda === 'wix' ||
+    q?.flow_type === 'wix_s2s' ||
+    q?.flow_type === 'wix' ||
+    ORIGENS_WIX.includes(String(cd.origem ?? ''))
+  );
+}
+
 const RC_ADVOGADOS_PRODUCT_ID = 'prod-rc-001';
 
 function isFlowRcAdvogados(flowKey: string | null): boolean {

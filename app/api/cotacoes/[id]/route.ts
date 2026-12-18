@@ -3,7 +3,7 @@ import { verifyAuth, unauthorized, isInternalUser, canApplyManualDiscount } from
 import { getAccessibleQuoteById } from '@/lib/access';
 import { upsertInsuranceClient } from '@/lib/insurance-ops';
 import { parseJsonbField } from '@/lib/json-safe';
-import { calcularPrecoServidor, precoErrorResponse, snapshotFields, stripSnapshotKeys, type PrecoCalculado } from '@/lib/pricing';
+import { calcularPrecoServidor, isWixQuote, precoErrorResponse, snapshotFields, stripSnapshotKeys, type PrecoCalculado } from '@/lib/pricing';
 import { parseCurrencyToNumber, sanitizePlanFinancials, calculatePolicyExpiryDate } from '@/lib/format';
 import { parseAtuacaoList } from '@/lib/atuacao';
 import { buildClientePerfil } from '@/lib/client-perfil';
@@ -100,6 +100,20 @@ function parseBirthDateInput(value: string | null | undefined): string | null {
 
   return `${yearNum}-${String(monthNum).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
 }
+
+// Campos de preço do client_data preservados quando a edição não muda nenhuma entrada de preço.
+const CAMPOS_PRECO_CLIENT_DATA = [
+  'valor',
+  'premioFinal',
+  'valorTotal',
+  'valorParcela',
+  'valorOriginal',
+  'valorDesconto',
+  'descontoPercentual',
+  'descontoManualPercent',
+  'parcela',
+  'qtdParcelas',
+] as const;
 
 function pickField<T = unknown>(key: string, ...sources: (Record<string, unknown> | undefined | null)[]): T | undefined {
   for (const src of sources) {
@@ -327,10 +341,12 @@ export async function PATCH(
     const cupomCodigo = (payload.cupomCodigo ?? inputClientData.cupomCodigo ?? currentClientData.cupomCodigo) as string | null | undefined;
 
     // Cotação vinda do site Wix segue no cálculo antigo também na edição (o cliente viu o preço do Wix).
-    const origemVenda: 'duolife' | 'wix' =
-      currentClientData.origemVenda === 'wix' || (cotacao as Record<string, unknown>).flow_type === 'wix_s2s'
-        ? 'wix'
-        : 'duolife';
+    const origemVenda: 'duolife' | 'wix' = isWixQuote({
+      flow_type: (cotacao as Record<string, unknown>).flow_type,
+      client_data: currentClientData,
+    })
+      ? 'wix'
+      : 'duolife';
 
     // Extração de prêmio manual: permitido APENAS para operadores internos (isInternalUser)
     // quando enviado explicitamente em payload.premioFinal / proposalData.premioFinal.
@@ -346,7 +362,8 @@ export async function PATCH(
       }
     }
 
-    let premioFinal: number | null = cotacao.premio_final !== null ? Number(cotacao.premio_final) : null;
+    const premioOriginal: number | null = cotacao.premio_final !== null ? Number(cotacao.premio_final) : null;
+    let premioFinal: number | null = premioOriginal;
     let valorParcelaCalculada: number | null = null;
     let parcelasCalculadas: number = parcela;
     // Preço recalculado nesta edição (sem snapshot): reescreve o snapshot inteiro gravado na cotação.
@@ -378,7 +395,27 @@ export async function PATCH(
         ).trim() || null)
       : null;
 
-    if (isFinancialMutable) {
+    // Só recalcula (sem snapshot) quando muda uma entrada de preço: plano, parcelas, desconto do vendedor, cupom,
+    // grupo tarifário (Saúde) ou prêmio manual. Edição só cadastral não toca no preço nem no snapshot gravados.
+    const descontoManualSolicitado = Number(
+      proposal.descontoManualPercent ??
+      payload.descontoManualPercent ??
+      sanitizedInputClientData.descontoManualPercent ??
+      currentClientData.descontoManualPercent
+    ) || 0;
+    const normCupom = (v: unknown) => String(v ?? '').trim().toUpperCase();
+    const planoAtual = String(currentClientData.tipo ?? currentClientData.tipoDePlano ?? currentClientData.nomePlano ?? 'RC Advogados');
+    const grupoAtual = String(currentClientData.grupoTarifario || currentClientData.grupo || '').trim() || null;
+    const precoAlterado = isFinancialMutable && (
+      userSpecifiedPremio !== null ||
+      planoCodigo !== planoAtual ||
+      parcela !== (Number(currentClientData.parcela) || 1) ||
+      descontoManualSolicitado !== (Number(currentClientData.descontoManualPercent) || 0) ||
+      normCupom(cupomCodigo) !== normCupom(currentClientData.cupomCodigo) ||
+      (isSaude && resolvedGrupoTarifario !== grupoAtual)
+    );
+
+    if (precoAlterado) {
       if (userSpecifiedPremio !== null && userSpecifiedPremio > 0) {
         // Operador interno editou explicitamente o valor do prêmio
         premioFinal = userSpecifiedPremio;
@@ -393,14 +430,7 @@ export async function PATCH(
             tipoDePlano: planoCodigo,
             qtdParcelasSolicitada: parcela,
             cupomCodigo,
-            descontoManualPercent: canApplyManualDiscount(user) || correcaoFinanceira
-              ? (Number(
-                  proposal.descontoManualPercent ??
-                  payload.descontoManualPercent ??
-                  sanitizedInputClientData.descontoManualPercent ??
-                  currentClientData.descontoManualPercent
-                ) || 0)
-              : 0,
+            descontoManualPercent: canApplyManualDiscount(user) || correcaoFinanceira ? descontoManualSolicitado : 0,
             flowKey: resolvedFlowKey ? String(resolvedFlowKey) : null,
             productId: cotacao.product_id,
             grupoTarifario: resolvedGrupoTarifario,
@@ -432,7 +462,11 @@ export async function PATCH(
     if (sanitizedFinancials.cobertura > 0) {
       importanciaSegurada = sanitizedFinancials.cobertura;
     }
-    if (sanitizedFinancials.premio > 0 && (isFinancialMutable || (premioFinal !== null && premioFinal >= 10000))) {
+    // Sem mudança de preço, só aplica a auto-cura quando ela de fato corrige um valor inflado.
+    if (
+      sanitizedFinancials.premio > 0 &&
+      (precoAlterado || (premioFinal !== null && premioFinal >= 10000 && sanitizedFinancials.premio !== premioFinal))
+    ) {
       premioFinal = sanitizedFinancials.premio;
       if (parcelasCalculadas > 0 && premioFinal !== null) {
         valorParcelaCalculada = Math.round((premioFinal / parcelasCalculadas) * 100) / 100;
@@ -900,6 +934,15 @@ export async function PATCH(
       ...(crcUf !== undefined ? { crcUf, ufCrc: crcUf } : {}),
     };
 
+    // Sem mudança de preço (e sem auto-cura de valor inflado): os campos de preço ficam exatamente como estavam
+    // gravados — nada do que o cliente reenviou (valor, parcela, desconto...) os sobrescreve.
+    if (!precoAlterado && premioFinal === premioOriginal) {
+      for (const key of CAMPOS_PRECO_CLIENT_DATA) {
+        if (key in currentClientData) mergedClientData[key] = currentClientData[key];
+        else delete mergedClientData[key];
+      }
+    }
+
     // Preço recalculado: grava o cupom que entrou no cálculo e reescreve o snapshot inteiro (por último, nada do
     // cliente sobrepõe). Pela tabela, o desconto exibido passa a ser o que o servidor aplicou. Sem recálculo
     // (prêmio manual do operador ou cotação já assinada), o snapshot gravado antes continua valendo.
@@ -1039,7 +1082,7 @@ export async function PATCH(
     }
 
     // Se existir ordem de pagamento pendente/não paga para esta cotação em edição, sincroniza o valor total
-    if (isFinancialMutable && premioFinal !== null) {
+    if (isFinancialMutable && (precoAlterado || premioFinal !== premioOriginal) && premioFinal !== null) {
       await sql`
         UPDATE payment_orders
         SET

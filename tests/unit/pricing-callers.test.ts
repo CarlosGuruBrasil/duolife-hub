@@ -76,6 +76,10 @@ vi.mock('@/lib/access', () => ({ getAccessibleQuoteById: vi.fn() }));
 vi.mock('@/lib/gotenberg-contract-generator', () => ({ gerarContratoPdfGotenberg: vi.fn() }));
 vi.mock('@/lib/zapsign-direct-docs', () => ({ criarDocumentoZapSignDireto: vi.fn(), cancelarDocumentoZapSign: vi.fn() }));
 vi.mock('@/lib/triggers/dispatcher', () => ({ dispatchDomainEvent: vi.fn() }));
+vi.mock('@/lib/corretora-resolver', () => ({
+  getCorretoraParaContrato: vi.fn().mockResolvedValue({ id: 'corr-x', nomeFantasia: 'Corretora X' }),
+  isNet4LifeCorretora: vi.fn().mockReturnValue(false),
+}));
 
 import { verifyAuth } from '@/lib/auth';
 import {
@@ -84,6 +88,7 @@ import {
   stripSnapshotKeys,
   precoErrorResponse,
   precoEmissaoParams,
+  isWixQuote,
   PrecoTabelaIndisponivelError,
   SNAPSHOT_CLIENT_DATA_KEYS,
   type PrecoCalculado,
@@ -91,6 +96,9 @@ import {
 import { PrecoRegraError } from '@/lib/price-discount-rules';
 import * as runtime from '@/lib/price-table-runtime';
 import { getAccessibleQuoteById } from '@/lib/access';
+import { gerarContratoPdfGotenberg } from '@/lib/gotenberg-contract-generator';
+import { createContract } from '@/lib/mcp/services/sales-service';
+import { McpException } from '@/lib/mcp/security';
 import { POST } from '../../app/api/cotacoes/route';
 import { PATCH } from '../../app/api/cotacoes/[id]/route';
 import { POST as GERAR_CONTRATO } from '../../app/api/portal/cotacoes/[id]/gerar-contrato/route';
@@ -497,23 +505,71 @@ describe('PATCH /api/cotacoes/[id] — edição reescreve o snapshot', () => {
     expect(capturedUpdate.clientData).toBeNull();
   });
 
-  it('resultado legado: anula o snapshot antigo (priceTableId null)', async () => {
+  it('resultado legado ao mudar parcelas: anula o snapshot antigo (priceTableId null)', async () => {
     calcular.mockResolvedValue(LEGADO);
     vi.mocked(getAccessibleQuoteById).mockResolvedValue(cotacaoAtual() as any);
-    const res = await PATCH(patchReq({ client_data: { cidade: 'Recife' } }), { params: Promise.resolve({ id: 'q1' }) });
+    const res = await PATCH(patchReq({ client_data: { cidade: 'Recife', parcela: 1 } }), { params: Promise.resolve({ id: 'q1' }) });
     expect(res.status).toBe(200);
     expect(capturedUpdate.clientData).toMatchObject({ priceTableId: null, origemVenda: 'duolife', cidade: 'Recife' });
   });
 
-  it('cotação vinda do site Wix: edição segue no cálculo antigo (origem wix)', async () => {
+  it('cotação vinda do site Wix (S2S): edição de preço segue no cálculo antigo (origem wix)', async () => {
     settings.price_table_enabled = 'true';
     vi.mocked(getAccessibleQuoteById).mockResolvedValue(
       cotacaoAtual({ flow_type: 'wix_s2s' }, { tipoDePlano: '300k', parcela: 1, origem: 'wix_s2s' }) as any
     );
     calcular.mockResolvedValue(LEGADO);
-    const res = await PATCH(patchReq({ client_data: { cidade: 'Recife' } }), { params: Promise.resolve({ id: 'q1' }) });
+    const res = await PATCH(patchReq({ client_data: { cidade: 'Recife', parcela: 2 } }), { params: Promise.resolve({ id: 'q1' }) });
     expect(res.status).toBe(200);
     expect(calcular.mock.calls[0][0]).toMatchObject({ origem: 'wix' });
+    expect(capturedUpdate.clientData).toMatchObject({ priceTableId: null, origemVenda: 'wix' });
+  });
+
+  // R10 (a): só endereço, com snapshot, chave desligada → nada de recálculo; preço e snapshot intactos.
+  it('edição só de endereço: não recalcula e preserva preço e snapshot gravados (chave desligada)', async () => {
+    const cd = { ...SNAP_CD, valor: 1234.56, valorParcela: 222.22, valorOriginal: 1500 };
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(cotacaoAtual({}, cd) as any);
+    const res = await PATCH(
+      patchReq({
+        client_data: {
+          cidade: 'Recife', tipoDePlano: '300k', parcela: 6, descontoManualPercent: 0,
+          valor: 1, valorParcela: 1, valorOriginal: 1, descontoPercentual: 0, priceTableId: 'forjada',
+        },
+      }),
+      { params: Promise.resolve({ id: 'q1' }) }
+    );
+    expect(res.status).toBe(200);
+    expect(calcular).not.toHaveBeenCalled();
+    expect(capturedUpdate.clientData).toMatchObject({
+      cidade: 'Recife', priceTableId: 'pt-v2', priceTableVersion: 2, precoDescontoPercentual: 30, semJuros: true,
+      descontoOrigem: 'vendedor', origemVenda: 'duolife',
+      valor: 1234.56, valorParcela: 222.22, valorOriginal: 1500, descontoPercentual: 30, parcela: 6,
+    });
+  });
+
+  // R10 (b): muda parcelas com a chave ligada → recálculo completo e snapshot novo.
+  it('edição que muda parcelas: recalcula pela tabela e grava snapshot novo (chave ligada)', async () => {
+    settings.price_table_enabled = 'true';
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(cotacaoAtual() as any);
+    const res = await PATCH(patchReq({ client_data: { parcela: 1 } }), { params: Promise.resolve({ id: 'q1' }) });
+    expect(res.status).toBe(200);
+    expect(calcular).toHaveBeenCalledTimes(1);
+    expect(calcular.mock.calls[0][0]).not.toHaveProperty('snapshot');
+    expect(capturedUpdate.clientData).toMatchObject({
+      priceTableId: 'pt-v3', priceTableVersion: 3, parcela: 1, semJuros: false, origemVenda: 'duolife',
+    });
+  });
+
+  // R10 (c) + Important 1: cotação do espelho wix-sales-sync (flow_type 'wix', origem 'wix_sync') fica no legado.
+  it('cotação do espelho Wix (wix_sync): edição de preço com a chave ligada segue no cálculo antigo', async () => {
+    settings.price_table_enabled = 'true';
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(
+      cotacaoAtual({ flow_type: 'wix' }, { tipoDePlano: '300k', parcela: 1, origem: 'wix_sync' }) as any
+    );
+    const res = await PATCH(patchReq({ client_data: { parcela: 2 } }), { params: Promise.resolve({ id: 'q1' }) });
+    expect(res.status).toBe(200);
+    expect(calcular.mock.calls[0][0]).toMatchObject({ origem: 'wix' });
+    expect(runtime.loadPublishedPriceTable).not.toHaveBeenCalled();
     expect(capturedUpdate.clientData).toMatchObject({ priceTableId: null, origemVenda: 'wix' });
   });
 
@@ -523,5 +579,66 @@ describe('PATCH /api/cotacoes/[id] — edição reescreve o snapshot', () => {
     expect(res.status).toBe(200);
     expect(calcular).not.toHaveBeenCalled();
     expect(capturedUpdate.clientData).toMatchObject({ priceTableId: 'pt-v2', semJuros: true, precoDescontoPercentual: 30 });
+  });
+});
+
+// ---------- Fix round 1: detecção única de cotação Wix ----------
+
+describe('isWixQuote', () => {
+  it('origemVenda wix', () => expect(isWixQuote({ client_data: { origemVenda: 'wix' } })).toBe(true));
+  it('flow_type wix_s2s', () => expect(isWixQuote({ flow_type: 'wix_s2s', client_data: {} })).toBe(true));
+  it('flow_type wix (espelho wix-sales-sync)', () => expect(isWixQuote({ flow_type: 'wix', client_data: {} })).toBe(true));
+  it('client_data.origem wix_s2s', () => expect(isWixQuote({ flow_type: 'internal', client_data: { origem: 'wix_s2s' } })).toBe(true));
+  it('client_data.origem wix_sync', () => expect(isWixQuote({ flow_type: 'internal', client_data: { origem: 'wix_sync' } })).toBe(true));
+  it('client_data em texto JSON também é lido', () => expect(isWixQuote({ client_data: JSON.stringify({ origem: 'wix_sync' }) })).toBe(true));
+  it('cotação DuoLife → false', () => {
+    expect(isWixQuote({ flow_type: 'internal', client_data: { origemVenda: 'duolife', origem: 'portal' } })).toBe(false);
+    expect(isWixQuote({ flow_type: 'external', client_data: {} })).toBe(false);
+    expect(isWixQuote({ client_data: null })).toBe(false);
+  });
+});
+
+// ---------- Fix round 1: MCP createContract não engole erro de preço ----------
+
+describe('MCP createContract — erros de preço', () => {
+  beforeEach(() => {
+    mockSql.mockReset();
+    vi.clearAllMocks();
+    mockSql.mockImplementation((strings: unknown) => {
+      if (!Array.isArray(strings)) return [];
+      const q = (strings as string[]).join('?');
+      if (q.includes('FROM ai_sales_sessions')) {
+        return Promise.resolve([{
+          id: 'sess-' + Math.random(), channel: 'whatsapp', external_conversation_id: 'c1', phone: '5581999999999',
+          flow_key: 'rc-advogados', status: 'quoted', collected_data: {}, cotacao_id: 'q1', signature_document_id: null,
+          human_handoff_required: false,
+        }]);
+      }
+      if (q.includes('FROM signature_documents')) return Promise.resolve([]);
+      if (q.includes('FROM cotacoes')) return Promise.resolve([{ id: 'q1', client_name: 'Dra. Teste', client_id: 'c1' }]);
+      return Promise.resolve([]);
+    });
+  });
+
+  it('tabela indisponível no Gotenberg → McpException PRICING_FAILED 503 (não vira "aguardando assinatura")', async () => {
+    vi.mocked(gerarContratoPdfGotenberg).mockRejectedValue(new PrecoTabelaIndisponivelError());
+    const err = await createContract('sess-1').catch((e) => e);
+    expect(err).toBeInstanceOf(McpException);
+    expect(err.httpStatus).toBe(503);
+    expect(err.payload).toMatchObject({ errorCode: 'PRICING_FAILED', recoverable: true });
+  });
+
+  it('regra de preço → McpException PRICING_FAILED 422 com o código', async () => {
+    vi.mocked(gerarContratoPdfGotenberg).mockRejectedValue(new PrecoRegraError('parcelamento_nao_permitido', 'Parcelamento em 5x não está disponível para este plano.'));
+    const err = await createContract('sess-2').catch((e) => e);
+    expect(err).toBeInstanceOf(McpException);
+    expect(err.httpStatus).toBe(422);
+    expect(err.payload).toMatchObject({ errorCode: 'PRICING_FAILED', message: 'Parcelamento em 5x não está disponível para este plano.', details: { code: 'parcelamento_nao_permitido' } });
+  });
+
+  it('outras falhas seguem no modo resiliente (comportamento anterior)', async () => {
+    vi.mocked(gerarContratoPdfGotenberg).mockRejectedValue(new Error('gotenberg fora'));
+    const r = await createContract('sess-3');
+    expect(r.status).toBe('awaiting_signature');
   });
 });
