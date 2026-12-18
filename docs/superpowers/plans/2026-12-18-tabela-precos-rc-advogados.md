@@ -178,3 +178,14 @@ git commit -m "feat(precos): tela gerencia parcelas permitidas e exibe valores a
 4. **Atribuição por corretora/parceiro/link, promoções (campanha sem juros, cupom ≤ 40%) e overrides de comissão por parceiro.**
 5. **RC Médicos** (aguarda planilha-fonte G1–G8).
 6. **Custo da seguradora (aba PREMIOS KEV):** não entra na distribuição; pode virar alerta de margem (KEV recebe menos que o custo, como no 100k a 40%: 213,559 contra 213,6862).
+
+## Registro da execução (18/12/2026)
+
+Tasks 1 a 5 executadas na branch `worktree-tabela-precos-rc-advogados`. Desvios em relação ao plano, todos por descoberta durante a implementação:
+
+- **Juros só a partir de N parcelas (`interest_from_installments`).** O motor aplicava juros a toda parcela > 1 quando `interest_month > 0`; a planilha tem 2x–4x sem juros e só o 6x com 2% a.m. Nova coluna `price_tables.interest_from_installments` (RC Advogados = 5), novo campo `interestFromInstallments` no motor, na API e na tela. A validação de publicação passou a exigir os percentuais "de N parcelas em diante" a partir dessa coluna, e não de um 5 fixo.
+- **Sem `fmtMoney` novo.** `formatCurrency` de `src/lib/format.ts` já arredonda para exibição em 2 casas; foi reaproveitado.
+- **2x–4x:** o valor cobrado é `ROUND(preço ÷ n, 2)`; a planilha divide sem arredondar (ex.: 1mi em 3x = 677,776667). Os testes aceitam diferença de até meio centavo na parcela e na distribuição nesses casos. Consequência a decidir na fase de cobrança: 3 × parcela pode diferir do preço em 1 centavo (resto de centavos na última parcela, spec §4.1 item 7).
+- **`price_plan_fixed`** continua na migração só porque a API a consulta; o bloqueio "valor fixo ainda não é editável" foi mantido, já que o RC Advogados não usa valor fixo.
+- **Teste de API com banco real** (`tests/integration/price-table-api.test.ts`, auth simulada) no lugar da verificação manual no navegador: a tela exige login de administrador. Ele pegou um erro real (parâmetro `integer[]` enviado como `text[]`). **A tela em si não foi aberta no navegador.**
+- Planilha oficial lida do arquivo `... IA corrigida.xlsx`; fixture em `tests/fixtures/rc-adv-planilha-oficial.json` (155 casos).
