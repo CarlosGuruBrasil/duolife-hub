@@ -1,5 +1,7 @@
 import { formatCurrency, parseCurrencyToNumber } from './format';
 
+export type GradePrecos = Record<string, Record<string, { parcela: number; total: number }>>;
+
 export interface Plano {
   tipoDePlano: string;
   nomeExibido: string;
@@ -15,6 +17,8 @@ export interface Plano {
   valorPagoKovr?: number;
   planoFranquia?: string;
   maxParcelas?: number;
+  /** Grade da tabela publicada: precos[desconto][parcelas] (só quando fontePreco === 'tabela'). */
+  precos?: GradePrecos;
 }
 
 /**
@@ -196,4 +200,34 @@ export function buildFallbackPlanoFromClientData(
     valorPagoKovr: 0,
     maxParcelas: maxP,
   };
+}
+
+/**
+ * Opções de parcelamento vindas da grade do servidor (fontePreco === 'tabela').
+ * Só exibe: nunca calcula preço. Mantém apenas quantidades permitidas e presentes na grade.
+ */
+export function opcoesDaGrade(
+  precos: GradePrecos | undefined,
+  desconto: number,
+  permitidas: number[]
+): { qtd: number; valor: number }[] {
+  const faixa = precos?.[String(desconto)];
+  if (!faixa) return [];
+  return [...permitidas]
+    .sort((a, b) => a - b)
+    .filter((n) => faixa[String(n)] != null)
+    .map((n) => ({ qtd: n, valor: faixa[String(n)].parcela }));
+}
+
+/** Desconto efetivo para consultar a grade: faixa fora das disponíveis vira 0. */
+export function descontoParaGrade(desconto: number, disponiveis: number[]): number {
+  return disponiveis.includes(desconto) ? desconto : 0;
+}
+
+/** Exclusividade cupom x desconto do vendedor (modo tabela). */
+export function estadoDescontoCupom(
+  descontoVendedor: number,
+  cupomAplicado: boolean
+): { descontoTravado: boolean; cupomDesabilitado: boolean } {
+  return { descontoTravado: cupomAplicado, cupomDesabilitado: !cupomAplicado && descontoVendedor > 0 };
 }

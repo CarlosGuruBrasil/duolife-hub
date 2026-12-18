@@ -13,6 +13,7 @@ import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 
 import type { Plano } from './CotacaoFormRC';
 import { parseCurrencyToNumber } from '@/lib/format';
+import { descontoParaGrade } from '@/lib/plan-resolution';
 
 interface DescontoDrawerProps {
   isOpen: boolean;
@@ -23,6 +24,12 @@ interface DescontoDrawerProps {
   planos: Plano[];
   onSelectPlano?: (plano: Plano) => void;
   commissionRate?: number | null; // Taxa percentual, ex: 20. Ausente = usuário não pode ver comissão
+  // Tabela de preços (fontePreco === 'tabela'): desconto só em faixas fixas e valores vindos da grade do servidor
+  fontePreco?: 'tabela' | 'legado';
+  descontosDisponiveis?: number[];
+  parcelasPermitidas?: number[];
+  descontoTravado?: boolean; // cupom aplicado: seletor travado
+  cupomDesconto?: number;
 }
 
 function parseMoneyToNumber(v?: string | null): number {
@@ -42,7 +49,13 @@ export default function DescontoDrawer({
   planos,
   onSelectPlano,
   commissionRate = null,
+  fontePreco = 'legado',
+  descontosDisponiveis = [0, 10, 20, 30, 40],
+  parcelasPermitidas = [],
+  descontoTravado = false,
+  cupomDesconto = 0,
 }: DescontoDrawerProps) {
+  const modoTabela = fontePreco === 'tabela';
   const mostrarComissao = commissionRate !== null;
   // Fecha com a tecla ESC
   useEffect(() => {
@@ -65,11 +78,21 @@ export default function DescontoDrawer({
   const valorOriginal = planoReferencia ? parseMoneyToNumber(planoReferencia.parcela) : 0;
   
   // Teto estrito de 40%
-  const descontoValido = Math.min(40, Math.max(0, descontoPercentual || 0));
+  const descontoValido = modoTabela
+    ? descontoParaGrade(descontoPercentual || 0, descontosDisponiveis)
+    : Math.min(40, Math.max(0, descontoPercentual || 0));
   const fatorDesconto = 1 - (descontoValido / 100);
-  
-  const valorComDesconto = Math.round(valorOriginal * fatorDesconto * 100) / 100;
-  const valorEconomizado = Math.round((valorOriginal - valorComDesconto) * 100) / 100;
+
+  // Na tabela, o valor vem da grade do servidor (à vista = total); sem grade para o plano, segue o cálculo antigo
+  const gradePlano = modoTabela ? planoReferencia?.precos : undefined;
+  const valorOriginalExibe = gradePlano?.['0']?.['1']?.total ?? valorOriginal;
+  const valorComDesconto = gradePlano?.[String(descontoValido)]?.['1']
+    ? gradePlano[String(descontoValido)]['1'].total
+    : Math.round(valorOriginal * fatorDesconto * 100) / 100;
+  const maiorParcelaGrade = gradePlano
+    ? Math.max(0, ...parcelasPermitidas.filter((n) => gradePlano[String(descontoValido)]?.[String(n)]))
+    : 0;
+  const valorEconomizado = Math.round((valorOriginalExibe - valorComDesconto) * 100) / 100;
 
   // Simulação de comissão do parceiro (regra proporcional sobre prêmio líquido final)
   const taxaComissaoFracionada = (commissionRate || 0) / 100;
@@ -78,7 +101,7 @@ export default function DescontoDrawer({
   const diferencaComissao = Math.round((comissaoOriginal - comissaoComDesconto) * 100) / 100;
 
   // Atalhos rápidos
-  const atalhos = [0, 5, 10, 15, 20, 25, 30, 35, 40];
+  const atalhos = modoTabela ? descontosDisponiveis : [0, 5, 10, 15, 20, 25, 30, 35, 40];
 
   const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = Number(e.target.value);
@@ -181,6 +204,8 @@ export default function DescontoDrawer({
                 </span>
                 <div className="flex items-center space-x-1 bg-white border border-gray-200 px-3 py-1 rounded-lg shadow-2xs">
                   <input
+                    readOnly={modoTabela}
+                    disabled={descontoTravado}
                     type="number"
                     min="0"
                     max="40"
@@ -192,7 +217,8 @@ export default function DescontoDrawer({
                 </div>
               </div>
 
-              {/* Slider com marcação */}
+              {/* Slider com marcação (na tabela de preços a escolha é só pelas faixas abaixo) */}
+              {!modoTabela && (
               <div className="space-y-1.5">
                 <input
                   type="range"
@@ -211,6 +237,7 @@ export default function DescontoDrawer({
                   <span className="text-primary font-bold">40% (Máx)</span>
                 </div>
               </div>
+              )}
 
               {/* Atalhos Rápidos */}
               <div>
@@ -222,6 +249,7 @@ export default function DescontoDrawer({
                     <button
                       key={pct}
                       type="button"
+                      disabled={descontoTravado}
                       onClick={() => onChangeDesconto(pct)}
                       className={`text-xs px-2.5 py-1 rounded-lg font-semibold transition-colors ${
                         descontoValido === pct
@@ -234,6 +262,13 @@ export default function DescontoDrawer({
                   ))}
                 </div>
               </div>
+
+              {descontoTravado && (
+                <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs p-2.5 rounded-xl flex items-center space-x-2">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0 text-amber-600" />
+                  <span>Cupom aplicado ({cupomDesconto}%). Remova o cupom para usar desconto do vendedor.</span>
+                </div>
+              )}
 
               {descontoValido >= 40 && (
                 <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs p-2.5 rounded-xl flex items-center space-x-2">
@@ -256,7 +291,7 @@ export default function DescontoDrawer({
                 <div className="flex justify-between text-xs text-gray-600">
                   <span>Valor Original (Tabela)</span>
                   <span className={descontoValido > 0 ? 'line-through text-gray-400 font-medium' : 'font-semibold text-gray-900'}>
-                    {formatCurrency(valorOriginal)}
+                    {formatCurrency(valorOriginalExibe)}
                   </span>
                 </div>
 
@@ -279,7 +314,11 @@ export default function DescontoDrawer({
 
                 {planoReferencia && planoReferencia.tipoDePlano !== '100k' && (
                   <div className="text-xs text-gray-500 text-right">
-                    ou em até 6x de aprox. {formatCurrency(valorComDesconto / 6)}
+                    {modoTabela && gradePlano
+                      ? maiorParcelaGrade > 1
+                        ? `ou em até ${maiorParcelaGrade}x de ${formatCurrency(gradePlano[String(descontoValido)][String(maiorParcelaGrade)].parcela)}`
+                        : null
+                      : `ou em até 6x de aprox. ${formatCurrency(valorComDesconto / 6)}`}
                   </div>
                 )}
               </div>
@@ -331,7 +370,7 @@ export default function DescontoDrawer({
 
           {/* Footer / Ações */}
           <div className="p-6 border-t border-gray-200 bg-gray-50/50 flex flex-col sm:flex-row gap-3">
-            {descontoValido > 0 && (
+            {descontoValido > 0 && !descontoTravado && (
               <button
                 type="button"
                 onClick={() => {

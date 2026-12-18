@@ -71,6 +71,9 @@ import {
   findMatchingPlanoInLists,
   reconciliarPlanoComCatalogo,
   calcularOpcoesParcelamentoForm,
+  opcoesDaGrade,
+  descontoParaGrade,
+  estadoDescontoCupom,
   resolverSelecaoParcela,
   buildFallbackPlanoFromClientData,
   type Plano,
@@ -411,6 +414,11 @@ export default function DynamicCotacaoForm({
     });
   }, []);
   const [planos, setPlanos] = useState<Plano[]>([]);
+  // Fonte de preço informada pelo servidor: 'tabela' = grade publicada (só exibimos); 'legado' = cálculo antigo
+  const [fontePreco, setFontePreco] = useState<'tabela' | 'legado'>('legado');
+  const [parcelasPermitidas, setParcelasPermitidas] = useState<number[]>([]);
+  const [descontosDisponiveis, setDescontosDisponiveis] = useState<number[]>([0, 10, 20, 30, 40]);
+  const [promocaoSemJuros, setPromocaoSemJuros] = useState(false);
   const [cargosPpe, setCargosPpe] = useState<CargoPPE[]>(CARGOS_PPE_PADRAO);
   const [planoSel, setPlanoSel] = useState<Plano | null>(null);
   const [parcelaSel, setParcelaSel] = useState<{ qtd: number; valor: number } | null>(null);
@@ -627,8 +635,19 @@ export default function DynamicCotacaoForm({
           setCommissionRate(Number(data.commissionRate) || 20);
         }
 
+        const fonte: 'tabela' | 'legado' = data.fontePreco === 'tabela' ? 'tabela' : 'legado';
+        const faixas: number[] = Array.isArray(data.descontosDisponiveis) && data.descontosDisponiveis.length > 0
+          ? data.descontosDisponiveis.map(Number)
+          : [0, 10, 20, 30, 40];
+        setFontePreco(fonte);
+        setParcelasPermitidas(Array.isArray(data.parcelasPermitidas) ? data.parcelasPermitidas.map(Number) : []);
+        setDescontosDisponiveis(faixas);
+        setPromocaoSemJuros(Boolean(data.promocaoSemJuros));
+
         if (data.discountPercent != null && publicToken) {
-          setDescontoPercentual(Math.min(40, Math.max(0, Number(data.discountPercent) || 0)));
+          const dLink = Math.min(40, Math.max(0, Number(data.discountPercent) || 0));
+          // Na tabela, desconto do link fora das faixas (0/10/20/30/40) vale 0
+          setDescontoPercentual(fonte === 'tabela' ? descontoParaGrade(dLink, faixas) : dLink);
         }
 
         if (Array.isArray(data.planos) && data.planos.length > 0) {
@@ -1269,8 +1288,20 @@ export default function DynamicCotacaoForm({
     setCupomError('');
   }
 
+  const modoTabela = fontePreco === 'tabela';
+  const { descontoTravado, cupomDesabilitado: cupomBloqueadoPorDesconto } = estadoDescontoCupom(
+    descontoPercentual,
+    cupomAplicado
+  );
+  // Desconto exibido/consultado na grade: o do cupom (se aplicado) ou o do vendedor
+  const descontoGrade = descontoParaGrade(Math.max(descontoPercentual, cupomDesconto), descontosDisponiveis);
+
   const getOpcoesParcelamento = useCallback(
     (plano: Plano) => {
+      // Tabela: o servidor é a fonte do preço. Plano fora da tabela (sem grade) segue o cálculo antigo.
+      if (modoTabela && plano.precos) {
+        return opcoesDaGrade(plano.precos, descontoGrade, parcelasPermitidas);
+      }
       return calcularOpcoesParcelamentoForm(
         plano,
         descontoPercentual,
@@ -1278,7 +1309,7 @@ export default function DynamicCotacaoForm({
         resolvedRamoConfig.ramoId
       );
     },
-    [descontoPercentual, cupomDesconto, resolvedRamoConfig.ramoId]
+    [modoTabela, descontoGrade, parcelasPermitidas, descontoPercentual, cupomDesconto, resolvedRamoConfig.ramoId]
   );
 
   // ------------------------------------------------------------------
@@ -1502,8 +1533,13 @@ export default function DynamicCotacaoForm({
 
     try {
       const maiorDesconto = Math.max(descontoPercentual, cupomDesconto);
-      const valorTotal = Math.round(parseMoneyToFloat(planoSel.parcela) * (1 - maiorDesconto / 100) * 100) / 100;
-      const valorParcela = parcelaSel.qtd === 1 
+      const celulaGrade = modoTabela ? planoSel.precos?.[String(descontoGrade)]?.[String(parcelaSel.qtd)] : undefined;
+      const valorTotal = celulaGrade
+        ? celulaGrade.total
+        : Math.round(parseMoneyToFloat(planoSel.parcela) * (1 - maiorDesconto / 100) * 100) / 100;
+      const valorParcela = celulaGrade
+        ? celulaGrade.parcela
+        : parcelaSel.qtd === 1 
         ? valorTotal 
         : (parcelaSel.valor > 0 ? parcelaSel.valor : Math.round((valorTotal / parcelaSel.qtd) * 100) / 100);
 
@@ -2174,7 +2210,9 @@ export default function DynamicCotacaoForm({
               {planos.map((plano) => {
                 const isSelected = planoSel?.tipoDePlano === plano.tipoDePlano;
                 const vOriginal = parseMoneyToFloat(plano.parcela);
-                const vDescontado = Math.round(vOriginal * (1 - descontoPercentual / 100) * 100) / 100;
+                const vDescontado = modoTabela && plano.precos?.[String(descontoGrade)]?.['1']
+                  ? plano.precos[String(descontoGrade)]['1'].total
+                  : Math.round(vOriginal * (1 - descontoPercentual / 100) * 100) / 100;
                 const vDescontadoFormatado = formatCurrencyBRL(vDescontado);
 
                 return (
@@ -3563,7 +3601,7 @@ export default function DynamicCotacaoForm({
                     >
                       <div className="font-bold text-sm text-gray-900">
                         {op.qtd}x de {valorExibe}{' '}
-                        {op.qtd === 6 && resolvedRamoConfig.ramoId !== 'rc-medicos' && (
+                        {op.qtd === 6 && resolvedRamoConfig.ramoId !== 'rc-medicos' && !(modoTabela && promocaoSemJuros) && (
                           <span className="text-xs text-amber-600 font-normal">(Juros de 2% a.m.)</span>
                         )}
                       </div>
@@ -3657,7 +3695,7 @@ export default function DynamicCotacaoForm({
                     value={cupomCode}
                     onChange={(e) => setCupomCode(e.target.value.toUpperCase())}
                     placeholder="Código do cupom"
-                    disabled={cupomAplicado}
+                    disabled={cupomAplicado || (modoTabela && cupomBloqueadoPorDesconto)}
                     className="form-input text-xs py-1.5 px-3 max-w-[160px] uppercase"
                   />
                   {cupomAplicado ? (
@@ -3673,7 +3711,7 @@ export default function DynamicCotacaoForm({
                     <button
                       type="button"
                       onClick={handleValidarCupom}
-                      disabled={cupomAplicado || !cupomCode.trim()}
+                      disabled={cupomAplicado || !cupomCode.trim() || (modoTabela && cupomBloqueadoPorDesconto)}
                       className="btn btn-secondary text-xs py-1.5 px-3 cursor-pointer"
                     >
                       Validar
@@ -3681,6 +3719,9 @@ export default function DynamicCotacaoForm({
                   )}
                 </div>
               </div>
+              {modoTabela && cupomBloqueadoPorDesconto && (
+                <p className="text-xs text-gray-500">Não é possível usar cupom junto com desconto do vendedor.</p>
+              )}
               {cupomError && <p className="text-xs text-rose-600">{cupomError}</p>}
               {cupomAplicado && (
                 <p className="text-xs text-emerald-700 font-semibold">
@@ -3869,7 +3910,7 @@ export default function DynamicCotacaoForm({
                             >
                               <div className="font-bold text-sm text-gray-900">
                                 {op.qtd}x de {valorExibe}{' '}
-                                {op.qtd === 6 && resolvedRamoConfig.ramoId !== 'rc-medicos' && (
+                                {op.qtd === 6 && resolvedRamoConfig.ramoId !== 'rc-medicos' && !(modoTabela && promocaoSemJuros) && (
                                   <span className="text-xs text-amber-600 font-normal">(Juros de 2% a.m.)</span>
                                 )}
                               </div>
@@ -4389,6 +4430,11 @@ export default function DynamicCotacaoForm({
             setParcelaSel(null);
           }}
           commissionRate={commissionRate}
+          fontePreco={fontePreco}
+          descontosDisponiveis={descontosDisponiveis}
+          parcelasPermitidas={parcelasPermitidas}
+          descontoTravado={modoTabela && descontoTravado}
+          cupomDesconto={cupomDesconto}
         />
       )}
 
