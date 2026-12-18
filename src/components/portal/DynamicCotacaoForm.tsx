@@ -74,6 +74,9 @@ import {
   opcoesDaGrade,
   descontoParaGrade,
   estadoDescontoCupom,
+  descontoDaGrade,
+  planoDisponivelNaGrade,
+  AVISO_PLANO_INDISPONIVEL,
   resolverSelecaoParcela,
   buildFallbackPlanoFromClientData,
   type Plano,
@@ -1294,12 +1297,12 @@ export default function DynamicCotacaoForm({
     cupomAplicado
   );
   // Desconto exibido/consultado na grade: o do cupom (se aplicado) ou o do vendedor
-  const descontoGrade = descontoParaGrade(Math.max(descontoPercentual, cupomDesconto), descontosDisponiveis);
+  const descontoGrade = descontoDaGrade(descontoPercentual, cupomDesconto, descontosDisponiveis);
 
   const getOpcoesParcelamento = useCallback(
     (plano: Plano) => {
-      // Tabela: o servidor é a fonte do preço. Plano fora da tabela (sem grade) segue o cálculo antigo.
-      if (modoTabela && plano.precos) {
+      // Tabela: o servidor é a fonte do preço. Plano sem grade fica indisponível (nunca é precificado na tela).
+      if (modoTabela) {
         return opcoesDaGrade(plano.precos, descontoGrade, parcelasPermitidas);
       }
       return calcularOpcoesParcelamentoForm(
@@ -1311,6 +1314,14 @@ export default function DynamicCotacaoForm({
     },
     [modoTabela, descontoGrade, parcelasPermitidas, descontoPercentual, cupomDesconto, resolvedRamoConfig.ramoId]
   );
+
+  // Na tabela, plano escolhido que deixou de ter grade (ex.: mudou a faixa de desconto) é desmarcado
+  useEffect(() => {
+    if (modoTabela && planoSel && !planoDisponivelNaGrade(planoSel, fontePreco, descontoGrade)) {
+      setPlanoSel(null);
+      setParcelaSel(null);
+    }
+  }, [modoTabela, fontePreco, planoSel, descontoGrade]);
 
   // ------------------------------------------------------------------
   // Auto-seleciona à vista por padrão quando só houver 1 opção (ex: Plano 100k)
@@ -2210,19 +2221,30 @@ export default function DynamicCotacaoForm({
               {planos.map((plano) => {
                 const isSelected = planoSel?.tipoDePlano === plano.tipoDePlano;
                 const vOriginal = parseMoneyToFloat(plano.parcela);
-                const vDescontado = modoTabela && plano.precos?.[String(descontoGrade)]?.['1']
-                  ? plano.precos[String(descontoGrade)]['1'].total
+                const indisponivel = !planoDisponivelNaGrade(plano, fontePreco, descontoGrade);
+                const vDescontado = modoTabela
+                  ? plano.precos?.[String(descontoGrade)]?.['1']?.total ?? 0
                   : Math.round(vOriginal * (1 - descontoPercentual / 100) * 100) / 100;
+                const vCheioTabela = modoTabela ? plano.precos?.['0']?.['1']?.total ?? 0 : vOriginal;
+                const maiorQtdGrade = modoTabela
+                  ? Math.max(1, ...parcelasPermitidas.filter((n) => plano.precos?.[String(descontoGrade)]?.[String(n)]))
+                  : 6;
                 const vDescontadoFormatado = formatCurrencyBRL(vDescontado);
 
                 return (
                   <div
                     key={plano.tipoDePlano}
+                    aria-disabled={indisponivel}
                     onClick={() => {
+                      if (indisponivel) return;
                       setPlanoSel(plano);
                       setParcelaSel(null);
                     }}
-                    className={`border-2 rounded-xl p-5 cursor-pointer transition-all hover:-translate-y-1 hover:shadow-md flex flex-col justify-between ${
+                    className={`border-2 rounded-xl p-5 transition-all flex flex-col justify-between ${
+                      indisponivel
+                        ? 'border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed'
+                        : 'cursor-pointer hover:-translate-y-1 hover:shadow-md'
+                    } ${
                       isSelected
                         ? 'border-emerald-500 bg-emerald-50/40 shadow-sm ring-2 ring-emerald-500/20'
                         : 'border-gray-200 bg-white hover:border-gray-300'
@@ -2248,27 +2270,39 @@ export default function DynamicCotacaoForm({
                         <span className="text-gray-500 text-xs font-medium">Franquia</span>
                         <span className="font-semibold text-gray-900">{plano.franquia}</span>
                       </div>
+                      {indisponivel ? (
+                        <p className="text-xs font-semibold text-amber-800">{AVISO_PLANO_INDISPONIVEL}</p>
+                      ) : (<>
                       <div className="flex justify-between items-center">
                         <span className="text-gray-500 text-xs font-medium">Valor à vista</span>
-                        {descontoPercentual > 0 ? (
+                        {descontoGrade > 0 ? (
                           <div className="text-right flex items-baseline justify-end">
                             <span className="line-through text-gray-400 text-xs font-medium mr-2">
-                              {plano.parcela}
+                              {modoTabela ? formatCurrencyBRL(vCheioTabela) : plano.parcela}
                             </span>
                             <span className="font-black text-emerald-600 text-base">
                               {vDescontadoFormatado}
                             </span>
                           </div>
                         ) : (
-                          <span className="font-bold text-emerald-600">{plano.parcela}</span>
+                          <span className="font-bold text-emerald-600">{modoTabela ? vDescontadoFormatado : plano.parcela}</span>
                         )}
                       </div>
 
-                      {String(plano.tipoDePlano || '').toLowerCase() !== '100k' && (
-                        <div className="text-xs text-gray-500 text-right font-medium">
-                          ou até 6x de aprox. {formatCurrencyBRL(vDescontado / 6)}
-                        </div>
+                      {modoTabela ? (
+                        maiorQtdGrade > 1 && (
+                          <div className="text-xs text-gray-500 text-right font-medium">
+                            ou até {maiorQtdGrade}x de {formatCurrencyBRL(plano.precos?.[String(descontoGrade)]?.[String(maiorQtdGrade)]?.parcela ?? 0)}
+                          </div>
+                        )
+                      ) : (
+                        String(plano.tipoDePlano || '').toLowerCase() !== '100k' && (
+                          <div className="text-xs text-gray-500 text-right font-medium">
+                            ou até 6x de aprox. {formatCurrencyBRL(vDescontado / 6)}
+                          </div>
+                        )
                       )}
+                      </>)}
                     </div>
                   </div>
                 );

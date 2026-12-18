@@ -60,3 +60,49 @@ describe('estadoDescontoCupom', () => {
     expect(estadoDescontoCupom(0, false)).toEqual({ descontoTravado: false, cupomDesabilitado: false });
   });
 });
+
+import {
+  descontoDaGrade,
+  totalDaOpcao,
+  planoDisponivelNaGrade,
+  camposPremioParaEnvio,
+} from '@/lib/plan-resolution';
+
+const grade300kTotais = {
+  '40': {
+    '1': { parcela: 720, total: 720 },
+    '6': { parcela: 128.54, total: 771.24 },
+  },
+  '20': { '1': { parcela: 960, total: 960 } },
+};
+
+describe('modal e gaveta em modo tabela', () => {
+  it('6x a 40% no 300k exibe total 771,24 (não o à vista 720)', () => {
+    expect(totalDaOpcao(grade300kTotais, 40, 6)).toBe(771.24);
+    expect(totalDaOpcao(grade300kTotais, 40, 5)).toBeUndefined();
+  });
+  it('modo tabela não envia prêmio nem valor de parcela', () => {
+    expect(camposPremioParaEnvio(true, 771.24, 6)).toEqual({});
+  });
+  it('legado mantém os campos de prêmio', () => {
+    expect(camposPremioParaEnvio(false, 720, 6)).toEqual({
+      premio_final: 720,
+      premioFinal: 720,
+      valor: 720,
+      valorParcela: 120,
+    });
+    expect(camposPremioParaEnvio(false, 0, 1)).toEqual({});
+  });
+  it('cupom 20% com vendedor 0 consulta a grade em 20', () => {
+    expect(descontoDaGrade(0, 20, [0, 10, 20, 30, 40])).toBe(20);
+    expect(descontoDaGrade(30, 0, [0, 10, 20, 30, 40])).toBe(30);
+    expect(descontoDaGrade(0, 15, [0, 10, 20, 30, 40])).toBe(0);
+  });
+  it('plano sem precos é indisponível na tabela, disponível no legado', () => {
+    expect(planoDisponivelNaGrade({}, 'tabela', 40)).toBe(false);
+    expect(planoDisponivelNaGrade({ precos: grade300kTotais }, 'tabela', 40)).toBe(true);
+    expect(planoDisponivelNaGrade({ precos: grade300kTotais }, 'tabela', 10)).toBe(false);
+    expect(planoDisponivelNaGrade({}, 'legado', 40)).toBe(true);
+    expect(planoDisponivelNaGrade({}, undefined, 40)).toBe(true);
+  });
+});

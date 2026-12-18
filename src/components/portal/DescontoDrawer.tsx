@@ -13,7 +13,7 @@ import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 
 import type { Plano } from './CotacaoFormRC';
 import { parseCurrencyToNumber } from '@/lib/format';
-import { descontoParaGrade } from '@/lib/plan-resolution';
+import { descontoDaGrade, planoDisponivelNaGrade, AVISO_PLANO_INDISPONIVEL } from '@/lib/plan-resolution';
 
 interface DescontoDrawerProps {
   isOpen: boolean;
@@ -79,15 +79,16 @@ export default function DescontoDrawer({
   
   // Teto estrito de 40%
   const descontoValido = modoTabela
-    ? descontoParaGrade(descontoPercentual || 0, descontosDisponiveis)
+    ? descontoDaGrade(descontoPercentual || 0, cupomDesconto, descontosDisponiveis)
     : Math.min(40, Math.max(0, descontoPercentual || 0));
   const fatorDesconto = 1 - (descontoValido / 100);
 
   // Na tabela, o valor vem da grade do servidor (à vista = total); sem grade para o plano, segue o cálculo antigo
-  const gradePlano = modoTabela ? planoReferencia?.precos : undefined;
-  const valorOriginalExibe = gradePlano?.['0']?.['1']?.total ?? valorOriginal;
-  const valorComDesconto = gradePlano?.[String(descontoValido)]?.['1']
-    ? gradePlano[String(descontoValido)]['1'].total
+  const planoIndisponivel = modoTabela && !planoDisponivelNaGrade(planoReferencia, fontePreco, descontoValido);
+  const gradePlano = modoTabela && !planoIndisponivel ? planoReferencia?.precos : undefined;
+  const valorOriginalExibe = modoTabela ? gradePlano?.['0']?.['1']?.total ?? 0 : valorOriginal;
+  const valorComDesconto = modoTabela
+    ? gradePlano?.[String(descontoValido)]?.['1']?.total ?? 0
     : Math.round(valorOriginal * fatorDesconto * 100) / 100;
   const maiorParcelaGrade = gradePlano
     ? Math.max(0, ...parcelasPermitidas.filter((n) => gradePlano[String(descontoValido)]?.[String(n)]))
@@ -96,7 +97,7 @@ export default function DescontoDrawer({
 
   // Simulação de comissão do parceiro (regra proporcional sobre prêmio líquido final)
   const taxaComissaoFracionada = (commissionRate || 0) / 100;
-  const comissaoOriginal = Math.round(valorOriginal * taxaComissaoFracionada * 100) / 100;
+  const comissaoOriginal = Math.round(valorOriginalExibe * taxaComissaoFracionada * 100) / 100;
   const comissaoComDesconto = Math.round(valorComDesconto * taxaComissaoFracionada * 100) / 100;
   const diferencaComissao = Math.round((comissaoOriginal - comissaoComDesconto) * 100) / 100;
 
@@ -172,8 +173,9 @@ export default function DescontoDrawer({
                       <button
                         key={p.tipoDePlano}
                         type="button"
+                        disabled={modoTabela && !planoDisponivelNaGrade(p, fontePreco, descontoValido)}
                         onClick={() => onSelectPlano && onSelectPlano(p)}
-                        className={`text-left p-2.5 rounded-xl border text-xs transition-all ${
+                        className={`disabled:opacity-50 disabled:cursor-not-allowed text-left p-2.5 rounded-xl border text-xs transition-all ${
                           isCurrent
                             ? 'border-primary bg-primary/5 font-bold text-primary shadow-xs'
                             : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
@@ -187,6 +189,11 @@ export default function DescontoDrawer({
                     );
                   })}
                 </div>
+                {planoIndisponivel && (
+                  <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 p-2 rounded-lg mt-1.5">
+                    {AVISO_PLANO_INDISPONIVEL}
+                  </p>
+                )}
                 {!planoSel && (
                   <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 p-2 rounded-lg flex items-center space-x-1.5 mt-1.5">
                     <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />

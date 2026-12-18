@@ -50,7 +50,15 @@ import {
   type RamoConfig,
 } from '@/lib/product-schemas';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
-import { opcoesDaGrade, descontoParaGrade, type GradePrecos } from '@/lib/plan-resolution';
+import {
+  opcoesDaGrade,
+  descontoParaGrade,
+  totalDaOpcao,
+  planoDisponivelNaGrade,
+  camposPremioParaEnvio,
+  AVISO_PLANO_INDISPONIVEL,
+  type GradePrecos,
+} from '@/lib/plan-resolution';
 import { normalizarSimNaoPpe, parsePpeCargoIds } from '@/lib/ppe-utils';
 
 export interface EditarPropostaModalProps {
@@ -717,6 +725,9 @@ export default function EditarPropostaModal({
       ? planosDisponiveis.find((p) => p.tipoDePlano === selectedPlanoTipo)?.precos
       : undefined;
   const modoGrade = Boolean(gradeSelecionada);
+  // Tabela de preços ligada e plano do catálogo (não 'custom'): o preço é sempre do servidor, nunca digitado
+  const modoTabela = fontePreco === 'tabela' && selectedPlanoTipo !== 'custom';
+  const planoSemGrade = modoTabela && !modoGrade;
   const faixaGrade = (desc: number) => descontoParaGrade(desc, descontosDisponiveis);
   const totalAVista = (grade: GradePrecos | undefined, desc: number) => grade?.[String(faixaGrade(desc))]?.['1']?.total;
 
@@ -844,6 +855,13 @@ export default function EditarPropostaModal({
     }
     return list;
   }, [premioFinal, maxParcelasPermitidas, gradeSelecionada, descontoPercent, parcelasPermitidas, descontosDisponiveis]);
+
+  // Na tabela o prêmio exibido é o total da opção escolhida (plano + desconto + parcelas); só leitura
+  useEffect(() => {
+    if (!modoGrade || isFinancialLocked) return;
+    const total = totalDaOpcao(gradeSelecionada, faixaGrade(descontoPercent), Number(parcelas));
+    if (total != null && String(total) !== premioFinal) setPremioFinal(String(total));
+  }, [modoGrade, isFinancialLocked, gradeSelecionada, descontoPercent, parcelas, premioFinal, descontosDisponiveis]);
 
   // Na tabela, se a parcela escolhida deixou de existir na grade (outro plano/desconto), volta para a primeira opção
   useEffect(() => {
@@ -994,7 +1012,7 @@ export default function EditarPropostaModal({
         observacoes: notes.trim() || existingClientData.observacoes,
         descontoManualPercent: descontoPercent,
         descontoPercentual: descontoPercent,
-        valorOriginal: premioBase > 0 ? premioBase : existingClientData.valorOriginal || 0,
+        ...(modoTabela ? {} : { valorOriginal: premioBase > 0 ? premioBase : existingClientData.valorOriginal || 0 }),
 
         // Registro de Classe (dinâmico e canônico)
         registroProfissionalNumero: registroProfissionalNumero.trim(),
@@ -1097,7 +1115,7 @@ export default function EditarPropostaModal({
         notes: notes.trim() || null,
         descontoManualPercent: descontoPercent,
         descontoPercentual: descontoPercent,
-        valorOriginal: premioBase > 0 ? premioBase : null,
+        ...(modoTabela ? {} : { valorOriginal: premioBase > 0 ? premioBase : null }),
         address: {
           cep: cleanDigits(cep) || null,
           logradouro: logradouro.trim() || null,
@@ -1137,7 +1155,7 @@ export default function EditarPropostaModal({
           parcela: parcelas ? Number(parcelas) : 1,
           notes: notes.trim() || null,
           descontoManualPercent: descontoPercent,
-          valorOriginal: premioBase > 0 ? premioBase : null,
+          ...(modoTabela ? {} : { valorOriginal: premioBase > 0 ? premioBase : null }),
         },
         client_data: updatedClientData,
       };
@@ -1166,21 +1184,22 @@ export default function EditarPropostaModal({
           updatedClientData.valorCobertura = `R$ ${parsedCobertura.toLocaleString('pt-BR')}`;
           updatedClientData.importanciaSegurada = parsedCobertura;
         }
-        if (parsedPremio > 0) {
-          payload.premio_final = parsedPremio;
-          payload.proposalData.premioFinal = parsedPremio;
-          updatedClientData.valor = parsedPremio;
-          updatedClientData.premioFinal = parsedPremio;
-          const numParcelas = Number(parcelas) || 1;
-          const vParc =
-            numParcelas > 0 ? Math.round((parsedPremio / numParcelas) * 100) / 100 : parsedPremio;
-          updatedClientData.valorParcela = vParc;
+        // Em modo tabela nada de prêmio é enviado: o servidor precifica por plano/parcelas/desconto
+        const campos = camposPremioParaEnvio(modoTabela, parsedPremio, Number(parcelas) || 1);
+        if (campos.premio_final != null) {
+          payload.premio_final = campos.premio_final;
+          payload.proposalData.premioFinal = campos.premioFinal;
+          updatedClientData.valor = campos.valor;
+          updatedClientData.premioFinal = campos.premioFinal;
+          updatedClientData.valorParcela = campos.valorParcela;
         }
 
         updatedClientData.descontoManualPercent = descontoPercent;
         updatedClientData.descontoPercentual = descontoPercent;
-        updatedClientData.valorOriginal =
-          premioBase > 0 ? premioBase : parsedPremio > 0 ? parsedPremio : 0;
+        if (!modoTabela) {
+          updatedClientData.valorOriginal =
+            premioBase > 0 ? premioBase : parsedPremio > 0 ? parsedPremio : 0;
+        }
       }
 
       if (correcaoFinanceiraAtiva) {
@@ -1832,8 +1851,14 @@ export default function EditarPropostaModal({
                           }`}
                       >
                         {planosDisponiveis.map((p) => (
-                          <option key={p.tipoDePlano} value={p.tipoDePlano}>
-                            {p.nomeExibido} — Cobertura: {p.cobertura} · Franquia: {p.franquia} · Tabela: {p.parcela}
+                          <option
+                            key={p.tipoDePlano}
+                            value={p.tipoDePlano}
+                            disabled={!planoDisponivelNaGrade(p, fontePreco, 0) && p.tipoDePlano !== selectedPlanoTipo}
+                          >
+                            {planoDisponivelNaGrade(p, fontePreco, 0)
+                              ? `${p.nomeExibido} — Cobertura: ${p.cobertura} · Franquia: ${p.franquia}${fontePreco === 'tabela' ? '' : ` · Tabela: ${p.parcela}`}`
+                              : `${p.nomeExibido} — ${AVISO_PLANO_INDISPONIVEL}`}
                           </option>
                         ))}
                         <option value="custom">Outro Plano / Personalizado</option>
@@ -1888,7 +1913,7 @@ export default function EditarPropostaModal({
 
                   {/* Slider e Input (na tabela de preços a escolha é só pelas faixas) */}
                   <div className="space-y-3">
-                    {!modoGrade && (
+                    {!modoTabela && (
                     <div className="flex items-center gap-4">
                       <input
                         type="range"
@@ -1920,13 +1945,13 @@ export default function EditarPropostaModal({
                     {/* Atalhos Rápidos */}
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
                       <span className="text-xs font-semibold text-emerald-900 mr-1">Atalhos:</span>
-                      {(modoGrade ? descontosDisponiveis : [0, 5, 10, 15, 20, 25, 30, 35, 40]).map((pct) => {
+                      {(modoTabela ? descontosDisponiveis : [0, 5, 10, 15, 20, 25, 30, 35, 40]).map((pct) => {
                         const isCurrent = descontoPercent === pct;
                         return (
                           <button
                             key={pct}
                             type="button"
-                            disabled={isFinancialLocked}
+                            disabled={isFinancialLocked || planoSemGrade}
                             onClick={() => handleDescontoChange(pct)}
                             className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all cursor-pointer ${isCurrent
                               ? 'bg-(--primary) text-white shadow-xs scale-105'
@@ -1939,6 +1964,12 @@ export default function EditarPropostaModal({
                       })}
                     </div>
 
+                    {planoSemGrade && (
+                      <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                        {AVISO_PLANO_INDISPONIVEL}
+                      </p>
+                    )}
+
                     {/* Simulação e Resumo Financeiro */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-emerald-200/60 text-xs">
                       <div className="bg-white/90 border border-emerald-200/80 rounded-xl p-2.5 flex flex-col justify-between">
@@ -1946,7 +1977,7 @@ export default function EditarPropostaModal({
                           <label className="text-gray-600 block text-xs font-semibold">
                             Prêmio de Tabela (Base R$)
                           </label>
-                          {!isFinancialLocked && !modoGrade && (
+                          {!isFinancialLocked && !modoTabela && (
                             <span className="text-xs text-gray-400 font-normal">
                               Editável
                             </span>
@@ -1954,7 +1985,7 @@ export default function EditarPropostaModal({
                         </div>
                         <input
                           type="text"
-                          disabled={isFinancialLocked || modoGrade}
+                          disabled={isFinancialLocked || modoTabela}
                           value={
                             isEditingPremioBase
                               ? premioBaseInput
@@ -2117,6 +2148,7 @@ export default function EditarPropostaModal({
                             )
                             : premioFinal
                         }
+                        readOnly={modoTabela}
                         onChange={(e) => handlePremioFinalChange(e.target.value)}
                         placeholder="R$ 361,67"
                         className={`w-full rounded-xl border px-3.5 py-2.5 text-sm font-bold transition-all ${isFinancialLocked

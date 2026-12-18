@@ -231,3 +231,47 @@ export function estadoDescontoCupom(
 ): { descontoTravado: boolean; cupomDesabilitado: boolean } {
   return { descontoTravado: cupomAplicado, cupomDesabilitado: !cupomAplicado && descontoVendedor > 0 };
 }
+
+export const AVISO_PLANO_INDISPONIVEL = 'Plano indisponível na tabela de preços.';
+
+/** Desconto efetivo da grade: o maior entre vendedor e cupom, reduzido a uma faixa disponível. */
+export function descontoDaGrade(descontoVendedor: number, cupomDesconto: number, disponiveis: number[]): number {
+  return descontoParaGrade(Math.max(descontoVendedor || 0, cupomDesconto || 0), disponiveis);
+}
+
+/** Total da opção (qtd parcelas) na grade para o desconto; undefined se não existir. */
+export function totalDaOpcao(precos: GradePrecos | undefined, desconto: number, qtd: number): number | undefined {
+  return precos?.[String(desconto)]?.[String(qtd)]?.total;
+}
+
+/**
+ * Plano pode ser escolhido? No legado sempre; na tabela só com entrada na grade para a faixa
+ * (o preço nunca é calculado na tela para plano sem grade).
+ */
+export function planoDisponivelNaGrade(
+  plano: { precos?: GradePrecos } | null | undefined,
+  fontePreco: 'tabela' | 'legado' | undefined,
+  desconto: number
+): boolean {
+  if (fontePreco !== 'tabela') return true;
+  return Boolean(plano?.precos?.[String(desconto)]?.['1']);
+}
+
+/**
+ * Campos de prêmio enviados ao salvar proposta. Em modo tabela nada é enviado: o servidor precifica
+ * a partir de plano/parcelas/desconto. No legado, igual ao comportamento anterior.
+ */
+export function camposPremioParaEnvio(
+  modoTabela: boolean,
+  premio: number,
+  qtdParcelas: number
+): { premio_final?: number; premioFinal?: number; valor?: number; valorParcela?: number } {
+  if (modoTabela || !(premio > 0)) return {};
+  const n = qtdParcelas > 0 ? qtdParcelas : 1;
+  return {
+    premio_final: premio,
+    premioFinal: premio,
+    valor: premio,
+    valorParcela: Math.round((premio / n) * 100) / 100,
+  };
+}
