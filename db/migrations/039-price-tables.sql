@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS price_tables (
   name TEXT NOT NULL DEFAULT 'Tabela padrão',
   iof_rate NUMERIC(9,6) NOT NULL DEFAULT 0.0738 CHECK (iof_rate >= 0),
   interest_month NUMERIC(9,6) NOT NULL DEFAULT 0 CHECK (interest_month >= 0),      -- 0.02 = 2% a.m.
+  interest_from_installments INTEGER NOT NULL DEFAULT 2 CHECK (interest_from_installments BETWEEN 2 AND 12),  -- juros só de N parcelas em diante (RC Advogados: 5; 2x-4x sem juros)
   interest_party TEXT,                                                              -- obrigatório se interest_month > 0
   max_installments INTEGER NOT NULL DEFAULT 6 CHECK (max_installments BETWEEN 1 AND 12),
   allowed_installments INTEGER[] NOT NULL DEFAULT '{1,2,3,4,6}',                    -- parcelamentos oferecidos (sem 5x)
@@ -191,14 +192,14 @@ BEGIN
     END IF;
 
     FOR tier IN SELECT id, discount_pct FROM price_tiers WHERE price_table_id = NEW.id LOOP
-      -- com juros e 5x/6x permitido, a faixa precisa do conjunto de percentuais próprio dessas parcelas
-      IF NEW.interest_month > 0 AND EXISTS (SELECT 1 FROM unnest(NEW.allowed_installments) a WHERE a >= 5) THEN
+      -- com juros em parcelamento permitido, a faixa precisa do conjunto de percentuais próprio dessas parcelas
+      IF NEW.interest_month > 0 AND EXISTS (SELECT 1 FROM unnest(NEW.allowed_installments) a WHERE a >= NEW.interest_from_installments) THEN
         SELECT count(*) INTO missing FROM price_parties p
           WHERE p.price_table_id = NEW.id AND p.method <> 'residual'
             AND NOT EXISTS (SELECT 1 FROM price_tier_rates r
-                            WHERE r.tier_id = tier.id AND r.party_code = p.party_code AND r.from_installments >= 5);
+                            WHERE r.tier_id = tier.id AND r.party_code = p.party_code AND r.from_installments >= NEW.interest_from_installments);
         IF missing > 0 THEN
-          RAISE EXCEPTION 'A faixa de % %% não tem os percentuais do parcelamento em 5x/6x (parcelas com juros).', tier.discount_pct
+          RAISE EXCEPTION 'A faixa de % %% não tem os percentuais das parcelas com juros (a partir de %x).', tier.discount_pct, NEW.interest_from_installments
             USING ERRCODE = '23000';
         END IF;
       END IF;

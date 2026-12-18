@@ -1,4 +1,5 @@
 // Motor de preço e distribuição por tabela (docs/superpowers/specs/2026-12-09-tabela-precos-por-produto-design.md).
+// Decisão D-B: só o valor cobrado (preço e parcela, em centavos) é arredondado; a distribuição não.
 // Função pura: recebe as linhas da tabela publicada e devolve preço, parcela e distribuição. NÃO está ligado ao sistema.
 // Método da planilha: cada beneficiário recebe um percentual fixo da PARCELA cobrada (por faixa de desconto e nº de parcelas);
 // o beneficiário `residual` (ADM) recebe o que sobra, então a soma sempre fecha em 100%.
@@ -13,15 +14,18 @@ export interface PriceInput {
   installments: number;        // 1 = à vista
   iofRate: number;             // price_tables.iof_rate
   interestMonth: number;       // juros a.m. da tabela, ou da promoção (0 = sem juros)
+  interestFromInstallments?: number; // juros só de N parcelas em diante (RC Advogados: 5; padrão 2 = toda parcela)
   parties: PricePartyRow[];
   rates: PriceRateRow[];       // taxas DA FAIXA escolhida
+  maxInstallments?: number;    // teto do plano/tabela (100k = 1)
+  allowedInstallments?: number[]; // parcelamentos oferecidos (sem 5x no RC Advogados)
 }
 
 export interface PriceResult {
   price: number;               // preço à vista com desconto
   installmentValue: number;    // valor de cada parcela
   total: number;               // parcela x quantidade (é o que o billing cobra)
-  distributionPerInstallment: Record<string, number>;
+  distributionPerInstallment: Record<string, number>;   // NÃO arredondada (D-B): só a exibição arredonda
   distributionTotal: Record<string, number>;
 }
 
@@ -29,10 +33,12 @@ const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 export function computePrice(i: PriceInput): PriceResult {
   if (i.installments < 1) throw new Error('installments < 1');
+  if ((i.allowedInstallments && !i.allowedInstallments.includes(i.installments))
+    || (i.maxInstallments !== undefined && i.installments > i.maxInstallments)) throw new Error('parcelamento não permitido');
   const price = r2(i.listPrice * (1 - i.discountPct / 100));
   const n = i.installments;
   const installmentValue = n === 1 ? price
-    : i.interestMonth > 0
+    : i.interestMonth > 0 && n >= (i.interestFromInstallments ?? 2)
       ? r2((price * i.interestMonth) / (1 - Math.pow(1 + i.interestMonth, -n)))   // PMT, igual à planilha
       : r2(price / n);
   const net = installmentValue / (1 + i.iofRate);
@@ -51,13 +57,13 @@ export function computePrice(i: PriceInput): PriceResult {
     const v = p.method === 'fixed_amount' ? (p.fixedAmount ?? 0) / n
       : p.method === 'pct_of_net' ? net * rateOf(p.code)
       : installmentValue * rateOf(p.code);
-    per[p.code] = r2(v); used += per[p.code];
+    per[p.code] = v; used += v;
   }
   if (!residual) throw new Error('tabela sem beneficiário residual');
-  per[residual] = r2(installmentValue - used);
+  per[residual] = installmentValue - used;
   if (per[residual] < 0) throw new Error('distribuição excede a parcela');
   const total = r2(installmentValue * n);
   const dist: Record<string, number> = {};
-  for (const k of Object.keys(per)) dist[k] = r2(per[k] * n);
+  for (const k of Object.keys(per)) dist[k] = per[k] * n;
   return { price, installmentValue, total, distributionPerInstallment: per, distributionTotal: dist };
 }

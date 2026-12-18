@@ -15,8 +15,8 @@ d('migração 039 — tabelas de preço', () => {
     const sql = db.sql;
     const id = `tbl-${++n}`;
     const o = { interest: 0.02, interestParty: 'adm', with6x: true, plans: 1, residuals: 1, ratesSum: 0.9, ...opts };
-    await sql`INSERT INTO price_tables (id, product_id, version, name, interest_month, interest_party, status)
-              VALUES (${id}, 'prod-rc-001', ${n}, 'teste', ${o.interest}, null, 'draft')`;
+    await sql`INSERT INTO price_tables (id, product_id, version, name, interest_month, interest_from_installments, interest_party, status)
+              VALUES (${id}, 'prod-rc-001', ${n}, 'teste', ${o.interest}, 5, null, 'draft')`;
     for (const [i, c] of ['kev', 'broker', 'estipulante'].entries())
       await sql`INSERT INTO price_parties (price_table_id, party_code, label, method, payee_kind, sort_order)
                 VALUES (${id}, ${c}, ${c}, 'pct_of_price', 'external', ${i + 1})`;
@@ -58,7 +58,7 @@ d('migração 039 — tabelas de preço', () => {
   it('rejeita publicar quando a soma das taxas de uma faixa passa de 1', async () => {
     await expect(publish(await draft({ ratesSum: 1.2 }))).rejects.toThrow(/100%|soma/i);
   });
-  it('rejeita publicar com 6x permitido e juros > 0 sem taxas de from_installments >= 5', async () => {
+  it('rejeita publicar com juros a partir de 5x e sem taxas de from_installments >= 5', async () => {
     await expect(publish(await draft({ with6x: false }))).rejects.toThrow(/6x|parcel/i);
   });
   it('rejeita UPDATE/DELETE em filhos de tabela publicada', async () => {
