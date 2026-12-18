@@ -26,7 +26,8 @@ vi.mock('@/lib/auth', async (importOriginal) => {
   };
 });
 
-vi.mock('@/lib/pricing', () => ({
+vi.mock('@/lib/pricing', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/pricing')>()),
   calcularPrecoServidor: vi.fn(),
 }));
 

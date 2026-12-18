@@ -29,7 +29,10 @@ vi.mock('@/lib/auth', async (importOriginal) => {
   };
 });
 
-vi.mock('@/lib/pricing', () => ({ calcularPrecoServidor: vi.fn() }));
+vi.mock('@/lib/pricing', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/pricing')>()),
+  calcularPrecoServidor: vi.fn(),
+}));
 
 vi.mock('@/lib/insurance-ops', () => ({
   handleClientRegistrationIntegrity: vi.fn().mockResolvedValue({

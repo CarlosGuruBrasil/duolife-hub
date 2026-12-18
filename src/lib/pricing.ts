@@ -179,6 +179,51 @@ export function snapshotFromClientData(cd: Record<string, any>): PriceSnapshot |
   };
 }
 
+type SnapshotKey = (typeof SNAPSHOT_CLIENT_DATA_KEYS)[number];
+
+// O que o servidor grava no client_data da cotação depois de calcular o preço (espalhar DEPOIS dos dados do cliente).
+// Pela tabela: o snapshot completo. Legado: anula priceTableId (uma versão antiga gravada deixa de valer) e só registra a origem.
+export function snapshotFields(p: PrecoCalculado, origem: 'duolife' | 'wix'): Record<string, unknown> {
+  if (p.fonte === 'tabela') {
+    return {
+      priceTableId: p.priceTableId,
+      priceTableVersion: p.priceTableVersion,
+      descontoOrigem: p.descontoOrigem,
+      cupomCodigo: p.cupomCodigo ?? null,
+      semJuros: p.semJuros ?? false,
+      precoDescontoPercentual: p.descontoPercentual,
+      origemVenda: origem,
+    };
+  }
+  return { priceTableId: null, origemVenda: origem };
+}
+
+// Cópia do client_data recebido do cliente sem as chaves que só o servidor grava.
+export function stripSnapshotKeys<T extends Record<string, any>>(cd: T): Omit<T, SnapshotKey> {
+  const copia: Record<string, any> = { ...(cd || {}) };
+  for (const k of SNAPSHOT_CLIENT_DATA_KEYS) delete copia[k];
+  return copia as Omit<T, SnapshotKey>;
+}
+
+// Erros de preço que viram resposta HTTP: regra de desconto/parcelamento (422) e tabela gravada indisponível (503).
+export function precoErrorResponse(err: unknown): Response | null {
+  if (err instanceof PrecoRegraError) {
+    return Response.json({ error: err.message, code: err.code }, { status: 422 });
+  }
+  if (err instanceof PrecoTabelaIndisponivelError) {
+    return Response.json({ error: err.message }, { status: 503 });
+  }
+  return null;
+}
+
+// Parâmetros da emissão (contrato/Asaas): com snapshot, reprecifica pela versão e desconto gravados. Sem snapshot
+// (cotação antiga, calculada no legado ou vinda do site Wix) segue no cálculo antigo qualquer que seja a chave:
+// o valor já combinado não muda. O cálculo antigo é pedido por origem 'wix', que é o caminho que pula a tabela.
+export function precoEmissaoParams(cd: Record<string, any>): { snapshot: PriceSnapshot | null; origem: 'duolife' | 'wix' } {
+  const snapshot = snapshotFromClientData(cd || {});
+  return { snapshot, origem: snapshot ? 'duolife' : 'wix' };
+}
+
 const RC_ADVOGADOS_PRODUCT_ID = 'prod-rc-001';
 
 function isFlowRcAdvogados(flowKey: string | null): boolean {

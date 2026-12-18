@@ -1,0 +1,527 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { NextRequest } from 'next/server';
+import type { LoadedPriceTable } from '@/lib/price-table-runtime';
+
+// Task 4: chamadores de calcularPrecoServidor gravam o snapshot do preço e usam a origem da venda.
+// Helpers puros (snapshotFields, stripSnapshotKeys, precoErrorResponse, precoEmissaoParams) e o POST /api/cotacoes
+// com o cálculo real (tabela e chave mockadas) ou com o resultado legado mockado.
+
+const { mockSql, captured, settings, real } = vi.hoisted(() => {
+  const captured: { insertValues: unknown[] | null } = { insertValues: null };
+  const fn: any = vi.fn();
+  fn.unsafe = vi.fn().mockResolvedValue([]);
+  fn.begin = vi.fn(async (cb: (tx: any) => Promise<any>) => cb(fn));
+  const settings: Record<string, string> = {};
+  const real: { calcular: ((...a: any[]) => any) | null } = { calcular: null };
+  return { mockSql: fn, captured, settings, real };
+});
+
+vi.mock('@/lib/pg', () => ({ sql: mockSql }));
+
+vi.mock('@/lib/schema', () => ({
+  ensureSchema: vi.fn().mockResolvedValue(undefined),
+  seedInitialData: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock('@/lib/logger', () => ({
+  logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn(), debug: vi.fn() },
+}));
+
+vi.mock('@/lib/system-settings', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/system-settings')>();
+  return {
+    ...actual,
+    getSystemSetting: vi.fn(async (key: string, fallback?: string) => settings[key] ?? fallback ?? ''),
+  };
+});
+
+vi.mock('@/lib/price-table-runtime', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/price-table-runtime')>();
+  return {
+    ...actual,
+    loadPublishedPriceTable: vi.fn(),
+    loadPriceTableById: vi.fn(),
+    getActivePromotion: vi.fn(),
+  };
+});
+
+vi.mock('@/lib/auth', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/auth')>();
+  return {
+    ...actual,
+    verifyAuth: vi.fn(),
+    unauthorized: vi.fn(() => new Response(JSON.stringify({ error: 'Não autorizado' }), { status: 401 })),
+  };
+});
+
+// Mantém os helpers reais; só calcularPrecoServidor vira espião (por padrão delega ao cálculo real).
+vi.mock('@/lib/pricing', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/pricing')>();
+  real.calcular = actual.calcularPrecoServidor;
+  return { ...actual, calcularPrecoServidor: vi.fn(actual.calcularPrecoServidor) };
+});
+
+vi.mock('@/lib/insurance-ops', () => ({
+  handleClientRegistrationIntegrity: vi.fn().mockResolvedValue({
+    client: { id: 'client-1' },
+    isNew: true,
+    hasDuplicateConflict: false,
+  }),
+  upsertInsuranceClient: vi.fn().mockResolvedValue({ id: 'client-1' }),
+}));
+
+vi.mock('@/lib/cadastral-alerts', () => ({ notificarVendedorConflitoCadastral: vi.fn() }));
+
+vi.mock('@/lib/access', () => ({ getAccessibleQuoteById: vi.fn() }));
+vi.mock('@/lib/gotenberg-contract-generator', () => ({ gerarContratoPdfGotenberg: vi.fn() }));
+vi.mock('@/lib/zapsign-direct-docs', () => ({ criarDocumentoZapSignDireto: vi.fn(), cancelarDocumentoZapSign: vi.fn() }));
+vi.mock('@/lib/triggers/dispatcher', () => ({ dispatchDomainEvent: vi.fn() }));
+
+import { verifyAuth } from '@/lib/auth';
+import {
+  calcularPrecoServidor,
+  snapshotFields,
+  stripSnapshotKeys,
+  precoErrorResponse,
+  precoEmissaoParams,
+  PrecoTabelaIndisponivelError,
+  SNAPSHOT_CLIENT_DATA_KEYS,
+  type PrecoCalculado,
+} from '@/lib/pricing';
+import { PrecoRegraError } from '@/lib/price-discount-rules';
+import * as runtime from '@/lib/price-table-runtime';
+import { getAccessibleQuoteById } from '@/lib/access';
+import { POST } from '../../app/api/cotacoes/route';
+import { PATCH } from '../../app/api/cotacoes/[id]/route';
+import { POST as GERAR_CONTRATO } from '../../app/api/portal/cotacoes/[id]/gerar-contrato/route';
+
+const calcular = vi.mocked(calcularPrecoServidor);
+
+function tabela(id = 'pt-v3', version = 3): LoadedPriceTable {
+  return {
+    id,
+    version,
+    productId: 'prod-rc-001',
+    iofRate: 0.0738,
+    interestMonth: 0.02,
+    interestFromInstallments: 5,
+    maxInstallments: 6,
+    allowedInstallments: [1, 2, 3, 4, 6],
+    plans: [
+      { planCode: '100k', displayName: 'Plano 100 Mil', coverage: 100000, listPrice: 680, maxInstallments: 1, franchise: 1000 },
+      { planCode: '300k', displayName: 'Plano 300 Mil', coverage: 300000, listPrice: 1200, maxInstallments: null, franchise: 3000 },
+    ],
+    tiers: [0, 10, 20, 30, 40].map((discountPct) => ({ discountPct, rates: [] })),
+    parties: [{ code: 'seguradora', method: 'residual' }],
+  };
+}
+
+const LEGADO: PrecoCalculado = {
+  valorOriginal: 1000,
+  descontoPercentual: 0,
+  valorDesconto: 0,
+  valorTotal: 1000,
+  valorParcela: 1000,
+  qtdParcelas: 1,
+  fonte: 'legado',
+};
+
+const DA_TABELA: PrecoCalculado = {
+  valorOriginal: 1200,
+  descontoPercentual: 20,
+  valorDesconto: 240,
+  valorTotal: 960,
+  valorParcela: 960,
+  qtdParcelas: 1,
+  fonte: 'tabela',
+  priceTableId: 'pt-v3',
+  priceTableVersion: 3,
+  descontoOrigem: 'cupom',
+  cupomCodigo: 'PROMO20',
+  semJuros: false,
+};
+
+describe('snapshotFields', () => {
+  it('resultado da tabela: devolve exatamente os campos do snapshot e a origem', () => {
+    expect(snapshotFields(DA_TABELA, 'duolife')).toEqual({
+      priceTableId: 'pt-v3',
+      priceTableVersion: 3,
+      descontoOrigem: 'cupom',
+      cupomCodigo: 'PROMO20',
+      semJuros: false,
+      precoDescontoPercentual: 20,
+      origemVenda: 'duolife',
+    });
+  });
+
+  it('resultado legado: só anula priceTableId e grava a origem', () => {
+    expect(snapshotFields(LEGADO, 'wix')).toEqual({ priceTableId: null, origemVenda: 'wix' });
+    expect(snapshotFields({ ...LEGADO, fonte: undefined }, 'duolife')).toEqual({ priceTableId: null, origemVenda: 'duolife' });
+  });
+
+  it('as chaves gravadas são exatamente SNAPSHOT_CLIENT_DATA_KEYS', () => {
+    expect(Object.keys(snapshotFields(DA_TABELA, 'duolife')).sort()).toEqual([...SNAPSHOT_CLIENT_DATA_KEYS].sort());
+  });
+});
+
+describe('stripSnapshotKeys', () => {
+  it('remove exatamente as 7 chaves do snapshot e mantém o resto, sem alterar a entrada', () => {
+    const entrada: Record<string, unknown> = {
+      priceTableId: 'forjado',
+      priceTableVersion: 99,
+      descontoOrigem: 'vendedor',
+      cupomCodigo: 'X',
+      semJuros: true,
+      precoDescontoPercentual: 40,
+      origemVenda: 'duolife',
+      tipoDePlano: '300k',
+      parcela: 6,
+      descontoPercentual: 10,
+      descontoManualPercent: 10,
+    };
+    const saida = stripSnapshotKeys(entrada);
+    expect(saida).toEqual({ tipoDePlano: '300k', parcela: 6, descontoPercentual: 10, descontoManualPercent: 10 });
+    expect(entrada.priceTableId).toBe('forjado');
+  });
+});
+
+describe('precoErrorResponse', () => {
+  it('PrecoRegraError → 422 com mensagem e código', async () => {
+    const res = precoErrorResponse(new PrecoRegraError('desconto_fora_das_faixas', 'Desconto de 15% não está disponível. Use 10%, 20%, 30% ou 40%.'));
+    expect(res).not.toBeNull();
+    expect(res!.status).toBe(422);
+    expect(await res!.json()).toEqual({
+      error: 'Desconto de 15% não está disponível. Use 10%, 20%, 30% ou 40%.',
+      code: 'desconto_fora_das_faixas',
+    });
+  });
+
+  it('PrecoTabelaIndisponivelError → 503 com a mensagem', async () => {
+    const res = precoErrorResponse(new PrecoTabelaIndisponivelError());
+    expect(res!.status).toBe(503);
+    expect(await res!.json()).toEqual({ error: 'A tabela de preços desta cotação está indisponível. Tente novamente.' });
+  });
+
+  it('outros erros → null', () => {
+    expect(precoErrorResponse(new Error('boom'))).toBeNull();
+    expect(precoErrorResponse('x')).toBeNull();
+    expect(precoErrorResponse(undefined)).toBeNull();
+  });
+});
+
+describe('precoEmissaoParams', () => {
+  it('cotação com snapshot: reprecifica pela versão gravada (origem duolife)', () => {
+    const p = precoEmissaoParams({ priceTableId: 'pt-v3', priceTableVersion: 3, precoDescontoPercentual: 20, descontoOrigem: 'cupom', cupomCodigo: 'PROMO20', semJuros: false });
+    expect(p.origem).toBe('duolife');
+    expect(p.snapshot).toEqual({
+      priceTableId: 'pt-v3', priceTableVersion: 3, descontoPercentual: 20, descontoOrigem: 'cupom', cupomCodigo: 'PROMO20', semJuros: false,
+    });
+  });
+
+  it('sem snapshot (antiga, legado ou Wix): cálculo antigo qualquer que seja a chave', () => {
+    expect(precoEmissaoParams({ tipo: '300k' })).toEqual({ snapshot: null, origem: 'wix' });
+    expect(precoEmissaoParams({ priceTableId: null, origemVenda: 'duolife' })).toEqual({ snapshot: null, origem: 'wix' });
+    expect(precoEmissaoParams({ priceTableId: null, origemVenda: 'wix' })).toEqual({ snapshot: null, origem: 'wix' });
+  });
+});
+
+// ---------- POST /api/cotacoes ----------
+
+function routeQueries(link?: Record<string, unknown>) {
+  mockSql.mockImplementation((strings: unknown, ...values: unknown[]) => {
+    if (!Array.isArray(strings)) return [];
+    const q = (strings as string[]).join('?');
+    if (q.includes('INSERT INTO cotacoes')) {
+      captured.insertValues = values;
+      return Promise.resolve([{ id: 'quote-1', status: 'rascunho', created_at: new Date().toISOString() }]);
+    }
+    if (q.includes('FROM public_sale_links')) return Promise.resolve(link ? [link] : []);
+    if (q.includes('UPDATE public_sale_links')) return Promise.resolve([{ id: 'link-1' }]);
+    if (q.includes('FROM products')) {
+      return Promise.resolve([
+        { id: 'prod-rc-001', flow_key: 'rc_advogados_v1', code: 'RC-001', category: 'responsabilidade_civil', pricing_strategy: 'tabela_fixa' },
+      ]);
+    }
+    if (q.includes('FROM partner_users')) return Promise.resolve([{ id: 'pu-1' }]);
+    if (q.includes('SELECT corretora_id FROM partners')) return Promise.resolve([{ corretora_id: 'corr-01' }]);
+    if (q.includes('FROM partners')) return Promise.resolve([{ id: 'partner-1' }]);
+    return Promise.resolve([]);
+  });
+}
+
+function buildRequest(clientData: Record<string, unknown>, headers: Record<string, string> = {}) {
+  return new NextRequest('http://localhost:3000/api/cotacoes', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      productId: 'prod-rc-001',
+      clientName: 'Dra. Teste',
+      clientCpfCnpj: '12345678901',
+      adminSelectedPartnerId: 'partner-1',
+      clientData,
+    }),
+  });
+}
+
+function storedClientData(): Record<string, any> {
+  expect(captured.insertValues).not.toBeNull();
+  return JSON.parse(String(captured.insertValues![9]));
+}
+
+const ADMIN = { userId: 'admin-01', role: 'duolife_admin', permissions: {} };
+
+describe('POST /api/cotacoes — snapshot do preço', () => {
+  beforeEach(() => {
+    mockSql.mockReset();
+    vi.clearAllMocks();
+    captured.insertValues = null;
+    for (const k of Object.keys(settings)) delete settings[k];
+    calcular.mockImplementation(real.calcular as any);
+    vi.mocked(runtime.loadPublishedPriceTable).mockResolvedValue(tabela());
+    vi.mocked(runtime.loadPriceTableById).mockResolvedValue(null);
+    vi.mocked(runtime.getActivePromotion).mockResolvedValue(null);
+    vi.mocked(verifyAuth).mockResolvedValue(ADMIN as any);
+    routeQueries();
+  });
+
+  it('snapshot forjado no clientData não sobrevive; resultado legado grava priceTableId null', async () => {
+    calcular.mockResolvedValue(LEGADO);
+    const res = await POST(buildRequest({
+      tipoDePlano: '300k',
+      parcela: 1,
+      priceTableId: 'pt-forjada',
+      priceTableVersion: 7,
+      semJuros: true,
+      descontoOrigem: 'cupom',
+      precoDescontoPercentual: 40,
+      origemVenda: 'wix',
+    }));
+    expect(res.status).toBe(201);
+    const cd = storedClientData();
+    expect(cd.priceTableId).toBeNull();
+    expect(cd.origemVenda).toBe('duolife');
+    for (const k of ['priceTableVersion', 'semJuros', 'descontoOrigem', 'precoDescontoPercentual']) {
+      expect(cd).not.toHaveProperty(k);
+    }
+    expect(cd.valor).toBe(1000);
+  });
+
+  it('resultado legado: mantém o cupom usado no cálculo (a emissão antiga revalida por ele)', async () => {
+    calcular.mockResolvedValue(LEGADO);
+    const res = await POST(buildRequest({ tipoDePlano: '300k', parcela: 1, cupomCodigo: 'PROMO10' }));
+    expect(res.status).toBe(201);
+    expect(storedClientData().cupomCodigo).toBe('PROMO10');
+    expect(calcular.mock.calls[0][0]).toMatchObject({ cupomCodigo: 'PROMO10' });
+  });
+
+  it('chave ligada e tabela publicada: client_data recebe priceTableId, versão e precoDescontoPercentual', async () => {
+    settings.price_table_enabled = 'true';
+    const res = await POST(buildRequest({ tipoDePlano: '300k', parcela: 1, descontoManualPercent: 20, semJuros: true }));
+    expect(res.status).toBe(201);
+    const cd = storedClientData();
+    expect(cd).toMatchObject({
+      priceTableId: 'pt-v3',
+      priceTableVersion: 3,
+      precoDescontoPercentual: 20,
+      descontoOrigem: 'vendedor',
+      cupomCodigo: null,
+      semJuros: false,
+      origemVenda: 'duolife',
+      descontoPercentual: 20,
+    });
+    expect(calcular.mock.calls[0][0]).not.toHaveProperty('snapshot');
+  });
+
+  it('desconto de 15% por usuário autorizado → 422 com mensagem pt-BR e código', async () => {
+    settings.price_table_enabled = 'true';
+    const res = await POST(buildRequest({ tipoDePlano: '300k', parcela: 1, descontoManualPercent: 15 }));
+    expect(res.status).toBe(422);
+    expect(await res.json()).toEqual({
+      error: 'Desconto de 15% não está disponível. Use 10%, 20%, 30% ou 40%.',
+      code: 'desconto_fora_das_faixas',
+    });
+    expect(captured.insertValues).toBeNull();
+  });
+
+  it('tabela da cotação indisponível → 503', async () => {
+    calcular.mockRejectedValue(new PrecoTabelaIndisponivelError());
+    const res = await POST(buildRequest({ tipoDePlano: '300k', parcela: 1 }));
+    expect(res.status).toBe(503);
+  });
+
+  it('link público: cupom do corpo é ignorado; vale o desconto do link', async () => {
+    settings.price_table_enabled = 'true';
+    routeQueries({
+      id: 'link-1', partner_id: 'partner-1', flow_type: 'external', product_id: 'prod-rc-001', status: 'active',
+      expires_at: null, created_by_user_id: 'pu-1', discount_percent: 20, is_exclusive: false,
+      target_document: null, target_name: null, max_uses: null, used_count: 0,
+    });
+    const res = await POST(buildRequest(
+      { tipoDePlano: '300k', parcela: 1, cupomCodigo: 'PROMO40', descontoManualPercent: 40 },
+      { 'x-public-token': 'tok-1' }
+    ));
+    expect(res.status).toBe(201);
+    expect(calcular.mock.calls[0][0]).toMatchObject({ cupomCodigo: null, descontoManualPercent: 20 });
+    const cd = storedClientData();
+    expect(cd).toMatchObject({ descontoOrigem: 'vendedor', precoDescontoPercentual: 20, cupomCodigo: null, priceTableId: 'pt-v3' });
+  });
+
+  it('link público com resultado legado: cupom do corpo não fica gravado', async () => {
+    calcular.mockResolvedValue(LEGADO);
+    routeQueries({
+      id: 'link-1', partner_id: 'partner-1', flow_type: 'external', product_id: 'prod-rc-001', status: 'active',
+      expires_at: null, created_by_user_id: 'pu-1', discount_percent: 0, is_exclusive: false,
+      target_document: null, target_name: null, max_uses: null, used_count: 0,
+    });
+    const res = await POST(buildRequest({ tipoDePlano: '300k', parcela: 1, cupomCodigo: 'PROMO40' }, { 'x-public-token': 'tok-1' }));
+    expect(res.status).toBe(201);
+    expect(storedClientData()).not.toHaveProperty('cupomCodigo');
+  });
+});
+
+// ---------- Emissão: gerar-contrato ----------
+
+const SNAP_CD = {
+  tipoDePlano: '300k', parcela: 6, descontoManualPercent: 0, descontoPercentual: 30,
+  priceTableId: 'pt-v2', priceTableVersion: 2, precoDescontoPercentual: 30, descontoOrigem: 'vendedor', cupomCodigo: null, semJuros: true,
+  origemVenda: 'duolife',
+};
+
+function gerarContratoReq() {
+  return new NextRequest('http://localhost:3000/api/portal/cotacoes/q1/gerar-contrato', { method: 'POST', body: '{}' });
+}
+
+describe('POST /api/portal/cotacoes/[id]/gerar-contrato — emissão usa o snapshot', () => {
+  beforeEach(() => {
+    mockSql.mockReset();
+    mockSql.mockResolvedValue([]);
+    vi.clearAllMocks();
+    vi.mocked(verifyAuth).mockResolvedValue({ ...ADMIN, userId: 'admin-gc-' + Math.random() } as any);
+  });
+
+  it('cotação com snapshot: passa a versão gravada; tabela indisponível → 503', async () => {
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue({ id: 'q1', status: 'rascunho', client_data: SNAP_CD, product_id: 'prod-rc-001' } as any);
+    calcular.mockRejectedValue(new PrecoTabelaIndisponivelError());
+    const res = await GERAR_CONTRATO(gerarContratoReq(), { params: Promise.resolve({ id: 'q1' }) });
+    expect(res.status).toBe(503);
+    expect(calcular.mock.calls[0][0]).toMatchObject({
+      origem: 'duolife',
+      snapshot: { priceTableId: 'pt-v2', priceTableVersion: 2, descontoPercentual: 30, descontoOrigem: 'vendedor', cupomCodigo: null, semJuros: true },
+    });
+  });
+
+  it('cotação antiga sem snapshot: snapshot null e cálculo antigo (origem wix)', async () => {
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue({
+      id: 'q2', status: 'rascunho', client_data: { tipoDePlano: '300k', parcela: 1 }, product_id: 'prod-rc-001', premio_final: 0,
+    } as any);
+    calcular.mockResolvedValue(null);
+    const res = await GERAR_CONTRATO(gerarContratoReq(), { params: Promise.resolve({ id: 'q2' }) });
+    expect(res.status).toBe(422);
+    expect(calcular.mock.calls[0][0]).toMatchObject({ snapshot: null, origem: 'wix' });
+  });
+
+  it('regra de preço na emissão → 422 com código', async () => {
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue({ id: 'q3', status: 'rascunho', client_data: SNAP_CD, product_id: 'prod-rc-001' } as any);
+    calcular.mockRejectedValue(new PrecoRegraError('parcelamento_nao_permitido', 'Parcelamento em 5x não está disponível para este plano.'));
+    const res = await GERAR_CONTRATO(gerarContratoReq(), { params: Promise.resolve({ id: 'q3' }) });
+    expect(res.status).toBe(422);
+    expect(await res.json()).toEqual({ error: 'Parcelamento em 5x não está disponível para este plano.', code: 'parcelamento_nao_permitido' });
+  });
+});
+
+// ---------- Edição: PATCH /api/cotacoes/[id] ----------
+
+const capturedUpdate: { clientData: Record<string, any> | null } = { clientData: null };
+
+function routePatchQueries() {
+  mockSql.mockImplementation((strings: unknown, ...values: unknown[]) => {
+    if (!Array.isArray(strings)) return [];
+    const q = (strings as string[]).join('?');
+    if (q.includes('UPDATE cotacoes')) {
+      const idx = (strings as string[]).findIndex((s) => s.includes('client_data ='));
+      capturedUpdate.clientData = JSON.parse(String(values[idx]));
+      return Promise.resolve([]);
+    }
+    if (q.includes('FROM cotacoes c')) return Promise.resolve([{ id: 'q1' }]);
+    return Promise.resolve([]);
+  });
+}
+
+function patchReq(body: Record<string, unknown>) {
+  return new NextRequest('http://localhost:3000/api/cotacoes/q1', { method: 'PATCH', body: JSON.stringify(body) });
+}
+
+function cotacaoAtual(extra: Record<string, unknown> = {}, cd: Record<string, unknown> = SNAP_CD) {
+  return {
+    id: 'q1', status: 'rascunho', product_id: 'prod-rc-001', flow_key: 'rc_advogados_v1', premio_final: 900,
+    client_name: 'Dra. Teste', client_cpf_cnpj: '12345678901', client_email: null, client_phone: null,
+    importancia_segurada: 300000, notes: null, client_data: cd, ...extra,
+  };
+}
+
+describe('PATCH /api/cotacoes/[id] — edição reescreve o snapshot', () => {
+  beforeEach(() => {
+    mockSql.mockReset();
+    vi.clearAllMocks();
+    capturedUpdate.clientData = null;
+    for (const k of Object.keys(settings)) delete settings[k];
+    calcular.mockImplementation(real.calcular as any);
+    vi.mocked(runtime.loadPublishedPriceTable).mockResolvedValue(tabela('pt-v3', 3));
+    vi.mocked(runtime.getActivePromotion).mockResolvedValue(null);
+    vi.mocked(verifyAuth).mockResolvedValue(ADMIN as any);
+    routePatchQueries();
+  });
+
+  it('chave ligada: recalcula sem snapshot, ignora as chaves forjadas e grava a versão nova', async () => {
+    settings.price_table_enabled = 'true';
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(cotacaoAtual() as any);
+    const res = await PATCH(
+      patchReq({ client_data: { descontoManualPercent: 30, priceTableId: 'forjada', semJuros: true, precoDescontoPercentual: 40, origemVenda: 'wix' } }),
+      { params: Promise.resolve({ id: 'q1' }) }
+    );
+    expect(res.status).toBe(200);
+    expect(calcular.mock.calls[0][0]).not.toHaveProperty('snapshot');
+    expect(calcular.mock.calls[0][0]).toMatchObject({ origem: 'duolife', descontoManualPercent: 30 });
+    expect(capturedUpdate.clientData).toMatchObject({
+      priceTableId: 'pt-v3', priceTableVersion: 3, precoDescontoPercentual: 30, descontoPercentual: 30,
+      descontoOrigem: 'vendedor', cupomCodigo: null, semJuros: false, origemVenda: 'duolife',
+    });
+  });
+
+  it('desconto de 15% na edição → 422', async () => {
+    settings.price_table_enabled = 'true';
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(cotacaoAtual() as any);
+    const res = await PATCH(patchReq({ client_data: { descontoManualPercent: 15 } }), { params: Promise.resolve({ id: 'q1' }) });
+    expect(res.status).toBe(422);
+    expect((await res.json()).code).toBe('desconto_fora_das_faixas');
+    expect(capturedUpdate.clientData).toBeNull();
+  });
+
+  it('resultado legado: anula o snapshot antigo (priceTableId null)', async () => {
+    calcular.mockResolvedValue(LEGADO);
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(cotacaoAtual() as any);
+    const res = await PATCH(patchReq({ client_data: { cidade: 'Recife' } }), { params: Promise.resolve({ id: 'q1' }) });
+    expect(res.status).toBe(200);
+    expect(capturedUpdate.clientData).toMatchObject({ priceTableId: null, origemVenda: 'duolife', cidade: 'Recife' });
+  });
+
+  it('cotação vinda do site Wix: edição segue no cálculo antigo (origem wix)', async () => {
+    settings.price_table_enabled = 'true';
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(
+      cotacaoAtual({ flow_type: 'wix_s2s' }, { tipoDePlano: '300k', parcela: 1, origem: 'wix_s2s' }) as any
+    );
+    calcular.mockResolvedValue(LEGADO);
+    const res = await PATCH(patchReq({ client_data: { cidade: 'Recife' } }), { params: Promise.resolve({ id: 'q1' }) });
+    expect(res.status).toBe(200);
+    expect(calcular.mock.calls[0][0]).toMatchObject({ origem: 'wix' });
+    expect(capturedUpdate.clientData).toMatchObject({ priceTableId: null, origemVenda: 'wix' });
+  });
+
+  it('cotação assinada (sem recálculo): snapshot gravado fica, chaves do cliente não entram', async () => {
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(cotacaoAtual({ status: 'aprovada' }) as any);
+    const res = await PATCH(patchReq({ client_data: { priceTableId: 'forjada', semJuros: false, cidade: 'Recife' } }), { params: Promise.resolve({ id: 'q1' }) });
+    expect(res.status).toBe(200);
+    expect(calcular).not.toHaveBeenCalled();
+    expect(capturedUpdate.clientData).toMatchObject({ priceTableId: 'pt-v2', semJuros: true, precoDescontoPercentual: 30 });
+  });
+});
