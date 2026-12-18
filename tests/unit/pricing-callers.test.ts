@@ -389,6 +389,72 @@ describe('POST /api/cotacoes — snapshot do preço', () => {
   });
 });
 
+// ---------- Revisão final M4: continuação de rascunho vindo do Wix ----------
+
+describe('POST /api/cotacoes — continuação de rascunho (M4)', () => {
+  const capturedDraft: { clientData: Record<string, any> | null } = { clientData: null };
+
+  function draftQueries(existente: Record<string, unknown>) {
+    mockSql.mockImplementation((strings: unknown, ...values: unknown[]) => {
+      if (!Array.isArray(strings)) return [];
+      const q = (strings as string[]).join('?');
+      if (q.includes('UPDATE cotacoes')) {
+        const idx = (strings as string[]).findIndex((s) => s.includes('client_data ='));
+        capturedDraft.clientData = JSON.parse(String(values[idx]));
+        return Promise.resolve([{ id: 'q-draft', status: 'rascunho', created_at: new Date().toISOString() }]);
+      }
+      if (q.includes('FROM cotacoes')) return Promise.resolve([existente]);
+      if (q.includes('FROM products')) {
+        return Promise.resolve([
+          { id: 'prod-rc-001', flow_key: 'rc_advogados_v1', code: 'RC-001', category: 'responsabilidade_civil', pricing_strategy: 'tabela_fixa' },
+        ]);
+      }
+      if (q.includes('SELECT corretora_id FROM partners')) return Promise.resolve([{ corretora_id: 'corr-01' }]);
+      if (q.includes('FROM partners')) return Promise.resolve([{ id: 'partner-1' }]);
+      return Promise.resolve([]);
+    });
+  }
+
+  function draftReq(clientData: Record<string, unknown>) {
+    return new NextRequest('http://localhost:3000/api/cotacoes', {
+      method: 'POST',
+      body: JSON.stringify({
+        cotacaoId: 'q-draft', productId: 'prod-rc-001', clientName: 'Dra. Teste', clientCpfCnpj: '12345678901',
+        adminSelectedPartnerId: 'partner-1', clientData,
+      }),
+    });
+  }
+
+  beforeEach(() => {
+    mockSql.mockReset();
+    vi.clearAllMocks();
+    capturedDraft.clientData = null;
+    for (const k of Object.keys(settings)) delete settings[k];
+    settings.price_table_enabled = 'true';
+    calcular.mockImplementation(real.calcular as any);
+    vi.mocked(runtime.loadPublishedPriceTable).mockResolvedValue(tabela());
+    vi.mocked(runtime.getActivePromotion).mockResolvedValue(null);
+    vi.mocked(verifyAuth).mockResolvedValue(ADMIN as any);
+  });
+
+  it('rascunho vindo do site Wix: segue no cálculo antigo (origem wix) e grava origemVenda wix', async () => {
+    draftQueries({ id: 'q-draft', status: 'rascunho', flow_type: 'wix_s2s', client_data: { origem: 'wix_s2s', tipo: '300k' } });
+    calcular.mockResolvedValue(LEGADO);
+    const res = await POST(draftReq({ tipoDePlano: '300k', parcela: 1 }));
+    expect(res.status).toBe(200);
+    expect(calcular.mock.calls[0][0]).toMatchObject({ origem: 'wix' });
+    expect(capturedDraft.clientData).toMatchObject({ priceTableId: null, origemVenda: 'wix' });
+  });
+
+  it('rascunho DuoLife: tabela (origem duolife) e snapshot gravado', async () => {
+    draftQueries({ id: 'q-draft', status: 'rascunho', flow_type: 'internal', client_data: { tipo: '300k' } });
+    const res = await POST(draftReq({ tipoDePlano: '300k', parcela: 1, descontoManualPercent: 40 }));
+    expect(res.status).toBe(200);
+    expect(calcular.mock.calls[0][0]).toMatchObject({ origem: 'duolife' });
+    expect(capturedDraft.clientData).toMatchObject({ priceTableId: 'pt-v3', origemVenda: 'duolife', valor: 720 });
+  });
+});
+
 // ---------- Emissão: gerar-contrato ----------
 
 const SNAP_CD = {
