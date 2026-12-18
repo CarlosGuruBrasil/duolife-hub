@@ -387,3 +387,11 @@ Estado do banco de produção (Wix "Planos" e "CUPOM" reais, restrição `insure
 Nome final das telas e rotas; política de arredondamento da última parcela (diferença de centavos);
 formato do diff de versão; índices adicionais após medir consultas; estratégia de seed (script versionado com os
 valores da planilha, conferido pelo teste de ouro).
+
+## 14. Planilha oficial e decisões de 18/12/2026
+
+- **Fonte oficial do RC Advogados:** `RC ADV NOVA DUOLIFE_DESCONTOS_10_20_30_40_FORMATADOS IA corrigida.xlsx` (corrigida pelo usuário; as versões `(2)` e `RC ADV NOVA TABELA (4)` estão descartadas). Plano de implementação: `docs/superpowers/plans/2026-12-18-tabela-precos-rc-advogados.md`.
+- **Modelo:** KEV, corretor e estipulante recebem **percentual do valor da parcela cobrada**, por faixa (0/10/20/30/40%); à vista e 2x–4x usam um conjunto, o 6x outro (`from_installments` 1 e 5); a ADM é o resto. Preço da faixa = `ROUND(tabela × (1 − desconto), 2)`; 2x–4x = preço ÷ n; 6x = `ROUND(PMT(2%, 6, preço), 2)`. Não existe 5x nem plano 200k.
+- **Nome:** a seguradora antes chamada KOVR passou a se chamar **KEV** (código `kev` nas tabelas novas).
+- **Precisão (D-B):** valores em `NUMERIC(14,6)` e taxas em `NUMERIC(9,6)`; o valor arredondado da planilha é o principal; a distribuição em R$ não é arredondada e só a exibição arredonda.
+- **Migração:** o SQL da 039 agora está em `db/migrations/039-price-tables.sql` (a versão em `db/drafts` citada na §11.2 nunca foi para o git). Acrescenta ao desenho original a coluna `price_tables.allowed_installments` e a validação de publicação das parcelas com juros (toda faixa precisa dos percentuais de 5x/6x). Fora desta fase: atribuições por escopo, promoções, snapshots e livro de distribuição.
