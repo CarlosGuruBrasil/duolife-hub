@@ -6,6 +6,7 @@ import { parseJsonbField } from '@/lib/json-safe';
 import { updateAsaasPayment } from '@/lib/asaas-charges';
 import { generateAsaasPaymentForQuote } from '@/lib/asaas-service';
 import { logger } from '@/lib/logger';
+import { snapshotFromClientData } from '@/lib/pricing';
 
 export const dynamic = 'force-dynamic';
 
@@ -137,11 +138,19 @@ function toIsoDateString(val: unknown): string {
 
     // Se o usuário já confirmou a substituição forçada (após impedimento do Asaas)
     if (body.forceRecreate) {
+      // Cotação com preço congelado (snapshot) e sem valor explícito do admin: não repassa o total da cobrança
+      // atual (dividido pelas novas parcelas ele ignora os juros da tabela). A geração reprecifica pelo snapshot.
+      const valorExplicito = body.valorTotal !== undefined && body.valorTotal > 0;
+      let reprecificarPeloSnapshot = false;
+      if (!valorExplicito) {
+        const [cot] = await sql<Array<{ client_data: unknown }>>`SELECT client_data FROM cotacoes WHERE id = ${id} LIMIT 1`;
+        reprecificarPeloSnapshot = Boolean(cot && snapshotFromClientData(parseJsonbField<Record<string, any>>(cot.client_data)));
+      }
       const recResult = await generateAsaasPaymentForQuote(id, {
         isManualAdmin: true,
         forceRecreate: true,
         customValues: {
-          valorTotal: newTotal,
+          ...(reprecificarPeloSnapshot ? {} : { valorTotal: newTotal }),
           qtdParcelas: newParcelas,
           dueDate: newDue,
           billingType: newBillingType,
