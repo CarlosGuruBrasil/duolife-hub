@@ -584,6 +584,101 @@ describe('PATCH /api/cotacoes/[id] — edição reescreve o snapshot', () => {
   });
 });
 
+// ---------- Revisão final F1: cotação com cupom (snapshot) não é reprecificada pela edição ----------
+
+// 300k à vista com cupom PROMO40 (40%): 720,00. Desconto do vendedor gravado = 0.
+const SNAP_CUPOM_CD = {
+  tipoDePlano: '300k', tipo: '300k', parcela: 1, descontoManualPercent: 0, descontoPercentual: 40,
+  valor: 720, valorParcela: 720, valorOriginal: 1200,
+  priceTableId: 'pt-v2', priceTableVersion: 2, precoDescontoPercentual: 40, descontoOrigem: 'cupom', cupomCodigo: 'PROMO40',
+  semJuros: false, semJurosParcelas: [], origemVenda: 'duolife',
+};
+
+describe('PATCH /api/cotacoes/[id] — cotação com cupom (F1)', () => {
+  beforeEach(() => {
+    mockSql.mockReset();
+    vi.clearAllMocks();
+    capturedUpdate.clientData = null;
+    for (const k of Object.keys(settings)) delete settings[k];
+    settings.price_table_enabled = 'true';
+    calcular.mockImplementation(real.calcular as any);
+    vi.mocked(runtime.loadPublishedPriceTable).mockResolvedValue(tabela('pt-v3', 3));
+    vi.mocked(runtime.getActivePromotion).mockResolvedValue(null);
+    vi.mocked(verifyAuth).mockResolvedValue(ADMIN as any);
+    routePatchQueries();
+  });
+
+  // Payload como o do modal antigo: desconto do vendedor inferido = 40 (eco do cupom) em todos os lugares.
+  const ecoDoCupom = (extra: Record<string, unknown> = {}) => ({
+    descontoManualPercent: 40,
+    descontoPercentual: 40,
+    proposalData: { tipoDePlano: '300k', parcela: 1, descontoManualPercent: 40 },
+    client_data: { cidade: 'Recife', tipoDePlano: '300k', parcela: 1, descontoManualPercent: 40, descontoPercentual: 40, cupomCodigo: 'PROMO40', ...extra },
+  });
+
+  it('edição só de endereço com o eco 40% do cupom: 200, sem recálculo, preço e snapshot intactos', async () => {
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(cotacaoAtual({ premio_final: 720 }, SNAP_CUPOM_CD) as any);
+    const res = await PATCH(patchReq(ecoDoCupom()), { params: Promise.resolve({ id: 'q1' }) });
+    expect(res.status).toBe(200);
+    expect(calcular).not.toHaveBeenCalled();
+    expect(capturedUpdate.clientData).toMatchObject({
+      cidade: 'Recife', valor: 720, valorParcela: 720, valorOriginal: 1200, parcela: 1,
+      descontoManualPercent: 0, descontoPercentual: 40,
+      priceTableId: 'pt-v2', priceTableVersion: 2, precoDescontoPercentual: 40, descontoOrigem: 'cupom', cupomCodigo: 'PROMO40',
+    });
+  });
+
+  it('parceiro sem permissão de desconto (cupom hoje expirado): mesmo payload também não reprecifica', async () => {
+    vi.mocked(verifyAuth).mockResolvedValue({ userId: 'pu-1', role: 'partner_user', partnerId: 'partner-1', permissions: {} } as any);
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(cotacaoAtual({ premio_final: 720 }, SNAP_CUPOM_CD) as any);
+    const res = await PATCH(patchReq(ecoDoCupom()), { params: Promise.resolve({ id: 'q1' }) });
+    expect(res.status).toBe(200);
+    expect(calcular).not.toHaveBeenCalled();
+    expect(capturedUpdate.clientData).toMatchObject({ valor: 720, precoDescontoPercentual: 40, descontoOrigem: 'cupom' });
+  });
+
+  it('mudança real (parcelas) com o eco do cupom: recalcula com desconto do vendedor 0 (sem 422 de cupom + vendedor)', async () => {
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(cotacaoAtual({ premio_final: 720 }, SNAP_CUPOM_CD) as any);
+    const res = await PATCH(patchReq({ ...ecoDoCupom({ parcela: 2 }), proposalData: { parcela: 2, descontoManualPercent: 40 } }), { params: Promise.resolve({ id: 'q1' }) });
+    expect(res.status).toBe(200);
+    expect(calcular).toHaveBeenCalledTimes(1);
+    expect(calcular.mock.calls[0][0]).toMatchObject({ descontoManualPercent: 0, cupomCodigo: 'PROMO40', qtdParcelasSolicitada: 2 });
+    expect(capturedUpdate.clientData).toMatchObject({ descontoManualPercent: 0 });
+  });
+});
+
+// ---------- Revisão final F5: troca de plano sem preço na tabela ----------
+
+describe('PATCH /api/cotacoes/[id] — plano sem preço (F5)', () => {
+  beforeEach(() => {
+    mockSql.mockReset();
+    vi.clearAllMocks();
+    capturedUpdate.clientData = null;
+    for (const k of Object.keys(settings)) delete settings[k];
+    settings.price_table_enabled = 'true';
+    calcular.mockImplementation(real.calcular as any);
+    vi.mocked(runtime.loadPublishedPriceTable).mockResolvedValue(tabela('pt-v3', 3));
+    vi.mocked(runtime.getActivePromotion).mockResolvedValue(null);
+    routePatchQueries();
+  });
+
+  it('parceiro troca para 200k (fora da tabela) com premio_final gravado → 422 e nada é gravado', async () => {
+    vi.mocked(verifyAuth).mockResolvedValue({ userId: 'pu-1', role: 'partner_user', partnerId: 'partner-1', permissions: {} } as any);
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(cotacaoAtual({ premio_final: 900 }) as any);
+    const res = await PATCH(patchReq({ client_data: { tipoDePlano: '200k' } }), { params: Promise.resolve({ id: 'q1' }) });
+    expect(res.status).toBe(422);
+    expect(await res.json()).toEqual({ error: 'Não foi possível calcular o preço oficial do plano selecionado' });
+    expect(capturedUpdate.clientData).toBeNull();
+  });
+
+  it('usuário interno sem prêmio manual: comportamento anterior (não bloqueia)', async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(ADMIN as any);
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(cotacaoAtual({ premio_final: 900 }) as any);
+    const res = await PATCH(patchReq({ client_data: { tipoDePlano: '200k' } }), { params: Promise.resolve({ id: 'q1' }) });
+    expect(res.status).toBe(200);
+  });
+});
+
 // ---------- Fix round 1: detecção única de cotação Wix ----------
 
 describe('isWixQuote', () => {

@@ -3,7 +3,7 @@ import { verifyAuth, unauthorized, isInternalUser, canApplyManualDiscount } from
 import { getAccessibleQuoteById } from '@/lib/access';
 import { upsertInsuranceClient } from '@/lib/insurance-ops';
 import { parseJsonbField } from '@/lib/json-safe';
-import { calcularPrecoServidor, isWixQuote, precoErrorResponse, snapshotFields, stripSnapshotKeys, type PrecoCalculado } from '@/lib/pricing';
+import { calcularPrecoServidor, isWixQuote, precoErrorResponse, snapshotFields, snapshotFromClientData, stripSnapshotKeys, type PrecoCalculado } from '@/lib/pricing';
 import { parseCurrencyToNumber, sanitizePlanFinancials, calculatePolicyExpiryDate } from '@/lib/format';
 import { parseAtuacaoList } from '@/lib/atuacao';
 import { buildClientePerfil } from '@/lib/client-perfil';
@@ -397,12 +397,21 @@ export async function PATCH(
 
     // Só recalcula (sem snapshot) quando muda uma entrada de preço: plano, parcelas, desconto do vendedor, cupom,
     // grupo tarifário (Saúde) ou prêmio manual. Edição só cadastral não toca no preço nem no snapshot gravados.
-    const descontoManualSolicitado = Number(
+    const descontoManualPedido = Number(
       proposal.descontoManualPercent ??
       payload.descontoManualPercent ??
       sanitizedInputClientData.descontoManualPercent ??
       currentClientData.descontoManualPercent
     ) || 0;
+    // Cotação com cupom congelado: um "desconto do vendedor" igual ao percentual do cupom é só o eco do desconto
+    // exibido (telas antigas o reenviam). Não é mudança de preço nem desconto do vendedor: vale o gravado (0).
+    const descontoManualGravado = Number(currentClientData.descontoManualPercent) || 0;
+    const snapshotAtual = snapshotFromClientData(currentClientData as Record<string, any>);
+    const ecoDoCupom =
+      snapshotAtual?.descontoOrigem === 'cupom' &&
+      descontoManualPedido !== descontoManualGravado &&
+      descontoManualPedido === snapshotAtual.descontoPercentual;
+    const descontoManualSolicitado = ecoDoCupom ? descontoManualGravado : descontoManualPedido;
     const normCupom = (v: unknown) => String(v ?? '').trim().toUpperCase();
     const planoAtual = String(currentClientData.tipo ?? currentClientData.tipoDePlano ?? currentClientData.nomePlano ?? 'RC Advogados');
     const grupoAtual = String(currentClientData.grupoTarifario || currentClientData.grupo || '').trim() || null;
@@ -410,7 +419,7 @@ export async function PATCH(
       userSpecifiedPremio !== null ||
       planoCodigo !== planoAtual ||
       parcela !== (Number(currentClientData.parcela) || 1) ||
-      descontoManualSolicitado !== (Number(currentClientData.descontoManualPercent) || 0) ||
+      descontoManualSolicitado !== descontoManualGravado ||
       normCupom(cupomCodigo) !== normCupom(currentClientData.cupomCodigo) ||
       (isSaude && resolvedGrupoTarifario !== grupoAtual)
     );
@@ -447,7 +456,8 @@ export async function PATCH(
           premioFinal = precoCalculado.valorTotal;
           valorParcelaCalculada = precoCalculado.valorParcela;
           parcelasCalculadas = precoCalculado.qtdParcelas;
-        } else if (!isInternalUser(user) && !cotacao.premio_final) {
+        } else if (!isInternalUser(user)) {
+          // Sem preço para o plano pedido (ex.: fora da tabela): nunca grava o plano novo com o prêmio antigo.
           return Response.json({ error: 'Não foi possível calcular o preço oficial do plano selecionado' }, { status: 422 });
         }
       }
@@ -952,6 +962,11 @@ export async function PATCH(
         ...snapshotFields(precoRecalculado, origemVenda),
         ...(precoRecalculado.fonte === 'tabela' ? { descontoPercentual: precoRecalculado.descontoPercentual } : {}),
       });
+    }
+
+    // Eco do cupom: o desconto do vendedor gravado continua o de antes (nunca o percentual do cupom).
+    if (ecoDoCupom && 'descontoManualPercent' in mergedClientData) {
+      mergedClientData.descontoManualPercent = descontoManualGravado;
     }
 
     // Blindagem de integridade: se não for seguro de saúde, expurga campos residuais de saúde

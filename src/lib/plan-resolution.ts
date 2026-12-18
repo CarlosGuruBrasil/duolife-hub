@@ -234,6 +234,39 @@ export function estadoDescontoCupom(
 
 export const AVISO_PLANO_INDISPONIVEL = 'Plano indisponível na tabela de preços.';
 
+export const AVISO_DESCONTO_CUPOM = 'Desconto aplicado por cupom.';
+
+/** Maior faixa disponível igual ou abaixo do desconto (nunca aumenta o desconto); 0 se nenhuma. */
+export function faixaAbaixo(desconto: number, disponiveis: number[]): number {
+  const abaixo = disponiveis.filter((f) => f <= desconto);
+  return abaixo.length > 0 ? Math.max(...abaixo) : 0;
+}
+
+/**
+ * Desconto inicial do modal de edição de proposta. Com snapshot do preço (priceTableId + precoDescontoPercentual),
+ * vem dele: cupom → desconto do vendedor 0 e o percentual do cupom à parte (travado); vendedor/nenhum → o
+ * percentual gravado. Sem snapshot (cotação antiga), o desconto gravado limitado a 0–40 e `congelado` false
+ * (a tela pode seguir inferindo pelo prêmio, como antes).
+ */
+export function descontoInicialProposta(
+  cd: Record<string, any>,
+  disponiveis: number[]
+): { descontoVendedor: number; descontoCupom: number | null; congelado: boolean } {
+  const temSnapshot =
+    cd?.priceTableId != null &&
+    String(cd.priceTableId).trim() !== '' &&
+    cd.precoDescontoPercentual != null &&
+    String(cd.precoDescontoPercentual).trim() !== '' &&
+    Number.isFinite(Number(cd.precoDescontoPercentual));
+  if (temSnapshot) {
+    const pct = faixaAbaixo(Number(cd.precoDescontoPercentual), disponiveis);
+    if (cd.descontoOrigem === 'cupom') return { descontoVendedor: 0, descontoCupom: pct, congelado: true };
+    return { descontoVendedor: pct, descontoCupom: null, congelado: true };
+  }
+  const gravado = Number(cd?.descontoManualPercent ?? cd?.descontoPercentual ?? 0) || 0;
+  return { descontoVendedor: Math.min(40, Math.max(0, gravado)), descontoCupom: null, congelado: false };
+}
+
 /** Desconto efetivo da grade: o maior entre vendedor e cupom, reduzido a uma faixa disponível. */
 export function descontoDaGrade(descontoVendedor: number, cupomDesconto: number, disponiveis: number[]): number {
   return descontoParaGrade(Math.max(descontoVendedor || 0, cupomDesconto || 0), disponiveis);

@@ -56,7 +56,10 @@ import {
   totalDaOpcao,
   planoDisponivelNaGrade,
   camposPremioParaEnvio,
+  descontoInicialProposta,
+  faixaAbaixo,
   AVISO_PLANO_INDISPONIVEL,
+  AVISO_DESCONTO_CUPOM,
   type GradePrecos,
 } from '@/lib/plan-resolution';
 import { normalizarSimNaoPpe, parsePpeCargoIds } from '@/lib/ppe-utils';
@@ -266,6 +269,8 @@ export default function EditarPropostaModal({
   const [premioBaseInput, setPremioBaseInput] = useState<string>('');
   const [isEditingPremioBase, setIsEditingPremioBase] = useState<boolean>(false);
   const [descontoPercent, setDescontoPercent] = useState<number>(0);
+  // Cotação com cupom congelado (snapshot): o percentual do cupom é exibido e travado; o do vendedor fica 0.
+  const [descontoCupom, setDescontoCupom] = useState<number | null>(null);
   const [maxParcelasPermitidas, setMaxParcelasPermitidas] = useState<number>(6);
 
   // Aba 3: Escritório & Atuação
@@ -464,9 +469,11 @@ export default function EditarPropostaModal({
       );
       const planoLoaded = String(cd.nomePlano || cd.tipoDePlano || cd.tipo || 'RC Advogados');
 
-      // Desconto inicial (respeitando o teto de 40%)
-      const descGravado = Number(cd.descontoManualPercent ?? cd.descontoPercentual ?? 0);
-      const descInicial = Math.min(40, Math.max(0, descGravado));
+      // Desconto inicial: com snapshot do preço vem dele (cupom → vendedor 0, cupom travado); sem snapshot, o
+      // gravado (teto de 40%) e a inferência pelo prêmio como antes.
+      const inicial = descontoInicialProposta(cd, descontosDisponiveis);
+      const descInicial = inicial.descontoVendedor;
+      setDescontoCupom(inicial.descontoCupom);
 
       // Valores com saneamento inteligente contra multiplicação indevida (* 100)
       const rawCob = cotacao.importancia_segurada ?? cd.valorCobertura;
@@ -523,7 +530,7 @@ export default function EditarPropostaModal({
         }
 
         let descFinal = descInicial;
-        if (descFinal === 0 && baseCalculado > parsedPremNum && parsedPremNum > 0) {
+        if (!inicial.congelado && descFinal === 0 && baseCalculado > parsedPremNum && parsedPremNum > 0) {
           const descCalculado = Math.round(((baseCalculado - parsedPremNum) / baseCalculado) * 100);
           if (descCalculado > 0) {
             descFinal = Math.min(40, Math.max(0, descCalculado));
@@ -729,6 +736,9 @@ export default function EditarPropostaModal({
   const modoTabela = fontePreco === 'tabela' && selectedPlanoTipo !== 'custom';
   const planoSemGrade = modoTabela && !modoGrade;
   const faixaGrade = (desc: number) => descontoParaGrade(desc, descontosDisponiveis);
+  // Desconto usado para consultar a grade: o do cupom congelado (se houver), senão o do vendedor
+  const descontoGrade = descontoCupom ?? descontoPercent;
+  const descontoTravadoPorCupom = modoTabela && descontoCupom !== null;
   const totalAVista = (grade: GradePrecos | undefined, desc: number) => grade?.[String(faixaGrade(desc))]?.['1']?.total;
 
   // Seleção de serviço / plano de cobertura
@@ -758,7 +768,7 @@ export default function EditarPropostaModal({
     setPremioBaseInput(base > 0 ? String(base) : '');
 
     const fator = 1 - descontoPercent / 100;
-    const novoFinal = totalAVista(planoGrade, descontoPercent) ?? Math.round(base * fator * 100) / 100;
+    const novoFinal = totalAVista(planoGrade, descontoGrade) ?? Math.round(base * fator * 100) / 100;
     setPremioFinal(String(novoFinal));
 
     const maxP = plano.maxParcelas || (plano.tipoDePlano.toLowerCase() === '100k' ? 1 : 6);
@@ -783,7 +793,7 @@ export default function EditarPropostaModal({
 
   // Alteração de desconto comercial (0% a 40%)
   const handleDescontoChange = (novoPercent: number) => {
-    if (isFinancialLocked) return;
+    if (isFinancialLocked || descontoTravadoPorCupom) return;
     const descSeguro = modoGrade
       ? faixaGrade(Math.round(novoPercent))
       : Math.min(40, Math.max(0, Math.round(novoPercent)));
@@ -827,8 +837,8 @@ export default function EditarPropostaModal({
   // Opções de parcelamento em tempo real
   const opcoesParcelamento = useMemo(() => {
     if (gradeSelecionada) {
-      const faixa = gradeSelecionada[String(faixaGrade(descontoPercent))];
-      return opcoesDaGrade(gradeSelecionada, faixaGrade(descontoPercent), parcelasPermitidas).map((op) => {
+      const faixa = gradeSelecionada[String(faixaGrade(descontoGrade))];
+      return opcoesDaGrade(gradeSelecionada, faixaGrade(descontoGrade), parcelasPermitidas).map((op) => {
         const total = faixa?.[String(op.qtd)]?.total ?? op.valor * op.qtd;
         return {
           qtd: op.qtd,
@@ -854,14 +864,20 @@ export default function EditarPropostaModal({
       list.push({ qtd: i, valorParcela: vParc, total: finalNum, label });
     }
     return list;
-  }, [premioFinal, maxParcelasPermitidas, gradeSelecionada, descontoPercent, parcelasPermitidas, descontosDisponiveis]);
+  }, [premioFinal, maxParcelasPermitidas, gradeSelecionada, descontoGrade, parcelasPermitidas, descontosDisponiveis]);
 
   // Na tabela o prêmio exibido é o total da opção escolhida (plano + desconto + parcelas); só leitura
   useEffect(() => {
     if (!modoGrade || isFinancialLocked) return;
-    const total = totalDaOpcao(gradeSelecionada, faixaGrade(descontoPercent), Number(parcelas));
+    const total = totalDaOpcao(gradeSelecionada, faixaGrade(descontoGrade), Number(parcelas));
     if (total != null && String(total) !== premioFinal) setPremioFinal(String(total));
-  }, [modoGrade, isFinancialLocked, gradeSelecionada, descontoPercent, parcelas, premioFinal, descontosDisponiveis]);
+  }, [modoGrade, isFinancialLocked, gradeSelecionada, descontoGrade, parcelas, premioFinal, descontosDisponiveis]);
+
+  // Na tabela, desconto legado fora das faixas (ex.: 15) vira a faixa logo abaixo (nunca aumenta o desconto)
+  useEffect(() => {
+    if (!modoTabela || isFinancialLocked || descontosDisponiveis.includes(descontoPercent)) return;
+    setDescontoPercent(faixaAbaixo(descontoPercent, descontosDisponiveis));
+  }, [modoTabela, isFinancialLocked, descontoPercent, descontosDisponiveis]);
 
   // Na tabela, se a parcela escolhida deixou de existir na grade (outro plano/desconto), volta para a primeira opção
   useEffect(() => {
@@ -1946,12 +1962,12 @@ export default function EditarPropostaModal({
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
                       <span className="text-xs font-semibold text-emerald-900 mr-1">Atalhos:</span>
                       {(modoTabela ? descontosDisponiveis : [0, 5, 10, 15, 20, 25, 30, 35, 40]).map((pct) => {
-                        const isCurrent = descontoPercent === pct;
+                        const isCurrent = (modoTabela ? descontoGrade : descontoPercent) === pct;
                         return (
                           <button
                             key={pct}
                             type="button"
-                            disabled={isFinancialLocked || planoSemGrade}
+                            disabled={isFinancialLocked || planoSemGrade || descontoTravadoPorCupom}
                             onClick={() => handleDescontoChange(pct)}
                             className={`px-2.5 py-1 text-xs rounded-lg font-bold transition-all cursor-pointer ${isCurrent
                               ? 'bg-(--primary) text-white shadow-xs scale-105'
@@ -1967,6 +1983,12 @@ export default function EditarPropostaModal({
                     {planoSemGrade && (
                       <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
                         {AVISO_PLANO_INDISPONIVEL}
+                      </p>
+                    )}
+
+                    {descontoTravadoPorCupom && (
+                      <p className="text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+                        {AVISO_DESCONTO_CUPOM}
                       </p>
                     )}
 
@@ -2019,14 +2041,14 @@ export default function EditarPropostaModal({
 
                       <div className="bg-white/90 border border-emerald-200/80 rounded-xl p-2.5 flex flex-col justify-between">
                         <span className="text-emerald-700 block text-xs font-semibold mb-1">
-                          Economia Aplicada ({descontoPercent}%)
+                          Economia Aplicada ({modoTabela ? descontoGrade : descontoPercent}%)
                         </span>
                         <span className="font-bold text-emerald-700 text-sm py-1">
                           -{' '}
                           {formatCurrencyBRL(
                             Math.round(
                               (premioBase > 0 ? premioBase : parseCurrencyToNumber(premioFinal)) *
-                              (descontoPercent / 100) *
+                              ((modoTabela ? descontoGrade : descontoPercent) / 100) *
                               100
                             ) / 100
                           )}
