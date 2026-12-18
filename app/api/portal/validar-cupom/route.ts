@@ -3,6 +3,7 @@ import { verifyAuth, unauthorized } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { PrecoRegraError, resolverDesconto } from '@/lib/price-discount-rules';
+import { tabelaPrecosLigada } from '@/lib/pricing';
 import { rateLimit, rateLimitResponse } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
@@ -98,15 +99,18 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Cupom só nas faixas 10/20/30/40 e nunca junto com desconto do vendedor (vale com a chave ligada ou não).
+    // Com a tabela de preços ligada: cupom só nas faixas 10/20/30/40 e nunca junto com desconto do vendedor.
+    // Desligada, nada muda (cupons de 5% do Wix seguem valendo até a virada; o modo paralelo registra a divergência).
     const descontoCupom = Number(cupom.desconto) || 0;
-    try {
-      resolverDesconto({ vendedor: descontoVendedor, cupom: descontoCupom, temCupom: descontoCupom > 0 });
-    } catch (e) {
-      if (e instanceof PrecoRegraError) {
-        return Response.json({ ok: false, error: e.message }, { status: 400 });
+    if (await tabelaPrecosLigada()) {
+      try {
+        resolverDesconto({ vendedor: descontoVendedor, cupom: descontoCupom, temCupom: descontoCupom > 0 });
+      } catch (e) {
+        if (e instanceof PrecoRegraError) {
+          return Response.json({ ok: false, error: e.message }, { status: 400 });
+        }
+        throw e;
       }
-      throw e;
     }
 
     return Response.json({
