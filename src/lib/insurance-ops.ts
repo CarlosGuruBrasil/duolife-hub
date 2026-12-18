@@ -6,6 +6,7 @@ import { generateClientSessionToken } from './client-draft-storage';
 import { decideDelinquencyOutcome } from './billing-v2/rules';
 import { getAsaasPayment } from './asaas-charges';
 import { recordFinancialOccurrence } from './billing-v2/support';
+import { decideRegistrationUpdate, type IdentityDecision, type IdentityReason } from './whatsapp-identity';
 
 function normalizeDocument(value: string) {
   return value.replace(/\D/g, '');
@@ -226,6 +227,62 @@ export async function getClientBlockers(
   return { hasActivePolicy: Boolean(activeSale), hasOtherBrokerLink: Boolean(otherTenantQuote) };
 }
 
+/**
+ * Monta o snapshot de conflito cadastral entre o cadastro mestre (`existing`) e
+ * os dados enviados. Os dados originais saem mascarados.
+ */
+export function buildCadastralConflictSnapshot(
+  existing: {
+    id: string;
+    full_name: string;
+    email?: string | null;
+    phone?: string | null;
+    birth_date?: string | Date | null;
+  },
+  submitted: {
+    fullName: string;
+    email?: string | null;
+    phone?: string | null;
+    birthDate?: string | null;
+    metadata?: Record<string, unknown>;
+  }
+): CadastralConflictSnapshot {
+  const divergentFields: string[] = [];
+  if (existing.full_name?.trim().toLowerCase() !== submitted.fullName?.trim().toLowerCase()) {
+    divergentFields.push('nome');
+  }
+  if (submitted.email && existing.email?.trim().toLowerCase() !== submitted.email?.trim().toLowerCase()) {
+    divergentFields.push('email');
+  }
+  if (submitted.phone && normalizeDocument(existing.phone || '') !== normalizeDocument(submitted.phone || '')) {
+    divergentFields.push('celular');
+  }
+
+  return {
+    hasConflict: true,
+    resolved: false,
+    resolvedAt: null,
+    resolution: null,
+    originalClientId: existing.id,
+    originalData: {
+      fullName: existing.full_name,
+      email: maskEmail(existing.email),
+      phone: maskPhone(existing.phone),
+      birthDate: existing.birth_date ? String(existing.birth_date).slice(0, 10) : null,
+      metadata: {},
+    },
+    submittedData: {
+      fullName: submitted.fullName,
+      email: submitted.email,
+      phone: submitted.phone,
+      birthDate: submitted.birthDate,
+      metadata: submitted.metadata,
+    },
+    divergentFields,
+    detectedAt: new Date().toISOString(),
+  };
+}
+
 export async function handleClientRegistrationIntegrity(input: {
   documentNumber: string;
   fullName: string;
@@ -338,40 +395,13 @@ export async function handleClientRegistrationIntegrity(input: {
 
   // Cenário 4: Documento em duplicidade sem token idêntico.
   // NÃO atualiza insurance_clients e retém snapshot de conflito para decisão obrigatória do vendedor
-  const divergentFields: string[] = [];
-  if (existing.full_name?.trim().toLowerCase() !== input.fullName?.trim().toLowerCase()) {
-    divergentFields.push('nome');
-  }
-  if (input.email && existing.email?.trim().toLowerCase() !== input.email?.trim().toLowerCase()) {
-    divergentFields.push('email');
-  }
-  if (input.phone && normalizeDocument(existing.phone || '') !== normalizeDocument(input.phone || '')) {
-    divergentFields.push('celular');
-  }
-
-  const cadastralConflict: CadastralConflictSnapshot = {
-    hasConflict: true,
-    resolved: false,
-    resolvedAt: null,
-    resolution: null,
-    originalClientId: existing.id,
-    originalData: {
-      fullName: existing.full_name,
-      email: maskEmail(existing.email),
-      phone: maskPhone(existing.phone),
-      birthDate: existing.birth_date ? String(existing.birth_date).slice(0, 10) : null,
-      metadata: {},
-    },
-    submittedData: {
-      fullName: input.fullName,
-      email: input.email,
-      phone: input.phone,
-      birthDate: birthDate,
-      metadata: input.metadata,
-    },
-    divergentFields,
-    detectedAt: new Date().toISOString(),
-  };
+  const cadastralConflict = buildCadastralConflictSnapshot(existing as Parameters<typeof buildCadastralConflictSnapshot>[0], {
+    fullName: input.fullName,
+    email: input.email,
+    phone: input.phone,
+    birthDate,
+    metadata: input.metadata,
+  });
 
   return {
     client: existing,
@@ -429,6 +459,87 @@ export async function upsertInsuranceClient(input: {
   `;
 
   return client;
+}
+
+type ClientSummary = { id: string; full_name: string; email: string | null; phone: string | null };
+
+/**
+ * Registro de cliente vindo do WhatsApp. Cliente novo é inserido; existente só
+ * é atualizado quando a regra de identidade permite. Em conflito, o cadastro
+ * mestre não é alterado e o snapshot do conflito é devolvido.
+ */
+export async function registerClientFromWhatsapp(input: {
+  documentNumber: string;
+  fullName: string;
+  email?: string | null;
+  phone?: string | null;
+  birthDate?: string | null;
+  whatsappPhone: string;
+  corretoraId: string;
+  partnerId: string | null;
+}): Promise<{
+  client: ClientSummary;
+  isNew: boolean;
+  decision: IdentityDecision;
+  conflict?: CadastralConflictSnapshot & { reason: IdentityReason };
+}> {
+  const documentNumber = normalizeDocument(input.documentNumber);
+  const metadata = { source: 'whatsapp', partnerId: input.partnerId };
+
+  const [existing] = await sql<
+    {
+      id: string;
+      full_name: string;
+      email: string | null;
+      phone: string | null;
+      birth_date: string | Date | null;
+    }[]
+  >`
+    SELECT id, full_name, email, phone, birth_date
+    FROM insurance_clients
+    WHERE document_number = ${documentNumber}
+    LIMIT 1
+  `;
+
+  if (!existing) {
+    const created = (await upsertInsuranceClient({ ...input, metadata })) as ClientSummary;
+    return { client: created, isNew: true, decision: { action: 'apply' } };
+  }
+
+  const blockers = await getClientBlockers(existing.id, {
+    corretoraId: input.corretoraId,
+    partnerId: input.partnerId,
+  });
+  const decision = decideRegistrationUpdate({
+    existingPhone: existing.phone,
+    whatsappPhone: input.whatsappPhone,
+    ...blockers,
+  });
+
+  if (decision.action === 'apply') {
+    const updated = (await upsertInsuranceClient({ ...input, metadata })) as ClientSummary;
+    return { client: updated, isNew: false, decision };
+  }
+
+  const birthDate =
+    input.birthDate && /^\d{4}-\d{2}-\d{2}/.test(input.birthDate) ? input.birthDate.slice(0, 10) : null;
+  const snapshot = buildCadastralConflictSnapshot(existing, {
+    fullName: input.fullName,
+    email: input.email,
+    phone: input.phone,
+    birthDate,
+  });
+  return {
+    client: {
+      id: existing.id,
+      full_name: existing.full_name,
+      email: existing.email,
+      phone: existing.phone,
+    },
+    isNew: false,
+    decision,
+    conflict: { ...snapshot, reason: decision.reason },
+  };
 }
 
 export async function ensureSaleForPaidQuote(input: {

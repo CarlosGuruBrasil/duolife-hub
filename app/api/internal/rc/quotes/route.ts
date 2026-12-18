@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { isInternalAuthorized } from '@/lib/internal-auth';
-import { upsertInsuranceClient } from '@/lib/insurance-ops';
+import { registerClientFromWhatsapp, upsertInsuranceClient } from '@/lib/insurance-ops';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { calcularPrecoServidor } from '@/lib/pricing';
@@ -47,7 +47,14 @@ const requestSchema = z.object({
     customerId: z.string().trim().optional(),
   }).optional(),
   clientData: z.record(z.string(), z.unknown()).optional(),
-});
+  source: z.enum(['worksystem', 'whatsapp']).default('worksystem'),
+  whatsappPhone: z.string().trim().optional(),
+  idempotencyKey: z.string().trim().min(1).optional(),
+  leadId: z.string().trim().min(1).optional(),
+}).refine(
+  (d) => d.source !== 'whatsapp' || Boolean(d.whatsappPhone && d.idempotencyKey),
+  { message: 'whatsappPhone e idempotencyKey são obrigatórios com source whatsapp' },
+);
 
 async function resolveTargetPartnerId(explicitPartnerId?: string): Promise<string | null> {
   const configured = explicitPartnerId || process.env.WORKSYSTEM_PARTNER_ID?.trim();
@@ -82,6 +89,48 @@ export async function POST(request: NextRequest) {
       return Response.json({ error: 'Nenhum parceiro ativo encontrado no DuoLife' }, { status: 422 });
     }
 
+    const targetCorretoraId = process.env.WORKSYSTEM_CORRETORA_ID?.trim() || 'corretora_net4life_001';
+    const isWhatsapp = data.source === 'whatsapp';
+    const externalRef = isWhatsapp ? `whatsapp:${data.idempotencyKey}` : null;
+
+    if (externalRef) {
+      const [existingQuote] = await sql<{
+        id: string;
+        status: string;
+        created_at: Date;
+        premio_calculado: number | string | null;
+        client_data: Record<string, unknown> | null;
+        cadastral_conflict: { hasConflict?: boolean; divergentFields?: string[]; reason?: string } | null;
+        renewed_from_cotacao_id: string | null;
+      }[]>`
+        SELECT id, status, created_at, premio_calculado, client_data, cadastral_conflict, renewed_from_cotacao_id
+        FROM cotacoes
+        WHERE external_ref = ${externalRef}
+          AND corretora_id = ${targetCorretoraId}
+          AND product_id = 'prod-rc-001'
+        LIMIT 1
+      `;
+      if (existingQuote) {
+        const stored = existingQuote.cadastral_conflict;
+        return Response.json({
+          ok: true,
+          cotacao: {
+            id: existingQuote.id,
+            status: existingQuote.status,
+            valorTotal: Number(existingQuote.premio_calculado),
+            valorParcela: existingQuote.client_data?.valorParcela ?? null,
+            qtdParcelas: existingQuote.client_data?.parcela ?? null,
+            renewedFromCotacaoId: existingQuote.renewed_from_cotacao_id,
+            createdAt: existingQuote.created_at,
+            dataVersion: 0,
+          },
+          conflict: stored?.hasConflict
+            ? { fields: stored.divergentFields ?? [], reason: stored.reason }
+            : null,
+        }, { status: 200 });
+      }
+    }
+
     const descontoManualPercent = Math.min(40, Math.max(0, Number(data.descontoManualPercent || 0)));
 
     const preco = await calcularPrecoServidor({
@@ -94,19 +143,40 @@ export async function POST(request: NextRequest) {
       return Response.json({ error: 'Plano de RC não encontrado ou indisponível' }, { status: 422 });
     }
 
-    const client = await upsertInsuranceClient({
-      documentNumber: data.clientCpfCnpj,
-      fullName: data.clientName,
-      email: data.clientEmail || null,
-      phone: data.clientPhone || null,
-      birthDate: typeof data.clientData?.dataNascto === 'string' ? data.clientData.dataNascto : null,
-      metadata: {
-        source: 'worksystem',
+    const birthDate = typeof data.clientData?.dataNascto === 'string' ? data.clientData.dataNascto : null;
+    let conflict: Awaited<ReturnType<typeof registerClientFromWhatsapp>>['conflict'];
+    let client: { id: string; full_name: string; email: string | null; phone: string | null };
+    if (isWhatsapp) {
+      const registered = await registerClientFromWhatsapp({
+        documentNumber: data.clientCpfCnpj,
+        fullName: data.clientName,
+        email: data.clientEmail || null,
+        phone: data.clientPhone || null,
+        birthDate,
+        whatsappPhone: data.whatsappPhone as string,
+        corretoraId: targetCorretoraId,
         partnerId: targetPartnerId,
-      },
-    });
+      });
+      client = registered.client;
+      conflict = registered.conflict;
+    } else {
+      client = (await upsertInsuranceClient({
+        documentNumber: data.clientCpfCnpj,
+        fullName: data.clientName,
+        email: data.clientEmail || null,
+        phone: data.clientPhone || null,
+        birthDate,
+        metadata: {
+          source: 'worksystem',
+          partnerId: targetPartnerId,
+        },
+      })) as typeof client;
+    }
 
-    const targetCorretoraId = process.env.WORKSYSTEM_CORRETORA_ID?.trim() || 'corretora_net4life_001';
+    // Em conflito a cotação guarda os dados do cadastro mestre, não os enviados.
+    const quoteName = conflict ? client.full_name : data.clientName;
+    const quoteEmail = conflict ? client.email : data.clientEmail || null;
+    const quotePhone = conflict ? client.phone : data.clientPhone || null;
     const isRenewal = Boolean(data.isRenewal || data.clientData?.renovacao === true || data.clientData?.renovacao === 'true');
     let renewedFromCotacaoId: string | null = null;
     if (isRenewal) {
@@ -156,17 +226,20 @@ export async function POST(request: NextRequest) {
         source_token,
         is_renewal,
         renewed_from_cotacao_id,
-        corretora_id
+        corretora_id,
+        external_ref,
+        lead_id,
+        cadastral_conflict
       )
       VALUES (
         ${client.id},
         ${targetPartnerId},
         NULL,
         'prod-rc-001',
-        ${data.clientName},
+        ${quoteName},
         ${data.clientCpfCnpj},
-        ${data.clientEmail || null},
-        ${data.clientPhone || null},
+        ${quoteEmail},
+        ${quotePhone},
         ${JSON.stringify(clientDataFinal)}::text::jsonb,
         ${data.importanciaSegurada ?? null},
         ${preco.valorTotal},
@@ -176,7 +249,10 @@ export async function POST(request: NextRequest) {
         NULL,
         ${isRenewal},
         ${renewedFromCotacaoId},
-        ${process.env.WORKSYSTEM_CORRETORA_ID?.trim() || 'corretora_net4life_001'}
+        ${targetCorretoraId},
+        ${externalRef},
+        ${isWhatsapp ? data.leadId ?? null : null},
+        ${conflict ? JSON.stringify(conflict) : null}::text::jsonb
       )
       RETURNING id, status, created_at
     `;
@@ -191,7 +267,11 @@ export async function POST(request: NextRequest) {
         qtdParcelas: preco.qtdParcelas,
         renewedFromCotacaoId,
         createdAt: cotacao.created_at,
+        ...(isWhatsapp ? { dataVersion: 0 } : {}),
       },
+      ...(isWhatsapp
+        ? { conflict: conflict ? { fields: conflict.divergentFields, reason: conflict.reason } : null }
+        : {}),
     }, { status: 201 });
   } catch (err) {
     logger.error({ err }, 'api.internal.rc.quotes.failed');
