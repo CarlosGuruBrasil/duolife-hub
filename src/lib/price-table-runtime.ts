@@ -91,6 +91,14 @@ export async function getActivePromotion(
   return { id: rows[0].id, kind: 'no_interest', installments: (rows[0].installments as number[]).map(Number) }
 }
 
+// Plano ausente da tabela (ex.: 200k): quem chama decide (calcularPrecoServidor devolve null, sem cair no cálculo antigo).
+export class PlanoNaoEncontradoError extends Error {
+  constructor() {
+    super('plano não encontrado')
+    this.name = 'PlanoNaoEncontradoError'
+  }
+}
+
 const naoPermitido = (n: number) =>
   new PrecoRegraError('parcelamento_nao_permitido', `Parcelamento em ${n}x não está disponível para este plano.`)
 
@@ -100,7 +108,7 @@ export function priceFromTable(
 ): PriceResult & { listPrice: number } {
   const code = i.planCode.trim().toLowerCase()
   const plan = t.plans.find((p) => p.planCode.trim().toLowerCase() === code)
-  if (!plan) throw new Error('plano não encontrado')
+  if (!plan) throw new PlanoNaoEncontradoError()
   const tier = t.tiers.find((x) => x.discountPct === i.discountPct)
   if (!tier) throw new Error('faixa de desconto não encontrada')
   const maxInstallments = plan.maxInstallments ?? t.maxInstallments

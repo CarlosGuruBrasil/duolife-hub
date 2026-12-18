@@ -1,6 +1,17 @@
 import { sql } from './pg';
 import { getRamoConfig, rcAdvogadosConfig } from '@/lib/product-schemas';
 import { parseCurrencyToNumber } from './format';
+import { logger } from '@/lib/logger';
+import { getSystemSetting } from '@/lib/system-settings';
+import { PrecoRegraError, resolverDesconto } from '@/lib/price-discount-rules';
+import {
+  getActivePromotion,
+  loadPriceTableById,
+  loadPublishedPriceTable,
+  PlanoNaoEncontradoError,
+  priceFromTable,
+  type LoadedPriceTable,
+} from '@/lib/price-table-runtime';
 
 // Mesma lógica de parse usada no formulário (CotacaoFormRC.tsx) — precisa ficar idêntica
 // pro valor exibido pro cliente bater com o que o servidor calcula e efetivamente cobra.
@@ -91,6 +102,8 @@ const PARCELA_FIELD: Record<number, string> = {
   6: 'parcela6X',
 };
 
+export type DescontoOrigem = 'vendedor' | 'cupom' | 'nenhum';
+
 export interface PrecoCalculado {
   valorOriginal: number;
   descontoPercentual: number;
@@ -98,6 +111,23 @@ export interface PrecoCalculado {
   valorTotal: number;
   valorParcela: number;
   qtdParcelas: number;
+  // Campos opcionais (aditivos): de onde veio o preço e o que a cotação deve congelar.
+  fonte?: 'tabela' | 'legado';
+  priceTableId?: string;
+  priceTableVersion?: number;
+  descontoOrigem?: DescontoOrigem;
+  cupomCodigo?: string | null;
+  semJuros?: boolean;
+}
+
+// O que a cotação congela quando é calculada pela tabela (gravado no client_data).
+export interface PriceSnapshot {
+  priceTableId: string;
+  priceTableVersion: number;
+  descontoPercentual: number;
+  descontoOrigem: DescontoOrigem;
+  cupomCodigo: string | null;
+  semJuros: boolean;
 }
 
 export interface CalcularPrecoServidorParams {
@@ -109,12 +139,252 @@ export interface CalcularPrecoServidorParams {
   productId?: string | null;
   productCode?: string | null;
   grupoTarifario?: string | null;
+  // Vendas vindas do site Wix seguem no cálculo antigo (o cliente viu os preços do Wix). Padrão: 'duolife'.
+  origem?: 'duolife' | 'wix';
+  // Versão da tabela e desconto congelados na cotação: quando presente, prevalece sobre a chave e o cupom do Wix.
+  snapshot?: PriceSnapshot | null;
 }
 
-// Recalcula o preço inteiramente a partir da tabela canônica de planos (Wix para RC Advogados
+const ORIGENS_DESCONTO: readonly DescontoOrigem[] = ['vendedor', 'cupom', 'nenhum'];
+
+// Lê do client_data da cotação o que foi congelado no cálculo pela tabela. Sem priceTableId = cotação antiga.
+export function snapshotFromClientData(cd: Record<string, any>): PriceSnapshot | null {
+  const id = cd?.priceTableId;
+  if (id === undefined || id === null || String(id).trim() === '') return null;
+  return {
+    priceTableId: String(id),
+    priceTableVersion: Number(cd.priceTableVersion),
+    descontoPercentual: Number(cd.descontoPercentual ?? 0),
+    descontoOrigem: ORIGENS_DESCONTO.includes(cd.descontoOrigem) ? cd.descontoOrigem : 'nenhum',
+    cupomCodigo: cd.cupomCodigo ? String(cd.cupomCodigo) : null,
+    semJuros: cd.semJuros === true || cd.semJuros === 'true',
+  };
+}
+
+const RC_ADVOGADOS_PRODUCT_ID = 'prod-rc-001';
+
+function isFlowRcAdvogados(flowKey: string | null): boolean {
+  return (
+    !flowKey ||
+    flowKey === 'rc_advogados_v1' ||
+    flowKey === 'rc_professional_v1' ||
+    flowKey === 'rc-advogados'
+  );
+}
+
+// Mesma resolução de flow_key do cálculo antigo (parâmetro, senão o produto no banco; erro de leitura = segue sem).
+async function resolverFlowKey(params: CalcularPrecoServidorParams): Promise<string | null> {
+  let flowKey = params.flowKey || null;
+  if (!flowKey && params.productId) {
+    try {
+      const [prod] = await sql`SELECT flow_key FROM products WHERE id = ${params.productId} LIMIT 1`;
+      if (prod) flowKey = prod.flow_key;
+    } catch {
+      // continua com os valores disponíveis
+    }
+  }
+  return flowKey;
+}
+
+// Erro de leitura de configuração conta como desligada.
+async function chaveLigada(key: 'price_table_enabled' | 'price_table_shadow'): Promise<boolean> {
+  try {
+    const value = await getSystemSetting(key, 'false');
+    return String(value).trim().toLowerCase() === 'true';
+  } catch {
+    return false;
+  }
+}
+
+// Tabela indisponível (sem publicada, versão gravada sumiu, erro ao ler tabela/promoção ou tabela que não calcula):
+// é a única situação que cai no cálculo antigo.
+class TabelaIndisponivelError extends Error {
+  constructor(public motivo: string, public causa?: unknown) {
+    super(`tabela de preços indisponível: ${motivo}`);
+    this.name = 'TabelaIndisponivelError';
+  }
+}
+
+const round2 = (n: number) => Math.round(Number((n * 100).toPrecision(12))) / 100;
+
+async function calcularPelaTabela(
+  params: CalcularPrecoServidorParams,
+  productId: string,
+  snapshot: PriceSnapshot | null
+): Promise<PrecoCalculado | null> {
+  const planCode = String(params.tipoDePlano);
+  const installments = Number(params.qtdParcelasSolicitada);
+  if (!Number.isInteger(installments) || installments < 1) {
+    throw new PrecoRegraError(
+      'parcelamento_nao_permitido',
+      `Parcelamento em ${params.qtdParcelasSolicitada}x não está disponível para este plano.`
+    );
+  }
+
+  let table: LoadedPriceTable | null;
+  try {
+    table = snapshot
+      ? await loadPriceTableById(snapshot.priceTableId)
+      : await loadPublishedPriceTable(productId);
+  } catch (err) {
+    throw new TabelaIndisponivelError('erro_ao_ler_tabela', err);
+  }
+  if (!table) throw new TabelaIndisponivelError(snapshot ? 'versao_gravada_nao_encontrada' : 'sem_tabela_publicada');
+
+  let discountPct: number;
+  let descontoOrigem: DescontoOrigem;
+  let cupomCodigo: string | null;
+  let semJuros: boolean;
+
+  if (snapshot) {
+    // Valores congelados na cotação: sem revalidar cupom no Wix e sem olhar a promoção de hoje.
+    discountPct = snapshot.descontoPercentual;
+    descontoOrigem = snapshot.descontoOrigem;
+    cupomCodigo = snapshot.cupomCodigo;
+    semJuros = snapshot.semJuros;
+  } else {
+    const cupom = params.cupomCodigo ? String(params.cupomCodigo).trim() : '';
+    const temCupom = cupom.length > 0;
+    const cupomPct = temCupom ? await getCupomDescontoValido(cupom) : null;
+    const desconto = resolverDesconto({ vendedor: params.descontoManualPercent, cupom: cupomPct, temCupom });
+    discountPct = desconto.percentual;
+    descontoOrigem = desconto.origem;
+    cupomCodigo = desconto.origem === 'cupom' ? cupom : null;
+
+    let promo: Awaited<ReturnType<typeof getActivePromotion>>;
+    try {
+      promo = await getActivePromotion(productId);
+    } catch (err) {
+      throw new TabelaIndisponivelError('erro_ao_ler_promocao', err);
+    }
+    semJuros = !!promo && promo.installments.includes(installments);
+  }
+
+  let r: ReturnType<typeof priceFromTable>;
+  try {
+    r = priceFromTable(table, { planCode, installments, discountPct, semJuros });
+  } catch (err) {
+    if (err instanceof PlanoNaoEncontradoError) return null;
+    if (err instanceof PrecoRegraError) throw err;
+    throw new TabelaIndisponivelError('erro_no_calculo', err);
+  }
+
+  return {
+    valorOriginal: r.listPrice,
+    descontoPercentual: discountPct,
+    valorDesconto: round2(r.listPrice - r.price),
+    valorTotal: r.total,
+    valorParcela: r.installmentValue,
+    qtdParcelas: installments,
+    fonte: 'tabela',
+    priceTableId: table.id,
+    priceTableVersion: table.version,
+    descontoOrigem,
+    cupomCodigo,
+    semJuros,
+  };
+}
+
+async function calcularLegadoMarcado(params: CalcularPrecoServidorParams): Promise<PrecoCalculado | null> {
+  const r = await calcularPrecoLegado(params);
+  return r ? { ...r, fonte: 'legado' } : null;
+}
+
+// Modo paralelo: calcula pela tabela só para comparar. Nunca lança; a venda segue com o valor antigo.
+async function compararParalelo(
+  params: CalcularPrecoServidorParams,
+  productId: string,
+  legado: PrecoCalculado | null
+): Promise<void> {
+  const base = {
+    plano: params.tipoDePlano,
+    parcelas: params.qtdParcelasSolicitada,
+    desconto: legado?.descontoPercentual ?? params.descontoManualPercent ?? 0,
+    cupomCodigo: params.cupomCodigo || null,
+    productId,
+  };
+  const resumo = (p: PrecoCalculado | null) =>
+    p ? { valorTotal: p.valorTotal, valorParcela: p.valorParcela, qtdParcelas: p.qtdParcelas, descontoPercentual: p.descontoPercentual } : null;
+  try {
+    let tabela: PrecoCalculado | null;
+    try {
+      tabela = await calcularPelaTabela(params, productId, null);
+    } catch (err) {
+      if (err instanceof PrecoRegraError) {
+        // A tabela recusaria a venda (ex.: cupom de 5%, desconto fora das faixas): também é divergência.
+        logger.warn({ ...base, legado: resumo(legado), tabela: { erro: err.code } }, 'pricing.shadow.divergence');
+        return;
+      }
+      throw err;
+    }
+    if (!legado && !tabela) return;
+    if (
+      !legado ||
+      !tabela ||
+      legado.valorTotal !== tabela.valorTotal ||
+      legado.valorParcela !== tabela.valorParcela
+    ) {
+      logger.warn({ ...base, legado: resumo(legado), tabela: resumo(tabela) }, 'pricing.shadow.divergence');
+    }
+  } catch (err) {
+    try {
+      logger.warn({ ...base, err }, 'pricing.shadow.error');
+    } catch {
+      // log nunca derruba a venda
+    }
+  }
+}
+
+// Orquestra a fonte do preço. Tabela publicada para RC Advogados (fora do site Wix) quando a chave está ligada
+// ou a cotação tem versão gravada; caso contrário, o cálculo antigo. Regras de desconto/parcelamento da tabela
+// (PrecoRegraError) sobem para quem chamou; só a indisponibilidade da tabela cai no cálculo antigo.
+export async function calcularPrecoServidor(
+  params: CalcularPrecoServidorParams
+): Promise<PrecoCalculado | null> {
+  if (!params.tipoDePlano) return null;
+
+  const origem = params.origem ?? 'duolife';
+  if (origem !== 'wix') {
+    const flowKey = await resolverFlowKey(params);
+    if (isFlowRcAdvogados(flowKey)) {
+      const productId = params.productId || RC_ADVOGADOS_PRODUCT_ID;
+      const snapshot = params.snapshot ?? null;
+
+      if (snapshot || (await chaveLigada('price_table_enabled'))) {
+        try {
+          return await calcularPelaTabela(params, productId, snapshot);
+        } catch (err) {
+          if (!(err instanceof TabelaIndisponivelError)) throw err;
+          logger.error(
+            {
+              err: err.causa ?? err,
+              motivo: err.motivo,
+              productId,
+              priceTableId: snapshot?.priceTableId ?? null,
+              plano: params.tipoDePlano,
+              parcelas: params.qtdParcelasSolicitada,
+            },
+            'pricing.table.unavailable'
+          );
+          return calcularLegadoMarcado(params);
+        }
+      }
+
+      if (await chaveLigada('price_table_shadow')) {
+        const legado = await calcularLegadoMarcado(params);
+        await compararParalelo(params, productId, legado);
+        return legado;
+      }
+    }
+  }
+
+  return calcularLegadoMarcado(params);
+}
+
+// Cálculo antigo (inalterado): recalcula o preço inteiramente a partir da tabela canônica de planos (Wix para RC Advogados
 // com fallback em FALLBACK_PLANOS / rcAdvogadosConfig.planos, ou RamoConfig para demais ramos)
 // e do cupom real / desconto manual — nunca a partir de clientData.valor/valorParcela, que vêm do cliente e são forjáveis.
-export async function calcularPrecoServidor(
+async function calcularPrecoLegado(
   params: CalcularPrecoServidorParams
 ): Promise<PrecoCalculado | null> {
   if (!params.tipoDePlano) return null;
