@@ -5,6 +5,7 @@ import { parsePriceTableInput } from '@/lib/price-table-input';
 import { isPlatformAdmin, verifyAdminAuth, unauthorized } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
+import { clearPriceTableCache } from '@/lib/price-table-runtime';
 
 // Tabela de preços e distribuição por produto (migrações 039 e 040).
 // Só o rascunho é editável; publicada/arquivada é imutável (gatilhos no banco).
@@ -183,6 +184,8 @@ export async function POST(req: NextRequest, { params }: Ctx) {
       await tx`INSERT INTO price_audit (entity, entity_id, action, user_id) VALUES ('price_table', ${newId}, ${b.action}, ${g.admin!.userId})`;
       return { id: newId, version: v };
     });
+    // a tabela publicada mudou: derruba o cache de 30 s para a venda já usar a nova versão
+    if (b.action === 'publish') clearPriceTableCache();
     return Response.json({ ok: true, ...result });
   } catch (error) { return fail(error, 'admin.price-table.post.failed'); }
 }

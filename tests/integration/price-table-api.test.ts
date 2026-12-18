@@ -4,6 +4,11 @@ import { createScratchDb, TEST_DB_URL } from './_db';
 
 // API de admin da tabela de preços contra o banco descartável (auth simulada; o SQL é o real).
 const holder: { sql?: any } = {};
+const clearSpy = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/price-table-runtime', async (orig) => {
+  const real = await orig<typeof import('@/lib/price-table-runtime')>();
+  return { ...real, clearPriceTableCache: () => { clearSpy(); real.clearPriceTableCache(); } };
+});
 vi.mock('@/lib/pg', () => ({ sql: new Proxy(function () {} as any, {
   apply: (_t, _this, args) => holder.sql(...args),
   get: (_t, prop) => holder.sql[prop],
@@ -64,10 +69,19 @@ d('API da tabela de preços', () => {
 
   it('publica e depois não deixa editar a publicada', async () => {
     const t = await get();
+    clearSpy.mockClear();
     const pub = await route.POST(req('POST', { action: 'publish', tableId: t.id }), ctx);
     expect(pub.status).toBe(200);
+    expect(clearSpy).toHaveBeenCalledTimes(1); // cache de 30 s da tabela derrubado após a publicação
     const put = await route.PUT(req('PUT', toPut(t)), ctx);
     expect(put.status).toBe(409);
+  });
+
+  it('publicar derruba o cache da tabela (e só depois do commit); falha na publicação não derruba', async () => {
+    clearSpy.mockClear();
+    const bad = await route.POST(req('POST', { action: 'publish', tableId: 'nao-existe' }), ctx);
+    expect(bad.status).toBe(409);
+    expect(clearSpy).not.toHaveBeenCalled();
   });
 
   it('nova versão copia parcelas permitidas, início dos juros e os percentuais do 6x', async () => {

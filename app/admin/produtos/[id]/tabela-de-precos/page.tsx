@@ -23,6 +23,7 @@ const planCodes = (plans: Plan[]) => {
 };
 type Plan = { code: string; groupCode: string; name: string; coverage: number | null; deductible: number | null; listPrice: number | null; maxInstallments: number | null };
 type Tier = { discountPct: number | null; r1: Record<string, number | null>; r5: Record<string, number | null> };
+type Promo = { id: string; name: string; active: boolean; startsAt: string | null; endsAt: string | null; installments: number[] };
 type Version = { id: string; version: number; name: string; status: 'draft' | 'published' | 'archived' };
 type Edit = {
   id: string; version: number; status: Version['status']; name: string; iofPct: number | null; interestPct: number | null;
@@ -50,6 +51,17 @@ function Pill({ label, children }: { label: string; children: React.ReactNode })
     </div>
   );
 }
+const PROMO_STATUS: Record<'ativa' | 'inativa' | 'agendada' | 'encerrada', { t: string; c: string }> = {
+  ativa: { t: 'Ativa', c: 'selo-sucesso' }, inativa: { t: 'Inativa', c: 'selo-neutro' }, agendada: { t: 'Agendada', c: 'selo-info' }, encerrada: { t: 'Encerrada', c: 'selo-neutro' },
+};
+// Ativa/Inativa/Agendada/Encerrada a partir do liga/desliga e das datas
+function promoStatus(p: Promo, now = Date.now()): keyof typeof PROMO_STATUS {
+  if (p.endsAt && new Date(p.endsAt).getTime() <= now) return 'encerrada';
+  if (!p.active) return 'inativa';
+  if (p.startsAt && new Date(p.startsAt).getTime() > now) return 'agendada';
+  return 'ativa';
+}
+const fmtDate = (v: string | null) => (v ? new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
 const labelCls = 'block text-xs font-semibold text-gray-700 uppercase mb-1';
 
 function Num({ value, onChange, disabled, step = 0.01, min = 0, max, label, suffix }: {
@@ -111,6 +123,40 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
   const [busy, setBusy] = useState(false);
   const [groupFilter, setGroupFilter] = useState('');
   const [sim, setSim] = useState({ plan: 0, tier: 0, n: 1, noInterest: false });
+  const [promos, setPromos] = useState<Promo[]>([]);
+  const [promoForm, setPromoForm] = useState({ name: '', startsAt: '', endsAt: '' });
+  const [promoBusy, setPromoBusy] = useState(false);
+
+  const loadPromos = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/admin/produtos/${encodeURIComponent(productId)}/promocoes`);
+      const d = await res.json();
+      if (d.notReady) { setPromos([]); return; }
+      if (!res.ok) { toast.error(d.error || 'Erro ao carregar as promoções'); return; }
+      setPromos(d.promocoes);
+    } catch { toast.error('Erro de conexão ao carregar as promoções'); }
+  }, [productId]);
+  useEffect(() => { loadPromos(); }, [loadPromos]);
+
+  async function promoCall(method: 'POST' | 'PATCH', body: object, okMsg: string): Promise<boolean> {
+    setPromoBusy(true);
+    try {
+      const res = await fetch(`/api/admin/produtos/${encodeURIComponent(productId)}/promocoes`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const d = await res.json();
+      if (!res.ok) { toast.error(d.error || 'Não foi possível concluir'); return false; }
+      toast.success(okMsg); await loadPromos(); return true;
+    } catch { toast.error('Erro de conexão'); return false; } finally { setPromoBusy(false); }
+  }
+  async function createPromo() {
+    const toIso = (v: string) => (v ? new Date(v).toISOString() : undefined);
+    const ok = await promoCall('POST', { name: promoForm.name, startsAt: toIso(promoForm.startsAt), endsAt: toIso(promoForm.endsAt) }, 'Promoção criada (inativa)');
+    if (ok) setPromoForm({ name: '', startsAt: '', endsAt: '' });
+  }
+  async function togglePromo(p: Promo) {
+    const turnOn = !p.active;
+    if (!window.confirm(turnOn ? 'Todas as vendas passam a ser cobradas no 6x sem juros enquanto a promoção estiver ativa.' : 'A promoção será desligada e as vendas voltam a ter juros no 6x.')) return;
+    await promoCall('PATCH', { id: p.id, active: turnOn }, turnOn ? 'Promoção ativada' : 'Promoção desativada');
+  }
 
   const load = useCallback(async (version?: number) => {
     setLoading(true);
@@ -358,6 +404,48 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
           {t.hasFixedAmounts ? 'Esta tabela usa valor fixo por plano e ainda não é editável por esta tela.' : isDraft ? 'Somente leitura. Clique em “Ativar edição” para alterar valores e percentuais deste rascunho.' : 'Versão publicada não pode ser alterada. “Ativar edição” cria uma nova versão (rascunho) a partir desta para você editar.'}
           </p>
         )}
+      </section>
+
+
+      {/* Promoções */}
+      <section className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-xs space-y-4">
+        <div><h2 className="text-base font-extrabold text-gray-900">Promoções</h2>
+          <p className="text-xs text-gray-500 font-medium mt-0.5">Promoção “6x sem juros”: enquanto estiver ativa, vale para todas as vendas, diretas e de vendedores. Ela não altera os valores da tabela.</p></div>
+        {promos.length === 0 ? <p className="text-sm text-gray-500">Nenhuma promoção cadastrada.</p> : (
+          <div className="overflow-x-auto rounded-xl border border-slate-200/80">
+            <table className="table-cards w-full text-left border-collapse">
+              <thead><tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th className="px-4 py-3">Nome</th><th className="px-4 py-3">Situação</th><th className="px-4 py-3">Início</th><th className="px-4 py-3">Término</th><th className="px-4 py-3 text-right">Ação</th>
+              </tr></thead>
+              <tbody className="divide-y divide-gray-100 text-xs">
+                {promos.map((p) => {
+                  const st = promoStatus(p);
+                  return (
+                    <tr key={p.id}>
+                      <td data-label="Nome" className="px-4 py-3 font-semibold"><span className="card-title min-[1200px]:!text-xs min-[1200px]:!font-semibold">{p.name}</span></td>
+                      <td data-label="Situação" className="px-4 py-3"><span className={`selo ${PROMO_STATUS[st].c}`}>{PROMO_STATUS[st].t}</span></td>
+                      <td data-label="Início" className="px-4 py-3 tabular-nums">{fmtDate(p.startsAt)}</td>
+                      <td data-label="Término" className="px-4 py-3 tabular-nums">{fmtDate(p.endsAt)}</td>
+                      <td className="px-4 py-3 text-right">
+                        <button className={`act ${p.active ? 'act-secondary' : 'act-primary'} act-sm`} disabled={promoBusy} onClick={() => togglePromo(p)}>{p.active ? 'Desativar' : 'Ativar'}</button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div className="rounded-xl border border-gray-200/80 bg-gray-50/60 p-4 space-y-3">
+          <h3 className="text-sm font-semibold text-gray-900">Nova promoção (6x sem juros)</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label className={labelCls} htmlFor="promo-nome">Nome</label><input id="promo-nome" className={inputCls} maxLength={120} value={promoForm.name} onChange={(e) => setPromoForm({ ...promoForm, name: e.target.value })} /></div>
+            <div><label className={labelCls} htmlFor="promo-inicio">Início (opcional)</label><input id="promo-inicio" type="datetime-local" className={inputCls} value={promoForm.startsAt} onChange={(e) => setPromoForm({ ...promoForm, startsAt: e.target.value })} /></div>
+            <div><label className={labelCls} htmlFor="promo-fim">Término (opcional)</label><input id="promo-fim" type="datetime-local" className={inputCls} value={promoForm.endsAt} onChange={(e) => setPromoForm({ ...promoForm, endsAt: e.target.value })} /></div>
+          </div>
+          <button className="act act-secondary act-sm" disabled={promoBusy || !promoForm.name.trim()} onClick={createPromo}><Plus className="h-3.5 w-3.5" />Criar promoção</button>
+          <p className="text-xs text-gray-500 font-medium">A promoção nasce inativa. Use “Ativar” para ligá-la.</p>
+        </div>
       </section>
 
 
