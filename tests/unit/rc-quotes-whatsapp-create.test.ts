@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   activeSale: false,
   otherQuote: false,
   storedQuote: null as null | Record<string, unknown>,
+  insertError: null as null | Record<string, unknown>,
 }));
 
 vi.mock('@/lib/pg', () => {
@@ -16,6 +17,7 @@ vi.mock('@/lib/pg', () => {
     const q = strings.join('?');
     state.calls.push({ q, values });
     if (q.includes('INSERT INTO cotacoes')) {
+      if (state.insertError) throw Object.assign(new Error('pg'), state.insertError);
       const row = {
         id: 'q1',
         status: 'rascunho',
@@ -88,6 +90,7 @@ beforeEach(() => {
   state.activeSale = false;
   state.otherQuote = false;
   state.storedQuote = null;
+  state.insertError = null;
 });
 
 describe('POST /api/internal/rc/quotes com source whatsapp', () => {
@@ -181,6 +184,67 @@ describe('POST /api/internal/rc/quotes com source whatsapp', () => {
     const json = await (await POST(req(wa))).json();
     expect(json.conflict).toBeNull();
     expect(writesToClients()).toHaveLength(1);
+  });
+});
+
+describe('POST /api/internal/rc/quotes whatsapp: corrida, lead e versão', () => {
+  const stored = {
+    id: 'q-existente',
+    status: 'rascunho',
+    created_at: new Date('2026-12-18T09:00:00Z'),
+    premio_calculado: 900,
+    client_data: { valorParcela: 900, parcela: 1 },
+    metadata: { whatsappDataVersion: 3 },
+    cadastral_conflict: null,
+    renewed_from_cotacao_id: null,
+  };
+
+  it('violação de unicidade (23505) relê e devolve a cotação existente com 200', async () => {
+    state.insertError = { code: '23505' };
+    // a primeira leitura (antes do INSERT) não acha; a releitura após o erro acha
+    let lookups = 0;
+    const { sql } = await import('@/lib/pg');
+    const impl = (sql as unknown as { getMockImplementation: () => (...a: unknown[]) => Promise<unknown> }).getMockImplementation();
+    (sql as unknown as ReturnType<typeof vi.fn>).mockImplementation(async (strings: TemplateStringsArray, ...v: unknown[]) => {
+      const q = strings.join('?');
+      if (q.includes('external_ref') && !q.includes('INSERT')) {
+        lookups += 1;
+        return lookups === 1 ? [] : [stored];
+      }
+      return impl(strings, ...v);
+    });
+    const res = await POST(req(wa));
+    (sql as unknown as ReturnType<typeof vi.fn>).mockImplementation(impl);
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.cotacao.id).toBe('q-existente');
+    expect(lookups).toBe(2);
+  });
+
+  it('leadId inexistente (FK) responde 422', async () => {
+    state.insertError = { code: '23503', constraint_name: 'cotacoes_lead_id_fkey' };
+    const res = await POST(req(wa));
+    expect(res.status).toBe(422);
+    expect((await res.json()).error).toMatch(/leadId/);
+  });
+
+  it('outro erro de banco continua 500', async () => {
+    state.insertError = { code: '23502' };
+    const res = await POST(req(wa));
+    expect(res.status).toBe(500);
+  });
+
+  it('replay devolve dataVersion de metadata.whatsappDataVersion', async () => {
+    state.storedQuote = stored;
+    const res = await POST(req(wa));
+    expect(res.status).toBe(200);
+    expect((await res.json()).cotacao.dataVersion).toBe(3);
+  });
+
+  it('replay sem metadata.whatsappDataVersion devolve 0', async () => {
+    state.storedQuote = { ...stored, metadata: {} };
+    const json = await (await POST(req(wa))).json();
+    expect(json.cotacao.dataVersion).toBe(0);
   });
 });
 

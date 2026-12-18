@@ -69,6 +69,52 @@ async function resolveTargetPartnerId(explicitPartnerId?: string): Promise<strin
   return partner?.id ?? null;
 }
 
+type StoredQuote = {
+  id: string;
+  status: string;
+  created_at: Date;
+  premio_calculado: number | string | null;
+  client_data: Record<string, unknown> | null;
+  metadata: Record<string, unknown> | null;
+  cadastral_conflict: { hasConflict?: boolean; divergentFields?: string[]; reason?: string } | null;
+  renewed_from_cotacao_id: string | null;
+};
+
+/** Reenvio idempotente: devolve (200) a cotação já criada para a chave, se existir. */
+async function replayWhatsappQuote(externalRef: string, corretoraId: string): Promise<Response | null> {
+  const [existingQuote] = await sql<StoredQuote[]>`
+    SELECT id, status, created_at, premio_calculado, client_data, metadata, cadastral_conflict, renewed_from_cotacao_id
+    FROM cotacoes
+    WHERE external_ref = ${externalRef}
+      AND corretora_id = ${corretoraId}
+      AND product_id = 'prod-rc-001'
+    LIMIT 1
+  `;
+  if (!existingQuote) return null;
+  const stored = existingQuote.cadastral_conflict;
+  return Response.json({
+    ok: true,
+    cotacao: {
+      id: existingQuote.id,
+      status: existingQuote.status,
+      valorTotal: Number(existingQuote.premio_calculado),
+      valorParcela: existingQuote.client_data?.valorParcela ?? null,
+      qtdParcelas: existingQuote.client_data?.parcela ?? null,
+      renewedFromCotacaoId: existingQuote.renewed_from_cotacao_id,
+      createdAt: existingQuote.created_at,
+      dataVersion: Number(existingQuote.metadata?.whatsappDataVersion ?? 0),
+    },
+    conflict: stored?.hasConflict
+      ? { fields: stored.divergentFields ?? [], reason: stored.reason }
+      : null,
+  }, { status: 200 });
+}
+
+function pgErrorCode(err: unknown): { code?: string; constraint?: string } {
+  const e = err as { code?: string; constraint_name?: string; constraint?: string } | null;
+  return { code: e?.code, constraint: e?.constraint_name ?? e?.constraint };
+}
+
 export async function POST(request: NextRequest) {
   if (!isInternalAuthorized(request)) {
     return Response.json({ error: 'Acesso não autorizado.' }, { status: 401 });
@@ -94,41 +140,8 @@ export async function POST(request: NextRequest) {
     const externalRef = isWhatsapp ? `whatsapp:${data.idempotencyKey}` : null;
 
     if (externalRef) {
-      const [existingQuote] = await sql<{
-        id: string;
-        status: string;
-        created_at: Date;
-        premio_calculado: number | string | null;
-        client_data: Record<string, unknown> | null;
-        cadastral_conflict: { hasConflict?: boolean; divergentFields?: string[]; reason?: string } | null;
-        renewed_from_cotacao_id: string | null;
-      }[]>`
-        SELECT id, status, created_at, premio_calculado, client_data, cadastral_conflict, renewed_from_cotacao_id
-        FROM cotacoes
-        WHERE external_ref = ${externalRef}
-          AND corretora_id = ${targetCorretoraId}
-          AND product_id = 'prod-rc-001'
-        LIMIT 1
-      `;
-      if (existingQuote) {
-        const stored = existingQuote.cadastral_conflict;
-        return Response.json({
-          ok: true,
-          cotacao: {
-            id: existingQuote.id,
-            status: existingQuote.status,
-            valorTotal: Number(existingQuote.premio_calculado),
-            valorParcela: existingQuote.client_data?.valorParcela ?? null,
-            qtdParcelas: existingQuote.client_data?.parcela ?? null,
-            renewedFromCotacaoId: existingQuote.renewed_from_cotacao_id,
-            createdAt: existingQuote.created_at,
-            dataVersion: 0,
-          },
-          conflict: stored?.hasConflict
-            ? { fields: stored.divergentFields ?? [], reason: stored.reason }
-            : null,
-        }, { status: 200 });
-      }
+      const replay = await replayWhatsappQuote(externalRef, targetCorretoraId);
+      if (replay) return replay;
     }
 
     const descontoManualPercent = Math.min(40, Math.max(0, Number(data.descontoManualPercent || 0)));
@@ -207,55 +220,69 @@ export async function POST(request: NextRequest) {
       parcela: preco.qtdParcelas,
     };
 
-    const [cotacao] = await sql<{ id: string; status: string; created_at: Date }[]>`
-      INSERT INTO cotacoes (
-        client_id,
-        partner_id,
-        partner_user_id,
-        product_id,
-        client_name,
-        client_cpf_cnpj,
-        client_email,
-        client_phone,
-        client_data,
-        importancia_segurada,
-        premio_calculado,
-        status,
-        notes,
-        flow_type,
-        source_token,
-        is_renewal,
-        renewed_from_cotacao_id,
-        corretora_id,
-        external_ref,
-        lead_id,
-        cadastral_conflict
-      )
-      VALUES (
-        ${client.id},
-        ${targetPartnerId},
-        NULL,
-        'prod-rc-001',
-        ${quoteName},
-        ${data.clientCpfCnpj},
-        ${quoteEmail},
-        ${quotePhone},
-        ${JSON.stringify(clientDataFinal)}::text::jsonb,
-        ${data.importanciaSegurada ?? null},
-        ${preco.valorTotal},
-        'rascunho',
-        ${data.notes || null},
-        'worksystem',
-        NULL,
-        ${isRenewal},
-        ${renewedFromCotacaoId},
-        ${targetCorretoraId},
-        ${externalRef},
-        ${isWhatsapp ? data.leadId ?? null : null},
-        ${conflict ? JSON.stringify(conflict) : null}::text::jsonb
-      )
-      RETURNING id, status, created_at
-    `;
+    let cotacao: { id: string; status: string; created_at: Date };
+    try {
+      [cotacao] = await sql<{ id: string; status: string; created_at: Date }[]>`
+        INSERT INTO cotacoes (
+          client_id,
+          partner_id,
+          partner_user_id,
+          product_id,
+          client_name,
+          client_cpf_cnpj,
+          client_email,
+          client_phone,
+          client_data,
+          importancia_segurada,
+          premio_calculado,
+          status,
+          notes,
+          flow_type,
+          source_token,
+          is_renewal,
+          renewed_from_cotacao_id,
+          corretora_id,
+          external_ref,
+          lead_id,
+          cadastral_conflict
+        )
+        VALUES (
+          ${client.id},
+          ${targetPartnerId},
+          NULL,
+          'prod-rc-001',
+          ${quoteName},
+          ${data.clientCpfCnpj},
+          ${quoteEmail},
+          ${quotePhone},
+          ${JSON.stringify(clientDataFinal)}::text::jsonb,
+          ${data.importanciaSegurada ?? null},
+          ${preco.valorTotal},
+          'rascunho',
+          ${data.notes || null},
+          'worksystem',
+          NULL,
+          ${isRenewal},
+          ${renewedFromCotacaoId},
+          ${targetCorretoraId},
+          ${externalRef},
+          ${isWhatsapp ? data.leadId ?? null : null},
+          ${conflict ? JSON.stringify(conflict) : null}::text::jsonb
+        )
+        RETURNING id, status, created_at
+      `;
+    } catch (insertErr) {
+      const { code, constraint } = pgErrorCode(insertErr);
+      if (code === '23505' && externalRef) {
+        // Requisição simultânea com a mesma chave criou a cotação primeiro.
+        const replay = await replayWhatsappQuote(externalRef, targetCorretoraId);
+        if (replay) return replay;
+      }
+      if (code === '23503' && isWhatsapp && data.leadId && (constraint ?? '').includes('lead')) {
+        return Response.json({ error: 'leadId não encontrado no DuoLife' }, { status: 422 });
+      }
+      throw insertErr;
+    }
 
     return Response.json({
       ok: true,
