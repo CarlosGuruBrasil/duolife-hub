@@ -163,7 +163,7 @@ export interface ClientRegistrationIntegrityResult {
   cadastralConflict?: CadastralConflictSnapshot;
 }
 
-function maskEmail(email?: string | null): string | null {
+export function maskEmail(email?: string | null): string | null {
   if (!email) return null;
   const parts = email.split('@');
   if (parts.length !== 2) return '***@***';
@@ -173,7 +173,7 @@ function maskEmail(email?: string | null): string | null {
   return `${first}***@${domain}`;
 }
 
-function maskPhone(phone?: string | null): string | null {
+export function maskPhone(phone?: string | null): string | null {
   if (!phone) return null;
   const clean = phone.replace(/\D/g, '');
   if (clean.length >= 10) {
@@ -182,6 +182,48 @@ function maskPhone(phone?: string | null): string | null {
     return `(${ddd}) *****-${last4}`;
   }
   return '(**) *****-****';
+}
+
+/** Nome mascarado: primeira palavra completa, demais como inicial com ponto ("Maria S. O."). */
+export function maskFullName(name?: string | null): string | null {
+  const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return null;
+  return [words[0], ...words.slice(1).map((w) => `${w.charAt(0).toUpperCase()}.`)].join(' ');
+}
+
+/** Data de nascimento mascarada: só o ano ("AAAA-**-**"). */
+export function maskBirthDate(value?: string | Date | null): string | null {
+  if (!value) return null;
+  const iso = value instanceof Date ? value.toISOString() : String(value);
+  const year = iso.slice(0, 4);
+  return /^\d{4}$/.test(year) ? `${year}-**-**` : null;
+}
+
+/**
+ * Bloqueios do cliente para atualização cadastral: apólice ativa e vínculo
+ * com outra corretora/parceiro (mesmas consultas de resolver-duplicidade).
+ */
+export async function getClientBlockers(
+  clientId: string,
+  ctx: { corretoraId: string; partnerId: string | null }
+): Promise<{ hasActivePolicy: boolean; hasOtherBrokerLink: boolean }> {
+  const [activeSale] = await sql<{ id: string }[]>`
+    SELECT id
+    FROM sales
+    WHERE client_id = ${clientId}
+      AND status = 'ativa'
+    LIMIT 1
+  `;
+  const [otherTenantQuote] = await sql<{ id: string }[]>`
+    SELECT id FROM cotacoes
+    WHERE client_id = ${clientId}
+      AND (
+        (corretora_id IS NOT NULL AND corretora_id IS DISTINCT FROM ${ctx.corretoraId})
+        OR (${ctx.partnerId}::text IS NOT NULL AND partner_id IS NOT NULL AND partner_id IS DISTINCT FROM ${ctx.partnerId}::text)
+      )
+    LIMIT 1
+  `;
+  return { hasActivePolicy: Boolean(activeSale), hasOtherBrokerLink: Boolean(otherTenantQuote) };
 }
 
 export async function handleClientRegistrationIntegrity(input: {
