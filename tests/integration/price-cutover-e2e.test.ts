@@ -145,13 +145,15 @@ d('virada da tabela de preços, ponta a ponta com banco real', () => {
     // a cotação antiga (snapshot da v1, sem promoção) não muda
     expect(await calc({ snapshot: snapA })).toMatchObject({ valorTotal: 771.24, valorParcela: 128.54, semJuros: false });
 
-    // número da planilha: v1 com promoção = 6x de 120,00 / 720,00 (cotação nova na v1, via snapshot da v1 com semJuros)
-    const v1Promo = await calc({ snapshot: { ...snapA, semJuros: true } });
+    // número da planilha: v1 com promoção = 6x de 120,00 / 720,00 (cotação nova na v1, via snapshot da v1 com a lista
+    // de parcelas sem juros da promoção; R14: a lista prevalece sobre o boolean antigo)
+    const v1Promo = await calc({ snapshot: { ...snapA, semJurosParcelas: [6] } });
     expect(v1Promo).toMatchObject({ valorParcela: 120, valorTotal: 720, semJuros: true, priceTableVersion: 1 });
 
     // snapshot tirado com a promoção ativa continua em 120,00 depois que ela é desligada
     const snapPromo = snapshotOf(nova);
     expect(snapPromo!.semJuros).toBe(true);
+    expect(snapPromo!.semJurosParcelas).toEqual([6]);
     await setPromotion(false);
     const depois = await calc({ snapshot: snapPromo });
     expect(depois).toMatchObject({ semJuros: true, valorParcela: nova!.valorParcela, valorTotal: nova!.valorTotal });
