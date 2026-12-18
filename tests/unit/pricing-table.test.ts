@@ -42,7 +42,7 @@ vi.mock('@/lib/price-table-runtime', async (importOriginal) => {
   };
 });
 
-import { calcularPrecoServidor, snapshotFromClientData, PrecoTabelaIndisponivelError, type PriceSnapshot } from '@/lib/pricing';
+import { calcularPrecoServidor, snapshotFromClientData, PrecoTabelaIndisponivelError, SNAPSHOT_CLIENT_DATA_KEYS, type PriceSnapshot } from '@/lib/pricing';
 import * as runtime from '@/lib/price-table-runtime';
 import { logger } from '@/lib/logger';
 import { PrecoRegraError } from '@/lib/price-discount-rules';
@@ -376,7 +376,7 @@ describe('snapshotFromClientData', () => {
       snapshotFromClientData({
         priceTableId: 'pt-v1',
         priceTableVersion: '3',
-        descontoPercentual: '20',
+        precoDescontoPercentual: '20',
         descontoOrigem: 'cupom',
         cupomCodigo: 'PROMO20',
         semJuros: 'true',
@@ -384,9 +384,33 @@ describe('snapshotFromClientData', () => {
     ).toEqual({ priceTableId: 'pt-v1', priceTableVersion: 3, descontoPercentual: 20, descontoOrigem: 'cupom', cupomCodigo: 'PROMO20', semJuros: true });
   });
 
+  it('desconto vem só de precoDescontoPercentual, nunca da chave compartilhada descontoPercentual', () => {
+    expect(snapshotFromClientData({ priceTableId: 'pt-v1', priceTableVersion: 1, descontoPercentual: 10 })).toBeNull();
+    expect(snapshotFromClientData({ priceTableId: 'pt-v1', priceTableVersion: 1, descontoManualPercent: 10 })).toBeNull();
+    expect(snapshotFromClientData({ priceTableId: 'pt-v1', priceTableVersion: 1, precoDescontoPercentual: 10 })?.descontoPercentual).toBe(10);
+    expect(
+      snapshotFromClientData({ priceTableId: 'pt-v1', priceTableVersion: 1, precoDescontoPercentual: 10, descontoPercentual: 40 })?.descontoPercentual
+    ).toBe(10);
+  });
+
+  it('precoDescontoPercentual ausente, vazio ou inválido → null', () => {
+    for (const v of [undefined, null, '', 'abc', NaN]) {
+      expect(snapshotFromClientData({ priceTableId: 'pt-v1', priceTableVersion: 1, precoDescontoPercentual: v })).toBeNull();
+    }
+    expect(snapshotFromClientData({ priceTableId: 'pt-v1', priceTableVersion: 1, precoDescontoPercentual: 0 })?.descontoPercentual).toBe(0);
+  });
+
   it('semJuros só é true com true ou "true"; padrões seguros', () => {
-    const s = snapshotFromClientData({ priceTableId: 'pt-v1', priceTableVersion: 1, descontoPercentual: 0, semJuros: 'sim' });
+    const s = snapshotFromClientData({ priceTableId: 'pt-v1', priceTableVersion: 1, precoDescontoPercentual: 0, semJuros: 'sim' });
     expect(s).toMatchObject({ semJuros: false, descontoOrigem: 'nenhum', cupomCodigo: null });
-    expect(snapshotFromClientData({ priceTableId: 'pt', semJuros: true })?.semJuros).toBe(true);
+    expect(snapshotFromClientData({ priceTableId: 'pt', precoDescontoPercentual: 0, semJuros: true })?.semJuros).toBe(true);
+  });
+});
+
+describe('SNAPSHOT_CLIENT_DATA_KEYS', () => {
+  it('lista as 7 chaves que o cliente não pode gravar', () => {
+    expect([...SNAPSHOT_CLIENT_DATA_KEYS].sort()).toEqual(
+      ['priceTableId', 'priceTableVersion', 'descontoOrigem', 'cupomCodigo', 'semJuros', 'precoDescontoPercentual', 'origemVenda'].sort()
+    );
   });
 });

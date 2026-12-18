@@ -147,14 +147,32 @@ export interface CalcularPrecoServidorParams {
 
 const ORIGENS_DESCONTO: readonly DescontoOrigem[] = ['vendedor', 'cupom', 'nenhum'];
 
+// Chaves do client_data que só o servidor grava (snapshot do preço e origem da venda).
+// Quem recebe client_data do cliente deve removê-las antes de gravar (Task 4).
+export const SNAPSHOT_CLIENT_DATA_KEYS = [
+  'priceTableId',
+  'priceTableVersion',
+  'descontoOrigem',
+  'cupomCodigo',
+  'semJuros',
+  'precoDescontoPercentual',
+  'origemVenda',
+] as const;
+
 // Lê do client_data da cotação o que foi congelado no cálculo pela tabela. Sem priceTableId = cotação antiga.
+// O desconto vem só de `precoDescontoPercentual` (chave exclusiva do snapshot), nunca de `descontoPercentual`,
+// que a edição de proposta reescreve. Sem ele (ou inválido) não há snapshot utilizável.
 export function snapshotFromClientData(cd: Record<string, any>): PriceSnapshot | null {
   const id = cd?.priceTableId;
   if (id === undefined || id === null || String(id).trim() === '') return null;
+  const rawDesconto = cd.precoDescontoPercentual;
+  if (rawDesconto === undefined || rawDesconto === null || String(rawDesconto).trim() === '') return null;
+  const descontoPercentual = Number(rawDesconto);
+  if (!Number.isFinite(descontoPercentual)) return null;
   return {
     priceTableId: String(id),
     priceTableVersion: Number(cd.priceTableVersion),
-    descontoPercentual: Number(cd.descontoPercentual ?? 0),
+    descontoPercentual,
     descontoOrigem: ORIGENS_DESCONTO.includes(cd.descontoOrigem) ? cd.descontoOrigem : 'nenhum',
     cupomCodigo: cd.cupomCodigo ? String(cd.cupomCodigo) : null,
     semJuros: cd.semJuros === true || cd.semJuros === 'true',
