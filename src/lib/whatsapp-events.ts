@@ -51,9 +51,10 @@ export async function notifyWhatsappEvent(params: {
         signUrl: str(cd.signUrl),
         linkBoleto: str(cd.linkBoleto),
         // O token do documento de assinatura fica em client_data.contratoToken (docToken em dados antigos).
-        docToken: str(cd.contratoToken) || str(cd.docToken),
+        docToken: str(cd.contratoToken) || str(cd.docToken) || str(cd.tokenZapsign),
       }),
       signal: AbortSignal.timeout(6000),
+      redirect: 'error',
     });
     if (!res.ok) logger.warn({ event, cotacaoId, status: res.status }, 'whatsapp-events.rejected');
   } catch {
@@ -62,5 +63,19 @@ export async function notifyWhatsappEvent(params: {
     } catch {
       /* nunca lança */
     }
+  }
+}
+
+/**
+ * Relê a cotação já gravada e emite o evento (não aciona o WorkSystem). Fire and forget: nunca lança.
+ */
+export async function emitWhatsappEventById(event: WhatsappEventType, cotacaoId: string | null | undefined): Promise<void> {
+  try {
+    if (!cotacaoId || !process.env.WHATSAPP_EVENTS_URL || !process.env.WHATSAPP_EVENTS_TOKEN) return;
+    const [row] = await sql<Record<string, any>[]>`SELECT * FROM cotacoes WHERE id = ${cotacaoId} LIMIT 1`;
+    if (!row) return;
+    await notifyWhatsappEvent({ event, cotacao: row });
+  } catch {
+    /* nunca lança */
   }
 }

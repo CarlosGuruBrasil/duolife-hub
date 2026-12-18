@@ -17,6 +17,7 @@ import {
   listInstallmentPayments,
   type AsaasPayment,
 } from '@/lib/asaas-client';
+import { emitWhatsappEventById } from '@/lib/whatsapp-events';
 import { NET4LIFE_CORRETORA_ID, NET4LIFE_PARTNER_IDS, notifyWorkSystemEvent } from '@/lib/worksystem-sync';
 
 export type RcServiceError = {
@@ -447,6 +448,8 @@ export async function generateRcContract(cotacao: Record<string, any>) {
       updated_at = NOW()
     WHERE id = ${cotacao.id}
   `;
+
+  void emitWhatsappEventById('contract_generated', String(cotacao.id));
 
   if (signUrlExpirado) {
     await sql`

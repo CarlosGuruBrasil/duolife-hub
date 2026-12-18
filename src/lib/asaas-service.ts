@@ -1,6 +1,7 @@
 import { sql } from './pg';
 import { getSideEffectsSuppression } from '@/lib/side-effects-guard';
 import { logger } from './logger';
+import { emitWhatsappEventById } from './whatsapp-events';
 import { parseJsonbField } from './json-safe';
 import { calcularPrecoServidor } from './pricing';
 import { ESTADOS_TERMINAIS } from './cotacao-status';
@@ -511,6 +512,8 @@ async function executeGenerateAsaasPayment(
 
     // Disparo do evento FATURA_GERADA (e-mail ao cliente), compartilhado pelos fluxos legado e v2.
     const dispatchFaturaGerada = async (checkoutId: string, linkBoleto: string) => {
+      // Único ponto por boleto novo (legado e v2), após a gravação de linkBoleto; ignora alreadyExisted.
+      void emitWhatsappEventById('payment_generated', String(cotacao.id));
       try {
         const [clientRow] = cotacao.client_id
           ? await sql<{ full_name: string; email: string; document_number: string; phone: string }[]>`
