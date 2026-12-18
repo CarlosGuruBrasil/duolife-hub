@@ -570,6 +570,7 @@ async function runRuntimeSchemaSetup(): Promise<void> {
   // Vinculação de leads à corretora
   await sql`ALTER TABLE leads ADD COLUMN IF NOT EXISTS corretora_id TEXT REFERENCES corretoras(id)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_leads_corretora_id ON leads (corretora_id)`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS leads_whatsapp_external ON leads (source_system, external_id) WHERE source_system = 'whatsapp'`;
   await sql`UPDATE leads SET corretora_id = 'corretora_net4life_001' WHERE corretora_id IS NULL`;
 
   // Clientes finais segurados
