@@ -4,6 +4,9 @@ import { NextRequest } from 'next/server';
 const state = vi.hoisted(() => ({
   calls: [] as { q: string; values: unknown[]; via: 'global' | 'tx' }[],
   updateThrows: false,
+  begins: 0,
+  committed: 0,
+  rolledBack: 0,
   quote: null as null | Record<string, unknown>,
   client: null as null | Record<string, unknown>,
   activeSale: false,
@@ -30,7 +33,17 @@ vi.mock('@/lib/pg', () => {
       return [];
     });
   const sql = Object.assign(make('global'), {
-    begin: async (fn: (tx: unknown) => Promise<unknown>) => fn(make('tx')),
+    begin: async (fn: (tx: unknown) => Promise<unknown>) => {
+      state.begins += 1;
+      try {
+        const out = await fn(make('tx'));
+        state.committed += 1;
+        return out;
+      } catch (e) {
+        state.rolledBack += 1;
+        throw e;
+      }
+    },
   });
   return { sql };
 });
@@ -47,6 +60,7 @@ vi.mock('@/lib/pricing', () => ({
 }));
 
 import { PATCH } from '../../app/api/internal/rc/quotes/[id]/route';
+import { SERVER_CONTROLLED_CLIENT_DATA_KEYS } from '@/lib/rc-client-data';
 import { calcularPrecoServidor } from '@/lib/pricing';
 
 const EMAIL_OLD = 'maria.souza@example.com';
@@ -102,6 +116,9 @@ beforeEach(() => {
   state.otherQuote = false;
   state.updateRows = 1;
   state.updateThrows = false;
+  state.begins = 0;
+  state.committed = 0;
+  state.rolledBack = 0;
   vi.mocked(calcularPrecoServidor).mockClear();
 });
 
@@ -262,5 +279,40 @@ describe('PATCH /api/internal/rc/quotes/{id}', () => {
     );
     expect(writes.length).toBeGreaterThan(3);
     expect(writes.every((c) => c.via === 'tx')).toBe(true);
+  });
+
+  it('plano indisponível: 422 sem nenhuma escrita no cadastro mestre nem na cotação', async () => {
+    vi.mocked(calcularPrecoServidor).mockResolvedValueOnce(null as never);
+    const res = await call({ ...body, tipoDePlano: 'inexistente', fields: { clientEmail: EMAIL_NEW } });
+    expect(res.status).toBe(422);
+    expect(issued()).not.toMatch(/INSERT INTO insurance_clients|UPDATE insurance_clients|UPDATE cotacoes/);
+  });
+
+  it('zero linhas afetadas reverte a transação e responde stale', async () => {
+    state.updateRows = 0;
+    const res = await call({ ...body, fields: { clientEmail: EMAIL_NEW } });
+    const json = await res.json();
+    expect(json).toMatchObject({ applied: false, stale: true });
+    expect(state.rolledBack).toBe(1);
+    expect(state.committed).toBe(0);
+  });
+
+  it('clientData não altera chaves do servidor, mas mescla as permitidas', async () => {
+    const forged: Record<string, unknown> = {};
+    for (const k of SERVER_CONTROLLED_CLIENT_DATA_KEYS) forged[k] = 'forjado';
+    state.quote = makeQuote({
+      client_data: {
+        tipoDePlano: '100k', tipo: '100k', parcela: 1, valor: 1200, valorParcela: 1200, renovacao: false,
+        descontoManualPercent: 5, cidade: 'Floripa',
+      },
+    });
+    await call({ ...body, clientData: { ...forged, oab: '12345/SC', cidade: 'Joinville' } });
+    const up = quoteUpdate()!;
+    const written = JSON.parse(up.values.find((v) => typeof v === 'string' && v.includes('oab')) as string);
+    expect(written).toMatchObject({
+      tipoDePlano: '100k', tipo: '100k', parcela: 1, valor: 1200, valorParcela: 1200, renovacao: false,
+      descontoManualPercent: 5, oab: '12345/SC', cidade: 'Joinville',
+    });
+    for (const k of SERVER_CONTROLLED_CLIENT_DATA_KEYS) expect(written[k]).not.toBe('forjado');
   });
 });

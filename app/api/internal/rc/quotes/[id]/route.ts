@@ -6,7 +6,8 @@ import { parseJsonbField } from '@/lib/json-safe';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { calcularPrecoServidor } from '@/lib/pricing';
-import { getRcQuoteDetail } from '@/lib/rc-service';
+import { stripServerClientDataKeys } from '@/lib/rc-client-data';
+import { getNet4LifeRcQuoteById, getRcQuoteDetail } from '@/lib/rc-service';
 import { ensureSchema } from '@/lib/schema';
 import { normalizePhoneKey, type IdentityReason } from '@/lib/whatsapp-identity';
 
@@ -46,6 +47,9 @@ const patchSchema = z.object({
   parcela: z.coerce.number().int().min(1).max(6).optional(),
   cupomCodigo: z.string().trim().optional(),
 });
+
+/** Aborta a transação (rollback) quando a gravação protegida por versão não afeta linhas. */
+class StaleWriteError extends Error {}
 
 type OpenConflict = { fields: string[]; reason: IdentityReason | string | undefined };
 
@@ -133,6 +137,36 @@ export async function PATCH(
       const clientData = parseJsonbField<Record<string, any>>(quote.client_data);
       const fields = data.fields ?? {};
 
+      // O preço sai antes de qualquer escrita, para o 422 não deixar o cadastro mestre alterado.
+      // Recalcula o preço só quando plano, parcela ou cupom foram informados.
+      const repricing = data.tipoDePlano !== undefined || data.parcela !== undefined || data.cupomCodigo !== undefined;
+      let price: { valorTotal: number; valorParcela: number; qtdParcelas: number; descontoPercentual?: number } | undefined;
+      const pricingPatch: Record<string, unknown> = {};
+      if (repricing) {
+        const tipoDePlano = data.tipoDePlano ?? String(clientData.tipoDePlano ?? clientData.tipo ?? '');
+        const cupomCodigo = data.cupomCodigo ?? (clientData.cupomCodigo ? String(clientData.cupomCodigo) : null);
+        const descontoManualPercent = Math.min(40, Math.max(0, Number(clientData.descontoManualPercent || 0)));
+        const calculated = await calcularPrecoServidor({
+          tipoDePlano,
+          qtdParcelasSolicitada: data.parcela ?? Number(clientData.parcela ?? 1),
+          cupomCodigo: cupomCodigo || null,
+          descontoManualPercent,
+        });
+        if (!calculated) {
+          return Response.json({ error: 'Plano de RC não encontrado ou indisponível' }, { status: 422 });
+        }
+        price = calculated;
+        Object.assign(pricingPatch, {
+          tipoDePlano,
+          tipo: tipoDePlano,
+          ...(cupomCodigo ? { cupomCodigo } : {}),
+          ...(descontoManualPercent > 0 ? { descontoPercentual: calculated.descontoPercentual } : {}),
+          valor: calculated.valorTotal,
+          valorParcela: calculated.valorParcela,
+          parcela: calculated.qtdParcelas,
+        });
+      }
+
       // Cadastro mestre: só passa pela regra de identidade quando há campo do cadastro.
       let quoteName: string = quote.client_name;
       let quoteEmail: string | null = quote.client_email ?? null;
@@ -208,36 +242,7 @@ export async function PATCH(
         }
       }
 
-      // Recalcula o preço só quando plano, parcela ou cupom foram informados.
-      const repricing = data.tipoDePlano !== undefined || data.parcela !== undefined || data.cupomCodigo !== undefined;
-      let price: { valorTotal: number; valorParcela: number; qtdParcelas: number; descontoPercentual?: number } | undefined;
-      const pricingPatch: Record<string, unknown> = {};
-      if (repricing) {
-        const tipoDePlano = data.tipoDePlano ?? String(clientData.tipoDePlano ?? clientData.tipo ?? '');
-        const cupomCodigo = data.cupomCodigo ?? (clientData.cupomCodigo ? String(clientData.cupomCodigo) : null);
-        const descontoManualPercent = Math.min(40, Math.max(0, Number(clientData.descontoManualPercent || 0)));
-        const calculated = await calcularPrecoServidor({
-          tipoDePlano,
-          qtdParcelasSolicitada: data.parcela ?? Number(clientData.parcela ?? 1),
-          cupomCodigo: cupomCodigo || null,
-          descontoManualPercent,
-        });
-        if (!calculated) {
-          return Response.json({ error: 'Plano de RC não encontrado ou indisponível' }, { status: 422 });
-        }
-        price = calculated;
-        Object.assign(pricingPatch, {
-          tipoDePlano,
-          tipo: tipoDePlano,
-          ...(cupomCodigo ? { cupomCodigo } : {}),
-          ...(descontoManualPercent > 0 ? { descontoPercentual: calculated.descontoPercentual } : {}),
-          valor: calculated.valorTotal,
-          valorParcela: calculated.valorParcela,
-          parcela: calculated.qtdParcelas,
-        });
-      }
-
-      const mergedClientData = { ...clientData, ...(data.clientData ?? {}), ...pricingPatch };
+      const mergedClientData = { ...clientData, ...stripServerClientDataKeys(data.clientData), ...pricingPatch };
       const conflictJson = newConflict ? JSON.stringify(newConflict.snapshot) : null;
 
       const updated = await tx<{ id: string }[]>`
@@ -257,15 +262,8 @@ export async function PATCH(
       `;
 
       if (updated.length === 0) {
-        // Outra requisição gravou uma versão igual ou mais nova entre a leitura e a gravação.
-        const current = (await lockQuote(tx, id, corretoraId)) ?? quote;
-        const currentMeta = parseJsonbField<Record<string, any>>(current.metadata);
-        return patchResponse(
-          current,
-          Number(currentMeta.whatsappDataVersion ?? storedVersion),
-          { applied: false, stale: true },
-          openConflictOf(current),
-        );
+        // Outra versão igual ou mais nova venceu: reverte tudo (inclusive o cadastro mestre).
+        throw new StaleWriteError();
       }
 
       const conflict: OpenConflict | null = newConflict
@@ -280,6 +278,18 @@ export async function PATCH(
       );
     });
   } catch (err) {
+    if (err instanceof StaleWriteError) {
+      const current = await getNet4LifeRcQuoteById(id);
+      if (current) {
+        const currentMeta = parseJsonbField<Record<string, any>>(current.metadata);
+        return patchResponse(
+          current,
+          Number(currentMeta.whatsappDataVersion ?? 0),
+          { applied: false, stale: true },
+          openConflictOf(current),
+        );
+      }
+    }
     logger.error({ err, cotacaoId: id }, 'api.internal.rc.quotes.patch_failed');
     return Response.json({ error: 'Erro interno ao atualizar cotação RC' }, { status: 500 });
   }
