@@ -1,6 +1,7 @@
 import { logger } from '@/lib/logger';
 import { parseJsonbField } from '@/lib/json-safe';
 import { sql } from '@/lib/pg';
+import { notifyWhatsappEvent } from '@/lib/whatsapp-events';
 
 export const NET4LIFE_CORRETORA_ID = 'corretora_net4life_001';
 
@@ -36,6 +37,8 @@ export async function notifyWorkSystemEvent(params: {
   docToken?: string | null;
 }) {
   const { event } = params;
+  // WhatsApp independe da integração WorkSystem: dispara antes dos guards (fire and forget, nunca lança).
+  void notifyWhatsappEvent({ event, cotacao: params.cotacao });
   const baseUrl = (process.env.WORKSYSTEM_API_URL || '').trim().replace(/\/+$/, '');
   const token = (process.env.WORKSYSTEM_API_TOKEN || process.env.POLICY_LOOKUP_TOKEN || '').trim();
   if (!baseUrl || !token) return;

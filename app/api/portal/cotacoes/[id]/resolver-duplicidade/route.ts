@@ -4,6 +4,7 @@ import { verifyPartnerAuth, getPartnerAccessContext, unauthorized } from '@/lib/
 import { ensureSchema } from '@/lib/schema';
 import { sql } from '@/lib/pg';
 import { logger } from '@/lib/logger';
+import { notifyWhatsappEvent } from '@/lib/whatsapp-events';
 
 const resolveSchema = z.object({
   choice: z.enum(['MANTER_ORIGINAL', 'USAR_NOVOS']),
@@ -200,6 +201,16 @@ export async function POST(
         )
       `;
     });
+
+    // Fire and forget: nunca altera a resposta nem bloqueia.
+    void (async () => {
+      try {
+        const [updated] = await sql<Record<string, any>[]>`SELECT * FROM cotacoes WHERE id = ${cotacao.id} LIMIT 1`;
+        await notifyWhatsappEvent({ event: 'cadastral_conflict_resolved', cotacao: updated || cotacao });
+      } catch {
+        // nunca afeta a resposta da rota
+      }
+    })();
 
     return NextResponse.json({
       ok: true,
