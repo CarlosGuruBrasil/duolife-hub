@@ -3,7 +3,7 @@ import { verifyAuth, unauthorized, isInternalUser, canApplyManualDiscount } from
 import { getAccessibleQuoteById } from '@/lib/access';
 import { upsertInsuranceClient } from '@/lib/insurance-ops';
 import { parseJsonbField } from '@/lib/json-safe';
-import { calcularPrecoServidor } from '@/lib/pricing';
+import { calcularPrecoServidor, precoErrorResponse, snapshotFields, stripSnapshotKeys, type PrecoCalculado } from '@/lib/pricing';
 import { parseCurrencyToNumber, sanitizePlanFinancials, calculatePolicyExpiryDate } from '@/lib/format';
 import { parseAtuacaoList } from '@/lib/atuacao';
 import { buildClientePerfil } from '@/lib/client-perfil';
@@ -237,7 +237,9 @@ export async function PATCH(
       'client_id',
     ];
 
-    const sanitizedInputClientData = { ...inputClientData };
+    // Snapshot do preço (priceTableId, semJuros, cupomCodigo...) só o servidor grava: remove o que veio do cliente.
+    // O cupom pedido na edição é lido de inputClientData abaixo, antes de ser removido aqui.
+    const sanitizedInputClientData: Record<string, unknown> = stripSnapshotKeys(inputClientData);
     for (const key of PROTECTED_CLIENT_DATA_KEYS) {
       delete sanitizedInputClientData[key];
     }
@@ -322,7 +324,13 @@ export async function PATCH(
       ? (rawNotes ? String(rawNotes) : null)
       : cotacao.notes;
 
-    const cupomCodigo = (payload.cupomCodigo ?? sanitizedInputClientData.cupomCodigo ?? currentClientData.cupomCodigo) as string | null | undefined;
+    const cupomCodigo = (payload.cupomCodigo ?? inputClientData.cupomCodigo ?? currentClientData.cupomCodigo) as string | null | undefined;
+
+    // Cotação vinda do site Wix segue no cálculo antigo também na edição (o cliente viu o preço do Wix).
+    const origemVenda: 'duolife' | 'wix' =
+      currentClientData.origemVenda === 'wix' || (cotacao as Record<string, unknown>).flow_type === 'wix_s2s'
+        ? 'wix'
+        : 'duolife';
 
     // Extração de prêmio manual: permitido APENAS para operadores internos (isInternalUser)
     // quando enviado explicitamente em payload.premioFinal / proposalData.premioFinal.
@@ -341,6 +349,8 @@ export async function PATCH(
     let premioFinal: number | null = cotacao.premio_final !== null ? Number(cotacao.premio_final) : null;
     let valorParcelaCalculada: number | null = null;
     let parcelasCalculadas: number = parcela;
+    // Preço recalculado nesta edição (sem snapshot): reescreve o snapshot inteiro gravado na cotação.
+    let precoRecalculado: PrecoCalculado | null = null;
 
     let resolvedFlowKey =
       (cotacao as Record<string, unknown>).product_flow_key ||
@@ -377,24 +387,33 @@ export async function PATCH(
           ? Math.round((premioFinal / parcelasCalculadas) * 100) / 100
           : premioFinal;
       } else {
-        const precoCalculado = await calcularPrecoServidor({
-          tipoDePlano: planoCodigo,
-          qtdParcelasSolicitada: parcela,
-          cupomCodigo,
-          descontoManualPercent: canApplyManualDiscount(user) || correcaoFinanceira
-            ? (Number(
-                proposal.descontoManualPercent ??
-                payload.descontoManualPercent ??
-                sanitizedInputClientData.descontoManualPercent ??
-                currentClientData.descontoManualPercent
-              ) || 0)
-            : 0,
-          flowKey: resolvedFlowKey ? String(resolvedFlowKey) : null,
-          productId: cotacao.product_id,
-          grupoTarifario: resolvedGrupoTarifario,
-        });
+        let precoCalculado: PrecoCalculado | null;
+        try {
+          precoCalculado = await calcularPrecoServidor({
+            tipoDePlano: planoCodigo,
+            qtdParcelasSolicitada: parcela,
+            cupomCodigo,
+            descontoManualPercent: canApplyManualDiscount(user) || correcaoFinanceira
+              ? (Number(
+                  proposal.descontoManualPercent ??
+                  payload.descontoManualPercent ??
+                  sanitizedInputClientData.descontoManualPercent ??
+                  currentClientData.descontoManualPercent
+                ) || 0)
+              : 0,
+            flowKey: resolvedFlowKey ? String(resolvedFlowKey) : null,
+            productId: cotacao.product_id,
+            grupoTarifario: resolvedGrupoTarifario,
+            origem: origemVenda,
+          });
+        } catch (err) {
+          const resposta = precoErrorResponse(err);
+          if (resposta) return resposta;
+          throw err;
+        }
 
         if (precoCalculado) {
+          precoRecalculado = precoCalculado;
           premioFinal = precoCalculado.valorTotal;
           valorParcelaCalculada = precoCalculado.valorParcela;
           parcelasCalculadas = precoCalculado.qtdParcelas;
@@ -880,6 +899,17 @@ export async function PATCH(
       ...(crc !== undefined ? { crc } : {}),
       ...(crcUf !== undefined ? { crcUf, ufCrc: crcUf } : {}),
     };
+
+    // Preço recalculado: grava o cupom que entrou no cálculo e reescreve o snapshot inteiro (por último, nada do
+    // cliente sobrepõe). Pela tabela, o desconto exibido passa a ser o que o servidor aplicou. Sem recálculo
+    // (prêmio manual do operador ou cotação já assinada), o snapshot gravado antes continua valendo.
+    if (precoRecalculado) {
+      Object.assign(mergedClientData, {
+        cupomCodigo: cupomCodigo ? String(cupomCodigo) : null,
+        ...snapshotFields(precoRecalculado, origemVenda),
+        ...(precoRecalculado.fonte === 'tabela' ? { descontoPercentual: precoRecalculado.descontoPercentual } : {}),
+      });
+    }
 
     // Blindagem de integridade: se não for seguro de saúde, expurga campos residuais de saúde
     if (!isSaude) {

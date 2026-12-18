@@ -2,7 +2,7 @@ import { sql } from './pg';
 import { getSideEffectsSuppression } from '@/lib/side-effects-guard';
 import { logger } from './logger';
 import { parseJsonbField } from './json-safe';
-import { calcularPrecoServidor } from './pricing';
+import { calcularPrecoServidor, precoEmissaoParams } from './pricing';
 import { ESTADOS_TERMINAIS } from './cotacao-status';
 import { getAsaasConfig } from './system-settings';
 import { dispatchDomainEvent } from './triggers/dispatcher';
@@ -407,6 +407,9 @@ async function executeGenerateAsaasPayment(
         grupoTarifario: isHealthQuote(cotacao, clientData)
           ? (String(clientData.grupoTarifario || clientData.grupo || '') || null)
           : null,
+        // Com snapshot: versão e desconto gravados. Sem: cálculo antigo. Erro de preço cai no catch geral
+        // (ok: false com a mensagem), nunca vira valor zero/fallback.
+        ...precoEmissaoParams(clientData),
       });
 
       valorTotal = preco ? Math.round(preco.valorTotal * 100) / 100 : 0;

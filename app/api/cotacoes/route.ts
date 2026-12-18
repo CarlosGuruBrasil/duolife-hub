@@ -6,7 +6,7 @@ import { sql } from '@/lib/pg';
 import { ensureSchema, seedInitialData } from '@/lib/schema';
 import { upsertInsuranceClient, handleClientRegistrationIntegrity } from '@/lib/insurance-ops';
 import { notificarVendedorConflitoCadastral } from '@/lib/cadastral-alerts';
-import { calcularPrecoServidor } from '@/lib/pricing';
+import { calcularPrecoServidor, precoErrorResponse, snapshotFields, stripSnapshotKeys } from '@/lib/pricing';
 import { getRamoConfig, buildRamoZodSchema } from '@/lib/product-schemas';
 import { somenteDigitos } from '@/lib/documento';
 
@@ -486,15 +486,23 @@ export async function POST(req: NextRequest) {
       : (isDiscountAuthorized ? rawManualDiscount : 0);
     const effectiveCupomCodigo = publicToken ? null : (clientDataInput.cupomCodigo as string | null | undefined);
 
-    const preco = await calcularPrecoServidor({
-      tipoDePlano: (clientDataInput.tipo as string) || (clientDataInput.tipoDePlano as string) || null,
-      qtdParcelasSolicitada: Number(clientDataInput.parcela) || 1,
-      cupomCodigo: effectiveCupomCodigo,
-      descontoManualPercent: effectiveDescontoPercent,
-      flowKey: product.flow_key || (clientDataInput.flowKey as string) || null,
-      productId: product.id,
-      grupoTarifario: (clientDataInput.grupoTarifario as string) || (clientDataInput.grupo as string) || null,
-    });
+    // Cotação nova: calcula sem snapshot (a chave decide a fonte) e grava o snapshot do resultado no client_data.
+    let preco: Awaited<ReturnType<typeof calcularPrecoServidor>>;
+    try {
+      preco = await calcularPrecoServidor({
+        tipoDePlano: (clientDataInput.tipo as string) || (clientDataInput.tipoDePlano as string) || null,
+        qtdParcelasSolicitada: Number(clientDataInput.parcela) || 1,
+        cupomCodigo: effectiveCupomCodigo,
+        descontoManualPercent: effectiveDescontoPercent,
+        flowKey: product.flow_key || (clientDataInput.flowKey as string) || null,
+        productId: product.id,
+        grupoTarifario: (clientDataInput.grupoTarifario as string) || (clientDataInput.grupo as string) || null,
+      });
+    } catch (err) {
+      const resposta = precoErrorResponse(err);
+      if (resposta) return resposta;
+      throw err;
+    }
 
     if (!preco) {
       return Response.json({ error: 'Não foi possível calcular o preço do plano selecionado' }, { status: 422 });
@@ -509,8 +517,11 @@ export async function POST(req: NextRequest) {
       return 'Não';
     };
 
+    // Chaves do snapshot vindas do cliente nunca são gravadas; o servidor grava as suas por último.
+    // O cupom fica gravado só se entrou no cálculo (a emissão de cotação legada revalida por ele).
     const clientDataFinal = {
-      ...clientDataInput,
+      ...stripSnapshotKeys(clientDataInput),
+      ...(effectiveCupomCodigo ? { cupomCodigo: effectiveCupomCodigo } : {}),
       propostaRecusada: normalizeSimNao(clientDataInput.propostaRecusada),
       reclamacaoProfissional: normalizeSimNao(clientDataInput.reclamacaoProfissional),
       investigacaoAutoridade: normalizeSimNao(clientDataInput.investigacaoAutoridade),
@@ -525,6 +536,7 @@ export async function POST(req: NextRequest) {
       parcela: preco.qtdParcelas,
       linkToken: publicToken || null,
       linkDescontoPreAplicado: publicToken ? publicLinkDiscountPercent : undefined,
+      ...snapshotFields(preco, 'duolife'),
     };
     const premioCalculado = preco.valorTotal;
 

@@ -3,7 +3,14 @@ import { logger } from '@/lib/logger';
 import { getRamoConfig, RamoConfig, PlanoDefinition } from '@/lib/product-schemas';
 import { validarCpf, validarCnpj } from '@/lib/documento';
 import { parseCurrencyToNumber } from '@/lib/format';
-import { calcularPrecoServidor } from '@/lib/pricing';
+import {
+  calcularPrecoServidor,
+  PrecoTabelaIndisponivelError,
+  snapshotFields,
+  stripSnapshotKeys,
+  type CalcularPrecoServidorParams,
+} from '@/lib/pricing';
+import { PrecoRegraError } from '@/lib/price-discount-rules';
 import { determinarTipoContrato } from '@/lib/pdf-contract-generator';
 import { gerarContratoPdfGotenberg } from '@/lib/gotenberg-contract-generator';
 import { criarDocumentoZapSignDireto } from '@/lib/zapsign-direct-docs';
@@ -24,6 +31,27 @@ import {
   QuoteSimulationResult,
   SalesSessionStatus,
 } from '../types';
+
+// Erros de preço (regra de desconto/parcelamento ou tabela indisponível) chegam ao agente com a mensagem em pt-BR,
+// em vez de virar INTERNAL_ERROR genérico no servidor MCP.
+async function calcularPrecoMcp(params: CalcularPrecoServidorParams) {
+  try {
+    return await calcularPrecoServidor(params);
+  } catch (err) {
+    if (err instanceof PrecoRegraError) {
+      throw new McpException({
+        errorCode: 'PRICING_FAILED',
+        recoverable: true,
+        message: err.message,
+        details: { code: err.code },
+      }, 422);
+    }
+    if (err instanceof PrecoTabelaIndisponivelError) {
+      throw new McpException({ errorCode: 'PRICING_FAILED', recoverable: true, message: err.message }, 503);
+    }
+    throw err;
+  }
+}
 
 // -------------------------------------------------------------------------
 // Helpers de Normalização e Validação
@@ -665,7 +693,7 @@ export async function simulateQuote(input: {
   const qtdParcelasSolicitada = Number(input.installments) || 1;
 
   // Cálculo atuarial 100% server-side via pricing.ts — nunca confia em valores enviados pela IA
-  const preco = await calcularPrecoServidor({
+  const preco = await calcularPrecoMcp({
     tipoDePlano: input.plan,
     qtdParcelasSolicitada,
     cupomCodigo: input.couponCode || null,
@@ -794,8 +822,8 @@ export async function confirmQuote(input: {
 
   const qtdParcelasSolicitada = Number(input.installments || currentData.qtdParcelas || 1);
 
-  // Recálculo financeiro oficial
-  const preco = await calcularPrecoServidor({
+  // Recálculo financeiro oficial (cotação nova: sem snapshot; o snapshot do resultado vai para o client_data)
+  const preco = await calcularPrecoMcp({
     tipoDePlano: chosenPlan,
     qtdParcelasSolicitada,
     cupomCodigo: currentData.cupomCodigo || null,
@@ -895,7 +923,8 @@ export async function confirmQuote(input: {
         ${preco.valorTotal},
         'rascunho',
         ${JSON.stringify({
-          ...currentData,
+          ...stripSnapshotKeys(currentData),
+          ...(currentData.cupomCodigo ? { cupomCodigo: currentData.cupomCodigo } : {}),
           tipo: chosenPlan,
           tipoDePlano: chosenPlan,
           parcela: String(preco.qtdParcelas),
@@ -904,6 +933,7 @@ export async function confirmQuote(input: {
           valorTotal: preco.valorTotal,
           valorParcela: preco.valorParcela,
           formaPagamento: currentData.formaPagamento || 'BOLETO',
+          ...snapshotFields(preco, 'duolife'),
         })}::text::jsonb,
         ${'mcp_' + session.id.slice(0, 8)},
         CURRENT_DATE + interval '7 days',

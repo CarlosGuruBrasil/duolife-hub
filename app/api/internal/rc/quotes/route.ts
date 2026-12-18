@@ -4,7 +4,7 @@ import { isInternalAuthorized } from '@/lib/internal-auth';
 import { upsertInsuranceClient } from '@/lib/insurance-ops';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
-import { calcularPrecoServidor } from '@/lib/pricing';
+import { calcularPrecoServidor, precoErrorResponse, snapshotFields, stripSnapshotKeys } from '@/lib/pricing';
 import { listRcQuotes } from '@/lib/rc-service';
 import { ensureSchema, seedInitialData } from '@/lib/schema';
 
@@ -84,12 +84,19 @@ export async function POST(request: NextRequest) {
 
     const descontoManualPercent = Math.min(40, Math.max(0, Number(data.descontoManualPercent || 0)));
 
-    const preco = await calcularPrecoServidor({
-      tipoDePlano: data.tipoDePlano,
-      qtdParcelasSolicitada: data.parcela,
-      cupomCodigo: data.cupomCodigo || null,
-      descontoManualPercent,
-    });
+    let preco: Awaited<ReturnType<typeof calcularPrecoServidor>>;
+    try {
+      preco = await calcularPrecoServidor({
+        tipoDePlano: data.tipoDePlano,
+        qtdParcelasSolicitada: data.parcela,
+        cupomCodigo: data.cupomCodigo || null,
+        descontoManualPercent,
+      });
+    } catch (err) {
+      const resposta = precoErrorResponse(err);
+      if (resposta) return resposta;
+      throw err;
+    }
     if (!preco) {
       return Response.json({ error: 'Plano de RC não encontrado ou indisponível' }, { status: 422 });
     }
@@ -121,8 +128,9 @@ export async function POST(request: NextRequest) {
       renewedFromCotacaoId = previous?.id ?? null;
     }
 
+    // Snapshot do preço só o servidor grava (por último); o cupom fica se foi enviado (a emissão legada revalida por ele).
     const clientDataFinal = {
-      ...(data.clientData ?? {}),
+      ...stripSnapshotKeys(data.clientData ?? {}),
       tipoDePlano: data.tipoDePlano,
       tipo: data.tipoDePlano,
       ...(data.cupomCodigo ? { cupomCodigo: data.cupomCodigo } : {}),
@@ -135,6 +143,7 @@ export async function POST(request: NextRequest) {
       valor: preco.valorTotal,
       valorParcela: preco.valorParcela,
       parcela: preco.qtdParcelas,
+      ...snapshotFields(preco, 'duolife'),
     };
 
     const [cotacao] = await sql<{ id: string; status: string; created_at: Date }[]>`

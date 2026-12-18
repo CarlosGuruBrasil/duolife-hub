@@ -1,7 +1,7 @@
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { parseJsonbField } from '@/lib/json-safe';
-import { calcularPrecoServidor } from '@/lib/pricing';
+import { calcularPrecoServidor, precoEmissaoParams } from '@/lib/pricing';
 import { ESTADOS_TERMINAIS } from '@/lib/cotacao-status';
 import { getZapSignConfig } from '@/lib/system-settings';
 import {
@@ -202,6 +202,7 @@ export async function generateRcContract(cotacao: Record<string, any>) {
       qtdParcelasSolicitada,
       cupomCodigo,
       descontoManualPercent,
+      ...precoEmissaoParams(clientData),
     });
     if (preco) {
       valorTotal = preco.valorTotal;
@@ -663,6 +664,7 @@ export async function generateRcPayment(cotacao: Record<string, any>) {
         qtdParcelasSolicitada,
         cupomCodigo,
         descontoManualPercent,
+        ...precoEmissaoParams(clientData),
       });
       if (preco) {
         valorTotal = preco.valorTotal;

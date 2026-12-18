@@ -3,7 +3,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { sql } from './pg';
 import { parseJsonbField } from './json-safe';
-import { calcularPrecoServidor } from './pricing';
+import { calcularPrecoServidor, precoEmissaoParams } from './pricing';
 import { getCorretoraParaContrato, CorretoraContratoInfo } from './corretora-resolver';
 import { parseAtuacaoList } from './atuacao';
 import { logger } from './logger';
@@ -2602,6 +2602,7 @@ export async function gerarContratoPdfBuffer(cotacaoId: string): Promise<Contrat
 
   const grupoTarifario = String(clientData.grupoTarifario || clientData.grupo || '') || null;
 
+  // Com snapshot: versão da tabela e desconto gravados na cotação; sem: cálculo antigo. Erros de preço sobem.
   const preco = await calcularPrecoServidor({
     tipoDePlano: clientData.tipo || clientData.tipoDePlano || null,
     qtdParcelasSolicitada: Number(clientData.parcela) || 1,
@@ -2610,6 +2611,7 @@ export async function gerarContratoPdfBuffer(cotacaoId: string): Promise<Contrat
     flowKey,
     productId,
     grupoTarifario,
+    ...precoEmissaoParams(clientData),
   });
 
   const valorTotal = preco?.valorTotal ?? Number(cotacao.premio_final || cotacao.premio_calculado || 0);
