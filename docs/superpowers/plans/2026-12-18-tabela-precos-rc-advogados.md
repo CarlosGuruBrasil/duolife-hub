@@ -184,8 +184,17 @@ git commit -m "feat(precos): tela gerencia parcelas permitidas e exibe valores a
 Tasks 1 a 5 executadas na branch `worktree-tabela-precos-rc-advogados`. Desvios em relação ao plano, todos por descoberta durante a implementação:
 
 - **Juros só a partir de N parcelas (`interest_from_installments`).** O motor aplicava juros a toda parcela > 1 quando `interest_month > 0`; a planilha tem 2x–4x sem juros e só o 6x com 2% a.m. Nova coluna `price_tables.interest_from_installments` (RC Advogados = 5), novo campo `interestFromInstallments` no motor, na API e na tela. A validação de publicação passou a exigir os percentuais "de N parcelas em diante" a partir dessa coluna, e não de um 5 fixo.
-- **Sem `fmtMoney` novo.** `formatCurrency` de `src/lib/format.ts` já arredonda para exibição em 2 casas; foi reaproveitado.
+- **Sem `fmtMoney` novo.** A tela usa o formatador `brl` local (`toLocaleString` pt-BR, 2 casas); nenhum formatador novo foi criado e `formatCurrency` não é importado.
 - **2x–4x:** o valor cobrado é `ROUND(preço ÷ n, 2)`; a planilha divide sem arredondar (ex.: 1mi em 3x = 677,776667). Os testes aceitam diferença de até meio centavo na parcela e na distribuição nesses casos. Consequência a decidir na fase de cobrança: 3 × parcela pode diferir do preço em 1 centavo (resto de centavos na última parcela, spec §4.1 item 7).
 - **`price_plan_fixed`** continua na migração só porque a API a consulta; o bloqueio "valor fixo ainda não é editável" foi mantido, já que o RC Advogados não usa valor fixo.
 - **Teste de API com banco real** (`tests/integration/price-table-api.test.ts`, auth simulada) no lugar da verificação manual no navegador: a tela exige login de administrador. Ele pegou um erro real (parâmetro `integer[]` enviado como `text[]`). **A tela em si não foi aberta no navegador.**
 - Planilha oficial lida do arquivo `... IA corrigida.xlsx`; fixture em `tests/fixtures/rc-adv-planilha-oficial.json` (155 casos).
+
+### Revisão independente (18/12/2026) e correções
+Revisor (Opus, contexto limpo) sobre `42307c5..9485eeb`: nenhum achado crítico. Corrigidos, cada um com teste que falhava antes:
+- **Arredondamento do motor:** `Math.round(n + EPSILON)` não era half-up decimal (43.639 divergências de 1 centavo em preços de R$ 100–10.000; ex.: 100,35 a 30% dava 70,24, certo 70,25). Agora limpa o ponto flutuante a 12 dígitos antes de arredondar.
+- **Publicação com juros:** a regra só exigia que existisse algum percentual "de N em diante"; agora cada parcelamento com juros precisa usar esse conjunto (SQL e zod). Na tela, "Juros a partir de" e "A partir de quantas parcelas" andam juntos.
+- **Imutabilidade:** `UPDATE` não pode mais mover linhas para fora de tabela publicada; `INSERT` já como publicada é recusado; `TRUNCATE` do histórico é bloqueado.
+- **Concorrência:** publicar e criar versão travam o produto (`FOR UPDATE`).
+- **Tela:** baixar o máximo de parcelas remove as parcelas permitidas acima dele.
+Não corrigidos (registrados): migração 039 não re-executável (protegida por `schema_migrations`); `payee_ref` perdido ao salvar; limites de casas decimais no zod; validação de entrada do motor (NaN/negativo); auditoria `save_draft` só com contagens; conflito entre dois admins editando o mesmo rascunho.

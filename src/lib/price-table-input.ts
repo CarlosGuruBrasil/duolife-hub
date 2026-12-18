@@ -64,13 +64,13 @@ export function parsePriceTableInput(body: unknown): ParseResult {
       for (const code of pctParties) {
         const r = t.rates.filter((x) => x.party === code && x.from <= n).sort((a, c) => c.from - a.from)[0];
         if (!r) return fail(`Faixa de ${t.discountPct}%: falta o percentual de "${code}" em ${n}x`);
+        // parcelamento com juros precisa usar o conjunto de percentuais das parcelas com juros, não o do à vista
+        if (b.interestMonth > 0 && n >= b.interestFromInstallments && r.from < b.interestFromInstallments) {
+          return fail(`Faixa de ${t.discountPct}%: "${code}" usa os percentuais do à vista em ${n}x, que tem juros. O conjunto das parcelas com juros precisa começar em ${b.interestFromInstallments}x`);
+        }
         total += r.rate;
       }
       if (total > 1 + 1e-9) return fail(`Faixa de ${t.discountPct}%: a soma dos percentuais passa de 100% em ${n}x`);
-    }
-    if (b.interestMonth > 0 && b.allowedInstallments.some((n) => n >= b.interestFromInstallments)
-      && pctParties.some((code) => !t.rates.some((x) => x.party === code && x.from >= b.interestFromInstallments))) {
-      return fail(`Faixa de ${t.discountPct}%: faltam os percentuais das parcelas com juros (a partir de ${b.interestFromInstallments}x)`);
     }
   }
   return { ok: true, data: b };

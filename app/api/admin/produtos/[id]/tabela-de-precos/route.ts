@@ -6,7 +6,7 @@ import { isPlatformAdmin, verifyAdminAuth, unauthorized } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 
-// Tabela de preços e distribuição por produto (migração 039, ainda em rascunho em db/drafts).
+// Tabela de preços e distribuição por produto (migrações 039 e 040).
 // Só o rascunho é editável; publicada/arquivada é imutável (gatilhos no banco).
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -130,7 +130,8 @@ export async function POST(req: NextRequest, { params }: Ctx) {
   const b = parsed.data;
   try {
     const result = await sql.begin(async tx => {
-      const [prod] = await tx`SELECT id FROM products WHERE id = ${id}`;
+      // FOR UPDATE no produto serializa publicações e criações de versão: duas publicações simultâneas não deixam duas tabelas publicadas
+      const [prod] = await tx`SELECT id FROM products WHERE id = ${id} FOR UPDATE`;
       if (!prod) throw Object.assign(new Error('Produto não encontrado'), { code: '23000' });
 
       if (b.action === 'publish') {

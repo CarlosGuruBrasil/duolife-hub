@@ -497,7 +497,7 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="sm:col-span-2"><label className={labelCls}>Nome da tabela</label><input className={inputCls} disabled={!editable} value={t.name} onChange={(e) => upd({ name: e.target.value })} /></div>
           <div><label className={labelCls}>IOF (%)</label><Num suffix="%" label="IOF" value={t.iofPct} max={100} disabled={!editable} onChange={(v) => upd({ iofPct: v })} /></div>
-          <div><label className={labelCls}>Máx. de parcelas</label><Num label="Máximo de parcelas" step={1} min={1} max={12} value={t.maxInstallments} disabled={!editable} onChange={(v) => upd({ maxInstallments: v })} /></div>
+          <div><label className={labelCls}>Máx. de parcelas</label><Num label="Máximo de parcelas" step={1} min={1} max={12} value={t.maxInstallments} disabled={!editable} onChange={(v) => upd({ maxInstallments: v, allowed: v === null ? t.allowed : t.allowed.filter((n) => n <= v) })} /></div>
           <div className="sm:col-span-2">
             <label className={labelCls}>Parcelamentos oferecidos</label>
             <div className="flex flex-wrap gap-2 px-1 py-1.5">
@@ -511,7 +511,7 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
             </div>
           </div>
           <div><label className={labelCls}>Juros ao mês (%)</label><Num suffix="%" label="Juros ao mês" max={20} value={t.interestPct} disabled={!editable} onChange={(v) => upd({ interestPct: v })} /></div>
-          <div><label className={labelCls}>Juros a partir de (parcelas)</label><Num label="Juros a partir de quantas parcelas" step={1} min={2} max={12} value={t.interestFrom} disabled={!editable || !(t.interestPct && t.interestPct > 0)} onChange={(v) => upd({ interestFrom: v ?? 2 })} /></div>
+          <div><label className={labelCls}>Juros a partir de (parcelas)</label><Num label="Juros a partir de quantas parcelas" step={1} min={2} max={12} value={t.interestFrom} disabled={!editable || !(t.interestPct && t.interestPct > 0)} onChange={(v) => upd({ interestFrom: v ?? 2, ...(t.useAlt ? { altFrom: v ?? 2 } : {}) })} /></div>
           <div>
             <label className={labelCls}>Quem recebe o juros</label>
             <select className={selectCls} disabled={!editable || !(t.interestPct && t.interestPct > 0)} value={t.interestParty ?? ''} onChange={(e) => upd({ interestParty: e.target.value || null })}>
@@ -559,7 +559,7 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
           Usar percentuais diferentes para parcelamentos longos (ex.: com juros)
         </label>
         {t.useAlt && (<>
-          <div className="max-w-[220px]"><label className={labelCls}>A partir de quantas parcelas</label><Num label="A partir de quantas parcelas" step={1} min={2} max={12} value={t.altFrom} disabled={!editable} onChange={(v) => upd({ altFrom: v ?? 5 })} /></div>
+          <div className="max-w-[220px]"><label className={labelCls}>A partir de quantas parcelas</label><Num label="A partir de quantas parcelas" step={1} min={2} max={12} value={t.altFrom} disabled={!editable} onChange={(v) => upd({ altFrom: v ?? 5, ...(t.interestPct && t.interestPct > 0 ? { interestFrom: v ?? 5 } : {}) })} /></div>
           {rateTable('r5', `${t.altFrom}x em diante`, 'Percentuais próprios para estas parcelas.')}
         </>)}
       </section>

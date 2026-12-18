@@ -119,6 +119,8 @@ END;
 $$ LANGUAGE plpgsql;
 CREATE TRIGGER price_audit_no_change BEFORE UPDATE OR DELETE ON price_audit
   FOR EACH ROW EXECUTE FUNCTION price_audit_append_only();
+CREATE TRIGGER price_audit_no_truncate BEFORE TRUNCATE ON price_audit
+  FOR EACH STATEMENT EXECUTE FUNCTION price_audit_append_only();
 
 -- Imutabilidade: filhos só mudam enquanto a tabela-mãe é rascunho.
 CREATE OR REPLACE FUNCTION price_child_guard() RETURNS trigger AS $$
@@ -126,11 +128,17 @@ DECLARE
   tid TEXT;
   st TEXT;
 BEGIN
-  tid := CASE WHEN TG_OP = 'DELETE' THEN OLD.price_table_id ELSE NEW.price_table_id END;
-  SELECT status INTO st FROM price_tables WHERE id = tid;
-  IF st IS NOT NULL AND st <> 'draft' THEN
-    RAISE EXCEPTION 'Tabela publicada não pode ser alterada. Crie uma nova versão (rascunho).' USING ERRCODE = '23000';
-  END IF;
+  -- em UPDATE olha a tabela de origem e a de destino: mover uma linha para fora de uma tabela publicada também a altera
+  FOREACH tid IN ARRAY ARRAY[
+    CASE WHEN TG_OP = 'INSERT' THEN NULL ELSE OLD.price_table_id END,
+    CASE WHEN TG_OP = 'DELETE' THEN NULL ELSE NEW.price_table_id END
+  ] LOOP
+    CONTINUE WHEN tid IS NULL;
+    SELECT status INTO st FROM price_tables WHERE id = tid;
+    IF st IS NOT NULL AND st <> 'draft' THEN
+      RAISE EXCEPTION 'Tabela publicada não pode ser alterada. Crie uma nova versão (rascunho).' USING ERRCODE = '23000';
+    END IF;
+  END LOOP;
   RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
 END;
 $$ LANGUAGE plpgsql;
@@ -154,8 +162,15 @@ DECLARE
   party RECORD;
   total NUMERIC;
   rate_v NUMERIC;
-  missing INTEGER;
+  from_v INTEGER;
 BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status <> 'draft' THEN
+      RAISE EXCEPTION 'A tabela nasce como rascunho; a publicação passa pela validação completa.' USING ERRCODE = '23000';
+    END IF;
+    RETURN NEW;
+  END IF;
+
   IF TG_OP = 'DELETE' THEN
     IF OLD.status <> 'draft' THEN
       RAISE EXCEPTION 'Tabela publicada não pode ser apagada.' USING ERRCODE = '23000';
@@ -192,27 +207,21 @@ BEGIN
     END IF;
 
     FOR tier IN SELECT id, discount_pct FROM price_tiers WHERE price_table_id = NEW.id LOOP
-      -- com juros em parcelamento permitido, a faixa precisa do conjunto de percentuais próprio dessas parcelas
-      IF NEW.interest_month > 0 AND EXISTS (SELECT 1 FROM unnest(NEW.allowed_installments) a WHERE a >= NEW.interest_from_installments) THEN
-        SELECT count(*) INTO missing FROM price_parties p
-          WHERE p.price_table_id = NEW.id AND p.method <> 'residual'
-            AND NOT EXISTS (SELECT 1 FROM price_tier_rates r
-                            WHERE r.tier_id = tier.id AND r.party_code = p.party_code AND r.from_installments >= NEW.interest_from_installments);
-        IF missing > 0 THEN
-          RAISE EXCEPTION 'A faixa de % %% não tem os percentuais das parcelas com juros (a partir de %x).', tier.discount_pct, NEW.interest_from_installments
-            USING ERRCODE = '23000';
-        END IF;
-      END IF;
-
       FOREACH n IN ARRAY NEW.allowed_installments LOOP
         total := 0;
         FOR party IN SELECT party_code FROM price_parties WHERE price_table_id = NEW.id AND method <> 'residual' LOOP
-          SELECT r.rate INTO rate_v FROM price_tier_rates r
+          SELECT r.rate, r.from_installments INTO rate_v, from_v FROM price_tier_rates r
            WHERE r.tier_id = tier.id AND r.party_code = party.party_code AND r.from_installments <= n
            ORDER BY r.from_installments DESC LIMIT 1;
           IF NOT FOUND THEN
             RAISE EXCEPTION 'A faixa de % %% não tem percentual de todos os beneficiários em %x.', tier.discount_pct, n
               USING ERRCODE = '23000';
+          END IF;
+          -- parcelamento com juros precisa usar o conjunto de percentuais "de N parcelas em diante" das parcelas com juros,
+          -- não o do à vista: o percentual escolhido para esta parcela (o de maior from_installments <= n) tem de ser desse conjunto
+          IF NEW.interest_month > 0 AND n >= NEW.interest_from_installments AND from_v < NEW.interest_from_installments THEN
+            RAISE EXCEPTION 'A faixa de % %% usa os percentuais do à vista em %x, que tem juros: o conjunto de percentuais das parcelas com juros precisa começar em %x.',
+              tier.discount_pct, n, NEW.interest_from_installments USING ERRCODE = '23000';
           END IF;
           total := total + rate_v;
         END LOOP;
@@ -227,5 +236,5 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER price_tables_publish_guard BEFORE UPDATE OR DELETE ON price_tables
+CREATE TRIGGER price_tables_publish_guard BEFORE INSERT OR UPDATE OR DELETE ON price_tables
   FOR EACH ROW EXECUTE FUNCTION price_tables_guard();

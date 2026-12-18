@@ -29,7 +29,9 @@ export interface PriceResult {
   distributionTotal: Record<string, number>;
 }
 
-const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+// Half-up em 2 casas como o ROUND do Postgres/Excel. O produto em ponto flutuante (ex.: 100,35 × 0,7 = 70,24499…)
+// é limpo para 12 dígitos significativos antes de arredondar, senão metades exatas caem 1 centavo abaixo.
+const r2 = (n: number) => Math.round(Number((n * 100).toPrecision(12))) / 100;
 
 export function computePrice(i: PriceInput): PriceResult {
   if (i.installments < 1) throw new Error('installments < 1');

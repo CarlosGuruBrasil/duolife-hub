@@ -55,6 +55,12 @@ describe('parsePriceTableInput', () => {
   it('recusa soma de taxas > 100% numa faixa', () => {
     expect(err((b) => { b.tiers[1].rates[0].rate = 0.9; })).toMatch(/100%/);
   });
+  it('recusa 5x permitido com juros quando o conjunto das parcelas com juros só começa no 6x', () => {
+    expect(err((b) => {
+      b.allowedInstallments = [1, 5, 6];
+      for (const t of b.tiers) t.rates = t.rates.map((r) => (r.from > 1 ? { ...r, from: 6 } : r));
+    })).toMatch(/à vista em 5x|juros/i);
+  });
   it('recusa juros com 6x permitido e faixa sem os percentuais das parcelas com juros', () => {
     expect(err((b) => { b.tiers[1].rates = b.tiers[1].rates.filter((r) => r.from === 1); })).toMatch(/juros|parcel/i);
   });

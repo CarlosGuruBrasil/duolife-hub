@@ -11,10 +11,10 @@ d('migração 039 — tabelas de preço', () => {
   afterAll(async () => { await db?.drop(); });
 
   // Monta uma tabela rascunho mínima e válida para publicar: 1 plano, 4 beneficiários, 1 faixa, 6x com juros.
-  async function draft(opts: { interest?: number; interestParty?: string | null; with6x?: boolean; plans?: number; residuals?: number; ratesSum?: number } = {}) {
+  async function draft(opts: { interest?: number; interestParty?: string | null; with6x?: boolean; plans?: number; residuals?: number; ratesSum?: number; altFrom?: number } = {}) {
     const sql = db.sql;
     const id = `tbl-${++n}`;
-    const o = { interest: 0.02, interestParty: 'adm', with6x: true, plans: 1, residuals: 1, ratesSum: 0.9, ...opts };
+    const o = { interest: 0.02, interestParty: 'adm', with6x: true, plans: 1, residuals: 1, ratesSum: 0.9, altFrom: 5, ...opts };
     await sql`INSERT INTO price_tables (id, product_id, version, name, interest_month, interest_from_installments, interest_party, status)
               VALUES (${id}, 'prod-rc-001', ${n}, 'teste', ${o.interest}, 5, null, 'draft')`;
     for (const [i, c] of ['kev', 'broker', 'estipulante'].entries())
@@ -28,7 +28,7 @@ d('migração 039 — tabelas de preço', () => {
                 VALUES (${`${id}-p${p}`}, ${id}, ${`p${p}`}, 'Plano', 300000, 1200, ${p})`;
     await sql`INSERT INTO price_tiers (id, price_table_id, discount_pct) VALUES (${`${id}-t0`}, ${id}, 0)`;
     const each = o.ratesSum / 3;
-    const froms = o.with6x ? [1, 5] : [1];
+    const froms = o.with6x ? [1, o.altFrom] : [1];
     for (const from of froms) for (const c of ['kev', 'broker', 'estipulante'])
       await sql`INSERT INTO price_tier_rates (price_table_id, tier_id, party_code, from_installments, rate)
                 VALUES (${id}, ${`${id}-t0`}, ${c}, ${from}, ${each})`;
@@ -95,5 +95,32 @@ d('migração 039 — tabelas de preço', () => {
     const [r] = await db.sql`SELECT rate::text AS v FROM price_tier_rates WHERE tier_id = ${`${id}-t0`} AND party_code = 'kev' AND from_installments = 1`;
     expect(Number(p.v)).toBe(516.67);
     expect(Number(r.v)).toBe(0.123456);
+  });
+
+  // --- achados da revisão independente ---
+  it('rejeita publicar quando um parcelamento com juros usaria os percentuais do à vista', async () => {
+    // juros a partir de 5x, mas o conjunto "de N em diante" só começa no 6x: o 5x permitido cairia no conjunto do à vista
+    const id = await draft({ altFrom: 6 });
+    await db.sql`UPDATE price_tables SET allowed_installments = '{1,5,6}' WHERE id = ${id}`;
+    await expect(publish(id)).rejects.toThrow(/juros|5x/i);
+  });
+  it('aceita publicar quando o conjunto de percentuais começa exatamente no primeiro parcelamento com juros', async () => {
+    const id = await draft({ altFrom: 5 });
+    await db.sql`UPDATE price_tables SET allowed_installments = '{1,5,6}' WHERE id = ${id}`;
+    await expect(publish(id)).resolves.toBeDefined();
+  });
+  it('não deixa mover linhas para fora de uma tabela publicada', async () => {
+    const pub = await draft({ plans: 2 });
+    const other = await draft();
+    await publish(pub);
+    await expect(db.sql`UPDATE price_plans SET price_table_id = ${other} WHERE price_table_id = ${pub}`).rejects.toThrow(/publicada/i);
+  });
+  it('não deixa inserir uma tabela já nascida como publicada', async () => {
+    await expect(db.sql`INSERT INTO price_tables (id, product_id, version, name, status)
+                        VALUES ('pub-direta', 'prod-rc-001', 9999, 'x', 'published')`).rejects.toThrow(/rascunho|publica/i);
+  });
+  it('não deixa esvaziar o histórico com TRUNCATE', async () => {
+    await db.sql`INSERT INTO price_audit (entity, entity_id, action) VALUES ('price_table', 'x', 'teste')`;
+    await expect(db.sql`TRUNCATE price_audit`).rejects.toThrow(/histórico/i);
   });
 });

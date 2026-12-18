@@ -135,3 +135,19 @@ describe('planilha oficial RC Advogados', () => {
     expect(() => computePrice({ ...official, listPrice: 1200, discountPct: 40, installments: 1, rates })).toThrow('distribuição excede a parcela');
   });
 });
+
+describe('arredondamento half-up decimal (achado da revisão)', () => {
+  const base = { discountPct: 30, installments: 1 as const, rates: ratesFor(30) };
+  it('100,35 com 30% de desconto = 70,25 (70,245 arredonda para cima)', () => {
+    expect(computePrice({ ...official, ...base, listPrice: 100.35 }).price).toBe(70.25);
+  });
+  it('100,55 com 30% de desconto = 70,39 (70,385 arredonda para cima)', () => {
+    expect(computePrice({ ...official, ...base, listPrice: 100.55 }).price).toBe(70.39);
+  });
+  it('concorda com o half-up exato em centavos para preços de R$ 100 a R$ 1.000 e todas as faixas', () => {
+    for (let c = 10000; c <= 100000; c += 7) for (const d of [10, 20, 30, 40]) {
+      const exato = Math.floor((c * (100 - d) + 50) / 100) / 100; // inteiros: c em centavos × (100−d), half-up exato
+      expect(computePrice({ ...official, ...base, discountPct: d, rates: ratesFor(d), listPrice: c / 100 }).price).toBe(exato);
+    }
+  });
+});
