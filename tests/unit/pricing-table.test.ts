@@ -42,7 +42,7 @@ vi.mock('@/lib/price-table-runtime', async (importOriginal) => {
   };
 });
 
-import { calcularPrecoServidor, snapshotFromClientData, type PriceSnapshot } from '@/lib/pricing';
+import { calcularPrecoServidor, snapshotFromClientData, PrecoTabelaIndisponivelError, type PriceSnapshot } from '@/lib/pricing';
 import * as runtime from '@/lib/price-table-runtime';
 import { logger } from '@/lib/logger';
 import { PrecoRegraError } from '@/lib/price-discount-rules';
@@ -280,11 +280,40 @@ describe('calcularPrecoServidor — snapshot da cotação', () => {
     expect(loadById).not.toHaveBeenCalled();
   });
 
-  it('versão gravada não encontrada → valor antigo + logger.error', async () => {
+  const MSG_INDISPONIVEL = 'A tabela de preços desta cotação está indisponível. Tente novamente.';
+  const semLegado = () => expect(sqlCalls.some((s) => s.includes('wix_items'))).toBe(false);
+
+  it('versão gravada não encontrada → PrecoTabelaIndisponivelError, nunca o cálculo antigo', async () => {
+    wix.planos = [{ tipoDePlano: '300k', parcela: 'R$ 1.200,00' }];
     loadById.mockResolvedValue(null);
-    const r = await calcularPrecoServidor({ tipoDePlano: '300k', qtdParcelasSolicitada: 1, snapshot: snap() });
-    expect(r?.fonte).toBe('legado');
+    const p = calcularPrecoServidor({ tipoDePlano: '300k', qtdParcelasSolicitada: 1, snapshot: snap() });
+    await expect(p).rejects.toBeInstanceOf(PrecoTabelaIndisponivelError);
+    await expect(p).rejects.toThrow(MSG_INDISPONIVEL);
+    semLegado();
     expect(error.mock.calls[0][1]).toBe('pricing.table.unavailable');
+  });
+
+  it('erro ao ler a versão gravada → PrecoTabelaIndisponivelError, nunca o cálculo antigo', async () => {
+    wix.planos = [{ tipoDePlano: '300k', parcela: 'R$ 1.200,00' }];
+    loadById.mockRejectedValue(new Error('conexão perdida'));
+    await expect(calcularPrecoServidor({ tipoDePlano: '300k', qtdParcelasSolicitada: 1, snapshot: snap() }))
+      .rejects.toBeInstanceOf(PrecoTabelaIndisponivelError);
+    semLegado();
+    expect(error.mock.calls[0][1]).toBe('pricing.table.unavailable');
+  });
+
+  it('desconto congelado fora das faixas (15) → PrecoTabelaIndisponivelError, nunca o cálculo antigo', async () => {
+    wix.planos = [{ tipoDePlano: '300k', parcela: 'R$ 1.200,00' }];
+    loadById.mockResolvedValue(tabela());
+    await expect(calcularPrecoServidor({ tipoDePlano: '300k', qtdParcelasSolicitada: 1, snapshot: snap({ descontoPercentual: 15 }) }))
+      .rejects.toBeInstanceOf(PrecoTabelaIndisponivelError);
+    semLegado();
+    expect(error.mock.calls[0][1]).toBe('pricing.table.unavailable');
+  });
+
+  it('plano congelado ausente da tabela → null (sem erro)', async () => {
+    loadById.mockResolvedValue(tabela());
+    expect(await calcularPrecoServidor({ tipoDePlano: '200k', qtdParcelasSolicitada: 1, snapshot: snap() })).toBeNull();
   });
 
   it('PrecoRegraError do snapshot não é engolido', async () => {

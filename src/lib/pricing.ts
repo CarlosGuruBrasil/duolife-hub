@@ -197,11 +197,19 @@ async function chaveLigada(key: 'price_table_enabled' | 'price_table_shadow'): P
 }
 
 // Tabela indisponível (sem publicada, versão gravada sumiu, erro ao ler tabela/promoção ou tabela que não calcula):
-// é a única situação que cai no cálculo antigo.
+// é a única situação que cai no cálculo antigo — e só sem snapshot (com snapshot vira PrecoTabelaIndisponivelError).
 class TabelaIndisponivelError extends Error {
   constructor(public motivo: string, public causa?: unknown) {
     super(`tabela de preços indisponível: ${motivo}`);
     this.name = 'TabelaIndisponivelError';
+  }
+}
+
+// Cotação com snapshot cuja tabela gravada não pode ser lida ou não calcula: erro, nunca o cálculo antigo.
+export class PrecoTabelaIndisponivelError extends Error {
+  constructor() {
+    super('A tabela de preços desta cotação está indisponível. Tente novamente.');
+    this.name = 'PrecoTabelaIndisponivelError';
   }
 }
 
@@ -366,6 +374,8 @@ export async function calcularPrecoServidor(
             },
             'pricing.table.unavailable'
           );
+          // Cotação com valor congelado nunca é recalculada pelo cálculo antigo (não muda preço já combinado).
+          if (snapshot) throw new PrecoTabelaIndisponivelError();
           return calcularLegadoMarcado(params);
         }
       }
