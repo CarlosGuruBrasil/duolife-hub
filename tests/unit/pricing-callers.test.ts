@@ -157,6 +157,7 @@ describe('snapshotFields', () => {
       descontoOrigem: 'cupom',
       cupomCodigo: 'PROMO20',
       semJuros: false,
+      semJurosParcelas: [],
       precoDescontoPercentual: 20,
       origemVenda: 'duolife',
     });
@@ -173,13 +174,14 @@ describe('snapshotFields', () => {
 });
 
 describe('stripSnapshotKeys', () => {
-  it('remove exatamente as 7 chaves do snapshot e mantém o resto, sem alterar a entrada', () => {
+  it('remove exatamente as 8 chaves do snapshot e mantém o resto, sem alterar a entrada', () => {
     const entrada: Record<string, unknown> = {
       priceTableId: 'forjado',
       priceTableVersion: 99,
       descontoOrigem: 'vendedor',
       cupomCodigo: 'X',
       semJuros: true,
+      semJurosParcelas: [1, 2, 3, 4, 6],
       precoDescontoPercentual: 40,
       origemVenda: 'duolife',
       tipoDePlano: '300k',

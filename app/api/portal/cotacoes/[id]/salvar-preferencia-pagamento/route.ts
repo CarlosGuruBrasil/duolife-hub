@@ -5,6 +5,7 @@ import { sql } from '@/lib/pg';
 import { getAccessibleQuoteById } from '@/lib/access';
 import { parseJsonbField } from '@/lib/json-safe';
 import { generateAsaasPaymentForQuote, resolveOfferedBillingType } from '@/lib/asaas-service';
+import { calcularPrecoServidor, precoEmissaoParams, precoErrorResponse } from '@/lib/pricing';
 
 export async function POST(
   req: NextRequest,
@@ -52,6 +53,26 @@ export async function POST(
     const parcelasNum = Math.max(1, Math.min(12, Math.floor(Number(body?.parcelas || 1))));
 
     const clientData = parseJsonbField<Record<string, any>>(cotacao.client_data);
+
+    // Cotação com preço congelado (snapshot): a quantidade escolhida precisa caber na tabela gravada (parcelas
+    // permitidas e máximo do plano). Quantidade recusada não é gravada (senão toda emissão posterior falharia).
+    const emissao = precoEmissaoParams(clientData);
+    if (emissao.snapshot) {
+      try {
+        await calcularPrecoServidor({
+          tipoDePlano: clientData.tipo || clientData.tipoDePlano || clientData.nomePlano || clientData.plano || null,
+          qtdParcelasSolicitada: parcelasNum,
+          flowKey: String(clientData.flowKey || cotacao.flow_key || '') || null,
+          productId: cotacao.product_id || null,
+          ...emissao,
+        });
+      } catch (err) {
+        const resposta = precoErrorResponse(err);
+        if (resposta) return resposta;
+        throw err;
+      }
+    }
+
     clientData.formaPagamentoPreferida = billingType;
     clientData.parcelasPreferidas = parcelasNum;
     clientData.preferenciaPagamentoSalvaEm = new Date().toISOString();

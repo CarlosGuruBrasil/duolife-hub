@@ -118,6 +118,8 @@ export interface PrecoCalculado {
   descontoOrigem?: DescontoOrigem;
   cupomCodigo?: string | null;
   semJuros?: boolean;
+  // Parcelas sem juros congeladas na cotação (lista da promoção ativa quando foi cotada; [] sem promoção).
+  semJurosParcelas?: number[];
 }
 
 // O que a cotação congela quando é calculada pela tabela (gravado no client_data).
@@ -127,7 +129,10 @@ export interface PriceSnapshot {
   descontoPercentual: number;
   descontoOrigem: DescontoOrigem;
   cupomCodigo: string | null;
+  // Legado (snapshots gravados antes de semJurosParcelas): só vale quando semJurosParcelas está ausente.
   semJuros: boolean;
+  // Parcelas sem juros congeladas (lista da promoção na cotação). Vale para qualquer quantidade escolhida depois.
+  semJurosParcelas?: number[];
 }
 
 export interface CalcularPrecoServidorParams {
@@ -155,6 +160,7 @@ export const SNAPSHOT_CLIENT_DATA_KEYS = [
   'descontoOrigem',
   'cupomCodigo',
   'semJuros',
+  'semJurosParcelas',
   'precoDescontoPercentual',
   'origemVenda',
 ] as const;
@@ -176,7 +182,17 @@ export function snapshotFromClientData(cd: Record<string, any>): PriceSnapshot |
     descontoOrigem: ORIGENS_DESCONTO.includes(cd.descontoOrigem) ? cd.descontoOrigem : 'nenhum',
     cupomCodigo: cd.cupomCodigo ? String(cd.cupomCodigo) : null,
     semJuros: cd.semJuros === true || cd.semJuros === 'true',
+    semJurosParcelas: lerSemJurosParcelas(cd.semJurosParcelas),
   };
+}
+
+// Lista estrita de inteiros positivos. Ausente (undefined/null) = undefined (vale o boolean antigo); qualquer outro
+// formato inválido = [] (nenhuma parcela sem juros: nunca concede juro zero por dado ilegível).
+function lerSemJurosParcelas(v: unknown): number[] | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (!Array.isArray(v)) return [];
+  if (!v.every((n) => typeof n === 'number' && Number.isInteger(n) && n > 0)) return [];
+  return [...v];
 }
 
 type SnapshotKey = (typeof SNAPSHOT_CLIENT_DATA_KEYS)[number];
@@ -191,6 +207,7 @@ export function snapshotFields(p: PrecoCalculado, origem: 'duolife' | 'wix'): Re
       descontoOrigem: p.descontoOrigem,
       cupomCodigo: p.cupomCodigo ?? null,
       semJuros: p.semJuros ?? false,
+      semJurosParcelas: p.semJurosParcelas ?? [],
       precoDescontoPercentual: p.descontoPercentual,
       origemVenda: origem,
     };
@@ -273,6 +290,10 @@ async function resolverFlowKey(params: CalcularPrecoServidorParams): Promise<str
 }
 
 // Erro de leitura de configuração conta como desligada.
+export async function tabelaPrecosLigada(): Promise<boolean> {
+  return chaveLigada('price_table_enabled');
+}
+
 async function chaveLigada(key: 'price_table_enabled' | 'price_table_shadow'): Promise<boolean> {
   try {
     const value = await getSystemSetting(key, 'false');
@@ -329,13 +350,22 @@ async function calcularPelaTabela(
   let descontoOrigem: DescontoOrigem;
   let cupomCodigo: string | null;
   let semJuros: boolean;
+  let semJurosParcelas: number[];
 
   if (snapshot) {
     // Valores congelados na cotação: sem revalidar cupom no Wix e sem olhar a promoção de hoje.
     discountPct = snapshot.descontoPercentual;
     descontoOrigem = snapshot.descontoOrigem;
     cupomCodigo = snapshot.cupomCodigo;
-    semJuros = snapshot.semJuros;
+    // A lista congelada vale para a quantidade pedida agora (o cliente pode trocar as parcelas depois de cotar).
+    // Snapshot antigo sem lista: o boolean valia para a quantidade cotada; preserva-o como lista dessa quantidade.
+    if (snapshot.semJurosParcelas) {
+      semJurosParcelas = snapshot.semJurosParcelas;
+      semJuros = semJurosParcelas.includes(installments);
+    } else {
+      semJuros = snapshot.semJuros;
+      semJurosParcelas = semJuros ? [installments] : [];
+    }
   } else {
     const cupom = params.cupomCodigo ? String(params.cupomCodigo).trim() : '';
     const temCupom = cupom.length > 0;
@@ -351,7 +381,9 @@ async function calcularPelaTabela(
     } catch (err) {
       throw new TabelaIndisponivelError('erro_ao_ler_promocao', err);
     }
-    semJuros = !!promo && promo.installments.includes(installments);
+    // Congela a lista inteira da promoção: cotação feita durante ela segue sem juros nessas parcelas depois.
+    semJurosParcelas = promo ? [...promo.installments] : [];
+    semJuros = semJurosParcelas.includes(installments);
   }
 
   let r: ReturnType<typeof priceFromTable>;
@@ -376,6 +408,7 @@ async function calcularPelaTabela(
     descontoOrigem,
     cupomCodigo,
     semJuros,
+    semJurosParcelas,
   };
 }
 

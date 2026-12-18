@@ -42,7 +42,7 @@ vi.mock('@/lib/price-table-runtime', async (importOriginal) => {
   };
 });
 
-import { calcularPrecoServidor, snapshotFromClientData, PrecoTabelaIndisponivelError, SNAPSHOT_CLIENT_DATA_KEYS, type PriceSnapshot } from '@/lib/pricing';
+import { calcularPrecoServidor, snapshotFromClientData, snapshotFields, PrecoTabelaIndisponivelError, SNAPSHOT_CLIENT_DATA_KEYS, type PriceSnapshot } from '@/lib/pricing';
 import * as runtime from '@/lib/price-table-runtime';
 import { logger } from '@/lib/logger';
 import { PrecoRegraError } from '@/lib/price-discount-rules';
@@ -408,9 +408,65 @@ describe('snapshotFromClientData', () => {
 });
 
 describe('SNAPSHOT_CLIENT_DATA_KEYS', () => {
-  it('lista as 7 chaves que o cliente não pode gravar', () => {
+  it('lista as 8 chaves que o cliente não pode gravar', () => {
     expect([...SNAPSHOT_CLIENT_DATA_KEYS].sort()).toEqual(
-      ['priceTableId', 'priceTableVersion', 'descontoOrigem', 'cupomCodigo', 'semJuros', 'precoDescontoPercentual', 'origemVenda'].sort()
+      ['priceTableId', 'priceTableVersion', 'descontoOrigem', 'cupomCodigo', 'semJuros', 'semJurosParcelas', 'precoDescontoPercentual', 'origemVenda'].sort()
     );
+  });
+});
+
+// R14: o snapshot guarda a lista de parcelas da promoção (não um boolean da contagem cotada). Se o cliente troca
+// a quantidade de parcelas depois (preferência de pagamento), o juro segue a lista congelada: exibido = cobrado.
+describe('R14 — semJurosParcelas no snapshot', () => {
+  it('cotação 1x feita com a promoção 6x ativa grava [6]; depois, 6x sai 6x de 120,00 (720,00) mesmo sem promoção hoje', async () => {
+    ligar();
+    getPromo.mockResolvedValue({ id: 'promo-1', kind: 'no_interest', installments: [6] });
+    const cotada = await calcularPrecoServidor({ tipoDePlano: '300k', qtdParcelasSolicitada: 1, descontoManualPercent: 40 });
+    expect(cotada).toMatchObject({ valorTotal: 720, qtdParcelas: 1, semJuros: false, semJurosParcelas: [6] });
+    const cd = snapshotFields(cotada!, 'duolife');
+    expect(cd.semJurosParcelas).toEqual([6]);
+
+    getPromo.mockResolvedValue(null);
+    loadById.mockResolvedValue(tabela());
+    const snapshot = snapshotFromClientData(JSON.parse(JSON.stringify(cd)));
+    const seis = await calcularPrecoServidor({ tipoDePlano: '300k', qtdParcelasSolicitada: 6, snapshot });
+    expect(seis).toMatchObject({ valorParcela: 120, valorTotal: 720, qtdParcelas: 6, semJuros: true, semJurosParcelas: [6] });
+    const quatro = await calcularPrecoServidor({ tipoDePlano: '300k', qtdParcelasSolicitada: 4, snapshot });
+    expect(quatro).toMatchObject({ valorParcela: 180, valorTotal: 720, semJuros: false });
+  });
+
+  it('cotação 1x sem promoção grava []; depois, 6x sai 6x de 128,54 (771,24) mesmo com promoção ativa hoje', async () => {
+    ligar();
+    const cotada = await calcularPrecoServidor({ tipoDePlano: '300k', qtdParcelasSolicitada: 1, descontoManualPercent: 40 });
+    expect(cotada).toMatchObject({ valorTotal: 720, semJurosParcelas: [] });
+
+    getPromo.mockClear();
+    getPromo.mockResolvedValue({ id: 'promo-1', kind: 'no_interest', installments: [6] });
+    loadById.mockResolvedValue(tabela());
+    const snapshot = snapshotFromClientData(JSON.parse(JSON.stringify(snapshotFields(cotada!, 'duolife'))));
+    const seis = await calcularPrecoServidor({ tipoDePlano: '300k', qtdParcelasSolicitada: 6, snapshot });
+    expect(seis).toMatchObject({ valorParcela: 128.54, valorTotal: 771.24, semJuros: false });
+    expect(getPromo).not.toHaveBeenCalled();
+  });
+
+  it('lista presente prevalece sobre o boolean antigo; sem lista, vale o boolean (compatibilidade)', async () => {
+    loadById.mockResolvedValue(tabela());
+    const base = { priceTableId: 'pt-v1', priceTableVersion: 1, descontoPercentual: 40, descontoOrigem: 'vendedor' as const, cupomCodigo: null };
+    const comLista = await calcularPrecoServidor({ tipoDePlano: '300k', qtdParcelasSolicitada: 6, snapshot: { ...base, semJuros: true, semJurosParcelas: [] } });
+    expect(comLista).toMatchObject({ valorTotal: 771.24, semJuros: false });
+    const antigo = await calcularPrecoServidor({ tipoDePlano: '300k', qtdParcelasSolicitada: 6, snapshot: { ...base, semJuros: true } });
+    expect(antigo).toMatchObject({ valorTotal: 720, semJuros: true, semJurosParcelas: [6] });
+  });
+
+  it('snapshotFromClientData: lista estrita de inteiros; ausente = undefined; inválida = []', () => {
+    const base = { priceTableId: 'pt-v1', priceTableVersion: 1, precoDescontoPercentual: 0 };
+    expect(snapshotFromClientData({ ...base, semJurosParcelas: [6] })?.semJurosParcelas).toEqual([6]);
+    expect(snapshotFromClientData({ ...base, semJurosParcelas: [4, 6] })?.semJurosParcelas).toEqual([4, 6]);
+    expect(snapshotFromClientData({ ...base, semJurosParcelas: [] })?.semJurosParcelas).toEqual([]);
+    expect(snapshotFromClientData(base)?.semJurosParcelas).toBeUndefined();
+    expect(snapshotFromClientData({ ...base, semJurosParcelas: null })?.semJurosParcelas).toBeUndefined();
+    for (const v of ['6', [6.5], ['6'], [6, 'x'], [0], [-6], { 0: 6 }, true]) {
+      expect(snapshotFromClientData({ ...base, semJurosParcelas: v })?.semJurosParcelas).toEqual([]);
+    }
   });
 });
