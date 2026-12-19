@@ -100,6 +100,50 @@ describe('PATCH /api/admin/cotacoes/[id]/cobranca — substituição forçada', 
     expect(preco).toMatchObject({ valorTotal: 771.24, valorParcela: 128.54 });
   });
 
+  // R19: o modal sempre manda valorTotal (pré-preenchido com o total da cobrança atual). Igual ao atual (±0,01) em
+  // cotação com snapshot = não explícito: reprecifica pela tabela congelada.
+  it('modal: 6x → 4x com valorTotal = total atual (771,24) → reprecifica: 4x de 180,00 (720,00)', async () => {
+    ordem = order('771.24', 6);
+    quote.client_data = SNAP;
+    const res = await PATCH(req({ forceRecreate: true, qtdParcelas: 4, valorTotal: 771.24, dueDate: '2026-12-28', billingType: 'BOLETO' }), params);
+    expect(res.status).toBe(200);
+    expect(custom()).not.toHaveProperty('valorTotal');
+    const preco = await calcularPrecoServidor({ tipoDePlano: '300k', qtdParcelasSolicitada: custom().qtdParcelas!, ...precoEmissaoParams(SNAP) });
+    expect(preco).toMatchObject({ valorTotal: 720, valorParcela: 180, qtdParcelas: 4 });
+  });
+
+  it('modal: 1x → 6x com valorTotal = 720 (diferença de 0,01) → reprecifica: 6x de 128,54 (771,24)', async () => {
+    ordem = order('720.00', 1);
+    quote.client_data = { ...SNAP, parcela: 1 };
+    await PATCH(req({ forceRecreate: true, qtdParcelas: 6, valorTotal: 720.01 }), params);
+    expect(custom()).not.toHaveProperty('valorTotal');
+    const preco = await calcularPrecoServidor({ tipoDePlano: '300k', qtdParcelasSolicitada: 6, ...precoEmissaoParams(quote.client_data) });
+    expect(preco).toMatchObject({ valorTotal: 771.24, valorParcela: 128.54 });
+  });
+
+  it('modal: 1x → 6x em cotação feita na promoção (semJurosParcelas [6]) → 6x de 120,00 (720,00)', async () => {
+    ordem = order('720.00', 1);
+    quote.client_data = { ...SNAP, parcela: 1, semJurosParcelas: [6] };
+    await PATCH(req({ forceRecreate: true, qtdParcelas: 6, valorTotal: 720 }), params);
+    expect(custom()).not.toHaveProperty('valorTotal');
+    const preco = await calcularPrecoServidor({ tipoDePlano: '300k', qtdParcelasSolicitada: 6, ...precoEmissaoParams(quote.client_data) });
+    expect(preco).toMatchObject({ valorTotal: 720, valorParcela: 120 });
+  });
+
+  it('valorTotal diferente do atual (mais de 0,01) continua explícito', async () => {
+    ordem = order('771.24', 6);
+    quote.client_data = SNAP;
+    await PATCH(req({ forceRecreate: true, qtdParcelas: 4, valorTotal: 771.26 }), params);
+    expect(custom()).toMatchObject({ valorTotal: 771.26, qtdParcelas: 4 });
+  });
+
+  it('cotação sem snapshot com valorTotal = atual: comportamento anterior (valor repassado)', async () => {
+    ordem = order('1200.00', 1);
+    quote.client_data = { tipo: '300k', parcela: 1 };
+    await PATCH(req({ forceRecreate: true, qtdParcelas: 2, valorTotal: 1200 }), params);
+    expect(custom()).toMatchObject({ valorTotal: 1200, qtdParcelas: 2 });
+  });
+
   it('valorTotal explícito do admin continua valendo', async () => {
     ordem = order('771.24', 6);
     quote.client_data = SNAP;

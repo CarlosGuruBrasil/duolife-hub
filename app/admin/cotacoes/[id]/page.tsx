@@ -5,6 +5,7 @@ import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, ExternalLink, FileText, UserCheck, CreditCard, ShieldCheck, FileCheck, Play, CheckCircle2, Clock, Download, Eye, AlertTriangle, AlertCircle, Building2, MoreHorizontal, UserRound } from 'lucide-react';
 import { verifyAuth, isInternalUser, isDevUser } from '@/lib/auth';
 import { sql } from '@/lib/pg';
+import { snapshotFromClientData } from '@/lib/pricing';
 import { PagamentosPanel } from './_pagamentos-client';
 import { EnviarFaturaEmailButton } from '@/components/cotacao/EnviarFaturaEmailButton';
 import { SincronizarAsaasButton } from '@/components/cotacao/SincronizarAsaasButton';
@@ -490,6 +491,7 @@ export default async function AdminCotacaoDetailPage({
     billingType: (paymentOrder?.billing_type as any) || (clientData.billingType as any) || (clientData.formaPagamento as any) || 'UNDEFINED',
     description: `Seguro RC Profissional - Plano ${planoNome}`,
     isAssinado,
+    precoPelaTabela: Boolean(snapshotFromClientData(clientData as Record<string, any>)),
     existingPayment: (paymentOrder || checkoutId) ? {
       id: paymentOrder?.id || checkoutId,
       externalId: checkoutId || paymentOrder?.id || null,

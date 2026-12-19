@@ -27,6 +27,8 @@ export interface CobrancaAsaasInitialData {
   billingType?: BillingTypeOption | string;
   description?: string;
   isAssinado?: boolean;
+  /** Cotação com preço congelado (snapshot da tabela de preços): valor inalterado é recalculado pela tabela. */
+  precoPelaTabela?: boolean;
   existingPayment?: {
     id: string;
     externalId?: string | null;
@@ -421,6 +423,13 @@ export function GerenciarCobrancaAsaasModal({
                 </select>
               </div>
             </div>
+
+            {initialData?.precoPelaTabela && mode === 'edit' &&
+              Math.abs(numValorTotal - Number(initialData?.existingPayment?.amount ?? initialData?.valorTotal ?? 0)) <= 0.01 && (
+              <p className="text-xs text-gray-600">
+                Valor sem alteração: a nova cobrança segue a tabela de preços desta cotação (pode mudar com as parcelas).
+              </p>
+            )}
 
             {/* Simulação do Parcelamento */}
             <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 flex items-center justify-between text-xs text-gray-700">

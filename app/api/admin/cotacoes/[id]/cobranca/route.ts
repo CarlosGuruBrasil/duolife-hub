@@ -138,14 +138,14 @@ function toIsoDateString(val: unknown): string {
 
     // Se o usuário já confirmou a substituição forçada (após impedimento do Asaas)
     if (body.forceRecreate) {
-      // Cotação com preço congelado (snapshot) e sem valor explícito do admin: não repassa o total da cobrança
-      // atual (dividido pelas novas parcelas ele ignora os juros da tabela). A geração reprecifica pelo snapshot.
-      const valorExplicito = body.valorTotal !== undefined && body.valorTotal > 0;
-      let reprecificarPeloSnapshot = false;
-      if (!valorExplicito) {
-        const [cot] = await sql<Array<{ client_data: unknown }>>`SELECT client_data FROM cotacoes WHERE id = ${id} LIMIT 1`;
-        reprecificarPeloSnapshot = Boolean(cot && snapshotFromClientData(parseJsonbField<Record<string, any>>(cot.client_data)));
-      }
+      // Cotação com preço congelado (snapshot) sem valor explícito do admin: não repassa o total da cobrança atual
+      // (dividido pelas novas parcelas ele ignora os juros da tabela); a geração reprecifica pelo snapshot. O modal
+      // sempre envia valorTotal pré-preenchido com o total atual: até 0,01 de diferença dele não conta como explícito.
+      const [cot] = await sql<Array<{ client_data: unknown }>>`SELECT client_data FROM cotacoes WHERE id = ${id} LIMIT 1`;
+      const temSnapshot = Boolean(cot && snapshotFromClientData(parseJsonbField<Record<string, any>>(cot.client_data)));
+      const valorInformado = body.valorTotal !== undefined && Number(body.valorTotal) > 0 ? Number(body.valorTotal) : null;
+      const valorExplicito = valorInformado !== null && Math.abs(valorInformado - currentTotal) > 0.01 + 1e-9;
+      const reprecificarPeloSnapshot = temSnapshot && !valorExplicito;
       const recResult = await generateAsaasPaymentForQuote(id, {
         isManualAdmin: true,
         forceRecreate: true,
