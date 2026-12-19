@@ -100,7 +100,7 @@ import { gerarContratoPdfGotenberg } from '@/lib/gotenberg-contract-generator';
 import { createContract } from '@/lib/mcp/services/sales-service';
 import { McpException } from '@/lib/mcp/security';
 import { POST } from '../../app/api/cotacoes/route';
-import { PATCH } from '../../app/api/cotacoes/[id]/route';
+import { PATCH, GET } from '../../app/api/cotacoes/[id]/route';
 import { POST as GERAR_CONTRATO } from '../../app/api/portal/cotacoes/[id]/gerar-contrato/route';
 
 const calcular = vi.mocked(calcularPrecoServidor);
@@ -710,6 +710,67 @@ describe('PATCH /api/cotacoes/[id] — cotação com cupom (F1)', () => {
     expect(calcular).toHaveBeenCalledTimes(1);
     expect(calcular.mock.calls[0][0]).toMatchObject({ descontoManualPercent: 0, cupomCodigo: 'PROMO40', qtdParcelasSolicitada: 2 });
     expect(capturedUpdate.clientData).toMatchObject({ descontoManualPercent: 0 });
+  });
+});
+
+// ---------- R19 (resíduo B): grade da etapa de pagamento vem do snapshot ----------
+
+describe('GET /api/cotacoes/[id]?gradePagamento=1 — opções congeladas', () => {
+  const cdCotada = { tipo: '300k', tipoDePlano: '300k', parcela: 1, priceTableId: 'pt-v2', priceTableVersion: 2,
+    precoDescontoPercentual: 40, descontoOrigem: 'vendedor', cupomCodigo: null, semJuros: false, semJurosParcelas: [], origemVenda: 'duolife' };
+
+  function getQueries(row: Record<string, unknown>) {
+    mockSql.mockImplementation((strings: unknown) => {
+      if (!Array.isArray(strings)) return [];
+      const q = (strings as string[]).join('?');
+      if (q.includes('FROM public_sale_links')) return Promise.resolve([{ partner_id: 'partner-1' }]);
+      if (q.includes('FROM cotacoes')) return Promise.resolve([row]);
+      return Promise.resolve([]);
+    });
+  }
+  const getReq = (qs: string, headers: Record<string, string> = {}) =>
+    new NextRequest(`http://localhost:3000/api/cotacoes/q1${qs}`, { method: 'GET', headers });
+
+  beforeEach(() => {
+    mockSql.mockReset();
+    vi.clearAllMocks();
+    for (const k of Object.keys(settings)) delete settings[k];
+    vi.mocked(verifyAuth).mockResolvedValue(ADMIN as any);
+    vi.mocked(runtime.loadPriceTableById).mockResolvedValue(tabela('pt-v2', 2));
+    vi.mocked(runtime.loadPublishedPriceTable).mockResolvedValue(tabela('pt-v3', 3));
+  });
+
+  it('cotada sem promoção, promoção ativa hoje: 6x de 128,54 (771,24), da versão gravada', async () => {
+    settings.price_table_enabled = 'true';
+    vi.mocked(runtime.getActivePromotion).mockResolvedValue({ id: 'p', kind: 'no_interest', installments: [6] });
+    const row = { id: 'q1', status: 'contrato_gerado', client_data: cdCotada };
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(row as any);
+    getQueries(row);
+    const res = await GET(getReq('?gradePagamento=1'), { params: Promise.resolve({ id: 'q1' }) });
+    const data = await res.json();
+    expect(res.status).toBe(200);
+    expect(data.gradePagamento.find((o: any) => o.qtd === 6)).toEqual({ qtd: 6, valor: 128.54, total: 771.24, semJuros: false });
+    expect(runtime.loadPriceTableById).toHaveBeenCalledWith('pt-v2');
+  });
+
+  it('link público (mesma autorização de antes): cotada com promoção [6] → 6x de 120,00', async () => {
+    const row = { id: 'q1', status: 'contrato_gerado', client_data: { ...cdCotada, semJurosParcelas: [6] } };
+    getQueries(row);
+    const res = await GET(getReq('?gradePagamento=1', { 'x-public-token': 'tok-1' }), { params: Promise.resolve({ id: 'q1' }) });
+    const data = await res.json();
+    expect(data.gradePagamento.find((o: any) => o.qtd === 6)).toEqual({ qtd: 6, valor: 120, total: 720, semJuros: true });
+  });
+
+  it('sem o parâmetro ou sem snapshot: resposta como antes (sem gradePagamento, sem ler tabela)', async () => {
+    const row = { id: 'q1', status: 'contrato_gerado', client_data: { tipo: '300k', parcela: 1 } };
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(row as any);
+    getQueries(row);
+    const semSnap = await (await GET(getReq('?gradePagamento=1'), { params: Promise.resolve({ id: 'q1' }) })).json();
+    expect(semSnap.gradePagamento).toBeNull();
+    getQueries({ ...row, client_data: cdCotada });
+    const semParam = await (await GET(getReq(''), { params: Promise.resolve({ id: 'q1' }) })).json();
+    expect(semParam).not.toHaveProperty('gradePagamento');
+    expect(runtime.loadPriceTableById).not.toHaveBeenCalled();
   });
 });
 

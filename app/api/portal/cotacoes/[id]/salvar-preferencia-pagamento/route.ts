@@ -58,8 +58,9 @@ export async function POST(
     // permitidas e máximo do plano). Quantidade recusada não é gravada (senão toda emissão posterior falharia).
     const emissao = precoEmissaoParams(clientData);
     if (emissao.snapshot) {
+      let preco: Awaited<ReturnType<typeof calcularPrecoServidor>>;
       try {
-        await calcularPrecoServidor({
+        preco = await calcularPrecoServidor({
           tipoDePlano: clientData.tipo || clientData.tipoDePlano || clientData.nomePlano || clientData.plano || null,
           qtdParcelasSolicitada: parcelasNum,
           flowKey: String(clientData.flowKey || cotacao.flow_key || '') || null,
@@ -71,6 +72,8 @@ export async function POST(
         if (resposta) return resposta;
         throw err;
       }
+      // Plano fora da tabela gravada: não há como validar a quantidade; não grava.
+      if (!preco) return Response.json({ error: 'Plano indisponível na tabela de preços.' }, { status: 422 });
     }
 
     clientData.formaPagamentoPreferida = billingType;

@@ -581,6 +581,11 @@ export default function DynamicCotacaoForm({
   const [statusAssinatura, setStatusAssinatura] = useState<string | null>(null);
   const [modalParcialAberto, setModalParcialAberto] = useState(false);
   const [modoPreferenciaPagamento, setModoPreferenciaPagamento] = useState(false);
+  // Etapa de pagamento de cotação com preço congelado: opções da tabela gravada na cotação (o que será cobrado),
+  // nunca a tabela/promoção de hoje. null = cotação sem snapshot (segue a grade normal).
+  const [opcoesPagamentoCongeladas, setOpcoesPagamentoCongeladas] = useState<
+    { qtd: number; valor: number; total: number; semJuros: boolean }[] | null
+  >(null);
   const [salvandoPreferencia, setSalvandoPreferencia] = useState(false);
   const [preferenciaSalvaComSucesso, setPreferenciaSalvaComSucesso] = useState(false);
   const [formaPagamentoPreferida, setFormaPagamentoPreferida] = useState<string | null>(null);
@@ -1299,8 +1304,32 @@ export default function DynamicCotacaoForm({
   // Desconto exibido/consultado na grade: o do cupom (se aplicado) ou o do vendedor
   const descontoGrade = descontoDaGrade(descontoPercentual, cupomDesconto, descontosDisponiveis);
 
+  const etapaPagamento = modoPreferenciaPagamento || contratoAssinado;
+
+  // Ao chegar na etapa de pagamento, busca as opções congeladas da cotação (mesma leitura autorizada da cotação)
+  useEffect(() => {
+    if (!cotacaoId || !etapaPagamento) return;
+    let cancelado = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/cotacoes/${cotacaoId}?gradePagamento=1`, { headers: getHeaders() });
+        const data = await res.json().catch(() => ({}));
+        if (!cancelado) setOpcoesPagamentoCongeladas(Array.isArray(data?.gradePagamento) ? data.gradePagamento : null);
+      } catch {
+        if (!cancelado) setOpcoesPagamentoCongeladas(null);
+      }
+    })();
+    return () => {
+      cancelado = true;
+    };
+  }, [cotacaoId, etapaPagamento, getHeaders]);
+
   const getOpcoesParcelamento = useCallback(
-    (plano: Plano) => {
+    (plano: Plano): { qtd: number; valor: number; semJuros?: boolean }[] => {
+      // Etapa de pagamento de cotação com snapshot: só as opções congeladas (exibido = cobrado).
+      if (etapaPagamento && opcoesPagamentoCongeladas) {
+        return opcoesPagamentoCongeladas.map((o) => ({ qtd: o.qtd, valor: o.valor, semJuros: o.semJuros }));
+      }
       // Tabela: o servidor é a fonte do preço. Plano sem grade fica indisponível (nunca é precificado na tela).
       if (modoTabela) {
         return opcoesDaGrade(plano.precos, descontoGrade, parcelasPermitidas);
@@ -1312,7 +1341,7 @@ export default function DynamicCotacaoForm({
         resolvedRamoConfig.ramoId
       );
     },
-    [modoTabela, descontoGrade, parcelasPermitidas, descontoPercentual, cupomDesconto, resolvedRamoConfig.ramoId]
+    [etapaPagamento, opcoesPagamentoCongeladas, modoTabela, descontoGrade, parcelasPermitidas, descontoPercentual, cupomDesconto, resolvedRamoConfig.ramoId]
   );
 
   // Na tabela, plano escolhido que deixou de ter grade (ex.: mudou a faixa de desconto) é desmarcado
@@ -3635,7 +3664,7 @@ export default function DynamicCotacaoForm({
                     >
                       <div className="font-bold text-sm text-gray-900">
                         {op.qtd}x de {valorExibe}{' '}
-                        {op.qtd === 6 && resolvedRamoConfig.ramoId !== 'rc-medicos' && !(modoTabela && promocaoSemJuros) && (
+                        {op.qtd === 6 && resolvedRamoConfig.ramoId !== 'rc-medicos' && (op.semJuros !== undefined ? !op.semJuros : !(modoTabela && promocaoSemJuros)) && (
                           <span className="text-xs text-amber-600 font-normal">(Juros de 2% a.m.)</span>
                         )}
                       </div>
@@ -3944,7 +3973,7 @@ export default function DynamicCotacaoForm({
                             >
                               <div className="font-bold text-sm text-gray-900">
                                 {op.qtd}x de {valorExibe}{' '}
-                                {op.qtd === 6 && resolvedRamoConfig.ramoId !== 'rc-medicos' && !(modoTabela && promocaoSemJuros) && (
+                                {op.qtd === 6 && resolvedRamoConfig.ramoId !== 'rc-medicos' && (op.semJuros !== undefined ? !op.semJuros : !(modoTabela && promocaoSemJuros)) && (
                                   <span className="text-xs text-amber-600 font-normal">(Juros de 2% a.m.)</span>
                                 )}
                               </div>

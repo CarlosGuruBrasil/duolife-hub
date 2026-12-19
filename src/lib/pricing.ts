@@ -322,6 +322,54 @@ export class PrecoTabelaIndisponivelError extends Error {
 
 const round2 = (n: number) => Math.round(Number((n * 100).toPrecision(12))) / 100;
 
+// A lista congelada vale para a quantidade pedida agora (o cliente pode trocar as parcelas depois de cotar).
+// Snapshot antigo sem lista: o boolean valia para a quantidade cotada; preserva-o como lista dessa quantidade.
+function semJurosDoSnapshot(snapshot: PriceSnapshot, installments: number): { semJuros: boolean; semJurosParcelas: number[] } {
+  if (snapshot.semJurosParcelas) {
+    return { semJuros: snapshot.semJurosParcelas.includes(installments), semJurosParcelas: snapshot.semJurosParcelas };
+  }
+  return { semJuros: snapshot.semJuros, semJurosParcelas: snapshot.semJuros ? [installments] : [] };
+}
+
+export interface OpcaoPagamentoCongelada {
+  qtd: number;
+  valor: number;
+  total: number;
+  semJuros: boolean;
+}
+
+// Opções de parcelamento da etapa de pagamento de uma cotação com snapshot: tabela da versão gravada, desconto
+// congelado e juro zero pela lista congelada (nunca a tabela/promoção de hoje). Mesmo cálculo da emissão
+// (calcularPelaTabela com snapshot): exibido = cobrado. Quantidades recusadas pela tabela ficam de fora.
+// null = sem opções confiáveis (tabela gravada ausente/ilegível ou plano fora dela); quem chama mantém a tela de antes.
+export async function opcoesPagamentoDoSnapshot(
+  snapshot: PriceSnapshot,
+  tipoDePlano: string | null | undefined
+): Promise<OpcaoPagamentoCongelada[] | null> {
+  if (!tipoDePlano) return null;
+  let table: LoadedPriceTable | null;
+  try {
+    table = await loadPriceTableById(snapshot.priceTableId);
+  } catch (err) {
+    logger.error({ err, priceTableId: snapshot.priceTableId }, 'pricing.table.unavailable');
+    return null;
+  }
+  if (!table) return null;
+  const opcoes: OpcaoPagamentoCongelada[] = [];
+  for (const n of [...table.allowedInstallments].sort((a, b) => a - b)) {
+    const { semJuros } = semJurosDoSnapshot(snapshot, n);
+    try {
+      const r = priceFromTable(table, { planCode: String(tipoDePlano), installments: n, discountPct: snapshot.descontoPercentual, semJuros });
+      opcoes.push({ qtd: n, valor: r.installmentValue, total: r.total, semJuros });
+    } catch (err) {
+      if (err instanceof PrecoRegraError) continue;
+      if (!(err instanceof PlanoNaoEncontradoError)) logger.error({ err, priceTableId: table.id }, 'pricing.table.unavailable');
+      return null;
+    }
+  }
+  return opcoes.length > 0 ? opcoes : null;
+}
+
 async function calcularPelaTabela(
   params: CalcularPrecoServidorParams,
   productId: string,
@@ -357,15 +405,7 @@ async function calcularPelaTabela(
     discountPct = snapshot.descontoPercentual;
     descontoOrigem = snapshot.descontoOrigem;
     cupomCodigo = snapshot.cupomCodigo;
-    // A lista congelada vale para a quantidade pedida agora (o cliente pode trocar as parcelas depois de cotar).
-    // Snapshot antigo sem lista: o boolean valia para a quantidade cotada; preserva-o como lista dessa quantidade.
-    if (snapshot.semJurosParcelas) {
-      semJurosParcelas = snapshot.semJurosParcelas;
-      semJuros = semJurosParcelas.includes(installments);
-    } else {
-      semJuros = snapshot.semJuros;
-      semJurosParcelas = semJuros ? [installments] : [];
-    }
+    ({ semJuros, semJurosParcelas } = semJurosDoSnapshot(snapshot, installments));
   } else {
     const cupom = params.cupomCodigo ? String(params.cupomCodigo).trim() : '';
     const temCupom = cupom.length > 0;

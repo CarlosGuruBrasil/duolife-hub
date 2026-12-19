@@ -141,6 +141,15 @@ describe('POST salvar-preferencia-pagamento — cotação com snapshot', () => {
     expect(updates).toHaveLength(0);
   });
 
+  it('R19: plano fora da tabela gravada (cálculo null) → 422; nada é gravado', async () => {
+    vi.mocked(getAccessibleQuoteById).mockResolvedValue(cotacao({ tipo: '200k', tipoDePlano: '200k' }) as any);
+    const res = await POST(req({ billingType: 'BOLETO', parcelas: 6 }), params);
+    expect(res.status).toBe(422);
+    expect(await res.json()).toEqual({ error: 'Plano indisponível na tabela de preços.' });
+    expect(updates).toHaveLength(0);
+    expect(generateAsaasPaymentForQuote).not.toHaveBeenCalled();
+  });
+
   it('tabela gravada indisponível → 503; nada é gravado', async () => {
     vi.mocked(runtime.loadPriceTableById).mockResolvedValue(null);
     vi.mocked(getAccessibleQuoteById).mockResolvedValue(cotacao() as any);

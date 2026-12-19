@@ -42,7 +42,7 @@ vi.mock('@/lib/price-table-runtime', async (importOriginal) => {
   };
 });
 
-import { calcularPrecoServidor, snapshotFromClientData, snapshotFields, PrecoTabelaIndisponivelError, SNAPSHOT_CLIENT_DATA_KEYS, type PriceSnapshot } from '@/lib/pricing';
+import { calcularPrecoServidor, snapshotFromClientData, snapshotFields, opcoesPagamentoDoSnapshot, PrecoTabelaIndisponivelError, SNAPSHOT_CLIENT_DATA_KEYS, type PriceSnapshot } from '@/lib/pricing';
 import * as runtime from '@/lib/price-table-runtime';
 import { logger } from '@/lib/logger';
 import { PrecoRegraError } from '@/lib/price-discount-rules';
@@ -468,5 +468,73 @@ describe('R14 — semJurosParcelas no snapshot', () => {
     for (const v of ['6', [6.5], ['6'], [6, 'x'], [0], [-6], { 0: 6 }, true]) {
       expect(snapshotFromClientData({ ...base, semJurosParcelas: v })?.semJurosParcelas).toEqual([]);
     }
+  });
+});
+
+// R19 (resíduo B): a etapa de pagamento de cotação com snapshot mostra as opções da tabela congelada (versão gravada,
+// desconto congelado, juro zero pela lista congelada), nunca a tabela/promoção de hoje.
+describe('R19 — opcoesPagamentoDoSnapshot', () => {
+  const snapDe = (over: Partial<PriceSnapshot> = {}): PriceSnapshot => ({
+    priceTableId: 'pt-v1', priceTableVersion: 1, descontoPercentual: 40, descontoOrigem: 'vendedor', cupomCodigo: null,
+    semJuros: false, semJurosParcelas: [], ...over,
+  });
+
+  it('cotada sem promoção, promoção ativa hoje: 6x de 128,54 (total 771,24)', async () => {
+    ligar();
+    getPromo.mockResolvedValue({ id: 'promo-1', kind: 'no_interest', installments: [6] });
+    loadById.mockResolvedValue(tabela());
+    const ops = await opcoesPagamentoDoSnapshot(snapDe(), '300k');
+    expect(ops!.find((o) => o.qtd === 6)).toEqual({ qtd: 6, valor: 128.54, total: 771.24, semJuros: false });
+    expect(ops!.map((o) => o.qtd)).toEqual([1, 2, 3, 4, 6]);
+    expect(getPromo).not.toHaveBeenCalled();
+    expect(loadPublished).not.toHaveBeenCalled();
+  });
+
+  it('cotada com promoção, promoção encerrada hoje: 6x de 120,00 (total 720,00)', async () => {
+    loadById.mockResolvedValue(tabela());
+    const ops = await opcoesPagamentoDoSnapshot(snapDe({ semJurosParcelas: [6] }), '300k');
+    expect(ops!.find((o) => o.qtd === 6)).toEqual({ qtd: 6, valor: 120, total: 720, semJuros: true });
+  });
+
+  it('versão nova publicada depois (300k a 1500): mantém os preços congelados da v1', async () => {
+    ligar();
+    loadPublished.mockResolvedValue(tabela('pt-v2', 2, 1500));
+    loadById.mockImplementation(async (id) => (id === 'pt-v1' ? tabela('pt-v1', 1, 1200) : tabela('pt-v2', 2, 1500)));
+    const ops = await opcoesPagamentoDoSnapshot(snapDe(), '300k');
+    expect(ops!.find((o) => o.qtd === 1)).toMatchObject({ valor: 720, total: 720 });
+    expect(ops!.find((o) => o.qtd === 6)).toMatchObject({ valor: 128.54, total: 771.24 });
+    expect(loadById).toHaveBeenCalledWith('pt-v1');
+  });
+
+  it('100k: só à vista (máximo do plano)', async () => {
+    loadById.mockResolvedValue(tabela());
+    expect((await opcoesPagamentoDoSnapshot(snapDe({ descontoPercentual: 0 }), '100k'))!.map((o) => o.qtd)).toEqual([1]);
+  });
+
+  it('paridade: cada opção = o que calcularPrecoServidor({ snapshot }) cobra, em todas as faixas, listas e planos', async () => {
+    getPromo.mockResolvedValue({ id: 'promo-1', kind: 'no_interest', installments: [6] });
+    loadById.mockResolvedValue(tabela());
+    for (const plano of ['100k', '300k']) {
+      for (const desconto of [0, 10, 20, 30, 40]) {
+        for (const lista of [[], [6], [4, 6]]) {
+          const snap = snapDe({ descontoPercentual: desconto, semJurosParcelas: lista });
+          const ops = await opcoesPagamentoDoSnapshot(snap, plano);
+          expect(ops!.length).toBeGreaterThan(0);
+          for (const op of ops!) {
+            const cobrado = await calcularPrecoServidor({ tipoDePlano: plano, qtdParcelasSolicitada: op.qtd, snapshot: snap });
+            expect({ valor: op.valor, total: op.total, semJuros: op.semJuros }).toEqual({
+              valor: cobrado!.valorParcela, total: cobrado!.valorTotal, semJuros: cobrado!.semJuros,
+            });
+          }
+        }
+      }
+    }
+  });
+
+  it('plano fora da tabela ou tabela gravada ausente → null', async () => {
+    loadById.mockResolvedValue(tabela());
+    expect(await opcoesPagamentoDoSnapshot(snapDe(), '200k')).toBeNull();
+    loadById.mockResolvedValue(null);
+    expect(await opcoesPagamentoDoSnapshot(snapDe(), '300k')).toBeNull();
   });
 });

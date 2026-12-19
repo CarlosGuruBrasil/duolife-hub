@@ -3,7 +3,7 @@ import { verifyAuth, unauthorized, isInternalUser, canApplyManualDiscount } from
 import { getAccessibleQuoteById } from '@/lib/access';
 import { upsertInsuranceClient } from '@/lib/insurance-ops';
 import { parseJsonbField } from '@/lib/json-safe';
-import { calcularPrecoServidor, isWixQuote, precoErrorResponse, snapshotFields, snapshotFromClientData, stripSnapshotKeys, type PrecoCalculado } from '@/lib/pricing';
+import { calcularPrecoServidor, isWixQuote, opcoesPagamentoDoSnapshot, precoErrorResponse, snapshotFields, snapshotFromClientData, stripSnapshotKeys, type OpcaoPagamentoCongelada, type PrecoCalculado } from '@/lib/pricing';
 import { parseCurrencyToNumber, sanitizePlanFinancials, calculatePolicyExpiryDate } from '@/lib/format';
 import { parseAtuacaoList } from '@/lib/atuacao';
 import { buildClientePerfil } from '@/lib/client-perfil';
@@ -23,12 +23,30 @@ import {
 } from '@/lib/contrato-correcao';
 import { parseDateInput } from '@/lib/client-data-atividade';
 
+// Opções de parcelamento da etapa de pagamento de uma cotação com snapshot (tabela, desconto e juro congelados).
+// Sem snapshot (ou venda do site Wix): null, a tela segue com a grade de hoje. Falha de leitura: null.
+async function gradePagamentoDaCotacao(c: Record<string, any>): Promise<OpcaoPagamentoCongelada[] | null> {
+  try {
+    const cd = parseJsonbField<Record<string, any>>(c.client_data);
+    const snapshot = snapshotFromClientData(cd);
+    if (!snapshot || isWixQuote({ flow_type: c.flow_type, client_data: cd })) return null;
+    return await opcoesPagamentoDoSnapshot(snapshot, cd.tipo || cd.tipoDePlano || cd.nomePlano || cd.plano || null);
+  } catch (err) {
+    logger.error({ err, cotacaoId: c.id }, 'api.cotacoes.grade_pagamento.failed');
+    return null;
+  }
+}
+
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const publicToken = req.headers.get('x-public-token');
   const { id } = await params;
+  // A etapa de pagamento pede as opções congeladas da cotação (mesma autorização da leitura da cotação).
+  const pedeGradePagamento = new URL(req.url).searchParams.get('gradePagamento') === '1';
+  const comGrade = async (c: Record<string, any>) =>
+    pedeGradePagamento ? { gradePagamento: await gradePagamentoDaCotacao(c) } : {};
 
   try {
     if (publicToken) {
@@ -44,7 +62,7 @@ export async function GET(
         LIMIT 1
       `;
       if (!cotacao) return Response.json({ error: 'Cotação não encontrada' }, { status: 404 });
-      return Response.json({ ok: true, cotacao });
+      return Response.json({ ok: true, cotacao, ...(await comGrade(cotacao)) });
     }
 
     const user = await verifyAuth();
@@ -69,7 +87,7 @@ export async function GET(
       LIMIT 1
     `;
 
-    return Response.json({ ok: true, cotacao: cotacao || accessible });
+    return Response.json({ ok: true, cotacao: cotacao || accessible, ...(await comGrade(cotacao || accessible)) });
   } catch (err) {
     logger.error({ err, id }, 'api.cotacoes.get_by_id.failed');
     return Response.json({ error: 'Erro interno ao buscar cotação' }, { status: 500 });
