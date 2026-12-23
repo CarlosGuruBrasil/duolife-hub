@@ -118,4 +118,33 @@ Conta-mãe sandbox PJ + subcontas KEV, ADM e corretora de teste; código real do
 
 | Webhooks `PAYMENT_SPLIT_DONE` (coletor temporário, já removido) | chega **um evento por destino** do split (ids `evt_…&N` distintos), **antes** de `PAYMENT_RECEIVED`; o id do split vem em `additionalInfo.splitId` (o `handleSplitEvent` já lê esse campo); o `payment` traz `split[]` com status por carteira |
 
-Ainda não verificado: telas `/admin/split` no navegador e os fluxos do item 6 (transferência, edição de valor, comissões, BR-031, reativação).
+
+
+
+## Resultado da rodada de homologação (app real em staging, 2026-12-23)
+
+App publicado da branch `feat/split-asaas` num ambiente de homologação (Coolify, banco Postgres próprio, Asaas sandbox, webhook real).
+
+| Item | Resultado |
+|------|-----------|
+| Carteiras KEV/ADM na tela `/admin/split` | "Subconta verificada no Asaas"; formato inválido e carteira repetida recusados |
+| Destinos da tabela, checklist, ligar/desligar tabela | passou; com a tabela ligada os destinos ficam travados |
+| Simulador (300k, 3x boleto) | KEV 165,56 / corretora 122,92 / Duolife 52,16 / ADM 59,36 = emissão real |
+| Chave geral desligada | cobrança sem split (nada muda) |
+| Emissão pelo app + pagamento no sandbox | split aplicado; webhooks `PAYMENT_SPLIT_DONE` x3 + `PAYMENT_RECEIVED` com assinatura válida; parcela recebida |
+| 5. Carteira inexistente | Asaas recusa na criação; reemite sem split; caso aparece em Revisão e foi resolvido com nota pela tela |
+| 6.1 Transferir venda com split em aberto | 409 com a mensagem de cancelar e gerar de novo |
+| 6.3 Comissão | "Pago via split" em `/admin/comissoes` e fora de "A Receber" (depois da correção abaixo) |
+| 6.4 BR-031 | comissão sem split estornada; via split continua "Pago via split" |
+| 6.5 Trocar carteira com cobrança em aberto | aviso "1 cobrança em aberto continuará repassando para a carteira anterior" |
+| 6.6 Reativação | cobrança de R$ 800 (2 parcelas) com split proporcional: KEV 331,12 / corretora 245,84 / ADM 118,72 |
+| 7.1 Exigir carteira + corretora sem carteira | venda recusada com a mensagem esperada (vale só para tabela **publicada**) |
+| 7.3 Exigir carteira desligado | cobrança sai sem split e o log registra `sem_carteira` |
+
+**Bug achado e corrigido (commit 9e11088):** o log do split e a checagem de carteira gravavam o JSON com `JSON.stringify(...)::jsonb`, que o driver grava como texto. Com isso a comissão nunca ficava `via_split`. Corrigido com `sql.json`. Os testes unitários usam `sql` simulado e não pegavam.
+
+**Não rodado:** 6.2 (editar valor de cobrança à vista com split) — só coberto por teste unitário; cartão em homologação.
+
+**Bug anterior ao split, fora do escopo (a decidir):** `insurance-ops.ts` (estorno de comissão no reembolso e na inadimplência BR-031) faz `UPDATE commissions ... updated_at = NOW()`, mas nenhuma migração cria `commissions.updated_at`. Na base atual esse estorno falha e o cancelamento por inadimplência não conclui. Na homologação foi preciso criar a coluna à mão para testar. Confirmar se a produção tem a coluna.
+
+**Observação:** o gate de venda e o `loadPublishedPriceTable` só enxergam tabela com `status = 'published'`; a tabela da homologação estava em rascunho e foi publicada à mão para o teste.
