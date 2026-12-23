@@ -767,6 +767,7 @@ async function runRuntimeSchemaSetup(): Promise<void> {
     )
   `;
   await sql`ALTER TABLE commissions ADD COLUMN IF NOT EXISTS corretora_id TEXT REFERENCES corretoras(id)`;
+  await sql`ALTER TABLE commissions ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`;
   await sql`CREATE INDEX IF NOT EXISTS idx_commissions_corretora_id ON commissions (corretora_id)`;
   await sql`UPDATE commissions SET corretora_id = 'corretora_net4life_001' WHERE corretora_id IS NULL`;
 
