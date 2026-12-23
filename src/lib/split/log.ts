@@ -19,7 +19,7 @@ export async function recordSplitLog(e: {
     await sql`
       INSERT INTO asaas_split_log (cotacao_id, asaas_payment_id, billing_role, status, reason, split, error)
       VALUES (${e.cotacaoId}, ${e.asaasPaymentId ?? null}, ${e.billingRole}, ${e.status}, ${e.reason ?? null},
-              ${e.split ? JSON.stringify(e.split) : null}::jsonb, ${e.error ?? null})
+              ${e.split ? sql.json(e.split as any) : null}, ${e.error ?? null})
     `;
   } catch (err) {
     logger.warn({ err, cotacaoId: e.cotacaoId }, 'split.log.falha_ao_gravar');

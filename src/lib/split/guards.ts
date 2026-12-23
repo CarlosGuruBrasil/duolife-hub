@@ -26,7 +26,7 @@ export async function countOpenChargesWithWallet(walletId: string): Promise<numb
     SELECT COUNT(DISTINCT l.cotacao_id)::int AS n
     FROM asaas_split_log l
     WHERE l.status = 'aplicado'
-      AND l.split @> ${JSON.stringify([{ walletId }])}::jsonb
+      AND l.split @> ${sql.json([{ walletId }] as any)}
       AND EXISTS (
         SELECT 1 FROM payment_installments i
         WHERE i.cotacao_id = l.cotacao_id

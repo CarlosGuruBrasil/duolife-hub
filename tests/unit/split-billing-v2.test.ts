@@ -155,6 +155,7 @@ function fakeQuery(strings: TemplateStringsArray, ...v: any[]): any[] {
 }
 
 const fakeSql: any = (strings: any, ...values: any[]) => Promise.resolve(fakeQuery(strings, ...values));
+fakeSql.json = (x: unknown) => x;
 fakeSql.begin = async (cb: (tx: any) => Promise<any>) => cb(fakeSql);
 
 vi.mock('@/lib/pg', () => ({ sql: fakeSql }));

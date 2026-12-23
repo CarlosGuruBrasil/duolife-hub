@@ -9,6 +9,7 @@ const { mockSql } = vi.hoisted(() => {
     queries.push({ q, v });
     return rows.fn(q, v);
   });
+  fn.json = (x: unknown) => x;
   fn.begin = vi.fn(async (cb: any) => cb(fn));
   return { mockSql: fn };
 });
@@ -87,7 +88,7 @@ describe('countOpenChargesWithWallet / getAppliedSplitForPayment / isCommissionV
   it('conta cotações abertas cujo split contém a carteira', async () => {
     rows.fn = () => [{ n: 3 }];
     expect(await countOpenChargesWithWallet('W-OLD')).toBe(3);
-    expect(queries[0].v).toContain(JSON.stringify([{ walletId: 'W-OLD' }]));
+    expect(queries[0].v).toContainEqual([{ walletId: 'W-OLD' }]);
   });
   it('devolve o último split aplicado da cobrança, ou null', async () => {
     rows.fn = () => [{ split: SPLIT }];

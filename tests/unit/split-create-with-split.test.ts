@@ -7,6 +7,7 @@ const { mockSql } = vi.hoisted(() => {
     if (q.startsWith('insert into asaas_split_log')) logRows.push(v);
     return [];
   });
+  fn.json = (x: unknown) => x;
   return { mockSql: fn };
 });
 const create = vi.hoisted(() => vi.fn());
