@@ -8,7 +8,7 @@ import { logger } from '@/lib/logger';
  * Nunca lança: o aviso não pode derrubar emissão nem webhook.
  */
 export async function notifySplitReview(c: {
-  cotacaoId: string;
+  cotacaoId: string | null;
   asaasPaymentId?: string | null;
   reason?: string | null;
   error?: string | null;
@@ -17,9 +17,10 @@ export async function notifySplitReview(c: {
     const base = (process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || 'https://duolife.com.br').replace(/\/$/, '');
     const r = await dispatchDomainEvent('SPLIT_EM_REVISAO', {
       eventType: 'SPLIT_EM_REVISAO',
-      contextId: c.cotacaoId,
-      cotacao: { id: c.cotacaoId },
+      contextId: c.cotacaoId ?? undefined,
+      ...(c.cotacaoId ? { cotacao: { id: c.cotacaoId } } : {}),
       dados: {
+        split_referencia: c.cotacaoId ? `cotação ${c.cotacaoId}` : `cobrança ${c.asaasPaymentId || '—'}`,
         split_cobranca_id: c.asaasPaymentId || '—',
         split_motivo: c.reason || '—',
         split_detalhe: c.error || '—',

@@ -97,6 +97,12 @@ describe('countOpenChargesWithWallet / getAppliedSplitForPayment / isCommissionV
     expect(await getAppliedSplitForPayment('pay_1')).toBeNull();
     expect(await getAppliedSplitForPayment('')).toBeNull();
   });
+  it('ignora as linhas de webhook (sem split): só o último split realmente enviado conta', async () => {
+    queries.length = 0;
+    rows.fn = () => [];
+    await getAppliedSplitForPayment('pay_1');
+    expect(queries[0].q).toContain('split IS NOT NULL');
+  });
   it('comissão via split: só quando o split aplicado inclui a carteira da corretora/parceiro da venda', async () => {
     rows.fn = () => [{ via: true }];
     expect(await isCommissionViaSplit({ cotacaoId: 'q1', corretoraId: 'c1', partnerId: 'pa1' })).toBe(true);

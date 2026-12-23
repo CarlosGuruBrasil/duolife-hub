@@ -18,7 +18,7 @@ export async function handleSplitEvent(
     additionalInfo?.reason ?? additionalInfo?.description ?? additionalInfo?.split?.reason ?? null;
 
   await recordSplitLog({
-    cotacaoId: String(payment?.externalReference ?? ''),
+    cotacaoId: payment?.externalReference ? String(payment.externalReference) : null,
     asaasPaymentId: payment?.id ? String(payment.id) : null,
     billingRole: 'webhook',
     status: event === 'PAYMENT_SPLIT_DONE' ? 'aplicado' : 'pendente_revisao',

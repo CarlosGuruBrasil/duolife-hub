@@ -1169,7 +1169,7 @@ export const DEFAULT_TEMPLATES = [
     {
       code: 'split_em_revisao',
       name: 'Split em Revisão — Aviso à Equipe',
-      subject: 'Split em revisão — cotação {{cotacao_id}}',
+      subject: 'Split em revisão — {{split_referencia}}',
       body_html: `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"></head>
@@ -1177,7 +1177,7 @@ export const DEFAULT_TEMPLATES = [
   <div style="max-width:600px; margin:0 auto; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:28px 24px; line-height:1.6;">
     <h2 style="margin-top:0;">Split em revisão</h2>
     <p>Um repasse do split de pagamentos precisa de tratamento manual. A cobrança já foi emitida ao cliente normalmente.</p>
-    <p style="margin:4px 0;"><strong>Cotação:</strong> {{cotacao_id}}</p>
+    <p style="margin:4px 0;"><strong>Referência:</strong> {{split_referencia}}</p>
     <p style="margin:4px 0;"><strong>Cobrança no Asaas:</strong> {{split_cobranca_id|—}}</p>
     <p style="margin:4px 0;"><strong>Motivo:</strong> {{split_motivo|—}}</p>
     <p style="margin:4px 0;"><strong>Detalhe:</strong> {{split_detalhe|—}}</p>
@@ -1186,7 +1186,7 @@ export const DEFAULT_TEMPLATES = [
   </div>
 </body>
 </html>`,
-      variables: ['cotacao_id', 'split_cobranca_id', 'split_motivo', 'split_detalhe', 'split_link'],
+      variables: ['split_referencia', 'split_cobranca_id', 'split_motivo', 'split_detalhe', 'split_link'],
     },
   ];
 

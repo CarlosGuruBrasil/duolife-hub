@@ -32,4 +32,23 @@ describe('recordSplitLog avisa a equipe só quando o caso vai para Revisão', ()
     await recordSplitLog({ cotacaoId: 'c1', billingRole: 'single', status: 'pendente_revisao' });
     expect(notify).not.toHaveBeenCalled();
   });
+
+  it('não bloqueia a gravação esperando o envio do aviso', async () => {
+    let done = false;
+    notify.mockImplementation(() => new Promise((r) => setTimeout(() => { done = true; r(undefined); }, 200)));
+    await recordSplitLog({ cotacaoId: 'c1', asaasPaymentId: 'p1', billingRole: 'single', status: 'pendente_revisao' });
+    expect(done).toBe(false);
+  });
+
+  it('um evento por destino da mesma cobrança avisa uma vez só', async () => {
+    mockSql.mockResolvedValueOnce([{ id: 7 }]).mockResolvedValueOnce([{ n: 2 }]); // INSERT ... RETURNING id, depois contagem de casos anteriores abertos
+    await recordSplitLog({ cotacaoId: 'c1', asaasPaymentId: 'p1', billingRole: 'webhook', status: 'pendente_revisao', reason: 'PAYMENT_SPLIT_CANCELLED (split 3)' });
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('o primeiro caso aberto da cobrança avisa', async () => {
+    mockSql.mockResolvedValueOnce([{ id: 7 }]).mockResolvedValueOnce([{ n: 0 }]);
+    await recordSplitLog({ cotacaoId: 'c1', asaasPaymentId: 'p1', billingRole: 'webhook', status: 'pendente_revisao' });
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
 });

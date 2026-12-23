@@ -82,4 +82,21 @@ describe('rota do webhook Asaas', () => {
     expect(queries.some((q) => /UPDATE payment_installments|UPDATE payment_orders|UPDATE cotacoes|UPDATE sales/i.test(q))).toBe(false);
     expect(queries.some((q) => /FROM payment_installments/i.test(q))).toBe(false);
   });
+
+  it('lê splitId e motivo de payload.additionalInfo (formato real do webhook)', async () => {
+    const r = new NextRequest('http://localhost/api/webhook/asaas', {
+      method: 'POST',
+      headers: { 'asaas-access-token': 'segredo', 'content-type': 'application/json' },
+      body: JSON.stringify({ id: 'evt_x', event: 'PAYMENT_SPLIT_DIVERGENCE_BLOCK', payment, additionalInfo: { splitId: 'spl_7', reason: 'valor divergente' } }),
+    });
+    await POST(r);
+    // ordem: cotacaoId, asaasPaymentId, billingRole, status, reason, split, error
+    expect(logRows[0][4]).toContain('spl_7');
+    expect(logRows[0][6]).toBe('valor divergente');
+  });
+
+  it('sem externalReference grava cotacao_id nulo, não texto vazio', async () => {
+    await handleSplitEvent('PAYMENT_SPLIT_CANCELLED', { id: 'pay_9' });
+    expect(logRows[0][0]).toBeNull();
+  });
 });

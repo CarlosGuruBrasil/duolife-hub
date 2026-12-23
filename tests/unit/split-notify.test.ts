@@ -33,6 +33,14 @@ describe('notifySplitReview (via Gatilhos & Fluxos)', () => {
     expect(ctx.dados.split_detalhe).toBe('—');
   });
 
+  it('sem cotação, a referência do assunto é a cobrança', async () => {
+    await notifySplitReview({ cotacaoId: null, asaasPaymentId: 'pay_9', reason: 'x' });
+    const ctx = dispatch.mock.calls[0][1];
+    expect(ctx.dados.split_referencia).toBe('cobrança pay_9');
+    await notifySplitReview(CASE);
+    expect(dispatch.mock.calls[1][1].dados.split_referencia).toBe('cotação cot-1');
+  });
+
   it('falha do dispatcher nunca lança', async () => {
     dispatch.mockRejectedValue(new Error('smtp fora'));
     await expect(notifySplitReview(CASE)).resolves.toBeUndefined();
@@ -41,7 +49,7 @@ describe('notifySplitReview (via Gatilhos & Fluxos)', () => {
   it('existe o template padrão split_em_revisao com as variáveis usadas', () => {
     const t = DEFAULT_TEMPLATES.find((x) => x.code === 'split_em_revisao');
     expect(t).toBeTruthy();
-    for (const v of ['cotacao_id', 'split_cobranca_id', 'split_motivo', 'split_detalhe', 'split_link']) {
+    for (const v of ['split_referencia', 'split_cobranca_id', 'split_motivo', 'split_detalhe', 'split_link']) {
       expect(t!.body_html).toContain(`{{${v}`);
     }
   });

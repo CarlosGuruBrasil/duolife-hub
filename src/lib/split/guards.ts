@@ -41,7 +41,7 @@ export async function getAppliedSplitForPayment(asaasPaymentId: string): Promise
   if (!asaasPaymentId) return null;
   const rows = await sql<{ split: SplitEntry[] | null }[]>`
     SELECT split FROM asaas_split_log
-    WHERE asaas_payment_id = ${asaasPaymentId} AND status = 'aplicado'
+    WHERE asaas_payment_id = ${asaasPaymentId} AND status = 'aplicado' AND split IS NOT NULL
     ORDER BY id DESC LIMIT 1
   `;
   return rows[0]?.split ?? null;

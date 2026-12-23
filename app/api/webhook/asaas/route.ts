@@ -245,7 +245,7 @@ export async function POST(req: NextRequest) {
 
     // Eventos de split (PAYMENT_SPLIT_*): só registram no log do split; nunca alteram fatura, cotação ou venda.
     if (typeof event === 'string' && event.startsWith('PAYMENT_SPLIT_')) {
-      if (await handleSplitEvent(event, payment, payload)) {
+      if (await handleSplitEvent(event, payment, { ...payload, ...(payload?.additionalInfo && typeof payload.additionalInfo === 'object' ? payload.additionalInfo : {}) })) {
         await sql`
           UPDATE webhook_events
           SET processed = true, error_message = NULL
