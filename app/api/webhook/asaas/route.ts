@@ -7,6 +7,7 @@ import { verifyWebhookToken } from '@/lib/webhook-auth';
 import { notifyWorkSystemEvent } from '@/lib/worksystem-sync';
 import { dispatchDomainEvent } from '@/lib/triggers/dispatcher';
 import { getAsaasConfig } from '@/lib/system-settings';
+import { handleSplitEvent } from '@/lib/split/webhook';
 import { BILLING_MODELS, isV2Model, resolveEffectivePaymentDate, shouldKeepPaidStatus } from '@/lib/billing-v2/rules';
 import { handleV2PaidEventGuard, handleV2SideEvents, issueBalanceAfterEntryPaid } from '@/lib/billing-v2/webhook-v2';
 import {
@@ -240,6 +241,18 @@ export async function POST(req: NextRequest) {
         'asaas.webhook.held_before_cutoff'
       );
       return NextResponse.json({ ok: true, held: true, message: heldMessage });
+    }
+
+    // Eventos de split (PAYMENT_SPLIT_*): só registram no log do split; nunca alteram fatura, cotação ou venda.
+    if (typeof event === 'string' && event.startsWith('PAYMENT_SPLIT_')) {
+      if (await handleSplitEvent(event, payment, payload)) {
+        await sql`
+          UPDATE webhook_events
+          SET processed = true, error_message = NULL
+          WHERE id = ${webhookEventId}
+        `.catch(() => null);
+        return NextResponse.json({ ok: true, split: true });
+      }
     }
 
     const paymentStatus = normalizeAsaasStatus(payment.status);

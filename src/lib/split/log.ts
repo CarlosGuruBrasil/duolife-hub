@@ -2,7 +2,7 @@ import { sql } from '@/lib/pg';
 import { logger } from '@/lib/logger';
 import type { SplitEntry } from '@/lib/split/calc';
 
-export type SplitBillingRole = 'single' | 'entry' | 'balance' | 'installment';
+export type SplitBillingRole = 'single' | 'entry' | 'balance' | 'installment' | 'webhook';
 export type SplitLogStatus = 'aplicado' | 'sem_split' | 'pendente_revisao';
 
 /** Grava o que aconteceu com o split de uma cobrança. Nunca lança: o log não pode derrubar a emissão. */
