@@ -8,6 +8,7 @@ import { logger } from '@/lib/logger';
 import { getWhiteLabelConfig, mergeWhiteLabelConfig } from '@/lib/white-label';
 import { recordActionAudit, calculateObjectDiff } from '@/lib/action-audit';
 import { resolveOwnerWalletInput, saveOwnerWallet } from '@/lib/split/owner-wallet';
+import { countOpenChargesWithWallet, openChargesWarning } from '@/lib/split/guards';
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const admin = await verifyAdminAuth();
@@ -348,7 +349,15 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         metadata, updated_at
     `;
 
-    if (walletInput.update) await saveOwnerWallet('corretora', id, walletInput.update);
+    let walletWarning: string | null = null;
+    if (walletInput.update) {
+      const [prev] = await sql`SELECT asaas_wallet_id FROM corretoras WHERE id = ${id}`;
+      const previousWallet = (prev?.asaas_wallet_id as string | null) ?? null;
+      await saveOwnerWallet('corretora', id, walletInput.update);
+      if (previousWallet && previousWallet !== walletInput.update.walletId) {
+        walletWarning = openChargesWarning(await countOpenChargesWithWallet(previousWallet));
+      }
+    }
 
     const oldSanitized = {
       razao_social: current.razao_social,
@@ -399,6 +408,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         whiteLabel: getWhiteLabelConfig(updated.metadata),
       },
       walletNote: walletInput.ok ? walletInput.note ?? null : null,
+      ...(walletWarning ? { warning: walletWarning } : {}),
     });
   } catch (err: any) {
     logger.error({ err, corretoraId: id }, 'admin.corretora.update.failed');

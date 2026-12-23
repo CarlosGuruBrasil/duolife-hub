@@ -325,6 +325,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
       }
 
       toast.success('Configurações e documentos da corretora atualizados com sucesso!');
+      if (data.warning) toast.error(data.warning);
       load();
     } catch {
       toast.error('Erro de conexão ao salvar');

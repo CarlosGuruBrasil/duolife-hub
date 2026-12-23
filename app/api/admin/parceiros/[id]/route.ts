@@ -9,6 +9,7 @@ import { ensureSchema } from '@/lib/schema';
 import { logger } from '@/lib/logger';
 import { getWhiteLabelConfig } from '@/lib/white-label';
 import { resolveOwnerWalletInput, saveOwnerWallet } from '@/lib/split/owner-wallet';
+import { countOpenChargesWithWallet, openChargesWarning } from '@/lib/split/guards';
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const admin = await verifyAdminAuth();
@@ -200,7 +201,15 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       RETURNING id, razao_social, nome_fantasia, person_type, cnpj, cpf, email, phone, status, corretora_id, address, updated_at
     `;
 
-    if (walletInput.update) await saveOwnerWallet('partner', id, walletInput.update);
+    let walletWarning: string | null = null;
+    if (walletInput.update) {
+      const [prev] = await sql`SELECT asaas_wallet_id FROM partners WHERE id = ${id}`;
+      const previousWallet = (prev?.asaas_wallet_id as string | null) ?? null;
+      await saveOwnerWallet('partner', id, walletInput.update);
+      if (previousWallet && previousWallet !== walletInput.update.walletId) {
+        walletWarning = openChargesWarning(await countOpenChargesWithWallet(previousWallet));
+      }
+    }
 
     // 2. Sincroniza a credencial de acesso em partner_users
     let [pUser] = await sql`SELECT id, password_hash, role, is_active FROM partner_users WHERE partner_id = ${id} LIMIT 1`;
@@ -247,7 +256,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
 
     logger.info({ adminId: admin.userId, partnerId: id, changes: data }, 'admin.partner.unified.updated');
-    return Response.json({ ok: true, partner: updatedPartner, user: updatedUser, walletNote: walletInput.note ?? null });
+    return Response.json({ ok: true, partner: updatedPartner, user: updatedUser, walletNote: walletInput.note ?? null, ...(walletWarning ? { warning: walletWarning } : {}) });
   } catch (err) {
     logger.error({ err, partnerId: id }, 'admin.parceiro.update.failed');
     return Response.json({ error: 'Erro interno ao atualizar parceiro' }, { status: 500 });

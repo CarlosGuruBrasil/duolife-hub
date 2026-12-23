@@ -320,7 +320,10 @@ export default function PartnerWhiteLabelClient({
       }
 
       setCadastroForm((prev) => ({ ...prev, password: '' }));
-      setCadastroFeedback({ tipo: 'ok', texto: 'Dados cadastrais e acesso ao portal atualizados com sucesso!' });
+      setCadastroFeedback({
+        tipo: 'ok',
+        texto: `Dados cadastrais e acesso ao portal atualizados com sucesso!${data.warning ? ` Atenção: ${data.warning}` : ''}`,
+      });
     } catch {
       setCadastroFeedback({ tipo: 'erro', texto: 'Erro de comunicação ao salvar parceiro.' });
     } finally {

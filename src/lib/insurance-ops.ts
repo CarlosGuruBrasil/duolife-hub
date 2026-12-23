@@ -6,6 +6,7 @@ import { generateClientSessionToken } from './client-draft-storage';
 import { decideDelinquencyOutcome } from './billing-v2/rules';
 import { getAsaasPayment } from './asaas-charges';
 import { recordFinancialOccurrence } from './billing-v2/support';
+import { isCommissionViaSplit } from './split/guards';
 
 function normalizeDocument(value: string) {
   return value.replace(/\D/g, '');
@@ -519,6 +520,8 @@ export async function ensureSaleForPaidQuote(input: {
 
     // 5. Insere comissão se houver valor
     if (commissionAmount > 0) {
+      // Split: se o repasse da corretora/parceiro sai direto pelo Asaas, a comissão não é paga manualmente.
+      const viaSplit = await isCommissionViaSplit({ cotacaoId: input.cotacaoId, corretoraId, partnerId: input.partnerId });
       await tx`
         INSERT INTO commissions (
           sale_id,
@@ -527,7 +530,8 @@ export async function ensureSaleForPaidQuote(input: {
           amount,
           rate,
           status,
-          reference_month
+          reference_month,
+          split_status
         )
         VALUES (
           ${sale.id},
@@ -536,7 +540,8 @@ export async function ensureSaleForPaidQuote(input: {
           ${commissionAmount},
           ${commissionRate},
           'pendente',
-          to_char(CURRENT_DATE, 'YYYY-MM')
+          to_char(CURRENT_DATE, 'YYYY-MM'),
+          ${viaSplit ? 'via_split' : 'nenhum'}
         )
       `;
     }
@@ -837,6 +842,7 @@ export async function cancelSaleAndQuoteForDelinquency(
               updated_at = NOW()
           WHERE sale_id IN (SELECT id FROM sales WHERE cotacao_id = ${cleanId})
             AND status != 'estornada'
+            AND split_status <> 'via_split'
         `;
         await tx`
           UPDATE sales
