@@ -1,0 +1,101 @@
+# Roteiro de sandbox — split de pagamentos Asaas
+
+Objetivo: provar, no **sandbox do Asaas**, tudo que os testes automáticos só simulam, **antes** de ligar o split em produção.
+Regra de ouro: com a chave geral e a chave da tabela **desligadas**, nada muda nas cobranças (payload idêntico ao de hoje).
+
+> Pré-requisito do ambiente: a base usada para o teste é a de homologação/sandbox. **Nunca** rodar este roteiro apontando para o banco de produção.
+> As chaves de API (Duolife e parceiros) nunca são gravadas nem logadas; o sistema usa só a chave da Duolife.
+
+## 0. Preparar o sandbox (depende do Asaas / Carlos)
+
+| # | Ação | Onde | Resultado esperado |
+|---|------|------|--------------------|
+| 0.1 | Habilitar split na conta principal | Asaas sandbox › Integrações › Segurança | Conta aceita `split` em `POST /payments` |
+| 0.2 | Permissão de leitura de subcontas na chave da Duolife (`SUB_ACCOUNT:READ`) | Asaas sandbox › chave de API | `GET /accounts?walletId=` responde (senão a carteira fica só "Formato válido") |
+| 0.3 | Criar a **subconta KEV** sob a conta Duolife | Asaas sandbox › Subcontas | Anotar o `walletId` da KEV |
+| 0.4 | Criar uma **conta de corretora de teste** (fora do arranjo) | Asaas sandbox | Anotar o `walletId` |
+| 0.5 | Criar a **conta Net4Life** (corretagem) e, sob ela, a **subconta ADM** | Asaas sandbox | Anotar os dois `walletId` |
+| 0.6 | Pedir ao suporte do Asaas a **lista de carteiras autorizadas** para contas fora do arranjo (corretora, Net4Life, ADM) | Suporte Asaas | Split para essas carteiras não é recusado |
+
+Em todos os passos abaixo, ao final de cada item, anotar: **passou / falhou / observação**.
+
+## 1. Cadastrar carteiras e rotas (tela `/admin/split`)
+
+1. Seção **Carteiras**: cadastrar "KEV", "Net4Life Corretagem" e "Net4Life Adm" (walletIds do passo 0).
+   - KEV deve ficar **"Subconta verificada no Asaas"**; as demais, **"Formato válido"** (estão fora do arranjo da Duolife).
+2. No cadastro de uma **corretora** e de um **parceiro** de teste, preencher "Carteira Asaas (walletId)". Salvar.
+3. Seção **Produtos e tabelas** › RC Advogados (tabela publicada): para cada beneficiário escolher o destino
+   (Duolife = conta que emite; KEV = carteira KEV; Net4Life Adm = carteira ADM; corretagem = **corretora da venda**; parceiro = **parceiro da venda**).
+4. Conferir o **checklist de prontidão**: botão "Ligar split" só habilita sem pendências.
+5. Conferir que **outro produto** e **outra versão da tabela** continuam **desligados** e sem rotas (independência).
+6. **Carteira repetida:** tentar cadastrar o walletId da ADM como carteira de uma corretora → deve ser **recusado** ("já é usada por …").
+7. **Formato inválido** (texto qualquer) → recusado.
+
+## 2. Simulador
+
+Em "Simulador": RC Advogados, plano, desconto, parcelas e forma de pagamento.
+Conferir: a tabela "beneficiário → destino → R$" **soma o valor da parcela** e bate com o demonstrativo do preço;
+o texto diz "O split seria aplicado" (ou o motivo de não aplicar, ex.: parte da Duolife não cobre a taxa estimada).
+
+## 3. Emissões (ligar chave geral + tabela)
+
+Ligar a **chave geral** e a **tabela** do RC Advogados. Para cada caso, após emitir, consultar `GET /v3/payments/{id}` no Asaas e conferir o campo `split`:
+
+| Caso | O que conferir |
+|------|----------------|
+| Boleto à vista | `split` com os walletIds esperados e `fixedValue` por destino; o que sobra fica na Duolife (que arca com a taxa do Asaas) |
+| 4x (v2: entrada + saldo) | entrada e cada parcela do saldo com `fixedValue` **proporcional ao valor da cobrança**; soma dos repasses ≤ valor da cobrança |
+| Cartão de crédito | idem; conferir que a taxa estimada não deixa a parte da Duolife negativa |
+| Carteira repetida em dois destinos (Net4Life corretagem + ADM) | **uma única entrada** somada para a mesma carteira |
+
+Registrar também em `asaas_split_log` (ou `/admin/split` › Revisão) que cada emissão ficou `aplicado`.
+
+## 4. Pagamento e webhook
+
+Pagar a cobrança de teste no sandbox. Conferir:
+- evento `PAYMENT_SPLIT_DONE` recebido (Auditoria de webhooks) e **sem** alterar parcelas/cotações (o webhook de split só registra);
+- **confirmar o formato real do payload** (onde vem o id do split) e ajustar `src/lib/split/webhook.ts` se divergir do que foi assumido;
+- saldo nas carteiras (KEV, corretora, ADM) bate com os `fixedValue`.
+
+## 5. Falhas esperadas (devem cair em "Revisão", cliente continua podendo pagar)
+
+1. **walletId inexistente/fora da lista:** forçar uma rota com carteira inválida (ex.: carteira de outra conta não autorizada). O Asaas recusa → o sistema **reemite sem split** e a cobrança aparece em **Revisão** (`split_recusado`).
+2. **Confirmar no sandbox se o Asaas rejeita walletId inexistente já na criação** (ou só no pagamento). Anotar a resposta exata: isso decide se "carteira digitada errada" é pega na emissão ou só depois.
+3. Marcar o caso como **resolvido** com uma nota; ele some da lista.
+
+## 6. Convivência com fluxos existentes
+
+1. **Transferir** uma venda com split em aberto para outro parceiro → deve **bloquear (409)** com a mensagem pedindo cancelar e gerar de novo.
+2. **Editar o valor** de uma cobrança à vista com split (Admin › Cotação › Cobrança) → o split é recalculado e enviado junto; conferir no Asaas. Em caso em que o split deixaria de caber → "recriar cobrança", sem tocar no Asaas.
+3. **Comissão:** após o pagamento, a comissão da venda aparece como **"Pago via split"** em `/admin/comissoes` e **não** entra em "A Receber".
+4. **Inadimplência (BR-031):** cancelar por inadimplência uma venda com comissão via split → a comissão **continua "Pago via split"** (não vira "Estornada"). Uma venda **sem** split segue sendo estornada como hoje.
+5. **Trocar a carteira** de uma corretora que tem cobrança em aberto → o aviso "N cobranças em aberto continuarão repassando para a carteira anterior" aparece.
+6. **Reativação por cancelamento indevido:** reativar um contrato (Admin › Cancelamentos indevidos) e conferir `split` nas parcelas restantes (repasse proporcional ao valor da parcela, com `installments` = total original do contrato).
+
+## 7. Venda sem carteira
+
+1. Ligar **"Exigir carteira para vender"**. Com uma corretora **sem** walletId, tentar criar cotação/gerar cobrança de um produto com split ligado → recusa com a mensagem "…ainda não tem a carteira Asaas cadastrada e não pode comercializar…".
+2. Mesma corretora vendendo **outro produto sem split** → segue normal.
+3. Desligar "Exigir carteira": a venda sai **sem split** (não bloqueia).
+
+## 8. Desligar (rollback)
+
+1. Desligar a **tabela** do RC Advogados → emitir: o payload **não** leva `split`.
+2. Ligar a tabela de novo e desligar só a **chave geral** → emitir: payload **sem** `split`.
+3. Conferir que cobranças já emitidas com split continuam como estão (desligar não altera cobranças existentes).
+
+## Fora do escopo desta versão
+
+- Cobranças emitidas **antes** de ligar o split não recebem split (repasse manual, como hoje).
+- Juros/multa de atraso pagos pelo cliente ficam na Duolife (repasses são valores fixos). **Não antecipar** recebíveis de cobranças com split sem avaliar (risco de bloqueio por divergência).
+- Produtos sem tabela publicada e cotações sem snapshot nunca recebem split.
+- Não há estorno de repasse (clawback): parcela não paga não repassa; comissão paga via split permanece "Pago via split" no cancelamento por inadimplência.
+
+## Pendências que dependem de fora (resumo)
+
+1. Habilitar split + `SUB_ACCOUNT:READ` na conta principal; criar subconta KEV e subconta ADM (passo 0).
+2. Lista de carteiras autorizadas (contas fora do arranjo) no suporte do Asaas.
+3. **Taxas reais** do contrato Asaas por forma de pagamento — substituem os valores **provisórios** de `split_fee_config` (BOLETO 3,00; PIX 2,00; cartão 0,49 + 4,99%).
+4. Confirmar no sandbox: rejeição de walletId inexistente na criação; formato real dos webhooks `PAYMENT_SPLIT_*`.
+5. Decisão do Carlos: como a equipe é avisada de um novo caso em Revisão (só a lista em `/admin/split` — como está — ou também um contador visível na home do admin).
+6. **Conhecido:** o walletId da própria conta emissora não é filtrado do array de split; se alguém o colocar numa rota "carteira", o Asaas recusa e o sistema reemite sem split (cai em Revisão).
