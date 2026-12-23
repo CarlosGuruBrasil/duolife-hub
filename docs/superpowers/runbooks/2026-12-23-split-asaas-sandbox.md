@@ -143,8 +143,24 @@ App publicado da branch `feat/split-asaas` num ambiente de homologação (Coolif
 
 **Bug achado e corrigido (commit 9e11088):** o log do split e a checagem de carteira gravavam o JSON com `JSON.stringify(...)::jsonb`, que o driver grava como texto. Com isso a comissão nunca ficava `via_split`. Corrigido com `sql.json`. Os testes unitários usam `sql` simulado e não pegavam.
 
-**Não rodado:** 6.2 (editar valor de cobrança à vista com split) — só coberto por teste unitário; cartão em homologação.
+**Não rodado nesta rodada:** 6.2 e cartão — rodados depois, na rodada local abaixo.
 
 **Bug anterior ao split, fora do escopo (a decidir):** `insurance-ops.ts` (estorno de comissão no reembolso e na inadimplência BR-031) faz `UPDATE commissions ... updated_at = NOW()`, mas nenhuma migração cria `commissions.updated_at`. Na base atual esse estorno falha e o cancelamento por inadimplência não conclui. Na homologação foi preciso criar a coluna à mão para testar. Confirmar se a produção tem a coluna.
 
 **Observação:** o gate de venda e o `loadPublishedPriceTable` só enxergam tabela com `status = 'published'`; a tabela da homologação estava em rascunho e foi publicada à mão para o teste.
+
+
+## Rodada final local (app em `localhost`, Postgres novo, Asaas sandbox, 2026-12-23)
+
+| Item | Resultado |
+|------|-----------|
+| Migrações 001–044 do zero | passou (45 registradas; `commissions.split_status` e `updated_at` existem) |
+| `next build` de produção | passou |
+| Suíte unitária | 1486 passando |
+| Testes de integração com banco (`TEST_DATABASE_URL`) | 63 passando |
+| 6.2 Editar valor à vista com split | Asaas ficou com R$ 1.100 e split recalculado proporcional (KEV 455,29 / corretora 338,03 / ADM 163,24); valor 4 → `requiresRecreate` (`nao_cobre_taxa`) |
+| Cartão de crédito à vista R$ 1.200 | split enviado (KEV 496,68 / corretora 368,76 / ADM 178,08); pagamento `CONFIRMED`, repasses `AWAITING_CREDIT`; taxa R$ 24,37 coberta pela parte da Duolife |
+| Cartão "Split do pagamento" no detalhe da cotação | conferido no navegador; mostra as 3 parcelas do 3x, cada uma com seus destinos |
+| Regressão: transferir 409, aviso de troca de carteira, carteira repetida, exigir carteira, chave geral desligada | passou (desligada: cobrança sem `split`) |
+
+Sem webhook nesta rodada (app local); o webhook real já foi validado na homologação.
