@@ -7,6 +7,7 @@ import { verifyAuth, isInternalUser, isDevUser } from '@/lib/auth';
 import { sql } from '@/lib/pg';
 import { snapshotFromClientData } from '@/lib/pricing';
 import { PagamentosPanel } from './_pagamentos-client';
+import { getSplitSummary, type SplitRepasse } from '@/lib/split/sale-summary';
 import { EnviarFaturaEmailButton } from '@/components/cotacao/EnviarFaturaEmailButton';
 import { SincronizarAsaasButton } from '@/components/cotacao/SincronizarAsaasButton';
 import { formatCurrency, formatDate, formatDateTime, formatAtuacao, sanitizePlanFinancials, resolvePolicyExpiryDate, formatarDocumento } from '@/lib/format';
@@ -75,6 +76,14 @@ function parseClientData(data: unknown) {
   return {};
 }
 
+const SPLIT_REPASSE_LABEL: Record<SplitRepasse, string> = {
+  pendente: 'Aguardando pagamento',
+  aguardando: 'Pago · aguardando repasse',
+  feito: 'Repasse feito',
+  revisao: 'Repasse com problema (ver Revisão)',
+  sem_split: 'Sem split',
+};
+
 export default async function AdminCotacaoDetailPage({
   params,
   searchParams,
@@ -91,6 +100,7 @@ export default async function AdminCotacaoDetailPage({
   const isDev = isDevUser(user);
 
   const { id } = await params;
+  const splitCharges = await getSplitSummary(id).catch(() => []);
   const sp = searchParams ? await searchParams : {};
   const isFromVendas = sp.from === 'vendas';
 
@@ -1639,6 +1649,52 @@ export default async function AdminCotacaoDetailPage({
         clientData={clientData}
         readOnlyFinancials={['assinado', 'pagamento_gerado', 'aprovada', 'emitida'].includes(String(cotacao.status))}
       />
+
+      {splitCharges.length > 0 && (
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+          <h2 className="card-title mb-1">
+            <CreditCard size={16} className="text-slate-600" /> Split do pagamento
+          </h2>
+          <p className="mb-4 text-xs text-(--text-secondary)">
+            Como cada cobrança foi dividida no Asaas. O que sobra fica na conta da Duolife, que paga a taxa do Asaas.
+          </p>
+          <div className="space-y-4">
+            {splitCharges.map((c) => (
+              <div key={c.paymentId} className="rounded-xl border border-slate-200/80 p-4 text-sm">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-medium">
+                    {c.installmentNumber ? `Parcela ${c.installmentNumber}` : 'Cobrança'} · {formatCurrency(c.amount)}
+                    {c.dueDate ? ` · vence ${formatDate(c.dueDate)}` : ''}
+                  </span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium">{SPLIT_REPASSE_LABEL[c.repasse]}</span>
+                </div>
+                {c.destinos.length > 0 ? (
+                  <table className="w-full">
+                    <tbody>
+                      {c.destinos.map((d) => (
+                        <tr key={d.walletId} className="border-t border-slate-100">
+                          <td className="py-1.5">{d.label}</td>
+                          <td className="py-1.5 text-right tabular-nums">{formatCurrency(d.valor)}</td>
+                        </tr>
+                      ))}
+                      {c.duolifeFica !== null && (
+                        <tr className="border-t border-slate-100 text-(--text-secondary)">
+                          <td className="py-1.5">Fica na Duolife (antes da taxa do Asaas)</td>
+                          <td className="py-1.5 text-right tabular-nums">{formatCurrency(c.duolifeFica)}</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p className="text-(--text-secondary)">
+                    Cobrança emitida sem split{c.reason ? ` (${c.reason})` : ''}. O repasse, se houver, é manual.
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Histórico: linha do tempo; cobranças detalhadas ficam recolhidas */}
       <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
