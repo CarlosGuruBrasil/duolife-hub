@@ -15,6 +15,7 @@
  *    pelas cobranças com externalReference = cotação.
  */
 import { sql } from '../pg';
+import { parseJsonbField } from '../json-safe';
 import { logger } from '../logger';
 import {
   getAsaasPayment,
@@ -35,9 +36,12 @@ import {
 } from './rules';
 import { recordFinancialOccurrence } from './support';
 import { buildInstallmentDescription, relabelInstallmentCharges } from '../billing-description';
+import { buildSplitForCharge, type BuildSplitResult } from '../split/builder';
+import { createPaymentWithSplit, isSilentSplitReason } from '../split/create-with-split';
+import { isSplitEnabled } from '../split/config';
 
 export interface CreateEntryParams {
-  cotacao: { id: string; client_id: string | null; partner_id: string; product_id: string };
+  cotacao: { id: string; client_id: string | null; partner_id: string; product_id: string; corretora_id?: string | null };
   clientData: Record<string, any>;
   customerId: string;
   terms: CommercialTerms;
@@ -45,6 +49,8 @@ export interface CreateEntryParams {
   description: string;
   /** Valor à vista do plano (premio_final da cotação permanece o valor comercial calculado). */
   premioFinal: number;
+  /** Plano e total de parcelas do contrato, para o split da entrada (sem isto a entrada sai sem split). */
+  splitContext?: { planCode: string | null; installments: number };
 }
 
 export interface CreateEntryResult {
@@ -257,7 +263,26 @@ export async function createBoletoEntryForQuote(params: CreateEntryParams): Prom
     daysAfterDueDateToRegistrationCancellation: ENTRY_REGISTRATION_CANCELLATION_DAYS,
   };
 
-  const result: AsaasCreateResult = await createAsaasPayment(payload);
+  // Split: desligado (ou sem contexto) mantém a chamada original, sem nenhuma mudança no payload.
+  const splitDecision: BuildSplitResult = params.splitContext
+    ? await buildSplitForCharge({
+        cotacao: {
+          id: params.cotacao.id,
+          product_id: params.cotacao.product_id,
+          corretora_id: params.cotacao.corretora_id ?? null,
+          partner_id: params.cotacao.partner_id,
+        },
+        clientData: params.clientData,
+        planCode: params.splitContext.planCode,
+        installments: params.splitContext.installments,
+        chargeAmount: entry.amount,
+        billingType: 'BOLETO',
+      })
+    : { apply: false, reason: 'desligado' };
+  const result: AsaasCreateResult =
+    splitDecision.apply || !isSilentSplitReason(splitDecision.reason)
+      ? await createPaymentWithSplit(payload, splitDecision, { cotacaoId: params.cotacao.id, billingRole: 'entry' })
+      : await createAsaasPayment(payload);
 
   if (result.kind === 'rejected') {
     await sql`
@@ -332,6 +357,27 @@ async function claimIssuance(orderId: string, entryEffectiveDate: string | null)
       b.attempts
   `;
   return rows[0] || null;
+}
+
+/**
+ * Split do parcelamento do saldo. Com a chave geral desligada não consulta nada (nem a cotação).
+ * A distribuição vem da tabela congelada na cotação; o total de parcelas é o do cronograma (entrada + saldo).
+ */
+async function decideBalanceSplit(cotacaoId: string, parcelAmount: number, totalInstallments: number): Promise<BuildSplitResult> {
+  if (!(await isSplitEnabled())) return { apply: false, reason: 'desligado' };
+  const [cotacao] = await sql<
+    { id: string; product_id: string; partner_id: string | null; corretora_id: string | null; client_data: unknown }[]
+  >`SELECT id, product_id, partner_id, corretora_id, client_data FROM cotacoes WHERE id = ${cotacaoId}`;
+  if (!cotacao) return { apply: false, reason: 'sem_snapshot' };
+  const clientData = parseJsonbField<Record<string, any>>(cotacao.client_data);
+  return buildSplitForCharge({
+    cotacao,
+    clientData,
+    planCode: clientData.tipo || clientData.tipoDePlano || clientData.nomePlano || clientData.plano || null,
+    installments: totalInstallments,
+    chargeAmount: parcelAmount,
+    billingType: 'BOLETO',
+  });
 }
 
 async function setIssuanceStatus(orderId: string, status: string, extra: { error?: string; request?: unknown; response?: unknown } = {}) {
@@ -603,7 +649,11 @@ export async function issueBalanceForOrder(
       daysAfterDueDateToRegistrationCancellation: BALANCE_REGISTRATION_CANCELLATION_DAYS,
     };
 
-    const result = await createAsaasPayment(payload);
+    const splitDecision = await decideBalanceSplit(order.cotacao_id, Number(first.amount), schedule.length);
+    const result =
+      splitDecision.apply || !isSilentSplitReason(splitDecision.reason)
+        ? await createPaymentWithSplit(payload, splitDecision, { cotacaoId: order.cotacao_id, billingRole: 'balance' })
+        : await createAsaasPayment(payload);
     if (result.kind === 'unknown') {
       await setIssuanceStatus(orderId, 'unknown', { error: result.error, request: payload });
       return { ok: false, status: 'unknown', error: result.error };
