@@ -116,4 +116,6 @@ Conta-mãe sandbox PJ + subcontas KEV, ADM e corretora de teste; código real do
 | Cartão | pagamento `CONFIRMED`, splits `AWAITING_CREDIT` (crédito só após a liquidação do cartão) |
 | Desligar tabela / chave geral | sem split (`tabela_sem_split` / `desligado`) |
 
-Ainda não verificado: formato real dos webhooks `PAYMENT_SPLIT_*` (exige URL pública), telas `/admin/split` no navegador e os fluxos do item 6 (transferência, edição de valor, comissões, BR-031, reativação).
+| Webhooks `PAYMENT_SPLIT_DONE` (coletor temporário, já removido) | chega **um evento por destino** do split (ids `evt_…&N` distintos), **antes** de `PAYMENT_RECEIVED`; o id do split vem em `additionalInfo.splitId` (o `handleSplitEvent` já lê esse campo); o `payment` traz `split[]` com status por carteira |
+
+Ainda não verificado: telas `/admin/split` no navegador e os fluxos do item 6 (transferência, edição de valor, comissões, BR-031, reativação).
