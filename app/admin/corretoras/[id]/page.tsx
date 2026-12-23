@@ -12,6 +12,7 @@ import { toast } from '@/components/ui/toast';
 import { BANCOS_BRASILEIROS } from '../page';
 import { maskCnpj, maskPhone, maskCpfCnpj } from '@/components/modals/masks';
 import { formatarCpf, formatarCnpj, formatarDocumento } from '@/lib/documento';
+import { walletStatusBadge } from '@/lib/split/ui-helpers';
 
 interface CorretoraDetail {
   id: string;
@@ -37,6 +38,8 @@ interface CorretoraDetail {
   conta?: string | null;
   pix_tipo_chave?: string | null;
   pix_chave?: string | null;
+  asaas_wallet_id?: string | null;
+  asaas_wallet_status?: string | null;
   contrato_social_mime_type?: string | null;
   contrato_social_nome_arquivo?: string | null;
   contrato_social_uploaded_at?: string | null;
@@ -110,6 +113,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
     conta: '',
     pix_tipo_chave: 'cnpj',
     pix_chave: '',
+    asaas_wallet_id: '',
     primaryColor: '#004172',
     secondaryColor: '#002B4D',
   });
@@ -154,6 +158,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
         conta: data.corretora.conta || '',
         pix_tipo_chave: data.corretora.pix_tipo_chave || 'cnpj',
         pix_chave: data.corretora.pix_chave || '',
+        asaas_wallet_id: data.corretora.asaas_wallet_id || '',
         primaryColor: data.corretora.whiteLabel?.primaryColor || '#004172',
         secondaryColor: data.corretora.whiteLabel?.secondaryColor || '#002B4D',
       });
@@ -267,6 +272,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
         conta: form.conta.trim(),
         pix_tipo_chave: form.pix_tipo_chave,
         pix_chave: form.pix_chave.trim(),
+        asaas_wallet_id: form.asaas_wallet_id.trim(),
         whiteLabel: {
           primaryColor: form.primaryColor,
           secondaryColor: form.secondaryColor,
@@ -912,6 +918,19 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                     placeholder="Chave PIX"
                     className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary font-mono"
                   />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Carteira Asaas (walletId) — split</label>
+                  <input
+                    type="text"
+                    value={form.asaas_wallet_id}
+                    onChange={(e) => setForm({ ...form, asaas_wallet_id: e.target.value })}
+                    placeholder="UUID da carteira no Asaas (obrigatório para vender produtos com split)"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary font-mono"
+                  />
+                  <p className="text-[11px] text-gray-500 mt-1">
+                    {walletStatusBadge(corretora?.asaas_wallet_status).text}. Validada ao salvar; vazio remove a carteira.
+                  </p>
                 </div>
               </div>
             </div>

@@ -1,0 +1,369 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { Split, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { toast } from '@/components/ui/toast';
+import {
+  destinationKindLabel,
+  walletStatusBadge,
+  readinessMessage,
+  tableStatusLabel,
+  reviewReasonLabel,
+  formatBRL,
+} from '@/lib/split/ui-helpers';
+
+type Json = Record<string, any>;
+const card = 'rounded-xl border border-gray-200 bg-white p-5 space-y-4';
+const btn = 'px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 hover:bg-gray-50 disabled:opacity-50';
+const btnPrimary = 'px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-50';
+const input = 'border border-gray-300 rounded-lg px-3 py-1.5 text-sm';
+
+async function api(url: string, method = 'GET', body?: unknown): Promise<Json> {
+  const res = await fetch(url, {
+    method,
+    cache: 'no-store',
+    headers: { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err: any = new Error(data.error || 'Falha na operação');
+    err.issues = data.issues;
+    throw err;
+  }
+  return data;
+}
+const fail = (e: unknown) => toast.error(e instanceof Error ? e.message : 'Falha na operação');
+
+export function SplitAdminView({ canManage }: { canManage: boolean }) {
+  return (
+    <div className="space-y-6 pb-12">
+      <div className="flex items-center gap-2 border-b border-gray-200 pb-5">
+        <span className="p-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200"><Split size={20} /></span>
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Split de pagamentos</h1>
+          <p className="text-sm text-gray-500">Repasse automático no Asaas, por produto e por tabela de preços. Desligado, nada muda nas cobranças.</p>
+        </div>
+      </div>
+      {!canManage && <p className="text-sm text-amber-700">Você pode consultar, mas só administradores alteram o split.</p>}
+      <GeralSection canManage={canManage} />
+      <CarteirasSection canManage={canManage} />
+      <ProdutosSection canManage={canManage} />
+      <SimuladorSection />
+      <RevisaoSection canManage={canManage} />
+      <SemCarteiraSection />
+    </div>
+  );
+}
+
+function GeralSection({ canManage }: { canManage: boolean }) {
+  const [cfg, setCfg] = useState<Json | null>(null);
+  const [fee, setFee] = useState('');
+  const load = useCallback(async () => {
+    try {
+      const c = await api('/api/admin/split/config');
+      setCfg(c);
+      setFee(JSON.stringify(c.split_fee_config, null, 2));
+    } catch (e) { fail(e); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const save = async (patch: Json) => {
+    try { await api('/api/admin/split/config', 'PUT', patch); toast.success('Salvo.'); await load(); } catch (e) { fail(e); }
+  };
+  if (!cfg) return <div className={card}><Loader2 className="animate-spin" size={16} /></div>;
+  return (
+    <section className={card}>
+      <h2 className="font-semibold text-gray-900">1. Chave geral</h2>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" disabled={!canManage} checked={cfg.split_enabled === 'true'}
+          onChange={(e) => save({ split_enabled: String(e.target.checked) })} />
+        Split ligado (chave geral — cada tabela de preços ainda precisa estar ligada)
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" disabled={!canManage} checked={cfg.split_obrigatorio === 'true'}
+          onChange={(e) => save({ split_obrigatorio: String(e.target.checked) })} />
+        Exigir carteira para vender (corretora/parceiro sem carteira não consegue vender produto com split)
+      </label>
+      <div className="space-y-1">
+        <p className="text-sm text-gray-700">Taxa estimada do Asaas (provisória, em JSON — usada só para checar se a parte da Duolife cobre a taxa)</p>
+        <textarea className={`${input} w-full font-mono text-xs`} rows={5} value={fee} onChange={(e) => setFee(e.target.value)} disabled={!canManage} />
+        <button className={btn} disabled={!canManage} onClick={() => save({ split_fee_config: fee })}>Salvar taxa</button>
+      </div>
+    </section>
+  );
+}
+
+function CarteirasSection({ canManage }: { canManage: boolean }) {
+  const [wallets, setWallets] = useState<Json[]>([]);
+  const [label, setLabel] = useState('');
+  const [walletId, setWalletId] = useState('');
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    try { setWallets((await api('/api/admin/split/wallets')).wallets ?? []); } catch (e) { fail(e); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const add = async () => {
+    setBusy(true);
+    try {
+      const r = await api('/api/admin/split/wallets', 'POST', { label, walletId });
+      toast.success(r.note || 'Carteira cadastrada.');
+      setLabel(''); setWalletId(''); await load();
+    } catch (e) { fail(e); } finally { setBusy(false); }
+  };
+  const toggle = async (w: Json) => {
+    try { await api(`/api/admin/split/wallets/${w.id}`, 'PATCH', { active: !w.active }); await load(); } catch (e) { fail(e); }
+  };
+  return (
+    <section className={card}>
+      <h2 className="font-semibold text-gray-900">2. Carteiras (walletId)</h2>
+      <p className="text-sm text-gray-500">Contas que recebem repasse: KEV, Net4Life (corretagem), Net4Life Adm… A carteira da corretora/parceiro da venda é cadastrada no cadastro dela.</p>
+      <table className="w-full text-sm">
+        <thead><tr className="text-left text-gray-500"><th>Nome</th><th>walletId</th><th>Selo</th><th>Ativa</th><th /></tr></thead>
+        <tbody>
+          {wallets.map((w) => {
+            const b = walletStatusBadge(w.status, w.label);
+            return (
+              <tr key={w.id} className="border-t border-gray-100">
+                <td className="py-2">{w.label}</td>
+                <td className="font-mono text-xs">{w.wallet_id}</td>
+                <td className={b.tone === 'ok' ? 'text-emerald-700' : 'text-gray-600'}>{b.text}</td>
+                <td>{w.active ? 'Sim' : 'Não'}</td>
+                <td>{canManage && <button className={btn} onClick={() => toggle(w)}>{w.active ? 'Desativar' : 'Ativar'}</button>}</td>
+              </tr>
+            );
+          })}
+          {wallets.length === 0 && <tr><td colSpan={5} className="py-3 text-gray-400">Nenhuma carteira cadastrada.</td></tr>}
+        </tbody>
+      </table>
+      {canManage && (
+        <div className="flex flex-wrap gap-2">
+          <input className={input} placeholder="Nome (ex.: KEV)" value={label} onChange={(e) => setLabel(e.target.value)} />
+          <input className={`${input} w-96`} placeholder="walletId (UUID do Asaas)" value={walletId} onChange={(e) => setWalletId(e.target.value)} />
+          <button className={btnPrimary} disabled={busy || !label || !walletId} onClick={add}>Validar e adicionar</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ProdutosSection({ canManage }: { canManage: boolean }) {
+  const [products, setProducts] = useState<Json[]>([]);
+  const [open, setOpen] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    try { setProducts((await api('/api/admin/split/produtos')).products ?? []); } catch (e) { fail(e); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  return (
+    <section className={card}>
+      <h2 className="font-semibold text-gray-900">3. Produtos e tabelas de preços</h2>
+      <p className="text-sm text-gray-500">Cada versão de tabela tem seus próprios destinos e sua própria chave. Uma versão nova nasce desligada.</p>
+      {products.map((p) => (
+        <div key={p.productId} className="space-y-2">
+          <p className="font-medium">{p.productName}</p>
+          <div className="flex flex-wrap gap-2">
+            {p.tables.map((t: Json) => (
+              <button key={t.priceTableId} className={`${btn} ${open === t.priceTableId ? 'bg-emerald-50' : ''}`}
+                onClick={() => setOpen(open === t.priceTableId ? null : t.priceTableId)}>
+                v{t.version} · {tableStatusLabel(t.status)} · {t.enabled ? 'Ligado' : 'Desligado'}
+              </button>
+            ))}
+          </div>
+          {p.tables.map((t: Json) => open === t.priceTableId && (
+            <TableEditor key={t.priceTableId} table={t} siblings={p.tables} canManage={canManage} onChanged={load} />
+          ))}
+        </div>
+      ))}
+      {products.length === 0 && <p className="text-sm text-gray-400">Nenhum produto com tabela de preços.</p>}
+    </section>
+  );
+}
+
+function TableEditor({ table, siblings, canManage, onChanged }: { table: Json; siblings: Json[]; canManage: boolean; onChanged: () => void }) {
+  const id = table.priceTableId as string;
+  const [detail, setDetail] = useState<Json | null>(null);
+  const [wallets, setWallets] = useState<Json[]>([]);
+  const [routes, setRoutes] = useState<Record<string, { kind: string; splitWalletId: string | null }>>({});
+  const [serverIssues, setServerIssues] = useState<string[] | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const [d, w] = await Promise.all([api(`/api/admin/split/tabelas/${id}`), api('/api/admin/split/wallets')]);
+      setDetail(d);
+      setWallets((w.wallets ?? []).filter((x: Json) => x.active));
+      const r: Record<string, { kind: string; splitWalletId: string | null }> = {};
+      for (const x of d.routes ?? []) r[x.partyCode] = { kind: x.kind, splitWalletId: x.splitWalletId };
+      setRoutes(r);
+    } catch (e) { fail(e); }
+  }, [id]);
+  useEffect(() => { load(); }, [load]);
+
+  const save = async () => {
+    const list = Object.entries(routes).map(([partyCode, v]) => ({ partyCode, kind: v.kind, splitWalletId: v.kind === 'wallet' ? v.splitWalletId : null }));
+    try { await api(`/api/admin/split/tabelas/${id}`, 'PUT', { routes: list }); toast.success('Destinos salvos.'); await load(); onChanged(); } catch (e) { fail(e); }
+  };
+  const toggle = async () => {
+    try {
+      await api(`/api/admin/split/tabelas/${id}`, 'POST', { enabled: !detail?.enabled });
+      toast.success(detail?.enabled ? 'Split desligado nesta tabela.' : 'Split ligado nesta tabela.');
+      setServerIssues(null); await load(); onChanged();
+    } catch (e: any) { setServerIssues(e.issues ?? null); fail(e); }
+  };
+  const copy = async (from: string) => {
+    try { await api(`/api/admin/split/tabelas/${id}`, 'POST', { copyFrom: from }); toast.success('Destinos copiados. Confira e ligue.'); await load(); onChanged(); } catch (e) { fail(e); }
+  };
+
+  if (!detail) return <Loader2 className="animate-spin" size={16} />;
+  const issues: string[] = serverIssues ?? detail.issues ?? [];
+  const others = siblings.filter((s) => s.priceTableId !== id);
+  const locked = !canManage || table.status === 'archived';
+  return (
+    <div className="rounded-lg border border-gray-200 p-4 space-y-3 bg-gray-50">
+      <p className="text-sm font-medium">v{table.version} — {detail.enabled ? 'split LIGADO' : 'split desligado'}</p>
+      <table className="w-full text-sm">
+        <thead><tr className="text-left text-gray-500"><th>Beneficiário</th><th>Destino</th></tr></thead>
+        <tbody>
+          {(detail.parties ?? []).map((p: Json) => {
+            const r = routes[p.code] ?? { kind: '', splitWalletId: null };
+            return (
+              <tr key={p.code} className="border-t border-gray-200">
+                <td className="py-2">{p.label} <span className="text-gray-400">({p.method})</span></td>
+                <td className="space-x-2">
+                  <select className={input} disabled={locked || detail.enabled} value={r.kind}
+                    onChange={(e) => setRoutes({ ...routes, [p.code]: { kind: e.target.value, splitWalletId: null } })}>
+                    <option value="">— escolher —</option>
+                    {['issuer', 'wallet', 'sale_corretora', 'sale_partner'].map((k) => <option key={k} value={k}>{destinationKindLabel(k)}</option>)}
+                  </select>
+                  {r.kind === 'wallet' && (
+                    <select className={input} disabled={locked || detail.enabled} value={r.splitWalletId ?? ''}
+                      onChange={(e) => setRoutes({ ...routes, [p.code]: { kind: 'wallet', splitWalletId: e.target.value || null } })}>
+                      <option value="">— carteira —</option>
+                      {wallets.map((w) => <option key={w.id} value={w.id}>{w.label}</option>)}
+                    </select>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <div className="flex items-center gap-2 text-sm">
+        {detail.ready ? <CheckCircle2 size={16} className="text-emerald-700" /> : <AlertTriangle size={16} className="text-amber-600" />}
+        <span>{readinessMessage(detail.ready, issues)}</span>
+      </div>
+      {issues.length > 0 && <ul className="list-disc pl-5 text-sm text-amber-800">{issues.map((i) => <li key={i}>{i}</li>)}</ul>}
+      {detail.enabled && <p className="text-xs text-gray-500">Desligue o split para editar os destinos.</p>}
+      <div className="flex flex-wrap gap-2">
+        <button className={btn} disabled={locked || detail.enabled} onClick={save}>Salvar destinos</button>
+        {others.length > 0 && !locked && !detail.enabled && (
+          <select className={input} value="" onChange={(e) => e.target.value && copy(e.target.value)}>
+            <option value="">Copiar da versão anterior…</option>
+            {others.map((o) => <option key={o.priceTableId} value={o.priceTableId}>v{o.version} ({tableStatusLabel(o.status)})</option>)}
+          </select>
+        )}
+        <button className={btnPrimary} disabled={locked || (!detail.enabled && !detail.ready)} onClick={toggle}>
+          {detail.enabled ? 'Desligar split' : 'Ligar split'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SimuladorSection() {
+  const [products, setProducts] = useState<Json[]>([]);
+  const [tableId, setTableId] = useState('');
+  const [f, setF] = useState({ planCode: '', discountPct: '0', installments: '1', billingType: 'BOLETO', semJuros: false });
+  const [res, setRes] = useState<Json | null>(null);
+  useEffect(() => { api('/api/admin/split/produtos').then((d) => setProducts(d.products ?? [])).catch(fail); }, []);
+  const run = async () => {
+    try {
+      setRes(await api('/api/admin/split/simular', 'POST', {
+        priceTableId: tableId, planCode: f.planCode, discountPct: Number(f.discountPct), installments: Number(f.installments),
+        billingType: f.billingType, semJuros: f.semJuros,
+      }));
+    } catch (e) { fail(e); setRes(null); }
+  };
+  return (
+    <section className={card}>
+      <h2 className="font-semibold text-gray-900">4. Simulador</h2>
+      <div className="flex flex-wrap gap-2 items-center">
+        <select className={input} value={tableId} onChange={(e) => setTableId(e.target.value)}>
+          <option value="">Produto / tabela…</option>
+          {products.flatMap((p) => p.tables.map((t: Json) => (
+            <option key={t.priceTableId} value={t.priceTableId}>{p.productName} — v{t.version}</option>
+          )))}
+        </select>
+        <input className={`${input} w-28`} placeholder="Plano" value={f.planCode} onChange={(e) => setF({ ...f, planCode: e.target.value })} />
+        <input className={`${input} w-20`} placeholder="Desc. %" value={f.discountPct} onChange={(e) => setF({ ...f, discountPct: e.target.value })} />
+        <input className={`${input} w-20`} placeholder="Parcelas" value={f.installments} onChange={(e) => setF({ ...f, installments: e.target.value })} />
+        <select className={input} value={f.billingType} onChange={(e) => setF({ ...f, billingType: e.target.value })}>
+          <option value="BOLETO">Boleto</option><option value="PIX">Pix</option><option value="CREDIT_CARD">Cartão</option>
+        </select>
+        <label className="text-sm flex items-center gap-1"><input type="checkbox" checked={f.semJuros} onChange={(e) => setF({ ...f, semJuros: e.target.checked })} />Sem juros</label>
+        <button className={btnPrimary} disabled={!tableId || !f.planCode} onClick={run}>Simular</button>
+      </div>
+      {res && (
+        <div className="space-y-2">
+          <table className="w-full text-sm">
+            <thead><tr className="text-left text-gray-500"><th>Beneficiário</th><th>Destino</th><th className="text-right">Valor</th></tr></thead>
+            <tbody>{(res.lines ?? []).map((l: Json) => (
+              <tr key={l.partyCode} className="border-t border-gray-100"><td className="py-1">{l.label}</td><td>{l.destination}</td><td className="text-right">{formatBRL(l.amount)}</td></tr>
+            ))}</tbody>
+          </table>
+          <p className="text-sm text-gray-600">
+            {res.decision?.apply ? 'O split seria aplicado.' : `O split não seria aplicado: ${res.decision?.reason ?? '—'}`}
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function RevisaoSection({ canManage }: { canManage: boolean }) {
+  const [items, setItems] = useState<Json[]>([]);
+  const [notes, setNotes] = useState<Record<number, string>>({});
+  const load = useCallback(async () => {
+    try { setItems((await api('/api/admin/split/revisao')).items ?? []); } catch (e) { fail(e); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const resolve = async (id: number) => {
+    try { await api('/api/admin/split/revisao', 'POST', { id, note: notes[id] ?? '' }); toast.success('Caso resolvido.'); await load(); } catch (e) { fail(e); }
+  };
+  return (
+    <section className={card}>
+      <h2 className="font-semibold text-gray-900">5. Revisão ({items.length})</h2>
+      <p className="text-sm text-gray-500">Casos em que o split não saiu como planejado. A cobrança já foi emitida normalmente ao cliente; trate o repasse manualmente e marque como resolvido com uma nota.</p>
+      {items.map((it) => (
+        <div key={it.id} className="rounded-lg border border-gray-200 p-3 space-y-2 text-sm">
+          <p><strong>{reviewReasonLabel(it.reason)}</strong></p>
+          <p className="text-gray-500">Cotação {it.cotacao_id || '—'} · cobrança {it.asaas_payment_id || '—'} · {it.created_at ? new Date(it.created_at).toLocaleString('pt-BR') : ''}</p>
+          {it.error && <p className="text-gray-500">Detalhe: {String(it.error)}</p>}
+          {canManage && (
+            <div className="flex gap-2">
+              <input className={`${input} flex-1`} placeholder="O que foi feito (ex.: repassado manualmente em 10/01)" value={notes[it.id] ?? ''}
+                onChange={(e) => setNotes({ ...notes, [it.id]: e.target.value })} />
+              <button className={btn} onClick={() => resolve(it.id)}>Marcar como resolvido</button>
+            </div>
+          )}
+        </div>
+      ))}
+      {items.length === 0 && <p className="text-sm text-gray-400">Nenhum caso pendente.</p>}
+    </section>
+  );
+}
+
+function SemCarteiraSection() {
+  const [d, setD] = useState<Json>({ corretoras: [], parceiros: [] });
+  useEffect(() => { api('/api/admin/split/sem-carteira').then(setD).catch(fail); }, []);
+  const total = d.corretoras.length + d.parceiros.length;
+  return (
+    <section className={card}>
+      <h2 className="font-semibold text-gray-900">Sem carteira ({total})</h2>
+      <p className="text-sm text-gray-500">Corretoras/parceiros ativos sem walletId que alguma tabela com split ligado exige. Cadastre a carteira no cadastro de cada um.</p>
+      <ul className="text-sm list-disc pl-5">
+        {d.corretoras.map((c: Json) => <li key={c.id}><a className="text-emerald-700 underline" href={`/admin/corretoras/${c.id}`}>Corretora: {c.nome}</a></li>)}
+        {d.parceiros.map((c: Json) => <li key={c.id}><a className="text-emerald-700 underline" href={`/admin/parceiros/${c.id}`}>Parceiro: {c.nome}</a></li>)}
+      </ul>
+      {total === 0 && <p className="text-sm text-gray-400">Nenhuma pendência.</p>}
+    </section>
+  );
+}
