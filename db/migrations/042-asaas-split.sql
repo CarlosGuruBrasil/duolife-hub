@@ -49,6 +49,10 @@ CREATE TABLE IF NOT EXISTS asaas_split_log (
   reason TEXT,
   split JSONB,
   error TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  resolved_at TIMESTAMPTZ,
+  resolved_by TEXT,
+  resolution_note TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_asaas_split_log_cotacao ON asaas_split_log (cotacao_id);
+CREATE INDEX IF NOT EXISTS idx_asaas_split_log_revisao ON asaas_split_log (created_at DESC) WHERE status = 'pendente_revisao' AND resolved_at IS NULL;

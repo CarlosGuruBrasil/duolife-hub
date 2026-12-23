@@ -8,6 +8,7 @@ import { sql } from '@/lib/pg';
 import { ensureSchema } from '@/lib/schema';
 import { logger } from '@/lib/logger';
 import { getWhiteLabelConfig } from '@/lib/white-label';
+import { resolveOwnerWalletInput, saveOwnerWallet } from '@/lib/split/owner-wallet';
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const admin = await verifyAdminAuth();
@@ -31,6 +32,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
         p.address,
         p.status,
         p.corretora_id,
+        p.asaas_wallet_id,
+        p.asaas_wallet_status,
         c.nome_fantasia AS corretora_nome,
         p.metadata,
         p.created_at,
@@ -76,6 +79,8 @@ const updatePartnerSchema = z.object({
   phone: z.string().trim().min(8, 'Telefone inválido').optional().nullable(),
   status: z.enum(['active', 'pending', 'suspended']).optional(),
   corretora_id: z.string().trim().optional().nullable(),
+  // Carteira (walletId) do parceiro no Asaas, usada no split. Vazio limpa.
+  asaas_wallet_id: z.string().trim().nullable().optional(),
   address: z.record(z.string(), z.unknown()).optional(),
   // Credenciais de acesso ao portal integradas
   role: z.enum(['director', 'manager', 'broker', 'partner']).optional(),
@@ -118,6 +123,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
 
     const data = parsed.data;
+
+    // Carteira do split: valida ANTES de gravar qualquer coisa (inválida/repetida ⇒ 400, nada é alterado).
+    const walletInput = await resolveOwnerWalletInput('partner', id, data.asaas_wallet_id);
+    if (!walletInput.ok) return Response.json({ error: walletInput.error }, { status: 400 });
 
     const [current] = await sql`
       SELECT id, razao_social, nome_fantasia, person_type, cnpj, cpf, email, phone, status, corretora_id, address
@@ -191,6 +200,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       RETURNING id, razao_social, nome_fantasia, person_type, cnpj, cpf, email, phone, status, corretora_id, address, updated_at
     `;
 
+    if (walletInput.update) await saveOwnerWallet('partner', id, walletInput.update);
+
     // 2. Sincroniza a credencial de acesso em partner_users
     let [pUser] = await sql`SELECT id, password_hash, role, is_active FROM partner_users WHERE partner_id = ${id} LIMIT 1`;
     if (!pUser) {
@@ -236,7 +247,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
 
     logger.info({ adminId: admin.userId, partnerId: id, changes: data }, 'admin.partner.unified.updated');
-    return Response.json({ ok: true, partner: updatedPartner, user: updatedUser });
+    return Response.json({ ok: true, partner: updatedPartner, user: updatedUser, walletNote: walletInput.note ?? null });
   } catch (err) {
     logger.error({ err, partnerId: id }, 'admin.parceiro.update.failed');
     return Response.json({ error: 'Erro interno ao atualizar parceiro' }, { status: 500 });
