@@ -18,6 +18,8 @@ import {
   type AsaasPayment,
 } from '@/lib/asaas-client';
 import { NET4LIFE_CORRETORA_ID, NET4LIFE_PARTNER_IDS, notifyWorkSystemEvent } from '@/lib/worksystem-sync';
+import { buildSplitForCharge } from '@/lib/split/builder';
+import { createPaymentWithSplit, isSilentSplitReason } from '@/lib/split/create-with-split';
 
 export type RcServiceError = {
   ok: false;
@@ -715,7 +717,37 @@ export async function generateRcPayment(cotacao: Record<string, any>) {
       chargePayload.value = valorTotal;
     }
 
-    const paymentJson = await createPayment(chargePayload);
+    // Split: chave geral desligada (ou cotação sem snapshot de tabela) mantém a chamada original, sem mudança.
+    const splitDecision = await buildSplitForCharge({
+      cotacao: {
+        id: cotacao.id,
+        product_id: cotacao.product_id,
+        corretora_id: cotacao.corretora_id ?? null,
+        partner_id: cotacao.partner_id ?? null,
+      },
+      clientData,
+      planCode: tipoDePlano || null,
+      installments: qtdParcelas,
+      chargeAmount: qtdParcelas > 1 ? valorParcela : valorTotal,
+      billingType: 'BOLETO',
+    });
+    let paymentJson: AsaasPayment;
+    if (splitDecision.apply || !isSilentSplitReason(splitDecision.reason)) {
+      const created = await createPaymentWithSplit(chargePayload, splitDecision, {
+        cotacaoId: cotacao.id,
+        billingRole: 'single',
+      });
+      if (created.kind !== 'created') {
+        throw new AsaasApiError(
+          created.error,
+          created.status,
+          JSON.stringify(created.kind === 'rejected' ? created.body ?? {} : {}),
+        );
+      }
+      paymentJson = created.body as AsaasPayment;
+    } else {
+      paymentJson = await createPayment(chargePayload);
+    }
     const checkoutId = paymentJson.id || '';
     const linkBoleto = paymentJson.invoiceUrl || paymentJson.bankSlipUrl || '';
     const externalInstallmentId = paymentJson.installment || null;

@@ -7,6 +7,10 @@ import { markWalletsConfirmed } from '@/lib/split/wallets';
 // Motivos que são ruído (split desligado ou cotação antiga): não geram linha de log.
 const SILENT_REASONS = new Set(['desligado', 'tabela_sem_split', 'sem_snapshot']);
 // O Asaas recusou por causa do split/carteira (e não por outro dado da cobrança).
+export function isSilentSplitReason(reason: string): boolean {
+  return SILENT_REASONS.has(reason);
+}
+
 const SPLIT_REJECTION = /split|wallet|carteira/i;
 
 /**

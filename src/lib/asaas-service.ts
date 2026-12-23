@@ -30,6 +30,8 @@ import {
   resolveV2Route,
 } from './billing-v2/rules';
 import { createBoletoEntryForQuote } from './billing-v2/entry-balance';
+import { buildSplitForCharge } from './split/builder';
+import { createPaymentWithSplit, isSilentSplitReason } from './split/create-with-split';
 
 export type BillingTypeOption = 'BOLETO' | 'PIX' | 'CREDIT_CARD' | 'UNDEFINED' | string;
 
@@ -731,20 +733,53 @@ async function executeGenerateAsaasPayment(
       paymentPayload.daysAfterDueDateToRegistrationCancellation = ENTRY_REGISTRATION_CANCELLATION_DAYS;
     }
 
-    const paymentRes = await fetch(`${baseUrl}/payments`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'access_token': apiKey,
+    // Split de pagamento: com a chave geral desligada (ou cotação sem split) segue o caminho original, sem nenhuma
+    // mudança no que é enviado ao Asaas. Parcelamento: fixedValue por parcela (chargeAmount = valor da parcela).
+    const splitDecision = await buildSplitForCharge({
+      cotacao: {
+        id: cotacao.id,
+        product_id: cotacao.product_id,
+        corretora_id: cotacao.corretora_id ?? null,
+        partner_id: cotacao.partner_id ?? null,
       },
-      body: JSON.stringify(paymentPayload),
+      clientData,
+      planCode: tipoDePlano,
+      installments: qtdParcelas,
+      chargeAmount: qtdParcelas > 1 ? valorParcela : valorTotal,
+      billingType,
+      manualValue: Boolean(options?.customValues?.valorTotal),
     });
 
-    const paymentResText = await paymentRes.text();
+    let paymentOk: boolean;
+    let paymentStatus: number;
+    let paymentResText: string;
+    if (splitDecision.apply || !isSilentSplitReason(splitDecision.reason)) {
+      const created = await createPaymentWithSplit(paymentPayload, splitDecision, {
+        cotacaoId: cotacao.id,
+        billingRole: 'single',
+      });
+      paymentOk = created.kind === 'created';
+      paymentStatus = created.status;
+      paymentResText = JSON.stringify(
+        created.kind === 'unknown' ? { message: created.error } : created.body
+      );
+    } else {
+      const paymentRes = await fetch(`${baseUrl}/payments`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'access_token': apiKey,
+        },
+        body: JSON.stringify(paymentPayload),
+      });
+      paymentOk = paymentRes.ok;
+      paymentStatus = paymentRes.status;
+      paymentResText = await paymentRes.text();
+    }
 
-    if (!paymentRes.ok) {
-      logger.error({ status: paymentRes.status, body: paymentResText }, 'asaas.payment.payment_failed');
-      let errorMsg = `Falha ao gerar cobrança no Asaas (HTTP ${paymentRes.status})`;
+    if (!paymentOk) {
+      logger.error({ status: paymentStatus, body: paymentResText }, 'asaas.payment.payment_failed');
+      let errorMsg = `Falha ao gerar cobrança no Asaas (HTTP ${paymentStatus})`;
       try {
         const errJson = JSON.parse(paymentResText);
         if (Array.isArray(errJson.errors) && errJson.errors.length > 0) {
