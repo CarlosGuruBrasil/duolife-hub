@@ -13,6 +13,7 @@ const buildFn = vi.hoisted(() => vi.fn());
 const createWithSplitPayloads = vi.hoisted(() => [] as any[]);
 const rcCreatePayment = vi.hoisted(() => vi.fn());
 const rcSplitCreate = vi.hoisted(() => vi.fn());
+const gateFn = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/pg', () => ({ sql: mockSql }));
 vi.mock('@/lib/logger', () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn(), debug: vi.fn() } }));
@@ -34,6 +35,7 @@ vi.mock('@/lib/pricing', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/pricing')>();
   return { ...actual, calcularPrecoServidor: vi.fn() };
 });
+vi.mock('@/lib/split/gate', () => ({ assertVendaApta: (...a: any[]) => gateFn(...a) }));
 vi.mock('@/lib/split/builder', () => ({ buildSplitForCharge: (...a: any[]) => buildFn(...a) }));
 vi.mock('@/lib/billing-v2/asaas-client', () => ({
   createAsaasPayment: vi.fn(async (payload: any) => {
@@ -78,6 +80,7 @@ beforeEach(() => {
   createWithSplitPayloads.length = 0;
   fetchBodies = [];
   buildFn.mockReset().mockResolvedValue({ apply: false, reason: 'desligado' });
+  gateFn.mockReset().mockResolvedValue({ ok: true });
   mockSql.mockReset();
   mockSql.mockImplementation((strings: unknown) => {
     if (!Array.isArray(strings)) return [];
@@ -158,5 +161,30 @@ describe('rc-service: split na criação da cobrança do fluxo RC/WhatsApp', () 
     expect(createWithSplitPayloads).toHaveLength(1);
     expect(createWithSplitPayloads[0].split).toEqual(SPLIT);
     expect(createWithSplitPayloads[0]).toMatchObject({ installmentCount: 4, installmentValue: 180 });
+  });
+});
+
+describe('asaas-service: porta de venda sem carteira', () => {
+  it('venda não apta ⇒ devolve o erro e não chama o Asaas', async () => {
+    gateFn.mockResolvedValue({ ok: false, error: 'Esta corretora ainda não tem a carteira Asaas cadastrada e não pode comercializar.' });
+    const r = await generateAsaasPaymentForQuote('q1', { isManualAdmin: true, forceRecreate: true, customValues: { qtdParcelas: 4 } });
+    expect(r).toMatchObject({ ok: false, error: expect.stringContaining('carteira Asaas') });
+    expect(gateFn).toHaveBeenCalledWith({ productId: 'prod-rc-001', corretoraId: 'c1', partnerId: 'pa1' });
+    expect(fetchBodies).toHaveLength(0);
+    expect(createWithSplitPayloads).toHaveLength(0);
+  });
+  it('venda apta ⇒ segue o fluxo normal', async () => {
+    await gerar();
+    expect(fetchBodies).toHaveLength(1);
+  });
+});
+
+describe('rc-service: porta de venda sem carteira', () => {
+  it('venda não apta ⇒ 409 com a mensagem e nenhuma chamada ao Asaas', async () => {
+    gateFn.mockResolvedValue({ ok: false, error: 'Este parceiro ainda não tem a carteira Asaas cadastrada e não pode comercializar.' });
+    const r: any = await generateRcPayment({ ...COTACAO, status: 'pendente', client_phone: null, client_email: null });
+    expect(r).toMatchObject({ ok: false, status: 409, error: expect.stringContaining('carteira Asaas') });
+    expect(rcCreatePayment).not.toHaveBeenCalled();
+    expect(createWithSplitPayloads).toHaveLength(0);
   });
 });

@@ -31,6 +31,7 @@ import {
 } from './billing-v2/rules';
 import { createBoletoEntryForQuote } from './billing-v2/entry-balance';
 import { buildSplitForCharge } from './split/builder';
+import { assertVendaApta } from './split/gate';
 import { createPaymentWithSplit, isSilentSplitReason } from './split/create-with-split';
 
 export type BillingTypeOption = 'BOLETO' | 'PIX' | 'CREDIT_CARD' | 'UNDEFINED' | string;
@@ -209,6 +210,14 @@ async function executeGenerateAsaasPayment(
         error: 'Esta cotação já possui apólice/venda emitida e não pode ter a cobrança regerada.',
       };
     }
+
+    // Porta de venda do split: corretora/parceiro sem carteira não vendem produto com split (só com "exigir carteira" ligado).
+    const vendaApta = await assertVendaApta({
+      productId: cotacao.product_id,
+      corretoraId: cotacao.corretora_id ?? null,
+      partnerId: cotacao.partner_id ?? null,
+    });
+    if (!vendaApta.ok) return { ok: false, error: vendaApta.error };
 
     const clientData = parseJsonbField<Record<string, any>>(cotacao.client_data);
 

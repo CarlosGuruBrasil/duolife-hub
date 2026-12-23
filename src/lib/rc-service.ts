@@ -19,6 +19,7 @@ import {
 } from '@/lib/asaas-client';
 import { NET4LIFE_CORRETORA_ID, NET4LIFE_PARTNER_IDS, notifyWorkSystemEvent } from '@/lib/worksystem-sync';
 import { buildSplitForCharge } from '@/lib/split/builder';
+import { assertVendaApta } from '@/lib/split/gate';
 import { createPaymentWithSplit, isSilentSplitReason } from '@/lib/split/create-with-split';
 
 export type RcServiceError = {
@@ -623,6 +624,14 @@ export async function generateRcPayment(cotacao: Record<string, any>) {
       status: 'pagamento_gerado',
     };
   }
+
+  // Porta de venda do split: corretora/parceiro sem carteira não vendem produto com split (só com "exigir carteira" ligado).
+  const vendaApta = await assertVendaApta({
+    productId: cotacao.product_id,
+    corretoraId: cotacao.corretora_id ?? null,
+    partnerId: cotacao.partner_id ?? null,
+  });
+  if (!vendaApta.ok) return { ok: false as const, error: vendaApta.error, status: 409 };
 
   try {
     const cleanCpfCnpj = String(cotacao.client_cpf_cnpj).replace(/\D/g, '');
