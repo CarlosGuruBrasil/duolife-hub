@@ -1166,6 +1166,28 @@ export const DEFAULT_TEMPLATES = [
 </html>`,
       variables: ['nome', 'cliente_nome', 'cliente_documento', 'cliente_telefone', 'cliente_email', 'cotacao_id', 'produto_nome', 'link_resolucao', 'empresa_nome', 'cor_primaria', 'cor_destaque', 'whitelabel_header_html', 'whitelabel_footer_html'],
     },
+    {
+      code: 'split_em_revisao',
+      name: 'Split em Revisão — Aviso à Equipe',
+      subject: 'Split em revisão — cotação {{cotacao_id}}',
+      body_html: `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="font-family: 'Segoe UI', Arial, sans-serif; background:#f7faf9; color:#1e293b; padding:24px;">
+  <div style="max-width:600px; margin:0 auto; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:28px 24px; line-height:1.6;">
+    <h2 style="margin-top:0;">Split em revisão</h2>
+    <p>Um repasse do split de pagamentos precisa de tratamento manual. A cobrança já foi emitida ao cliente normalmente.</p>
+    <p style="margin:4px 0;"><strong>Cotação:</strong> {{cotacao_id}}</p>
+    <p style="margin:4px 0;"><strong>Cobrança no Asaas:</strong> {{split_cobranca_id|—}}</p>
+    <p style="margin:4px 0;"><strong>Motivo:</strong> {{split_motivo|—}}</p>
+    <p style="margin:4px 0;"><strong>Detalhe:</strong> {{split_detalhe|—}}</p>
+    <p style="margin-top:24px;"><a href="{{split_link}}" style="background:#0e4a5a; color:#ffffff; padding:12px 24px; border-radius:8px; text-decoration:none; font-weight:bold;">Abrir a Revisão do split</a></p>
+    <p style="font-size:12.5px; color:#64748b;">Trate o repasse e marque o caso como resolvido, com uma nota, na tela de Split do admin.</p>
+  </div>
+</body>
+</html>`,
+      variables: ['cotacao_id', 'split_cobranca_id', 'split_motivo', 'split_detalhe', 'split_link'],
+    },
   ];
 
 export async function ensureDefaultEmailTemplates(): Promise<void> {
