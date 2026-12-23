@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildSplitChargeView } from '@/lib/split/sale-summary';
+import { buildSplitChargeView, expandInstallmentGroups } from '@/lib/split/sale-summary';
 
 const SPLIT = [
   { walletId: 'W-KEV', fixedValue: 165.56 },
@@ -55,5 +55,30 @@ describe('buildSplitChargeView', () => {
     const v = buildSplitChargeView({ ...base, amount: 0 }, LABELS);
     expect(v.destinos).toHaveLength(3);
     expect(v.duolifeFica).toBeNull();
+  });
+});
+
+describe('expandInstallmentGroups', () => {
+  const inst = (pay: string, n: number, grp: string | null) => ({ external_payment_id: pay, installment_number: n, due_date: null, amount: '400.00', status: 'pending', external_installment_id: grp });
+
+  it('uma emissão parcelada vira uma linha por parcela do grupo, todas com o mesmo log', () => {
+    const out = expandInstallmentGroups(['pay_1'], [inst('pay_1', 1, 'g'), inst('pay_2', 2, 'g'), inst('pay_3', 3, 'g'), inst('pay_x', 1, 'outro')]);
+    expect(out).toEqual([
+      { paymentId: 'pay_1', sourcePaymentId: 'pay_1' },
+      { paymentId: 'pay_2', sourcePaymentId: 'pay_1' },
+      { paymentId: 'pay_3', sourcePaymentId: 'pay_1' },
+    ]);
+  });
+
+  it('cobrança avulsa (sem grupo) fica como está', () => {
+    expect(expandInstallmentGroups(['pay_1'], [inst('pay_1', 1, null)])).toEqual([{ paymentId: 'pay_1', sourcePaymentId: 'pay_1' }]);
+  });
+
+  it('parcela que tem log próprio não é duplicada pelo grupo', () => {
+    const out = expandInstallmentGroups(['pay_1', 'pay_2'], [inst('pay_1', 1, 'g'), inst('pay_2', 2, 'g')]);
+    expect(out).toEqual([
+      { paymentId: 'pay_1', sourcePaymentId: 'pay_1' },
+      { paymentId: 'pay_2', sourcePaymentId: 'pay_2' },
+    ]);
   });
 });

@@ -27,6 +27,39 @@ export interface SplitChargeInput {
   webhookEvents: string[];
 }
 
+export interface InstallmentRow {
+  external_payment_id: string;
+  installment_number: number | null;
+  due_date: string | null;
+  amount: string;
+  status: string | null;
+  external_installment_id: string | null;
+}
+
+/**
+ * Cobrança parcelada: o Asaas devolve só a 1ª parcela na emissão e o log guarda esse id, mas o split vale
+ * para o grupo todo. Devolve cada parcela do grupo apontando para o log (sourcePaymentId) que a descreve.
+ */
+export function expandInstallmentGroups(
+  loggedPaymentIds: string[],
+  installments: InstallmentRow[]
+): { paymentId: string; sourcePaymentId: string }[] {
+  const logged = new Set(loggedPaymentIds);
+  const out: { paymentId: string; sourcePaymentId: string }[] = [];
+  const seen = new Set<string>();
+  for (const src of loggedPaymentIds) {
+    if (!seen.has(src)) { seen.add(src); out.push({ paymentId: src, sourcePaymentId: src }); }
+    const grp = installments.find((r) => r.external_payment_id === src)?.external_installment_id;
+    if (!grp) continue;
+    for (const r of installments) {
+      if (r.external_installment_id !== grp || logged.has(r.external_payment_id) || seen.has(r.external_payment_id)) continue;
+      seen.add(r.external_payment_id);
+      out.push({ paymentId: r.external_payment_id, sourcePaymentId: src });
+    }
+  }
+  return out;
+}
+
 const PAID = ['paid', 'received', 'confirmed', 'received_in_cash'];
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -72,13 +105,15 @@ export async function getSplitSummary(cotacaoId: string): Promise<SplitChargeVie
   const emissions = logs.filter((l) => l.billing_role !== 'webhook' && l.asaas_payment_id);
   if (emissions.length === 0) return [];
 
-  const ids = emissions.map((l) => l.asaas_payment_id as string);
-  const inst = await sql<{ external_payment_id: string; installment_number: number | null; due_date: string | null; amount: string; status: string | null }[]>`
-    SELECT external_payment_id, installment_number, due_date::text AS due_date, amount::text AS amount, status
+  const inst = await sql<InstallmentRow[]>`
+    SELECT external_payment_id, installment_number, due_date::text AS due_date, amount::text AS amount, status, external_installment_id
     FROM payment_installments
-    WHERE cotacao_id = ${cotacaoId} AND external_payment_id IN ${sql(ids)}
+    WHERE cotacao_id = ${cotacaoId}
+    ORDER BY installment_number NULLS LAST, id
   `;
   const instBy = new Map(inst.map((r) => [r.external_payment_id, r]));
+  const emissionBy = new Map(emissions.map((l) => [l.asaas_payment_id as string, l]));
+  const targets = expandInstallmentGroups(emissions.map((l) => l.asaas_payment_id as string), inst);
 
   const wallets = new Set<string>();
   for (const l of emissions) for (const s of Array.isArray(l.split) ? l.split : []) wallets.add(s.walletId);
@@ -99,11 +134,12 @@ export async function getSplitSummary(cotacaoId: string): Promise<SplitChargeVie
     events.set(l.asaas_payment_id as string, [...(events.get(l.asaas_payment_id as string) ?? []), ev]);
   }
 
-  return emissions.map((l) => {
-    const r = instBy.get(l.asaas_payment_id as string);
+  return targets.map((t) => {
+    const l = emissionBy.get(t.sourcePaymentId) as (typeof emissions)[number];
+    const r = instBy.get(t.paymentId);
     return buildSplitChargeView(
       {
-        paymentId: l.asaas_payment_id as string,
+        paymentId: t.paymentId,
         installmentNumber: r?.installment_number ?? null,
         dueDate: r?.due_date ?? null,
         amount: Number(r?.amount ?? 0),
@@ -111,7 +147,7 @@ export async function getSplitSummary(cotacaoId: string): Promise<SplitChargeVie
         outcome: l.status as SplitChargeView['outcome'],
         reason: l.reason,
         split: Array.isArray(l.split) ? l.split : null,
-        webhookEvents: events.get(l.asaas_payment_id as string) ?? [],
+        webhookEvents: events.get(t.paymentId) ?? [],
       },
       labels
     );
