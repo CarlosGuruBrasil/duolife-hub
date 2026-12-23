@@ -99,3 +99,21 @@ Pagar a cobrança de teste no sandbox. Conferir:
 4. Confirmar no sandbox: rejeição de walletId inexistente na criação; formato real dos webhooks `PAYMENT_SPLIT_*`.
 5. Decisão do Carlos: como a equipe é avisada de um novo caso em Revisão (só a lista em `/admin/split` — como está — ou também um contador visível na home do admin).
 6. **Conhecido:** o walletId da própria conta emissora não é filtrado do array de split; se alguém o colocar numa rota "carteira", o Asaas recusa e o sistema reemite sem split (cai em Revisão).
+
+## Resultado da rodada de sandbox (2026-12-23)
+
+Conta-mãe sandbox PJ + subcontas KEV, ADM e corretora de teste; código real do split contra o sandbox, Postgres local descartável.
+
+| Item | Resultado |
+|------|-----------|
+| Migrações 001–043 do zero | passou (44 aplicadas) |
+| Split vem **desabilitado** em conta nova (Integrações › Segurança › Habilitar Split, código SMS) | confirmado; com ele desabilitado o sistema reemite sem split e registra `split_recusado` (5.1 ok) |
+| Carteiras KEV/ADM verificadas via `GET /accounts?walletId=` | passou ("Subconta da Duolife encontrada") |
+| Boleto à vista R$ 1.200 (KEV 496,68 / corretora 368,76 / ADM 178,08 / Duolife 156,48) | `split` aceito e idêntico ao calculado |
+| 3x boleto e 3x cartão (parcela R$ 400) | `split` proporcional aceito |
+| walletId inexistente | **Asaas rejeita na criação** ("Wallet [...] inexistente."); sistema reemite sem split e vai para Revisão |
+| Pagamento (boleto confirmado em `POST /sandbox/payment/{id}/confirm`) | splits `DONE`; saldos: KEV 496,68, corretora 368,76, ADM 178,08; Duolife 155,49 = 156,48 − taxa 0,99 (taxa fica na Duolife) |
+| Cartão | pagamento `CONFIRMED`, splits `AWAITING_CREDIT` (crédito só após a liquidação do cartão) |
+| Desligar tabela / chave geral | sem split (`tabela_sem_split` / `desligado`) |
+
+Ainda não verificado: formato real dos webhooks `PAYMENT_SPLIT_*` (exige URL pública), telas `/admin/split` no navegador e os fluxos do item 6 (transferência, edição de valor, comissões, BR-031, reativação).
