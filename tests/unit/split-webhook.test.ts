@@ -2,11 +2,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const logRows = vi.hoisted(() => [] as any[][]);
 const queries = vi.hoisted(() => [] as string[]);
+const cotacaoState = vi.hoisted(() => ({ status: 'vigente' as string | null }));
 const { mockSql } = vi.hoisted(() => {
   const fn: any = vi.fn(async (strings: TemplateStringsArray, ...v: any[]) => {
     const q = strings.join('?').replace(/\s+/g, ' ').trim();
     queries.push(q);
     if (q.startsWith('INSERT INTO asaas_split_log')) logRows.push(v);
+    if (q.includes('FROM cotacoes') && q.includes('status')) return cotacaoState.status ? [{ status: cotacaoState.status }] : [];
     if (q.includes('FROM webhook_events') && q.includes('processed = true')) return [];
     if (q.startsWith('INSERT INTO webhook_events')) return [{ id: 'we-1' }];
     return [];
@@ -34,6 +36,7 @@ import { NextRequest } from 'next/server';
 const payment = { id: 'pay_1', externalReference: 'q1', status: 'RECEIVED' };
 
 beforeEach(() => {
+  cotacaoState.status = 'vigente';
   logRows.length = 0;
   queries.length = 0;
 });
@@ -47,6 +50,13 @@ describe('handleSplitEvent', () => {
     expect(logRows[0].slice(0, 4)).toEqual(['q1', 'pay_1', 'webhook', 'aplicado']);
     expect(String(logRows[0][4])).toContain('PAYMENT_SPLIT_DONE');
     expect(String(logRows[0][4])).toContain('spl_9');
+  });
+
+  it('PAYMENT_SPLIT_DONE de cotação cancelada vai para revisão (dinheiro repartido sem venda)', async () => {
+    cotacaoState.status = 'cancelada';
+    await handleSplitEvent('PAYMENT_SPLIT_DONE', payment, { splitId: 'spl_9' });
+    expect(logRows[0][3]).toBe('pendente_revisao');
+    expect(String(logRows[0][4])).toContain('após cancelamento');
   });
 
   it('PAYMENT_SPLIT_DIVERGENCE_BLOCK grava pendente_revisao', async () => {
