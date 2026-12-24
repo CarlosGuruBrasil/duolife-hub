@@ -3,6 +3,7 @@ import { verifyAuth, isInternalUser, unauthorized } from '@/lib/auth';
 import { sql } from '@/lib/pg';
 import { logger } from '@/lib/logger';
 import { parseJsonbField } from '@/lib/json-safe';
+import { hasOpenAppliedSplit, MSG_TRANSFERENCIA_COM_SPLIT } from '@/lib/split/guards';
 
 export async function POST(
   req: NextRequest,
@@ -87,6 +88,15 @@ export async function POST(
       WHERE client_id = ${id}
          OR (client_cpf_cnpj = ${client.document_number} AND ${client.document_number} != '')
     `;
+
+    // Split: cobranças em aberto repassam para a corretora/parceiro atual; transferir exige reemitir a cobrança.
+    if (transferAllQuotes) {
+      for (const quote of quotes) {
+        if (quote.partner_id !== newPartner.id && (await hasOpenAppliedSplit(quote.id))) {
+          return Response.json({ error: MSG_TRANSFERENCIA_COM_SPLIT }, { status: 409 });
+        }
+      }
+    }
 
     // 5. Para cada parceiro original das cotações, verifica seu status ativo/inativo
     const partnerIds = Array.from(new Set(quotes.map((q) => q.partner_id)));

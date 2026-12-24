@@ -13,6 +13,7 @@ interface ComissaoRow {
   amount: string;
   rate: string;
   status: string;
+  split_status: string;
   reference_month: string | null;
   payment_date: string | null;
   created_at: string;
@@ -41,6 +42,7 @@ export default async function AdminComissoesPage() {
       cm.amount,
       cm.rate,
       cm.status,
+      cm.split_status,
       cm.reference_month,
       cm.payment_date,
       cm.created_at,
@@ -58,7 +60,8 @@ export default async function AdminComissoesPage() {
   `;
 
   const pending = comissoes
-    .filter((comissao) => comissao.status === 'pendente' || comissao.status === 'aprovada')
+    // Comissão paga via split já foi repassada pelo Asaas: não entra em "a receber".
+    .filter((comissao) => (comissao.status === 'pendente' || comissao.status === 'aprovada') && comissao.split_status !== 'via_split')
     .reduce((sum, comissao) => sum + Number(comissao.amount), 0);
 
   const paid = comissoes
@@ -131,6 +134,9 @@ export default async function AdminComissoesPage() {
                     <td data-label="Pagamento" className="px-5 py-4 text-gray-500 border-b border-gray-100">{formatDate(comissao.payment_date)}</td>
                     <td data-label="Status" className="px-5 py-4 border-b border-gray-100">
                       <span className="status-pill">{formatStatusLabel(comissao.status)}</span>
+                      {comissao.split_status === 'via_split' && comissao.status !== 'estornada' && (
+                        <span className="status-pill ml-1">Pago via split</span>
+                      )}
                     </td>
                   </tr>
                 ))}

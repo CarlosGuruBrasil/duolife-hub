@@ -9,6 +9,7 @@ import { notificarVendedorConflitoCadastral } from '@/lib/cadastral-alerts';
 import { calcularPrecoServidor, isWixQuote, precoErrorResponse, snapshotFields, stripSnapshotKeys } from '@/lib/pricing';
 import { getRamoConfig, buildRamoZodSchema } from '@/lib/product-schemas';
 import { somenteDigitos } from '@/lib/documento';
+import { assertVendaApta } from '@/lib/split/gate';
 
 const cotacaoSchema = z.object({
   id: z.string().trim().optional().nullable(),
@@ -652,6 +653,10 @@ export async function POST(req: NextRequest) {
     if (publicLinkExhausted) {
       return Response.json({ error: 'Este link de contratação já atingiu o limite de utilizações permitidas' }, { status: 404 });
     }
+
+    // Porta de venda do split: sem carteira Asaas cadastrada, corretora/parceiro não cria cotação de produto com split.
+    const vendaApta = await assertVendaApta({ productId: product.id, corretoraId: targetCorretoraId, partnerId: targetPartnerId });
+    if (!vendaApta.ok) return Response.json({ error: vendaApta.error }, { status: 409 });
 
     const [cotacao] = await sql`
       INSERT INTO cotacoes (

@@ -8,6 +8,7 @@ const { mockSql } = vi.hoisted(() => {
   return { mockSql: fn };
 });
 
+vi.mock('@/lib/split/gate', () => ({ assertVendaApta: vi.fn().mockResolvedValue({ ok: true }) }));
 vi.mock('@/lib/pg', () => ({
   sql: mockSql,
 }));

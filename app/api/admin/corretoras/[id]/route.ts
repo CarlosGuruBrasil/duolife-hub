@@ -7,6 +7,8 @@ import { ensureSchema } from '@/lib/schema';
 import { logger } from '@/lib/logger';
 import { getWhiteLabelConfig, mergeWhiteLabelConfig } from '@/lib/white-label';
 import { recordActionAudit, calculateObjectDiff } from '@/lib/action-audit';
+import { resolveOwnerWalletInput, saveOwnerWallet } from '@/lib/split/owner-wallet';
+import { countOpenChargesWithWallet, openChargesWarning } from '@/lib/split/guards';
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const admin = await verifyAdminAuth();
@@ -43,6 +45,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
         c.conta,
         c.pix_tipo_chave,
         c.pix_chave,
+        c.asaas_wallet_id,
+        c.asaas_wallet_status,
         c.contrato_social_mime_type,
         c.contrato_social_nome_arquivo,
         c.contrato_social_uploaded_at,
@@ -125,6 +129,8 @@ const updateCorretoraSchema = z.object({
   conta: z.string().trim().optional(),
   pix_tipo_chave: z.enum(['cnpj', 'cpf', 'email', 'telefone', 'aleatoria']).optional(),
   pix_chave: z.string().trim().optional(),
+  // Carteira (walletId) da corretora no Asaas, usada no split. Vazio limpa.
+  asaas_wallet_id: z.string().trim().nullable().optional(),
   whiteLabel: z.record(z.string(), z.unknown()).optional(),
   address: z.record(z.string(), z.unknown()).optional(),
   logo_base64: z.string().nullable().optional(),
@@ -225,6 +231,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
 
     const body = parsed.data;
+
+    // Carteira do split: valida ANTES de gravar qualquer coisa (inválida/repetida ⇒ 400, nada é alterado).
+    const walletInput = await resolveOwnerWalletInput('corretora', id, body.asaas_wallet_id);
+    if (!walletInput.ok) return Response.json({ error: walletInput.error }, { status: 400 });
 
     // Processamento de logotipo (limite máximo de 2MB)
     const updateLogo = body.logo_base64 !== undefined;
@@ -339,6 +349,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         metadata, updated_at
     `;
 
+    let walletWarning: string | null = null;
+    if (walletInput.update) {
+      const [prev] = await sql`SELECT asaas_wallet_id FROM corretoras WHERE id = ${id}`;
+      const previousWallet = (prev?.asaas_wallet_id as string | null) ?? null;
+      await saveOwnerWallet('corretora', id, walletInput.update);
+      if (previousWallet && previousWallet !== walletInput.update.walletId) {
+        walletWarning = openChargesWarning(await countOpenChargesWithWallet(previousWallet));
+      }
+    }
+
     const oldSanitized = {
       razao_social: current.razao_social,
       nome_fantasia: current.nome_fantasia,
@@ -387,6 +407,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         ...updated,
         whiteLabel: getWhiteLabelConfig(updated.metadata),
       },
+      walletNote: walletInput.ok ? walletInput.note ?? null : null,
+      ...(walletWarning ? { warning: walletWarning } : {}),
     });
   } catch (err: any) {
     logger.error({ err, corretoraId: id }, 'admin.corretora.update.failed');

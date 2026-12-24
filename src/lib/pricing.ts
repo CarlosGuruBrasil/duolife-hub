@@ -324,7 +324,7 @@ const round2 = (n: number) => Math.round(Number((n * 100).toPrecision(12))) / 10
 
 // A lista congelada vale para a quantidade pedida agora (o cliente pode trocar as parcelas depois de cotar).
 // Snapshot antigo sem lista: o boolean valia para a quantidade cotada; preserva-o como lista dessa quantidade.
-function semJurosDoSnapshot(snapshot: PriceSnapshot, installments: number): { semJuros: boolean; semJurosParcelas: number[] } {
+export function semJurosDoSnapshot(snapshot: PriceSnapshot, installments: number): { semJuros: boolean; semJurosParcelas: number[] } {
   if (snapshot.semJurosParcelas) {
     return { semJuros: snapshot.semJurosParcelas.includes(installments), semJurosParcelas: snapshot.semJurosParcelas };
   }

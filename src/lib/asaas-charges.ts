@@ -486,6 +486,8 @@ export interface UpdateAsaasPaymentParams {
   dueDate?: string;
   value?: number;
   description?: string;
+  /** Split recalculado junto com o novo valor (enviado no mesmo POST /payments/{id}). */
+  split?: Array<{ walletId: string; fixedValue: number }>;
 }
 
 /**
@@ -511,6 +513,7 @@ export async function updateAsaasPayment(
   if (params.dueDate) payload.dueDate = params.dueDate;
   if (params.value !== undefined && params.value > 0) payload.value = params.value;
   if (params.description !== undefined) payload.description = params.description;
+  if (params.split && params.split.length > 0) payload.split = params.split;
 
   if (Object.keys(payload).length === 0) {
     return { ok: false, error: 'Nenhum dado informado para atualização' };

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mocks para módulos externos
+vi.mock('@/lib/split/gate', () => ({ assertVendaApta: vi.fn().mockResolvedValue({ ok: true }) }));
 vi.mock('@/lib/pg', () => {
   const sqlMock: any = vi.fn();
   sqlMock.unsafe = vi.fn();
