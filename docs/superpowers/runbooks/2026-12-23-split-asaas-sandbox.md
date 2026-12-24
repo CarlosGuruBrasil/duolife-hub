@@ -164,3 +164,21 @@ App publicado da branch `feat/split-asaas` num ambiente de homologação (Coolif
 | Regressão: transferir 409, aviso de troca de carteira, carteira repetida, exigir carteira, chave geral desligada | passou (desligada: cobrança sem `split`) |
 
 Sem webhook nesta rodada (app local); o webhook real já foi validado na homologação.
+
+## Rodada v2 (entrada + saldo) no sandbox — 2026-12-23
+
+App real (`generateAsaasPaymentForQuote`, `issueBalanceForOrder`) contra o sandbox do Asaas e Postgres local descartável, com `billing_v2_enabled` e split ligados. Tabela RC 300k, 3x.
+
+| Item | Resultado |
+|------|-----------|
+| Boleto 3x, entrada | Cobrança avulsa de R$ 400 com split: KEV 165,56 / corretora 122,92 / ADM 59,36 (Duolife fica com 52,16) |
+| Boleto 3x, saldo | Emitido após a entrada constar paga no banco: 2 parcelas de R$ 400, cada uma com o mesmo split |
+| Boleto à vista com v2 ligada | `single_v2`, cobrança única com split |
+| Pix em 3x | Saiu como boleto entrada + saldo (Pix só existe à vista na v2); split igual. Pix à vista puro não testado |
+| Log do split | Tudo "aplicado"; nenhum caso em Revisão |
+| Baixa manual ("recebido em dinheiro") | Asaas põe os 3 repasses em `CANCELLED`: o dinheiro fica todo na Duolife. O webhook trata como Revisão |
+| Pagamento após cancelamento | Evento `PAYMENT_SPLIT_DONE` de cotação cancelada/recusada vai para Revisão (teste unitário; produção tem 72 parcelas pagas nesse estado) |
+
+**Limite:** a entrada foi marcada como paga direto no banco local, sem webhook real; o repasse efetivo após pagamento foi provado nas rodadas anteriores (boleto à vista e 3x), não neste caminho.
+
+**Produção (leitura, 23/12):** 1.180 ordens, todas `legacy` (v2 desligada); `commissions.updated_at` não existe (migração `044`); última migração aplicada 041.
