@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
+import { opcionalSeVazio } from '@/lib/zod-vazio';
 import { isPlatformAdmin, verifyAdminAuth, unauthorized } from '@/lib/auth';
 import { validarCpf, somenteDigitos } from '@/lib/documento';
 import { sql } from '@/lib/pg';
@@ -115,12 +116,12 @@ const updateCorretoraSchema = z.object({
   nome_fantasia: z.string().trim().min(2).optional(),
   susep: z.string().trim().optional(),
   email: z.string().trim().email().optional(),
-  phone: z.string().trim().min(8).optional(),
-  telefone_cadastro: z.string().trim().min(8).optional(),
-  socio_nome: z.string().trim().min(2).optional(),
+  phone: opcionalSeVazio(z.string().trim().min(8)),
+  telefone_cadastro: opcionalSeVazio(z.string().trim().min(8)),
+  socio_nome: opcionalSeVazio(z.string().trim().min(2)),
   socio_cpf: z.string().trim().optional(),
   socio_rg: z.string().trim().optional(),
-  socio_email: z.string().trim().email().optional(),
+  socio_email: opcionalSeVazio(z.string().trim().email()),
   socio_telefone: z.string().trim().optional(),
   socios_adicionais: z.unknown().optional(),
   status: z.enum(['active', 'pending', 'suspended']).optional(),
