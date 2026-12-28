@@ -13,10 +13,10 @@ import {
 } from '@/lib/split/ui-helpers';
 
 type Json = Record<string, any>;
-const card = 'rounded-xl border border-gray-200 bg-white p-5 space-y-4';
-const btn = 'px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-300 hover:bg-gray-50 disabled:opacity-50';
-const btnPrimary = 'px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-50';
-const input = 'border border-gray-300 rounded-lg px-3 py-1.5 text-sm';
+const card = 'rounded-2xl border border-gray-200 bg-white p-6 space-y-4 shadow-xs';
+const btn = 'btn-outline text-xs px-3 py-1.5 min-h-[44px] sm:min-h-[36px]';
+const btnPrimary = 'btn-primary text-xs px-4 py-2 min-h-[44px] sm:min-h-[36px]';
+const input = 'rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-[var(--brand-sage)] focus:border-transparent disabled:opacity-60';
 
 async function api(url: string, method = 'GET', body?: unknown): Promise<Json> {
   const res = await fetch(url, {
@@ -39,9 +39,9 @@ export function SplitAdminView({ canManage }: { canManage: boolean }) {
   return (
     <div className="space-y-6 pb-12">
       <div className="flex items-center gap-2 border-b border-gray-200 pb-5">
-        <span className="p-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200"><Split size={20} /></span>
+        <span className="p-2 rounded-xl bg-[var(--accent-soft)] text-[var(--primary)] border border-[var(--brand-sage)]/30"><Split size={20} /></span>
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Split de pagamentos</h1>
+          <h1 className="admin-page-title text-gray-900">Split de pagamentos</h1>
           <p className="text-sm text-gray-500">Repasse automático no Asaas, por produto e por tabela de preços. Desligado, nada muda nas cobranças.</p>
         </div>
       </div>
@@ -69,12 +69,12 @@ function ConfirmSwitch({ checked, disabled, label, hint, onConfirm, confirmTitle
       <div className="flex items-center gap-3">
         <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled}
           onClick={() => setOpen(true)}
-          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${checked ? 'bg-emerald-600' : 'bg-gray-300'}`}>
+          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${checked ? 'bg-[var(--brand-sage)]' : 'bg-gray-300'}`}>
           <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-0.5'}`} />
         </button>
         <div className="text-sm">
           <span className="font-medium text-gray-900">{label}</span>
-          <span className={`ml-2 text-xs font-semibold ${checked ? 'text-emerald-700' : 'text-gray-500'}`}>{checked ? 'LIGADO' : 'DESLIGADO'}</span>
+          <span className={`ml-2 text-xs font-semibold ${checked ? 'text-[var(--primary)]' : 'text-gray-500'}`}>{checked ? 'LIGADO' : 'DESLIGADO'}</span>
           {hint && <p className="text-xs text-gray-500">{hint}</p>}
         </div>
       </div>
@@ -109,7 +109,7 @@ function GeralSection({ canManage }: { canManage: boolean }) {
   if (!cfg) return <div className={card}><Loader2 className="animate-spin" size={16} /></div>;
   return (
     <section className={card}>
-      <h2 className="font-semibold text-gray-900">1. Chave geral</h2>
+      <h2 className="admin-section-title">1. Chave geral</h2>
       <ConfirmSwitch
         checked={cfg.split_enabled === 'true'} disabled={!canManage}
         label="Split de pagamentos"
@@ -165,7 +165,7 @@ function CarteirasSection({ canManage }: { canManage: boolean }) {
   };
   return (
     <section className={card}>
-      <h2 className="font-semibold text-gray-900">2. Carteiras (walletId)</h2>
+      <h2 className="admin-section-title">2. Carteiras (walletId)</h2>
       <p className="text-sm text-gray-500">Contas que recebem repasse: KEV, Net4Life (corretagem), Net4Life Adm… A carteira da corretora/parceiro da venda é cadastrada no cadastro dela.</p>
       <table className="w-full text-sm">
         <thead><tr className="text-left text-gray-500"><th>Nome</th><th>walletId</th><th>Selo</th><th>Ativa</th><th /></tr></thead>
@@ -176,7 +176,7 @@ function CarteirasSection({ canManage }: { canManage: boolean }) {
               <tr key={w.id} className="border-t border-gray-100">
                 <td className="py-2">{w.label}</td>
                 <td className="font-mono text-xs">{w.wallet_id}</td>
-                <td className={b.tone === 'ok' ? 'text-emerald-700' : 'text-gray-600'}>{b.text}</td>
+                <td className={b.tone === 'ok' ? 'text-[var(--primary)]' : 'text-gray-600'}>{b.text}</td>
                 <td>{w.active ? 'Sim' : 'Não'}</td>
                 <td>{canManage && <button className={btn} onClick={() => toggle(w)}>{w.active ? 'Desativar' : 'Ativar'}</button>}</td>
               </tr>
@@ -205,14 +205,14 @@ function ProdutosSection({ canManage }: { canManage: boolean }) {
   useEffect(() => { load(); }, [load]);
   return (
     <section className={card}>
-      <h2 className="font-semibold text-gray-900">3. Produtos e tabelas de preços</h2>
+      <h2 className="admin-section-title">3. Produtos e tabelas de preços</h2>
       <p className="text-sm text-gray-500">Cada versão de tabela tem seus próprios destinos e sua própria chave. Uma versão nova nasce desligada.</p>
       {products.map((p) => (
         <div key={p.productId} className="space-y-2">
           <p className="font-medium">{p.productName}</p>
           <div className="flex flex-wrap gap-2">
             {p.tables.map((t: Json) => (
-              <button key={t.priceTableId} className={`${btn} ${open === t.priceTableId ? 'bg-emerald-50' : ''}`}
+              <button key={t.priceTableId} className={`${btn} ${open === t.priceTableId ? 'bg-[var(--accent-soft)]' : ''}`}
                 onClick={() => setOpen(open === t.priceTableId ? null : t.priceTableId)}>
                 v{t.version} · {tableStatusLabel(t.status)} · {t.enabled ? 'Ligado' : 'Desligado'}
               </button>
@@ -297,7 +297,7 @@ function TableEditor({ table, siblings, canManage, onChanged }: { table: Json; s
         </tbody>
       </table>
       <div className="flex items-center gap-2 text-sm">
-        {detail.ready ? <CheckCircle2 size={16} className="text-emerald-700" /> : <AlertTriangle size={16} className="text-amber-600" />}
+        {detail.ready ? <CheckCircle2 size={16} className="text-[var(--primary)]" /> : <AlertTriangle size={16} className="text-amber-600" />}
         <span>{readinessMessage(detail.ready, issues)}</span>
       </div>
       {issues.length > 0 && <ul className="list-disc pl-5 text-sm text-amber-800">{issues.map((i) => <li key={i}>{i}</li>)}</ul>}
@@ -341,7 +341,7 @@ function SimuladorSection() {
   };
   return (
     <section className={card}>
-      <h2 className="font-semibold text-gray-900">4. Simulador</h2>
+      <h2 className="admin-section-title">4. Simulador</h2>
       <div className="flex flex-wrap gap-2 items-center">
         <select className={input} value={tableId} onChange={(e) => { setTableId(e.target.value); setF({ ...f, planCode: '' }); setRes(null); }}>
           <option value="">Produto / tabela…</option>
@@ -390,7 +390,7 @@ function RevisaoSection({ canManage }: { canManage: boolean }) {
   };
   return (
     <section className={card}>
-      <h2 className="font-semibold text-gray-900">5. Revisão ({items.length})</h2>
+      <h2 className="admin-section-title">5. Revisão ({items.length})</h2>
       <p className="text-sm text-gray-500">Casos em que o split não saiu como planejado. A cobrança já foi emitida normalmente ao cliente; trate o repasse manualmente e marque como resolvido com uma nota.</p>
       {items.map((it) => (
         <div key={it.id} className="rounded-lg border border-gray-200 p-3 space-y-2 text-sm">
@@ -417,11 +417,11 @@ function SemCarteiraSection() {
   const total = d.corretoras.length + d.parceiros.length;
   return (
     <section className={card}>
-      <h2 className="font-semibold text-gray-900">Sem carteira ({total})</h2>
+      <h2 className="admin-section-title">Sem carteira ({total})</h2>
       <p className="text-sm text-gray-500">Corretoras/parceiros ativos sem walletId que alguma tabela com split ligado exige. Cadastre a carteira no cadastro de cada um.</p>
       <ul className="text-sm list-disc pl-5">
-        {d.corretoras.map((c: Json) => <li key={c.id}><a className="text-emerald-700 underline" href={`/admin/corretoras/${c.id}`}>Corretora: {c.nome}</a></li>)}
-        {d.parceiros.map((c: Json) => <li key={c.id}><a className="text-emerald-700 underline" href={`/admin/parceiros/${c.id}`}>Parceiro: {c.nome}</a></li>)}
+        {d.corretoras.map((c: Json) => <li key={c.id}><a className="text-[var(--primary)] underline" href={`/admin/corretoras/${c.id}`}>Corretora: {c.nome}</a></li>)}
+        {d.parceiros.map((c: Json) => <li key={c.id}><a className="text-[var(--primary)] underline" href={`/admin/parceiros/${c.id}`}>Parceiro: {c.nome}</a></li>)}
       </ul>
       {total === 0 && <p className="text-sm text-gray-400">Nenhuma pendência.</p>}
     </section>
