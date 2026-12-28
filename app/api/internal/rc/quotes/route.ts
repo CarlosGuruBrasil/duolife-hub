@@ -7,6 +7,7 @@ import { sql } from '@/lib/pg';
 import { calcularPrecoServidor, precoErrorResponse, snapshotFields, stripSnapshotKeys } from '@/lib/pricing';
 import { listRcQuotes } from '@/lib/rc-service';
 import { ensureSchema, seedInitialData } from '@/lib/schema';
+import { isNet4LifePartner } from '@/lib/worksystem-sync';
 
 export async function GET(request: NextRequest) {
   if (!isInternalAuthorized(request)) {
@@ -41,6 +42,11 @@ const requestSchema = z.object({
   notes: z.string().trim().optional(),
   isRenewal: z.boolean().optional(),
   partnerId: z.string().trim().min(1).optional(),
+  // Vendedor (usuário do parceiro Net4Life) que fechou a venda: por id ou por e-mail.
+  partnerUserId: z.string().trim().min(1).optional(),
+  vendedorEmail: z.string().trim().email().optional(),
+  // Cotação aprovada anterior, quando o WebCorr sabe qual apólice está sendo renovada.
+  renewedFromCotacaoId: z.string().trim().min(1).optional(),
   externalRef: z.object({
     policyId: z.string().trim().optional(),
     dealId: z.string().trim().optional(),
@@ -82,6 +88,31 @@ export async function POST(request: NextRequest) {
       return Response.json({ error: 'Nenhum parceiro ativo encontrado no DuoLife' }, { status: 422 });
     }
 
+    // A chave do WorkSystem só opera dentro da Net4Life: o parceiro informado (ou configurado) precisa ser dela.
+    const [parceiroAlvo] = await sql<{ id: string; corretora_id: string | null }[]>`
+      SELECT id, corretora_id FROM partners WHERE id = ${targetPartnerId} LIMIT 1
+    `;
+    if (!parceiroAlvo || !isNet4LifePartner(parceiroAlvo.id, parceiroAlvo.corretora_id)) {
+      return Response.json({ error: 'Parceiro não pertence à Net4Life.' }, { status: 403 });
+    }
+
+    let partnerUserId: string | null = null;
+    if (data.partnerUserId || data.vendedorEmail) {
+      const email = data.vendedorEmail ? data.vendedorEmail.toLowerCase() : null;
+      const [vendedor] = await sql<{ id: string; partner_id: string; corretora_id: string | null }[]>`
+        SELECT pu.id, pu.partner_id, p.corretora_id
+        FROM partner_users pu
+        JOIN partners p ON p.id = pu.partner_id
+        WHERE pu.is_active = true
+          AND (pu.id = ${data.partnerUserId ?? null} OR lower(pu.email) = ${email})
+        LIMIT 1
+      `;
+      if (!vendedor || !isNet4LifePartner(vendedor.partner_id, vendedor.corretora_id)) {
+        return Response.json({ error: 'Vendedor não encontrado ou não pertence à Net4Life.' }, { status: 422 });
+      }
+      partnerUserId = vendedor.id;
+    }
+
     const descontoManualPercent = Math.min(40, Math.max(0, Number(data.descontoManualPercent || 0)));
 
     let preco: Awaited<ReturnType<typeof calcularPrecoServidor>>;
@@ -116,7 +147,23 @@ export async function POST(request: NextRequest) {
     const targetCorretoraId = process.env.WORKSYSTEM_CORRETORA_ID?.trim() || 'corretora_net4life_001';
     const isRenewal = Boolean(data.isRenewal || data.clientData?.renovacao === true || data.clientData?.renovacao === 'true');
     let renewedFromCotacaoId: string | null = null;
-    if (isRenewal) {
+    if (isRenewal && data.renewedFromCotacaoId) {
+      const [informada] = await sql<{ id: string; client_id: string | null; corretora_id: string | null; status: string }[]>`
+        SELECT id, client_id, corretora_id, status FROM cotacoes WHERE id = ${data.renewedFromCotacaoId} LIMIT 1
+      `;
+      if (
+        !informada ||
+        informada.corretora_id !== targetCorretoraId ||
+        informada.client_id !== client.id ||
+        informada.status !== 'aprovada'
+      ) {
+        return Response.json(
+          { error: 'renewedFromCotacaoId inválido: precisa ser uma cotação aprovada do mesmo cliente na Net4Life.' },
+          { status: 422 },
+        );
+      }
+      renewedFromCotacaoId = informada.id;
+    } else if (isRenewal) {
       const [previous] = await sql<{ id: string }[]>`
         SELECT id FROM cotacoes
         WHERE client_id = ${client.id}
@@ -170,7 +217,7 @@ export async function POST(request: NextRequest) {
       VALUES (
         ${client.id},
         ${targetPartnerId},
-        NULL,
+        ${partnerUserId},
         'prod-rc-001',
         ${data.clientName},
         ${data.clientCpfCnpj},

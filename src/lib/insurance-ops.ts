@@ -7,6 +7,7 @@ import { decideDelinquencyOutcome } from './billing-v2/rules';
 import { getAsaasPayment } from './asaas-charges';
 import { recordFinancialOccurrence } from './billing-v2/support';
 import { isCommissionViaSplit } from './split/guards';
+import { notifyWorkSystemEvent } from './worksystem-sync';
 
 function normalizeDocument(value: string) {
   return value.replace(/\D/g, '');
@@ -810,7 +811,7 @@ export async function cancelSaleAndQuoteForDelinquency(
     // Contrato cancelado AUTOMATICAMENTE na DuoLife (BR-031). Nada é removido: parcelas vencidas
     // mantêm seu estado real (histórico e valores em atraso no relatório); parcelas ainda não vencidas
     // são encerradas administrativamente. Nenhuma cobrança é excluída no Asaas.
-    return await sql.begin(async (tx) => {
+    const resultado = await sql.begin(async (tx) => {
       await tx`
         UPDATE payment_installments
         SET admin_cancelled_at = NOW(),
@@ -916,6 +917,16 @@ export async function cancelSaleAndQuoteForDelinquency(
 
       return { success: true, canceled: true };
     });
+
+    // Aviso ao WorkSystem fora da transação: falha ou lentidão de lá nunca desfaz o cancelamento.
+    if (resultado.canceled) {
+      void notifyWorkSystemEvent({
+        event: 'sale_cancelled',
+        cotacao: { id: cleanId, status: 'cancelada' },
+        motivo: 'inadimplencia_br031',
+      }).catch((err) => logger.warn({ err, cotacaoId: cleanId }, 'insurance-ops: aviso de cancelamento ao WorkSystem falhou'));
+    }
+    return resultado;
   } catch (err: any) {
     const errorMsg = err?.message || String(err);
     logger.error({ err, cotacaoId: cleanId }, 'insurance-ops: falha ao cancelar cobranca por inadimplencia');

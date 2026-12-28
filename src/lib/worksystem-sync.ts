@@ -26,7 +26,52 @@ export type WorkSystemEventType =
   | 'contract_signed'
   | 'payment_generated'
   | 'payment_confirmed'
-  | 'quote_approved';
+  | 'quote_approved'
+  // Só sai com WORKSYSTEM_EVENTS_EXTENDED=true: o receptor do WebCorr ainda não conhece este tipo.
+  | 'sale_cancelled';
+
+/** Eventos criados depois do contrato inicial com o WebCorr ficam desligados até o receptor aceitá-los. */
+export function eventosEstendidosLigados(): boolean {
+  return (process.env.WORKSYSTEM_EVENTS_EXTENDED || '').trim().toLowerCase() === 'true';
+}
+
+type DadosVenda = {
+  saleId: string;
+  policyNumber: string | null;
+  issueDate: string | null;
+  expiryDate: string | null;
+  premioTotal: number;
+  commissionAmount: number;
+  status: string;
+};
+
+const diaISO = (v: unknown): string | null => {
+  if (!v) return null;
+  return v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10);
+};
+
+/** Venda (apólice interna) da cotação; null se ainda não existe ou se a consulta falhar. */
+async function buscarVenda(cotacaoId: string): Promise<DadosVenda | null> {
+  try {
+    const [v] = await sql<Record<string, any>[]>`
+      SELECT id, policy_number, issue_date, expiry_date, premio_total, commission_amount, status
+      FROM sales WHERE cotacao_id = ${cotacaoId} ORDER BY created_at DESC LIMIT 1
+    `;
+    if (!v) return null;
+    return {
+      saleId: String(v.id),
+      policyNumber: v.policy_number ? String(v.policy_number) : null,
+      issueDate: diaISO(v.issue_date),
+      expiryDate: diaISO(v.expiry_date),
+      premioTotal: Number(v.premio_total) || 0,
+      commissionAmount: Number(v.commission_amount) || 0,
+      status: String(v.status || ''),
+    };
+  } catch (err) {
+    logger.warn({ err, cotacaoId }, 'worksystem-sync.venda-indisponivel');
+    return null;
+  }
+}
 
 const MINUTO = 60_000;
 // Espera depois da 1ª, 2ª... 7ª falha. Na 8ª falha o evento é dado como esgotado.
@@ -150,10 +195,12 @@ export async function notifyWorkSystemEvent(params: {
   contratoPdf?: string | null;
   linkBoleto?: string | null;
   docToken?: string | null;
+  motivo?: string | null;
 }) {
   const { event } = params;
   const cfg = configuracao();
   if (!cfg) return;
+  if (event === 'sale_cancelled' && !eventosEstendidosLigados()) return;
 
   const cotacaoId = params.cotacao?.id;
   try {
@@ -162,6 +209,8 @@ export async function notifyWorkSystemEvent(params: {
     const cotacao: Record<string, any> = { ...row, ...params.cotacao };
     if (!isNet4LifePartner(cotacao.partner_id, cotacao.corretora_id)) return;
     const cd = parseJsonbField<Record<string, any>>(cotacao.client_data);
+    const comVenda = event === 'payment_confirmed' || event === 'sale_cancelled';
+    const sale = comVenda ? await buscarVenda(String(cotacao.id)) : undefined;
 
     const payload = {
       event,
@@ -189,6 +238,8 @@ export async function notifyWorkSystemEvent(params: {
       linkBoleto: params.linkBoleto || cd.linkBoleto || null,
       docToken: params.docToken || cd.contratoToken || null,
       worksystemRef: cd.worksystemRef || null,
+      ...(comVenda ? { sale } : {}),
+      ...(params.motivo ? { cancelReason: params.motivo } : {}),
     };
 
     // Grava antes de enviar: se o WorkSystem estiver fora do ar, o evento fica pendente em vez de se perder.

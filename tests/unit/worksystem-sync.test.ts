@@ -5,11 +5,13 @@ const chamadas: Chamada[] = [];
 let linhaCotacao: Record<string, unknown>[] = [];
 let falharInsert = false;
 let linhasReivindicadas: Record<string, unknown>[] = [];
+let linhaVenda: Record<string, unknown>[] = [];
 
 const sqlMock = vi.fn((strings: TemplateStringsArray, ...valores: unknown[]) => {
   const texto = strings.join('?');
   chamadas.push({ texto, valores });
   if (/SELECT \* FROM cotacoes/.test(texto)) return Promise.resolve(linhaCotacao);
+  if (/FROM sales/.test(texto)) return Promise.resolve(linhaVenda);
   if (/INSERT INTO worksystem_events/.test(texto)) {
     return falharInsert ? Promise.reject(new Error('tabela inexistente')) : Promise.resolve([{ id: 'ev-1' }]);
   }
@@ -225,5 +227,84 @@ describe('drainWorkSystemEvents', () => {
     const resumo = await drainWorkSystemEvents(10);
     expect(resumo.processados).toBe(0);
     expect(chamadas).toHaveLength(0);
+  });
+});
+
+describe('eventos com dados da venda', () => {
+  const venda = {
+    id: 'sale-1',
+    policy_number: 'DL-RC-ABC12345',
+    issue_date: '2026-12-28',
+    expiry_date: '2027-12-27',
+    premio_total: '516.67',
+    commission_amount: '129.17',
+    status: 'ativa',
+  };
+
+  beforeEach(() => {
+    process.env.WORKSYSTEM_API_URL = 'https://worksystem.test';
+    process.env.WORKSYSTEM_API_TOKEN = 'token-de-teste';
+    delete process.env.WORKSYSTEM_EVENTS_EXTENDED;
+    chamadas.length = 0;
+    sqlMock.mockClear();
+    linhaCotacao = [row];
+    linhaVenda = [venda];
+    falharInsert = false;
+    linhasReivindicadas = [];
+    fetchMock.mockReset().mockResolvedValue({ ok: true, status: 200 });
+    vi.stubGlobal('fetch', fetchMock);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const corpoEnviado = () => JSON.parse(fetchMock.mock.calls[0][1].body);
+
+  it('pagamento confirmado leva a apólice interna, a vigência e a comissão da venda', async () => {
+    await notifyWorkSystemEvent({ event: 'payment_confirmed', cotacao: partial });
+
+    expect(corpoEnviado().sale).toEqual({
+      saleId: 'sale-1',
+      policyNumber: 'DL-RC-ABC12345',
+      issueDate: '2026-12-28',
+      expiryDate: '2027-12-27',
+      premioTotal: 516.67,
+      commissionAmount: 129.17,
+      status: 'ativa',
+    });
+  });
+
+  it('pagamento confirmado sem venda ainda criada segue sem o bloco sale', async () => {
+    linhaVenda = [];
+    await notifyWorkSystemEvent({ event: 'payment_confirmed', cotacao: partial });
+    expect(corpoEnviado().sale).toBeNull();
+  });
+
+  it('eventos de assinatura não carregam dados de venda nem consultam a tabela de vendas', async () => {
+    await notifyWorkSystemEvent({ event: 'contract_signed', cotacao: partial });
+    expect(corpoEnviado().sale).toBeUndefined();
+    expect(chamadas.some((c) => /FROM sales/.test(c.texto))).toBe(false);
+  });
+
+  it('cancelamento só é enviado com WORKSYSTEM_EVENTS_EXTENDED=true (o WebCorr ainda não o aceita)', async () => {
+    await notifyWorkSystemEvent({ event: 'sale_cancelled', cotacao: partial, motivo: 'inadimplencia_br031' });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(chamadas.some((c) => /INSERT INTO worksystem_events/.test(c.texto))).toBe(false);
+  });
+
+  it('com a chave ligada, cancelamento leva status, motivo e dados da venda', async () => {
+    process.env.WORKSYSTEM_EVENTS_EXTENDED = 'true';
+    linhaVenda = [{ ...venda, status: 'cancelada' }];
+    await notifyWorkSystemEvent({
+      event: 'sale_cancelled',
+      cotacao: { ...partial, status: 'cancelada' },
+      motivo: 'inadimplencia_br031',
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(corpoEnviado()).toMatchObject({
+      event: 'sale_cancelled',
+      status: 'cancelada',
+      cancelReason: 'inadimplencia_br031',
+      sale: { policyNumber: 'DL-RC-ABC12345', status: 'cancelada' },
+    });
   });
 });
