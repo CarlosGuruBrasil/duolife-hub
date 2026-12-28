@@ -630,12 +630,6 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
               <Users size={18} className="text-primary" />
               Parceiros Credenciados ({parceiros.length})
             </h2>
-            <Link
-              href="/admin/parceiros"
-              className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
-            >
-              Ver todos os parceiros <ExternalLink size={12} />
-            </Link>
           </div>
 
           <div className="overflow-x-auto max-h-[360px] overflow-y-auto">
