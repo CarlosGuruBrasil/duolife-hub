@@ -349,7 +349,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
     return (
       <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-200 space-y-2">
         <div className="flex items-center justify-between">
-          <label title="Tamanho máximo: 10 MB" className="block text-xs font-semibold text-gray-700 uppercase flex items-center gap-1.5">
+          <label title="Tamanho máximo: 10 MB" className="field-label flex items-center gap-1.5">
             <FileText size={13} className="text-primary" /> {label}
           </label>
         </div>
@@ -467,7 +467,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
             )}
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold text-gray-900">{corretora.nome_fantasia}</h1>
+                <h1 className="admin-page-title">{corretora.nome_fantasia}</h1>
                 {isNet4Life && (
                   <span className="inline-flex items-center gap-1 text-xs font-bold bg-primary/10 text-primary px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                     <ShieldCheck size={13} /> Corretora Matriz #1
@@ -584,37 +584,37 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Parceiros Credenciados</span>
+            <span className="admin-metric-label">Parceiros Credenciados</span>
             <Users size={18} className="text-primary" />
           </div>
-          <div className="text-2xl font-bold text-gray-900 mt-2">{stats?.total_parceiros ?? 0}</div>
+          <div className="admin-metric-value mt-2">{stats?.total_parceiros ?? 0}</div>
           <div className="text-xs text-gray-500 mt-1">Corretores e escritórios vinculados</div>
         </div>
 
         <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Cotações Geradas</span>
+            <span className="admin-metric-label">Cotações Geradas</span>
             <Briefcase size={18} className="text-emerald-600" />
           </div>
-          <div className="text-2xl font-bold text-gray-900 mt-2">{stats?.total_cotacoes ?? 0}</div>
+          <div className="admin-metric-value mt-2">{stats?.total_cotacoes ?? 0}</div>
           <div className="text-xs text-gray-500 mt-1">Propostas e rascunhos na rede</div>
         </div>
 
         <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Apólices Emitidas</span>
+            <span className="admin-metric-label">Apólices Emitidas</span>
             <ShieldCheck size={18} className="text-indigo-600" />
           </div>
-          <div className="text-2xl font-bold text-gray-900 mt-2">{stats?.total_vendas ?? 0}</div>
+          <div className="admin-metric-value mt-2">{stats?.total_vendas ?? 0}</div>
           <div className="text-xs text-gray-500 mt-1">Contratos vigentes fechados</div>
         </div>
 
         <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Volume em Prêmios</span>
+            <span className="admin-metric-label">Volume em Prêmios</span>
             <Globe size={18} className="text-amber-600" />
           </div>
-          <div className="text-2xl font-bold text-gray-900 mt-2">
+          <div className="admin-metric-value mt-2">
             {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(stats?.volume_vendas || 0))}
           </div>
           <div className="text-xs text-gray-500 mt-1">Produção total gerada</div>
@@ -626,7 +626,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
         {/* Lista de Parceiros (largura total) */}
         <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-xs">
           <div className="p-4 border-b border-gray-100 flex items-center justify-between">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
+            <h2 className="admin-section-title flex items-center gap-2">
               <Users size={18} className="text-primary" />
               Parceiros Credenciados ({parceiros.length})
             </h2>
@@ -634,7 +634,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
           <div className="overflow-x-auto max-h-[360px] overflow-y-auto">
             <table className="table-cards w-full text-left text-sm text-gray-700">
-              <thead className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase sticky top-0">
+              <thead className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wide sticky top-0">
                 <tr>
                   <th className="py-3 px-4">Nome / Razão Social</th>
                   <th className="py-3 px-4">Tipo</th>
@@ -659,10 +659,10 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                           <div className="text-xs text-gray-500">{p.razao_social}</div>
                         )}
                       </td>
-                      <td data-label="Tipo" className="py-3 px-4 text-xs font-medium text-gray-500">
+                      <td data-label="Tipo" className="py-3 px-4 text-sm font-medium text-gray-500">
                         {p.person_type === 'pf' ? 'Corretor PF' : 'Corretora PJ'}
                       </td>
-                      <td data-label="E-mail" className="py-3 px-4 text-xs text-gray-600">{p.email}</td>
+                      <td data-label="E-mail" className="py-3 px-4 text-sm text-gray-600">{p.email}</td>
                       <td data-label="Status" className="py-3 px-4 text-center">
                         <span className="selo selo-sucesso">
                           Ativo
@@ -687,7 +687,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
         {/* Ajustes cadastrais e configurações (largura total, blocos em grade) */}
         <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-5">
           <div className="border-b border-gray-100 pb-3">
-            <h3 className="text-base font-bold text-gray-900">Configurações & Cadastros</h3>
+            <h3 className="admin-section-title">Configurações & Cadastros</h3>
             <p className="text-xs text-gray-500">Ajuste os dados cadastrais, societários e documentos</p>
           </div>
 
@@ -695,73 +695,73 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
             {/* Bloco Empresa & Contato */}
             <details open className="group rounded-xl border border-gray-100 p-4 space-y-3 [&>summary]:mb-3">
-              <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-[var(--primary)] uppercase">
+              <summary className="admin-section-title cursor-pointer list-none flex items-center justify-between">
                 <span className="flex items-center gap-1.5"><Building size={13} className="text-primary" /> Dados Institucionais</span>
                 <span className="text-gray-400 transition-transform group-open:rotate-180">▾</span>
               </summary>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Nome Fantasia</label>
+                <label className="field-label">Nome Fantasia</label>
                 <input
                   type="text"
                   required
                   value={form.nome_fantasia}
                   onChange={(e) => setForm({ ...form, nome_fantasia: e.target.value })}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary"
+                  className="form-input"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Razão Social</label>
+                <label className="field-label">Razão Social</label>
                 <input
                   type="text"
                   required
                   value={form.razao_social}
                   onChange={(e) => setForm({ ...form, razao_social: e.target.value })}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary"
+                  className="form-input"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Registro SUSEP</label>
+                  <label className="field-label">Registro SUSEP</label>
                   <input
                     type="text"
                     value={form.susep}
                     onChange={(e) => setForm({ ...form, susep: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary"
+                    className="form-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Telefone da Corretora</label>
+                  <label className="field-label">Telefone da Corretora</label>
                   <input
                     type="text"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: maskPhone(e.target.value) })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary"
+                    className="form-input"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">E-mail Institucional</label>
+                  <label className="field-label">E-mail Institucional</label>
                   <input
                     type="email"
                     required
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary"
+                    className="form-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Telefone para Cadastro</label>
+                  <label className="field-label">Telefone para Cadastro</label>
                   <input
                     type="text"
                     value={form.telefone_cadastro}
                     onChange={(e) => setForm({ ...form, telefone_cadastro: maskPhone(e.target.value) })}
                     placeholder="(00) 90000-0000"
-                    className="w-full bg-gray-50 border border-emerald-300 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary"
+                    className="form-input"
                   />
                 </div>
               </div>
@@ -769,64 +769,64 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
             {/* Bloco Quadro Societário */}
             <details open className="group rounded-xl border border-gray-100 p-4 space-y-3 [&>summary]:mb-3">
-              <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-[var(--primary)] uppercase">
+              <summary className="admin-section-title cursor-pointer list-none flex items-center justify-between">
                 <span className="flex items-center gap-1.5"><UserCheck size={13} className="text-primary" /> Sócio Administrador</span>
                 <span className="text-gray-400 transition-transform group-open:rotate-180">▾</span>
               </summary>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Nome do Sócio</label>
+                <label className="field-label">Nome do Sócio</label>
                 <input
                   type="text"
                   value={form.socio_nome}
                   onChange={(e) => setForm({ ...form, socio_nome: e.target.value })}
                   placeholder="Nome completo do sócio"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary"
+                  className="form-input"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">CPF do Sócio</label>
+                  <label className="field-label">CPF do Sócio</label>
                   <input
                     type="text"
                     value={form.socio_cpf}
                     onChange={(e) => setForm({ ...form, socio_cpf: maskCpfCnpj(e.target.value) })}
                     placeholder="000.000.000-00"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary font-mono"
+                    className="form-input font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">RG do Sócio</label>
+                  <label className="field-label">RG do Sócio</label>
                   <input
                     type="text"
                     value={form.socio_rg}
                     onChange={(e) => setForm({ ...form, socio_rg: e.target.value })}
                     placeholder="RG com órgão emissor"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary font-mono"
+                    className="form-input font-mono"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">E-mail Nominal do Sócio</label>
+                  <label className="field-label">E-mail Nominal do Sócio</label>
                   <input
                     type="email"
                     value={form.socio_email}
                     onChange={(e) => setForm({ ...form, socio_email: e.target.value })}
                     placeholder="socio@corretora.com.br"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary"
+                    className="form-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Telefone do Sócio</label>
+                  <label className="field-label">Telefone do Sócio</label>
                   <input
                     type="text"
                     value={form.socio_telefone}
                     onChange={(e) => setForm({ ...form, socio_telefone: maskPhone(e.target.value) })}
                     placeholder="(00) 90000-0000"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary"
+                    className="form-input"
                   />
                 </div>
               </div>
@@ -834,17 +834,17 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
             {/* Bloco Dados Bancários & PIX */}
             <details open className="group rounded-xl border border-gray-100 p-4 space-y-3 [&>summary]:mb-3">
-              <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-[var(--primary)] uppercase">
+              <summary className="admin-section-title cursor-pointer list-none flex items-center justify-between">
                 <span className="flex items-center gap-1.5"><Landmark size={13} className="text-primary" /> Dados Bancários & PIX</span>
                 <span className="text-gray-400 transition-transform group-open:rotate-180">▾</span>
               </summary>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Banco</label>
+                <label className="field-label">Banco</label>
                 <select
                   value={form.banco}
                   onChange={(e) => setForm({ ...form, banco: e.target.value })}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary cursor-pointer"
+                  className="form-input cursor-pointer"
                 >
                   <option value="">Selecione o banco...</option>
                   {BANCOS_BRASILEIROS.map((b) => (
@@ -857,41 +857,41 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                     value={bancoCustom}
                     onChange={(e) => setBancoCustom(e.target.value)}
                     placeholder="Ex: 655 - Banco Votorantim"
-                    className="w-full mt-1.5 bg-white border border-gray-300 rounded-lg px-2.5 py-1 text-xs text-gray-900 focus:outline-none focus:border-primary"
+                    className="form-input mt-1.5"
                   />
                 )}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Agência com Dígito</label>
+                  <label className="field-label">Agência com Dígito</label>
                   <input
                     type="text"
                     value={form.agencia}
                     onChange={(e) => setForm({ ...form, agencia: e.target.value })}
                     placeholder="0001"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary font-mono"
+                    className="form-input font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Conta Corrente</label>
+                  <label className="field-label">Conta Corrente</label>
                   <input
                     type="text"
                     value={form.conta}
                     onChange={(e) => setForm({ ...form, conta: e.target.value })}
                     placeholder="12345-6"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary font-mono"
+                    className="form-input font-mono"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Tipo de Chave PIX</label>
+                  <label className="field-label">Tipo de Chave PIX</label>
                   <select
                     value={form.pix_tipo_chave}
                     onChange={(e) => setForm({ ...form, pix_tipo_chave: e.target.value, pix_chave: '' })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary cursor-pointer"
+                    className="form-input cursor-pointer"
                   >
                     <option value="cnpj">CNPJ</option>
                     <option value="email">E-mail</option>
@@ -901,7 +901,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Chave PIX</label>
+                  <label className="field-label">Chave PIX</label>
                   <input
                     type="text"
                     value={form.pix_chave}
@@ -914,7 +914,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                       setForm({ ...form, pix_chave: formatted });
                     }}
                     placeholder="Chave PIX"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary font-mono"
+                    className="form-input font-mono"
                   />
                 </div>
               </div>
@@ -922,18 +922,18 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
             {/* Bloco Split · Carteira Asaas */}
             <details open className="group rounded-xl border border-gray-100 p-4 space-y-3 [&>summary]:mb-3">
-              <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-[var(--primary)] uppercase">
+              <summary className="admin-section-title cursor-pointer list-none flex items-center justify-between">
                 <span className="flex items-center gap-1.5"><CreditCard size={13} className="text-primary" /> Split · Carteira Asaas <SplitStatusBadge hasWallet={Boolean(corretora?.asaas_wallet_id)} /></span>
                 <span className="text-gray-400 transition-transform group-open:rotate-180">▾</span>
               </summary>
               <div>
-                <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">walletId da corretora</label>
+                <label className="field-label">walletId da corretora</label>
                 <input
                   type="text"
                   value={form.asaas_wallet_id}
                   onChange={(e) => setForm({ ...form, asaas_wallet_id: e.target.value })}
                   placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-primary font-mono"
+                  className="form-input font-mono"
                 />
                 <div className="mt-2"><SplitStatusBadge hasWallet={Boolean(corretora?.asaas_wallet_id)} showDetail /></div>
                 <p className="text-xs text-gray-500 mt-1.5">
@@ -945,7 +945,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
             {/* Bloco Documentos Anexados (4 Documentos) */}
             <details open className="group rounded-xl border border-gray-100 p-4 space-y-3 [&>summary]:mb-3">
-              <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-[var(--primary)] uppercase">
+              <summary className="admin-section-title cursor-pointer list-none flex items-center justify-between">
                 <span className="flex items-center gap-1.5"><FileCheck size={13} className="text-primary" /> Documentos Anexados</span>
                 <span className="text-gray-400 transition-transform group-open:rotate-180">▾</span>
               </summary>
@@ -1009,13 +1009,13 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
 
             {/* Bloco Logotipo & Identidade Visual */}
             <details open className="group rounded-xl border border-gray-100 p-4 space-y-3">
-              <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-[var(--primary)] uppercase">
+              <summary className="admin-section-title cursor-pointer list-none flex items-center justify-between">
                 <span className="flex items-center gap-1.5"><ImageIcon size={13} className="text-primary" /> Identidade visual</span>
                 <span className="text-gray-400 transition-transform group-open:rotate-180">▾</span>
               </summary>
               <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label title="Tamanho máximo: 2 MB" className="block text-xs font-semibold text-gray-700 uppercase">
+                <label title="Tamanho máximo: 2 MB" className="field-label">
                   Logotipo da Corretora
                 </label>
               </div>
@@ -1065,7 +1065,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
             {/* Cores White Label */}
             <div className="grid grid-cols-2 gap-3 pt-2">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Cor Primária</label>
+                <label className="field-label">Cor Primária</label>
                 <div className="flex items-center gap-2">
                   <input
                     type="color"
@@ -1078,7 +1078,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Cor Secundária</label>
+                <label className="field-label">Cor Secundária</label>
                 <div className="flex items-center gap-2">
                   <input
                     type="color"
