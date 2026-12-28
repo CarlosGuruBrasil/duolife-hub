@@ -8,6 +8,7 @@ const db = vi.hoisted(() => ({
   wallets: [] as Row[],
   routes: [] as Row[],
   config: [] as Row[],
+  plans: [] as Row[],
 }));
 
 const { mockSql } = vi.hoisted(() => {
@@ -23,6 +24,7 @@ const { mockSql } = vi.hoisted(() => {
         enabled: db.config.find((c) => c.price_table_id === t.id)?.enabled ?? false,
       }));
     }
+    if (q.startsWith('select') && q.includes('from price_plans')) return db.plans.filter((p) => p.price_table_id === v[0]);
     if (q.startsWith('select') && q.includes('from price_tables')) return db.tables.filter((t) => t.id === v[0]);
     if (q.startsWith('select') && q.includes('from price_parties')) return db.parties.filter((p) => p.price_table_id === v[0]);
     if (q.startsWith('select') && q.includes('from split_table_config')) return db.config.filter((c) => c.price_table_id === v[0]);
@@ -86,6 +88,7 @@ beforeEach(() => {
   ];
   db.routes = [];
   db.config = [];
+  db.plans = [];
 });
 
 describe('checkSplitReadiness', () => {
@@ -177,6 +180,7 @@ describe('copySplitConfig', () => {
 
 describe('listProductsWithTables', () => {
   it('agrupa por produto com enabled e ready de cada versão', async () => {
+    db.plans.push({ price_table_id: 'tA', plan_code: 'P1', display_name: 'Plano 1' });
     await saveTableSplitRoutes('tA', fullRoutes, 'admin');
     await setTableSplitEnabled('tA', true, 'admin');
     const list = await listProductsWithTables();
@@ -184,6 +188,7 @@ describe('listProductsWithTables', () => {
     expect(p1.productName).toBe('RC Advogados');
     expect(p1.tables.find((t) => t.priceTableId === 'tA')).toMatchObject({ enabled: true, ready: true, version: 2 });
     expect(p1.tables.find((t) => t.priceTableId === 'tA1')).toMatchObject({ enabled: false, ready: false });
+    expect(p1.tables.find((t) => t.priceTableId === 'tA')!.plans).toEqual([{ planCode: 'P1', displayName: 'Plano 1' }]);
     expect(list.find((p) => p.productId === 'p2')!.tables[0].enabled).toBe(false);
   });
 });

@@ -170,7 +170,14 @@ export async function listProductsWithTables(): Promise<
   {
     productId: string;
     productName: string;
-    tables: { priceTableId: string; version: number; status: TableStatus; enabled: boolean; ready: boolean }[];
+    tables: {
+      priceTableId: string;
+      version: number;
+      status: TableStatus;
+      enabled: boolean;
+      ready: boolean;
+      plans: { planCode: string; displayName: string }[];
+    }[];
   }[]
 > {
   const rows = await sql<
@@ -186,6 +193,9 @@ export async function listProductsWithTables(): Promise<
   const out = new Map<string, { productId: string; productName: string; tables: any[] }>();
   for (const r of rows) {
     const readiness = await checkSplitReadiness(r.price_table_id);
+    const plans = await sql<{ plan_code: string; display_name: string }[]>`
+      SELECT plan_code, display_name FROM price_plans
+      WHERE price_table_id = ${r.price_table_id} ORDER BY sort_order, plan_code`;
     let entry = out.get(r.product_id);
     if (!entry) {
       entry = { productId: r.product_id, productName: r.product_name, tables: [] };
@@ -197,6 +207,7 @@ export async function listProductsWithTables(): Promise<
       status: r.status,
       enabled: r.enabled === true,
       ready: readiness.ready,
+      plans: plans.map((p) => ({ planCode: p.plan_code, displayName: p.display_name })),
     });
   }
   return [...out.values()];
