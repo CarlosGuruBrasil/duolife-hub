@@ -623,9 +623,9 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
       </div>
 
       {/* Seções em 2 colunas: Parceiros Vinculados & Configurações da Corretora */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Coluna 1: Lista de Parceiros (2 colunas de largura) */}
-        <div className="lg:col-span-2 bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+      <div className="space-y-6">
+        {/* Lista de Parceiros (largura total) */}
+        <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-xs">
           <div className="p-4 border-b border-gray-100 flex items-center justify-between">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
               <Users size={18} className="text-primary" />
@@ -639,7 +639,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
             </Link>
           </div>
 
-          <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
+          <div className="overflow-x-auto max-h-[360px] overflow-y-auto">
             <table className="table-cards w-full text-left text-sm text-gray-700">
               <thead className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase sticky top-0">
                 <tr>
@@ -691,19 +691,21 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
           </div>
         </div>
 
-        {/* Coluna 2: Ajustes Cadastrais & Configurações (1 coluna) */}
-        <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm space-y-4">
+        {/* Ajustes cadastrais e configurações (largura total, blocos em grade) */}
+        <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-5">
           <div className="border-b border-gray-100 pb-3">
             <h3 className="text-base font-bold text-gray-900">Configurações & Cadastros</h3>
             <p className="text-xs text-gray-500">Ajuste os dados cadastrais, societários e documentos</p>
           </div>
 
-          <form onSubmit={handleSave} className="space-y-4">
+          <form onSubmit={handleSave} className="space-y-5">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
             {/* Bloco Empresa & Contato */}
-            <div className="space-y-2.5">
-              <label className="block text-xs font-bold text-[var(--primary)] uppercase flex items-center gap-1">
-                <Building size={13} className="text-primary" /> Dados Institucionais
-              </label>
+            <details open className="group rounded-xl border border-gray-100 p-4 space-y-3 [&>summary]:mb-3">
+              <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-[var(--primary)] uppercase">
+                <span className="flex items-center gap-1.5"><Building size={13} className="text-primary" /> Dados Institucionais</span>
+                <span className="text-gray-400 transition-transform group-open:rotate-180">▾</span>
+              </summary>
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Nome Fantasia</label>
@@ -770,13 +772,14 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   />
                 </div>
               </div>
-            </div>
+                        </details>
 
             {/* Bloco Quadro Societário */}
-            <div className="border-t border-gray-100 pt-3 space-y-2.5">
-              <label className="block text-xs font-bold text-[var(--primary)] uppercase flex items-center gap-1">
-                <UserCheck size={13} className="text-primary" /> Sócio Administrador
-              </label>
+            <details open className="group rounded-xl border border-gray-100 p-4 space-y-3 [&>summary]:mb-3">
+              <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-[var(--primary)] uppercase">
+                <span className="flex items-center gap-1.5"><UserCheck size={13} className="text-primary" /> Sócio Administrador</span>
+                <span className="text-gray-400 transition-transform group-open:rotate-180">▾</span>
+              </summary>
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">Nome do Sócio</label>
@@ -834,13 +837,14 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   />
                 </div>
               </div>
-            </div>
+                        </details>
 
             {/* Bloco Dados Bancários & PIX */}
-            <div className="border-t border-gray-100 pt-3 space-y-2.5">
-              <label className="block text-xs font-bold text-[var(--primary)] uppercase flex items-center gap-1.5">
-                <Landmark size={13} className="text-primary" /> Dados Bancários & PIX
-              </label>
+            <details open className="group rounded-xl border border-gray-100 p-4 space-y-3 [&>summary]:mb-3">
+              <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-[var(--primary)] uppercase">
+                <span className="flex items-center gap-1.5"><Landmark size={13} className="text-primary" /> Dados Bancários & PIX</span>
+                <span className="text-gray-400 transition-transform group-open:rotate-180">▾</span>
+              </summary>
 
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Banco</label>
@@ -920,27 +924,37 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                     className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary font-mono"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Carteira Asaas (walletId) — split</label>
-                  <input
-                    type="text"
-                    value={form.asaas_wallet_id}
-                    onChange={(e) => setForm({ ...form, asaas_wallet_id: e.target.value })}
-                    placeholder="UUID da carteira no Asaas (obrigatório para vender produtos com split)"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 focus:outline-none focus:border-primary font-mono"
-                  />
-                  <p className="text-[11px] text-gray-500 mt-1">
-                    {walletStatusBadge(corretora?.asaas_wallet_status).text}. Validada ao salvar; vazio remove a carteira.
-                  </p>
-                </div>
               </div>
-            </div>
+                        </details>
+
+            {/* Bloco Split · Carteira Asaas */}
+            <details open className="group rounded-xl border border-gray-100 p-4 space-y-3 [&>summary]:mb-3">
+              <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-[var(--primary)] uppercase">
+                <span className="flex items-center gap-1.5"><CreditCard size={13} className="text-primary" /> Split · Carteira Asaas</span>
+                <span className="text-gray-400 transition-transform group-open:rotate-180">▾</span>
+              </summary>
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">walletId da corretora</label>
+                <input
+                  type="text"
+                  value={form.asaas_wallet_id}
+                  onChange={(e) => setForm({ ...form, asaas_wallet_id: e.target.value })}
+                  placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-primary font-mono"
+                />
+                <p className="text-xs text-gray-500 mt-1.5">
+                  Conta da corretora no Asaas que recebe a corretagem no split. Obrigatória para vender produto com split.
+                  Situação: <strong>{walletStatusBadge(corretora?.asaas_wallet_status).text}</strong>. Validada ao salvar; vazio remove a carteira.
+                </p>
+              </div>
+            </details>
 
             {/* Bloco Documentos Anexados (4 Documentos) */}
-            <div className="border-t border-gray-100 pt-3 space-y-3">
-              <label className="block text-xs font-bold text-[var(--primary)] uppercase flex items-center gap-1.5">
-                <FileCheck size={13} className="text-primary" /> Documentos Anexados
-              </label>
+            <details open className="group rounded-xl border border-gray-100 p-4 space-y-3 [&>summary]:mb-3">
+              <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-[var(--primary)] uppercase">
+                <span className="flex items-center gap-1.5"><FileCheck size={13} className="text-primary" /> Documentos Anexados</span>
+                <span className="text-gray-400 transition-transform group-open:rotate-180">▾</span>
+              </summary>
 
               {/* 1. Contrato Social */}
               {renderDocumentEditBlock(
@@ -997,10 +1011,15 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                 },
                 () => setComprovanteBancarioFileToSave(null)
               )}
-            </div>
+                        </details>
 
             {/* Bloco Logotipo & Identidade Visual */}
-            <div className="border-t border-gray-100 pt-3 space-y-2">
+            <details open className="group rounded-xl border border-gray-100 p-4 space-y-3">
+              <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-[var(--primary)] uppercase">
+                <span className="flex items-center gap-1.5"><ImageIcon size={13} className="text-primary" /> Identidade visual</span>
+                <span className="text-gray-400 transition-transform group-open:rotate-180">▾</span>
+              </summary>
+              <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="block text-xs font-semibold text-gray-700 uppercase">
                   Logotipo da Corretora
@@ -1050,7 +1069,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   )}
                 </div>
               </div>
-            </div>
+              </div>
 
             {/* Cores White Label */}
             <div className="grid grid-cols-2 gap-3 pt-2">
@@ -1079,6 +1098,8 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   <span className="font-mono text-xs text-gray-700">{form.secondaryColor}</span>
                 </div>
               </div>
+            </div>
+            </details>
             </div>
 
             <div className="pt-3 border-t border-gray-100 flex justify-end">
