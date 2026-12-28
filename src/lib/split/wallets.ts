@@ -40,7 +40,15 @@ export async function validateWalletId(walletId: string, owner: WalletOwner): Pr
     UNION ALL
     SELECT 'partner' AS kind, id, COALESCE(nome_fantasia, razao_social, id) AS label FROM partners WHERE asaas_wallet_id = ${id}
   `;
-  const other = rows.find((r) => !(r.kind === owner.kind && owner.id !== null && r.id === owner.id));
+  // A mesma conta pode ser, ao mesmo tempo, uma corretora e um destino da lista de carteiras (ex.: Net4Life é
+  // corretora e também recebe a ADM). Entre corretoras, parceiros e carteiras do mesmo tipo a carteira segue exclusiva.
+  const mesmaContaCorretora = (a: WalletOwner['kind'], b: WalletOwner['kind']) =>
+    (a === 'corretora' && b === 'split_wallet') || (a === 'split_wallet' && b === 'corretora');
+  const other = rows.find(
+    (r) =>
+      !(r.kind === owner.kind && owner.id !== null && r.id === owner.id) &&
+      !mesmaContaCorretora(owner.kind, r.kind)
+  );
   if (other) {
     return { ok: false, error: `Esta carteira já é usada por ${OWNER_LABEL[other.kind]}: ${other.label ?? other.id}.` };
   }

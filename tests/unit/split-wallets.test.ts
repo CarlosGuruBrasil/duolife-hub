@@ -112,9 +112,13 @@ describe('validateWalletId', () => {
     db.corretoras.push({ id: 'c1', nome_fantasia: 'Alfa', asaas_wallet_id: W1 });
     expect(await validateWalletId(W1, owner)).toEqual({ ok: true });
   });
-  it('carteira igual a uma de split_wallets é recusada', async () => {
+  it('corretora pode usar a mesma carteira de uma entrada de split_wallets (mesma conta)', async () => {
+    db.splitWallets.push({ id: 'sw-1', label: 'Net4Life', wallet_id: W1 });
+    expect(await validateWalletId(W1, owner)).toEqual({ ok: true });
+  });
+  it('carteira igual a uma de split_wallets é recusada para parceiro', async () => {
     db.splitWallets.push({ id: 'sw-1', label: 'KEV', wallet_id: W1 });
-    const r = await validateWalletId(W1, owner);
+    const r = await validateWalletId(W1, { kind: 'partner', id: 'p1' });
     expect(r.ok).toBe(false);
     expect((r as any).error).toContain('KEV');
   });
