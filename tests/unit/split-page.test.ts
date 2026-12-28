@@ -50,3 +50,22 @@ describe('motivo vindo do webhook', () => {
     expect(reviewReasonLabel('PAYMENT_SPLIT_DIVERGENCE_BLOCK (split abc)')).toContain('Aviso do Asaas');
   });
 });
+
+import { splitActivity } from '@/lib/split/ui-helpers';
+describe('splitActivity', () => {
+  it('sem carteira ⇒ inativo', () => {
+    expect(splitActivity({ hasWallet: false, globalOn: true, anyTableOn: true })).toMatchObject({ label: 'Split inativo', tone: 'off' });
+  });
+  it('carteira + chave geral desligada ⇒ inativo (aviso)', () => {
+    expect(splitActivity({ hasWallet: true, globalOn: false, anyTableOn: true })).toMatchObject({ label: 'Split inativo', tone: 'warn' });
+  });
+  it('carteira + chave geral ligada + nenhuma tabela ligada ⇒ inativo (aviso)', () => {
+    expect(splitActivity({ hasWallet: true, globalOn: true, anyTableOn: false })).toMatchObject({ label: 'Split inativo', tone: 'warn' });
+  });
+  it('carteira + chave geral + tabela ligada ⇒ ativo', () => {
+    expect(splitActivity({ hasWallet: true, globalOn: true, anyTableOn: true })).toMatchObject({ label: 'Split ativo', tone: 'ok' });
+  });
+  it('não conseguiu conferir ⇒ não afirma que está ativo', () => {
+    expect(splitActivity({ hasWallet: true, globalOn: null, anyTableOn: true }).label).toBe('Carteira cadastrada');
+  });
+});

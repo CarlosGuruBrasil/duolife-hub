@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import type { WhiteLabelConfig } from '@/lib/white-label';
 import { walletStatusBadge } from '@/lib/split/ui-helpers';
+import { SplitStatusBadge } from '@/components/split/SplitStatusBadge';
 import { formatDateTime } from '@/lib/format';
 import { maskCpfCnpj, maskPhone, maskCep, cleanDigits, BRAZILIAN_UFS } from '@/components/modals/masks';
 
@@ -782,7 +783,7 @@ export default function PartnerWhiteLabelClient({
                 </label>
 
                 <label className="block">
-                  <span className="field-label">Carteira Asaas (walletId) — split</span>
+                  <span className="field-label flex items-center gap-2">Carteira Asaas (walletId) — split <SplitStatusBadge hasWallet={Boolean(partnerState.asaas_wallet_id)} /></span>
                   <input
                     className="form-input font-mono"
                     value={cadastroForm.asaas_wallet_id}
