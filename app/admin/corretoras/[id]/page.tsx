@@ -14,6 +14,7 @@ import { BANCOS_BRASILEIROS } from '../page';
 import { maskCnpj, maskPhone, maskCpfCnpj } from '@/components/modals/masks';
 import { formatarCpf, formatarCnpj, formatarDocumento } from '@/lib/documento';
 import { walletStatusBadge } from '@/lib/split/ui-helpers';
+import { SplitStatusBadge } from '@/components/split/SplitStatusBadge';
 
 interface CorretoraDetail {
   id: string;
@@ -348,12 +349,9 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
     return (
       <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-200 space-y-2">
         <div className="flex items-center justify-between">
-          <label className="block text-xs font-semibold text-gray-700 uppercase flex items-center gap-1.5">
+          <label title="Tamanho máximo: 10 MB" className="block text-xs font-semibold text-gray-700 uppercase flex items-center gap-1.5">
             <FileText size={13} className="text-primary" /> {label}
           </label>
-          <span className="selo selo-sucesso">
-            Máx 10MB
-          </span>
         </div>
 
         {hasFile && (
@@ -632,12 +630,6 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
               <Users size={18} className="text-primary" />
               Parceiros Credenciados ({parceiros.length})
             </h2>
-            <Link
-              href="/admin/parceiros"
-              className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
-            >
-              Ver todos os parceiros <ExternalLink size={12} />
-            </Link>
           </div>
 
           <div className="overflow-x-auto max-h-[360px] overflow-y-auto">
@@ -931,7 +923,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
             {/* Bloco Split · Carteira Asaas */}
             <details open className="group rounded-xl border border-gray-100 p-4 space-y-3 [&>summary]:mb-3">
               <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-[var(--primary)] uppercase">
-                <span className="flex items-center gap-1.5"><CreditCard size={13} className="text-primary" /> Split · Carteira Asaas</span>
+                <span className="flex items-center gap-1.5"><CreditCard size={13} className="text-primary" /> Split · Carteira Asaas <SplitStatusBadge hasWallet={Boolean(corretora?.asaas_wallet_id)} /></span>
                 <span className="text-gray-400 transition-transform group-open:rotate-180">▾</span>
               </summary>
               <div>
@@ -943,6 +935,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
                   placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
                   className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-900 focus:outline-none focus:border-primary font-mono"
                 />
+                <div className="mt-2"><SplitStatusBadge hasWallet={Boolean(corretora?.asaas_wallet_id)} showDetail /></div>
                 <p className="text-xs text-gray-500 mt-1.5">
                   Conta da corretora no Asaas que recebe a corretagem no split. Obrigatória para vender produto com split.
                   Situação: <strong>{walletStatusBadge(corretora?.asaas_wallet_status).text}</strong>. Validada ao salvar; vazio remove a carteira.
@@ -1022,12 +1015,9 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
               </summary>
               <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-semibold text-gray-700 uppercase">
+                <label title="Tamanho máximo: 2 MB" className="block text-xs font-semibold text-gray-700 uppercase">
                   Logotipo da Corretora
                 </label>
-                <span className="selo selo-sucesso">
-                  Máx 2MB
-                </span>
               </div>
 
               <div className="flex items-center gap-3 bg-gray-50 p-2.5 rounded-lg border border-gray-200">
