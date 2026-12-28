@@ -6,6 +6,7 @@ import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { calcularPrecoServidor, precoErrorResponse, snapshotFields, stripSnapshotKeys } from '@/lib/pricing';
 import { listRcQuotes } from '@/lib/rc-service';
+import { parseJsonbField } from '@/lib/json-safe';
 import { ensureSchema, seedInitialData } from '@/lib/schema';
 import { isNet4LifePartner } from '@/lib/worksystem-sync';
 
@@ -43,6 +44,8 @@ const requestSchema = z.object({
   isRenewal: z.boolean().optional(),
   partnerId: z.string().trim().min(1).optional(),
   // Vendedor (usuário do parceiro Net4Life) que fechou a venda: por id ou por e-mail.
+  // Identificador único da venda no WebCorr: repetir o pedido com a mesma chave não cria outra cotação.
+  idempotencyKey: z.string().trim().min(8).max(100).optional(),
   partnerUserId: z.string().trim().min(1).optional(),
   vendedorEmail: z.string().trim().email().optional(),
   // Cotação aprovada anterior, quando o WebCorr sabe qual apólice está sendo renovada.
@@ -66,6 +69,55 @@ async function resolveTargetPartnerId(explicitPartnerId?: string): Promise<strin
     LIMIT 1
   `;
   return partner?.id ?? null;
+}
+
+type CotacaoExistente = {
+  id: string;
+  status: string;
+  client_cpf_cnpj: string | null;
+  premio_calculado: string | number | null;
+  client_data: unknown;
+  renewed_from_cotacao_id: string | null;
+  created_at: Date;
+};
+
+const soDigitos = (v: unknown) => String(v ?? '').replace(/\D/g, '');
+
+async function buscarPorChave(chave: string): Promise<CotacaoExistente | undefined> {
+  const [existente] = await sql<CotacaoExistente[]>`
+    SELECT id, status, client_cpf_cnpj, premio_calculado, client_data, renewed_from_cotacao_id, created_at
+    FROM cotacoes
+    WHERE idempotency_key = ${chave} AND flow_type = 'worksystem'
+    LIMIT 1
+  `;
+  return existente;
+}
+
+/** Resposta para uma chave já usada: a cotação existente, ou conflito se o pedido for de outro cliente. */
+function respostaIdempotente(existente: CotacaoExistente, clientCpfCnpj: string) {
+  if (soDigitos(existente.client_cpf_cnpj) !== soDigitos(clientCpfCnpj)) {
+    return Response.json(
+      { error: 'A chave de idempotência já foi usada por outra cotação (outro cliente).' },
+      { status: 409 },
+    );
+  }
+  const cd = parseJsonbField<Record<string, any>>(existente.client_data);
+  return Response.json(
+    {
+      ok: true,
+      idempotente: true,
+      cotacao: {
+        id: existente.id,
+        status: existente.status,
+        valorTotal: Number(existente.premio_calculado) || 0,
+        valorParcela: Number(cd.valorParcela) || 0,
+        qtdParcelas: Number(cd.parcela) || 1,
+        renewedFromCotacaoId: existente.renewed_from_cotacao_id,
+        createdAt: existente.created_at,
+      },
+    },
+    { status: 200 },
+  );
 }
 
 export async function POST(request: NextRequest) {
@@ -94,6 +146,11 @@ export async function POST(request: NextRequest) {
     `;
     if (!parceiroAlvo || !isNet4LifePartner(parceiroAlvo.id, parceiroAlvo.corretora_id)) {
       return Response.json({ error: 'Parceiro não pertence à Net4Life.' }, { status: 403 });
+    }
+
+    if (data.idempotencyKey) {
+      const jaCriada = await buscarPorChave(data.idempotencyKey);
+      if (jaCriada) return respostaIdempotente(jaCriada, data.clientCpfCnpj);
     }
 
     let partnerUserId: string | null = null;
@@ -212,7 +269,8 @@ export async function POST(request: NextRequest) {
         source_token,
         is_renewal,
         renewed_from_cotacao_id,
-        corretora_id
+        corretora_id,
+        idempotency_key
       )
       VALUES (
         ${client.id},
@@ -232,10 +290,18 @@ export async function POST(request: NextRequest) {
         NULL,
         ${isRenewal},
         ${renewedFromCotacaoId},
-        ${process.env.WORKSYSTEM_CORRETORA_ID?.trim() || 'corretora_net4life_001'}
+        ${process.env.WORKSYSTEM_CORRETORA_ID?.trim() || 'corretora_net4life_001'},
+        ${data.idempotencyKey ?? null}
       )
+      ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
       RETURNING id, status, created_at
     `;
+
+    if (!cotacao && data.idempotencyKey) {
+      // Outra chamada com a mesma chave ganhou a corrida: devolve a cotação dela.
+      const vencedora = await buscarPorChave(data.idempotencyKey);
+      if (vencedora) return respostaIdempotente(vencedora, data.clientCpfCnpj);
+    }
 
     return Response.json({
       ok: true,

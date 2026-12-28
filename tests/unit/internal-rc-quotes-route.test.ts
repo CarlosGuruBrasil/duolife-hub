@@ -7,6 +7,9 @@ const banco = {
   usuario: undefined as Record<string, unknown> | undefined,
   cotacaoAnterior: undefined as Record<string, unknown> | undefined,
   cotacaoExplicita: undefined as Record<string, unknown> | undefined,
+  // Respostas sucessivas da busca por chave de idempotência (a última se repete).
+  porChave: [] as Array<Record<string, unknown> | undefined>,
+  insertSemLinha: false,
 };
 
 const sqlMock = vi.fn((strings: TemplateStringsArray, ...valores: unknown[]) => {
@@ -22,7 +25,12 @@ const sqlMock = vi.fn((strings: TemplateStringsArray, ...valores: unknown[]) => 
   if (/FROM cotacoes/.test(texto) && /ORDER BY created_at DESC/.test(texto)) {
     return Promise.resolve(banco.cotacaoAnterior ? [banco.cotacaoAnterior] : []);
   }
+  if (/WHERE idempotency_key =/.test(texto)) {
+    const r = banco.porChave.length > 1 ? banco.porChave.shift() : banco.porChave[0];
+    return Promise.resolve(r ? [r] : []);
+  }
   if (/INSERT INTO cotacoes/.test(texto)) {
+    if (banco.insertSemLinha) return Promise.resolve([]);
     return Promise.resolve([{ id: 'cot-9', status: 'rascunho', created_at: new Date('2026-12-28') }]);
   }
   return Promise.resolve([]);
@@ -72,6 +80,8 @@ describe('POST /api/internal/rc/quotes — vendedor, isolamento e renovação', 
     banco.usuario = undefined;
     banco.cotacaoAnterior = undefined;
     banco.cotacaoExplicita = undefined;
+    banco.porChave = [];
+    banco.insertSemLinha = false;
   });
 
   it('sem vendedor informado, continua gravando partner_user_id vazio (compatível)', async () => {
@@ -155,5 +165,58 @@ describe('POST /api/internal/rc/quotes — vendedor, isolamento e renovação', 
     banco.cotacaoAnterior = { id: 'cot-deduzida' };
     const r = await chamar({ isRenewal: true });
     expect((await r.json()).cotacao.renewedFromCotacaoId).toBe('cot-deduzida');
+  });
+
+  describe('chave de idempotência', () => {
+    const existente = {
+      id: 'cot-existente',
+      status: 'contrato_gerado',
+      client_cpf_cnpj: '111.444.777-35',
+      premio_calculado: '516.67',
+      client_data: JSON.stringify({ valorParcela: 516.67, parcela: 1 }),
+      renewed_from_cotacao_id: null,
+      created_at: new Date('2026-12-28T10:00:00Z'),
+    };
+
+    it('chave nova cria a cotação e grava a chave', async () => {
+      const r = await chamar({ idempotencyKey: 'proposta-abc-123' });
+      expect(r.status).toBe(201);
+      expect(insert()!.valores).toContain('proposta-abc-123');
+    });
+
+    it('repetir a mesma chave devolve a cotação que já existe, sem criar outra', async () => {
+      banco.porChave = [existente];
+      const r = await chamar({ idempotencyKey: 'proposta-abc-123' });
+      const corpo = await r.json();
+
+      expect(r.status).toBe(200);
+      expect(corpo).toMatchObject({
+        ok: true,
+        idempotente: true,
+        cotacao: { id: 'cot-existente', status: 'contrato_gerado', valorTotal: 516.67, qtdParcelas: 1 },
+      });
+      expect(insert()).toBeUndefined();
+    });
+
+    it('a mesma chave com outro CPF é conflito (409), sem criar nada', async () => {
+      banco.porChave = [{ ...existente, client_cpf_cnpj: '999.999.999-99' }];
+      const r = await chamar({ idempotencyKey: 'proposta-abc-123' });
+      expect(r.status).toBe(409);
+      expect(insert()).toBeUndefined();
+    });
+
+    it('duas chamadas simultâneas: quem perde a corrida devolve a cotação de quem ganhou', async () => {
+      banco.porChave = [undefined, existente]; // 1ª busca vazia; depois do conflito, a cotação aparece
+      banco.insertSemLinha = true;
+      const r = await chamar({ idempotencyKey: 'proposta-abc-123' });
+
+      expect(r.status).toBe(200);
+      expect((await r.json()).cotacao.id).toBe('cot-existente');
+    });
+
+    it('chave curta demais é recusada (400)', async () => {
+      const r = await chamar({ idempotencyKey: 'x' });
+      expect(r.status).toBe(400);
+    });
   });
 });
