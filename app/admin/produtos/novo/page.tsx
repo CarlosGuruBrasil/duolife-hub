@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { VoltarLink } from '@/components/common/VoltarLink';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, PackagePlus, CheckCircle2, AlertCircle, ShieldCheck, Sparkles, Building2 } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
@@ -106,13 +107,13 @@ export default function NovoProdutoPage() {
       {/* Header com Navegação de Retorno */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200/80 pb-5">
         <div>
-          <Link
+          <VoltarLink
             href="/admin/produtos"
             className="inline-flex items-center gap-2 text-xs font-bold text-[var(--primary)] hover:text-[var(--brand-sage)] transition-colors mb-2"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Voltar para Catálogo de Produtos</span>
-          </Link>
+          </VoltarLink>
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--primary)] text-[var(--brand-sage)] shadow-sm">
               <PackagePlus className="h-5 w-5" />

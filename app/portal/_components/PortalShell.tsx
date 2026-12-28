@@ -24,6 +24,7 @@ import type { AuthUser } from '@/lib/auth';
 import { roleIsCorretora } from '@/lib/roles';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { VoltarLink } from '@/components/common/VoltarLink';
+import { useScrollRestore } from '@/components/common/useScrollRestore';
 
 const InsidePortalShellContext = createContext(false);
 
@@ -65,6 +66,8 @@ export default function PortalShell({ children, user }: PortalShellProps) {
   }
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const conteudoRef = useRef<HTMLDivElement>(null);
+  useScrollRestore(conteudoRef);
 
   const isCorretoraOrManager = user
     ? (roleIsCorretora(user.role) || user.partnerRole === 'director' || user.partnerRole === 'manager')
@@ -271,7 +274,7 @@ export default function PortalShell({ children, user }: PortalShellProps) {
         </aside>
 
         {/* 3. Conteúdo Principal */}
-        <div className={`pt-16 flex-1 min-h-0 overflow-y-auto transition-all duration-300 ${collapsed ? 'lg:pl-[72px]' : 'lg:pl-60'}`}>
+        <div ref={conteudoRef} className={`pt-16 flex-1 min-h-0 overflow-y-auto transition-all duration-300 ${collapsed ? 'lg:pl-[72px]' : 'lg:pl-60'}`}>
           <main className="p-6 md:p-8 pb-24">{children}</main>
         </div>
       </div>

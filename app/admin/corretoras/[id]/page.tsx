@@ -2,6 +2,7 @@
 
 import { useEffect, useState, use } from 'react';
 import Link from 'next/link';
+import { VoltarLink } from '@/components/common/VoltarLink';
 import {
   ArrowLeft, Building, ShieldCheck, Mail, Phone, MapPin, Users, Briefcase,
   ExternalLink, Globe, Save, CheckCircle, Upload, Trash2, Image as ImageIcon,
@@ -426,7 +427,7 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
     return (
       <div className="p-12 text-center space-y-3">
         <p className="text-gray-600">Corretora não encontrada.</p>
-        <Link href="/admin/corretoras" className="text-primary underline text-sm">Voltar para listagem</Link>
+        <VoltarLink href="/admin/corretoras" className="text-primary underline text-sm">Voltar para listagem</VoltarLink>
       </div>
     );
   }
@@ -437,12 +438,12 @@ export default function AdminCorretoraDetailPage({ params }: { params: Promise<{
     <div className="space-y-6">
       {/* Botão Voltar */}
       <div>
-        <Link
+        <VoltarLink
           href="/admin/corretoras"
           className="act act-secondary"
         >
           <ArrowLeft size={14} /> Voltar para Corretoras
-        </Link>
+        </VoltarLink>
       </div>
 
       {/* Cartão de Identidade Principal */}
