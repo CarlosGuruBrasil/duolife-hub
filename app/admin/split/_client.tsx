@@ -274,6 +274,7 @@ function SimuladorSection() {
   const [f, setF] = useState({ planCode: '', discountPct: '0', installments: '1', billingType: 'BOLETO', semJuros: false });
   const [res, setRes] = useState<Json | null>(null);
   useEffect(() => { api('/api/admin/split/produtos').then((d) => setProducts(d.products ?? [])).catch(fail); }, []);
+  const plans: Json[] = products.flatMap((p) => p.tables).find((t: Json) => t.priceTableId === tableId)?.plans ?? [];
   const run = async () => {
     try {
       setRes(await api('/api/admin/split/simular', 'POST', {
@@ -286,13 +287,16 @@ function SimuladorSection() {
     <section className={card}>
       <h2 className="font-semibold text-gray-900">4. Simulador</h2>
       <div className="flex flex-wrap gap-2 items-center">
-        <select className={input} value={tableId} onChange={(e) => setTableId(e.target.value)}>
+        <select className={input} value={tableId} onChange={(e) => { setTableId(e.target.value); setF({ ...f, planCode: '' }); setRes(null); }}>
           <option value="">Produto / tabela…</option>
           {products.flatMap((p) => p.tables.map((t: Json) => (
             <option key={t.priceTableId} value={t.priceTableId}>{p.productName} — v{t.version}</option>
           )))}
         </select>
-        <input className={`${input} w-28`} placeholder="Plano" value={f.planCode} onChange={(e) => setF({ ...f, planCode: e.target.value })} />
+        <select className={input} value={f.planCode} disabled={!tableId} onChange={(e) => setF({ ...f, planCode: e.target.value })}>
+          <option value="">{tableId ? 'Plano…' : 'Escolha a tabela primeiro'}</option>
+          {plans.map((p: Json) => <option key={p.planCode} value={p.planCode}>{p.displayName} ({p.planCode})</option>)}
+        </select>
         <input className={`${input} w-20`} placeholder="Desc. %" value={f.discountPct} onChange={(e) => setF({ ...f, discountPct: e.target.value })} />
         <input className={`${input} w-20`} placeholder="Parcelas" value={f.installments} onChange={(e) => setF({ ...f, installments: e.target.value })} />
         <select className={input} value={f.billingType} onChange={(e) => setF({ ...f, billingType: e.target.value })}>
