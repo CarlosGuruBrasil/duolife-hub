@@ -15,7 +15,8 @@ function purgeExpired(now: number) {
   // Sai primeiro quem tem menos tentativas (o ruído); quem já estourou o limite fica, senão bastaria encher o
   // armazenamento para zerar o contador e voltar a tentar senhas. Empate: o mais antigo (ordem de inserção).
   if (store.size >= MAX_STORE_SIZE) {
-    const toDelete = store.size - MAX_STORE_SIZE + 1;
+    // Folga de 10% para não reordenar o armazenamento inteiro a cada requisição nova.
+    const toDelete = store.size - MAX_STORE_SIZE + 1 + Math.floor(MAX_STORE_SIZE / 10);
     const porTentativas = [...store.entries()].sort((a, b) => a[1].count - b[1].count);
     for (let i = 0; i < toDelete; i++) store.delete(porTentativas[i][0]);
   }
