@@ -167,28 +167,34 @@ function CarteirasSection({ canManage }: { canManage: boolean }) {
     <section className={card}>
       <h2 className="admin-section-title">2. Carteiras (walletId)</h2>
       <p className="text-sm text-gray-500">Contas que recebem repasse: KEV, Net4Life (corretagem), Net4Life Adm… A carteira da corretora/parceiro da venda é cadastrada no cadastro dela.</p>
-      <table className="w-full text-sm">
-        <thead><tr className="text-left text-gray-500"><th>Nome</th><th>walletId</th><th>Selo</th><th>Ativa</th><th /></tr></thead>
+      <div className="overflow-x-auto rounded-xl border border-gray-100">
+      <table className="w-full text-sm text-left">
+        <thead><tr className="bg-gray-50 text-xs font-semibold text-gray-600 uppercase"><th className="py-2.5 px-4">Nome</th><th className="py-2.5 px-4">walletId</th><th className="py-2.5 px-4">Selo</th><th className="py-2.5 px-4">Ativa</th><th className="py-2.5 px-4" /></tr></thead>
         <tbody>
           {wallets.map((w) => {
             const b = walletStatusBadge(w.status, w.label);
             return (
               <tr key={w.id} className="border-t border-gray-100">
-                <td className="py-2">{w.label}</td>
-                <td className="font-mono text-xs">{w.wallet_id}</td>
-                <td className={b.tone === 'ok' ? 'text-[var(--primary)]' : 'text-gray-600'}>{b.text}</td>
-                <td>{w.active ? 'Sim' : 'Não'}</td>
-                <td>{canManage && <button className={btn} onClick={() => toggle(w)}>{w.active ? 'Desativar' : 'Ativar'}</button>}</td>
+                <td className="py-3 px-4 font-semibold text-gray-900">{w.label}</td>
+                <td className="py-3 px-4 font-mono text-xs break-all">{w.wallet_id}</td>
+                <td className={`py-3 px-4 ${b.tone === 'ok' ? 'text-[var(--primary)]' : 'text-gray-600'}`}>{b.text}</td>
+                <td className="py-3 px-4">{w.active ? 'Sim' : 'Não'}</td>
+                <td className="py-3 px-4 text-right">{canManage && <button className={btn} onClick={() => toggle(w)}>{w.active ? 'Desativar' : 'Ativar'}</button>}</td>
               </tr>
             );
           })}
-          {wallets.length === 0 && <tr><td colSpan={5} className="py-3 text-gray-400">Nenhuma carteira cadastrada.</td></tr>}
+          {wallets.length === 0 && <tr><td colSpan={5} className="py-6 px-4 text-center text-gray-400">Nenhuma carteira cadastrada.</td></tr>}
         </tbody>
       </table>
+      </div>
       {canManage && (
-        <div className="flex flex-wrap gap-2">
-          <input className={input} placeholder="Nome (ex.: KEV)" value={label} onChange={(e) => setLabel(e.target.value)} />
-          <input className={`${input} w-96`} placeholder="walletId (UUID do Asaas)" value={walletId} onChange={(e) => setWalletId(e.target.value)} />
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-xs font-medium text-gray-600">Nome
+            <input className={`${input} w-48`} placeholder="Ex.: KEV" value={label} onChange={(e) => setLabel(e.target.value)} />
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-medium text-gray-600 flex-1 min-w-[260px]">walletId (UUID do Asaas)
+            <input className={`${input} w-full font-mono`} placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" value={walletId} onChange={(e) => setWalletId(e.target.value)} />
+          </label>
           <button className={btnPrimary} disabled={busy || !label || !walletId} onClick={add}>Validar e adicionar</button>
         </div>
       )}
@@ -269,15 +275,15 @@ function TableEditor({ table, siblings, canManage, onChanged }: { table: Json; s
   return (
     <div className="rounded-lg border border-gray-200 p-4 space-y-3 bg-gray-50">
       <p className="text-sm font-medium">v{table.version} — {detail.enabled ? 'split LIGADO' : 'split desligado'}</p>
-      <table className="w-full text-sm">
-        <thead><tr className="text-left text-gray-500"><th>Beneficiário</th><th>Destino</th></tr></thead>
+      <table className="w-full text-sm text-left">
+        <thead><tr className="bg-gray-50 text-xs font-semibold text-gray-600 uppercase"><th className="py-2.5 px-4">Beneficiário</th><th className="py-2.5 px-4">Destino</th></tr></thead>
         <tbody>
           {(detail.parties ?? []).map((p: Json) => {
             const r = routes[p.code] ?? { kind: '', splitWalletId: null };
             return (
-              <tr key={p.code} className="border-t border-gray-200">
-                <td className="py-2">{p.label} <span className="text-gray-400">({p.method})</span></td>
-                <td className="space-x-2">
+              <tr key={p.code} className="border-t border-gray-100">
+                <td className="py-3 px-4">{p.label} <span className="text-gray-400">({p.method})</span></td>
+                <td className="py-3 px-4 space-x-2">
                   <select className={input} disabled={locked || detail.enabled} value={r.kind}
                     onChange={(e) => setRoutes({ ...routes, [p.code]: { kind: e.target.value, splitWalletId: null } })}>
                     <option value="">— escolher —</option>
@@ -373,10 +379,10 @@ function SimuladorSection() {
       </div>
       {res && (
         <div className="space-y-2">
-          <table className="w-full text-sm">
-            <thead><tr className="text-left text-gray-500"><th>Beneficiário</th><th>Destino</th><th className="text-right">Valor</th></tr></thead>
+          <table className="w-full text-sm text-left">
+            <thead><tr className="bg-gray-50 text-xs font-semibold text-gray-600 uppercase"><th className="py-2.5 px-4">Beneficiário</th><th className="py-2.5 px-4">Destino</th><th className="py-2.5 px-4 text-right">Valor</th></tr></thead>
             <tbody>{(res.lines ?? []).map((l: Json) => (
-              <tr key={l.partyCode} className="border-t border-gray-100"><td className="py-1">{l.label}</td><td>{l.destination}</td><td className="text-right">{formatBRL(l.amount)}</td></tr>
+              <tr key={l.partyCode} className="border-t border-gray-100"><td className="py-3 px-4 font-semibold text-gray-900">{l.label}</td><td className="py-3 px-4">{l.destination}</td><td className="py-3 px-4 text-right font-semibold">{formatBRL(l.amount)}</td></tr>
             ))}</tbody>
           </table>
           <p className="text-sm text-gray-600">
