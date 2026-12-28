@@ -117,3 +117,30 @@ describe('QR Code Library & Visual Identity', () => {
     });
   });
 });
+
+describe('Cartão de divulgação: texto de terceiros não vira marcação', () => {
+  const ataque = '</text><img src=x onerror=alert(1)><text>';
+  it('escapa nome, slogan, contato, rótulo e consultor', async () => {
+    const svg = await generateDisplayCardSvg({
+      url: 'https://duolife.com.br/c/abc',
+      companyName: ataque,
+      companySlogan: ataque,
+      companyPhone: ataque,
+      companyEmail: ataque,
+      label: ataque,
+      sellerName: ataque,
+    });
+    expect(svg).not.toContain('<img');
+    expect(svg).not.toMatch(/onerror=alert\(1\)>/);
+    expect(svg).toContain('&lt;img src=x onerror=alert(1)&gt;');
+  });
+  it('troca cor inválida por uma segura', async () => {
+    const svg = await generateDisplayCardSvg({
+      url: 'https://duolife.com.br/c/abc',
+      companyName: 'Corretora',
+      primaryColor: '"/><script>x</script>',
+      accentColor: '"/><script>x</script>',
+    });
+    expect(svg).not.toContain('<script');
+  });
+});

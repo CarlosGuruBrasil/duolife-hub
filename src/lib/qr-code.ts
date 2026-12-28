@@ -84,6 +84,16 @@ export async function generateQrCodeDataUrl(text: string, options: QrCodeOptions
   });
 }
 
+/** Texto de terceiros (corretora, vendedor, rótulo do link) nunca pode virar marcação no SVG. */
+export function escapeXml(valor: unknown): string {
+  return String(valor ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /**
  * Gera um Cartão de Divulgação (Display Card / Placa de Balcão) em SVG de alta fidelidade
  * pronto para download vetorial ou rasterização em PNG de alta resolução.
@@ -98,12 +108,13 @@ export async function generateDisplayCardSvg(params: DisplayCardParams): Promise
     .replace(/^<svg[^>]*>/i, '')
     .replace(/<\/svg>$/i, '');
 
-  const companyName = params.companyName || 'Sua Corretora';
-  const slogan = params.companySlogan || 'Proteção e Consultoria Especializada';
-  const label = params.label || 'Contratação de Seguro RC Profissional';
-  const discountText = params.discountPercent && params.discountPercent > 0 ? `-${params.discountPercent}% OFF EXCLUSIVO` : 'CONDIÇÕES ESPECIAIS';
-  const sellerText = params.sellerName ? `Consultor(a): ${params.sellerName}` : '';
-  const contactText = [params.companyPhone, params.companyEmail].filter(Boolean).join(' • ');
+  const companyName = escapeXml(params.companyName || 'Sua Corretora');
+  const slogan = escapeXml(params.companySlogan || 'Proteção e Consultoria Especializada');
+  const label = escapeXml(params.label || 'Contratação de Seguro RC Profissional');
+  const discountPercent = Number(params.discountPercent);
+  const discountText = Number.isFinite(discountPercent) && discountPercent > 0 ? `-${discountPercent}% OFF EXCLUSIVO` : 'CONDIÇÕES ESPECIAIS';
+  const sellerText = params.sellerName ? escapeXml(`Consultor(a): ${params.sellerName}`) : '';
+  const contactText = escapeXml([params.companyPhone, params.companyEmail].filter(Boolean).join(' • '));
 
   return `
 <svg width="800" height="1100" viewBox="0 0 800 1100" fill="none" xmlns="http://www.w3.org/2000/svg">

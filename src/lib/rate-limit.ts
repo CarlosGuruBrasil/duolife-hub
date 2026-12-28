@@ -11,13 +11,13 @@ function purgeExpired(now: number) {
       store.delete(k);
     }
   }
-  // Se ainda estiver no limite ou acima após expiração (ataque DoS maciço), abre espaço para nova entrada
+  // Se ainda estiver no limite ou acima após expiração (ataque DoS maciço), abre espaço só para o excedente.
+  // Sai primeiro quem tem menos tentativas (o ruído); quem já estourou o limite fica, senão bastaria encher o
+  // armazenamento para zerar o contador e voltar a tentar senhas. Empate: o mais antigo (ordem de inserção).
   if (store.size >= MAX_STORE_SIZE) {
     const toDelete = store.size - MAX_STORE_SIZE + 1;
-    let deleted = 0;
-    for (const key of store.keys()) {
-      store.delete(key);
-    }
+    const porTentativas = [...store.entries()].sort((a, b) => a[1].count - b[1].count);
+    for (let i = 0; i < toDelete; i++) store.delete(porTentativas[i][0]);
   }
 }
 
@@ -52,16 +52,25 @@ export function rateLimitResponse(retryAfter: number) {
   );
 }
 
+/**
+ * IP de quem chamou. O servidor fica direto atrás do proxy do Coolify (sem Cloudflare), então só vale o que
+ * o próprio proxy acrescentou: o ÚLTIMO endereço de x-forwarded-for. O que vem antes, e o cf-connecting-ip,
+ * o cliente escreve como quiser. Com Cloudflare na frente, defina TRUST_CLOUDFLARE=true para usar o
+ * cf-connecting-ip, que o Cloudflare sobrescreve.
+ */
 export function getClientIp(req: Request | { headers: Headers }): string {
   const headers = req.headers;
-  const cfIp = headers.get('cf-connecting-ip');
-  if (cfIp) return cfIp.trim();
-  const realIp = headers.get('x-real-ip');
-  if (realIp) return realIp.trim();
+  if (process.env.TRUST_CLOUDFLARE === 'true') {
+    const cfIp = headers.get('cf-connecting-ip')?.trim();
+    if (cfIp) return cfIp;
+  }
   const forwarded = headers.get('x-forwarded-for');
   if (forwarded) {
-    const first = forwarded.split(',')[0].trim();
-    if (first) return first;
+    const parts = forwarded.split(',').map((p) => p.trim()).filter(Boolean);
+    const last = parts[parts.length - 1];
+    if (last) return last;
   }
+  const realIp = headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
   return '127.0.0.1';
 }
