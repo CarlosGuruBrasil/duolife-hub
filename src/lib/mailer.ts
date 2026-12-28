@@ -1,5 +1,5 @@
 import { getSideEffectsSuppression } from '@/lib/side-effects-guard';
-import nodemailer from 'nodemailer';
+import nodemailer, { type SendMailOptions as NodemailerSendMailOptions } from 'nodemailer';
 import { logger } from './logger';
 import { isNet4LifeInfoEnabled } from './system-settings';
 import { sendEmailViaNet4Life } from './net4life-service';
@@ -115,7 +115,7 @@ export async function sendMail({
         fromHeader = `"${cleanFromName}" <${cleanSenderEmail}>`;
       }
 
-      const mailPayload: nodemailer.SendMailOptions = {
+      const mailPayload: NodemailerSendMailOptions = {
         from: fromHeader,
         to,
         subject,
