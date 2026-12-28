@@ -56,6 +56,44 @@ export function SplitAdminView({ canManage }: { canManage: boolean }) {
   );
 }
 
+/** Interruptor liga/desliga com janela de confirmação antes de aplicar. */
+function ConfirmSwitch({ checked, disabled, label, hint, onConfirm, confirmTitle, confirmText }: {
+  checked: boolean; disabled?: boolean; label: string; hint?: string;
+  onConfirm: () => Promise<void> | void; confirmTitle: string; confirmText: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const go = async () => { setBusy(true); try { await onConfirm(); } finally { setBusy(false); setOpen(false); } };
+  return (
+    <>
+      <div className="flex items-center gap-3">
+        <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled}
+          onClick={() => setOpen(true)}
+          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${checked ? 'bg-emerald-600' : 'bg-gray-300'}`}>
+          <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-0.5'}`} />
+        </button>
+        <div className="text-sm">
+          <span className="font-medium text-gray-900">{label}</span>
+          <span className={`ml-2 text-xs font-semibold ${checked ? 'text-emerald-700' : 'text-gray-500'}`}>{checked ? 'LIGADO' : 'DESLIGADO'}</span>
+          {hint && <p className="text-xs text-gray-500">{hint}</p>}
+        </div>
+      </div>
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-md space-y-3 rounded-xl bg-white p-5 shadow-xl">
+            <h3 className="text-base font-semibold text-gray-900">{confirmTitle}</h3>
+            <p className="text-sm text-gray-700">{confirmText}</p>
+            <div className="flex justify-end gap-2">
+              <button className={btn} disabled={busy} onClick={() => setOpen(false)}>Cancelar</button>
+              <button className={btnPrimary} disabled={busy} onClick={go}>{busy ? 'Aplicando…' : 'Confirmar'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 function GeralSection({ canManage }: { canManage: boolean }) {
   const [cfg, setCfg] = useState<Json | null>(null);
   const load = useCallback(async () => {
@@ -72,16 +110,24 @@ function GeralSection({ canManage }: { canManage: boolean }) {
   return (
     <section className={card}>
       <h2 className="font-semibold text-gray-900">1. Chave geral</h2>
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" disabled={!canManage} checked={cfg.split_enabled === 'true'}
-          onChange={(e) => save({ split_enabled: String(e.target.checked) })} />
-        Split ligado (chave geral — cada tabela de preços ainda precisa estar ligada)
-      </label>
+      <ConfirmSwitch
+        checked={cfg.split_enabled === 'true'} disabled={!canManage}
+        label="Split de pagamentos"
+        hint="Chave geral. Cada tabela de preços ainda precisa estar ligada para o split valer."
+        confirmTitle={cfg.split_enabled === 'true' ? 'Desligar o split?' : 'Ligar o split?'}
+        confirmText={cfg.split_enabled === 'true'
+          ? 'Novas cobranças deixam de ser divididas e passam a cair inteiras na conta da Duolife. Cobranças já emitidas não mudam.'
+          : 'A chave geral passa a valer. Só as tabelas de preços que também estiverem ligadas terão split nas novas cobranças.'}
+        onConfirm={() => save({ split_enabled: String(cfg.split_enabled !== 'true') })}
+      />
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" disabled={!canManage} checked={cfg.split_obrigatorio === 'true'}
           onChange={(e) => save({ split_obrigatorio: String(e.target.checked) })} />
-        Exigir carteira para vender (corretora/parceiro sem carteira não consegue vender produto com split)
+        Exigir carteira para vender
       </label>
+      <p className="text-xs text-gray-500 -mt-1">
+        Ligado: corretora ou parceiro sem walletId não consegue vender produto com split. Desligado: a venda sai normal, sem repasse, e vai para a Revisão.
+      </p>
       <div className="rounded-lg bg-gray-50 p-3 text-sm text-gray-700 space-y-1">
         <p className="font-medium text-gray-900">Como o Asaas cobra a taxa</p>
         <p>
@@ -264,9 +310,15 @@ function TableEditor({ table, siblings, canManage, onChanged }: { table: Json; s
             {others.map((o) => <option key={o.priceTableId} value={o.priceTableId}>v{o.version} ({tableStatusLabel(o.status)})</option>)}
           </select>
         )}
-        <button className={btnPrimary} disabled={locked || (!detail.enabled && !detail.ready)} onClick={toggle}>
-          {detail.enabled ? 'Desligar split' : 'Ligar split'}
-        </button>
+        <ConfirmSwitch
+          checked={detail.enabled} disabled={locked || (!detail.enabled && !detail.ready)}
+          label="Split desta tabela"
+          confirmTitle={detail.enabled ? 'Desligar o split desta tabela?' : 'Ligar o split desta tabela?'}
+          confirmText={detail.enabled
+            ? 'Novas cobranças desta tabela deixam de ser divididas. Cobranças já emitidas não mudam.'
+            : 'Novas cobranças desta tabela passam a ser divididas conforme os destinos salvos (se a chave geral também estiver ligada).'}
+          onConfirm={toggle}
+        />
       </div>
     </div>
   );
