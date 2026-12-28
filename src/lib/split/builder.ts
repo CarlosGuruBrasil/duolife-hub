@@ -120,10 +120,12 @@ export async function buildSplitForCharge(i: BuildSplitInput): Promise<BuildSpli
   }
 }
 
+const PARTY_NAME: Record<string, string> = { kev: 'KEV', broker: 'Corretora', estipulante: 'Estipulante', adm: 'ADM' };
+
 const DEST_LABEL: Record<string, string> = {
-  issuer: 'Conta da Duolife (fica)',
-  sale_corretora: 'Corretora da venda (da venda)',
-  sale_partner: 'Parceiro da venda (da venda)',
+  issuer: 'Fica na conta da Duolife',
+  sale_corretora: 'Corretora da venda',
+  sale_partner: 'Parceiro da venda',
 };
 
 /** Simulador da tela: mostra o repasse de um plano/desconto/parcelas sem tocar em nenhuma cotação. */
@@ -166,7 +168,7 @@ export async function previewSplit(i: {
         ? (wallet?.label ?? 'Carteira não encontrada')
         : DEST_LABEL[route.kind];
     const cents = Math.round((toCents(dist) * toCents(chargeAmount)) / toCents(price.installmentValue));
-    return { partyCode, label: labels.get(partyCode) ?? partyCode, destination, amount: fromCents(cents) };
+    return { partyCode, label: labels.get(partyCode) || PARTY_NAME[partyCode] || partyCode, destination, amount: fromCents(cents) };
   });
   return { decision, lines };
 }

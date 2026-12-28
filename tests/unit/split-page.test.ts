@@ -10,7 +10,7 @@ import {
 
 describe('ui-helpers do split', () => {
   it('rótulo de destino por kind, com o nome da carteira quando for carteira', () => {
-    expect(destinationKindLabel('issuer')).toBe('Conta da Duolife (fica)');
+    expect(destinationKindLabel('issuer')).toBe('Fica na conta da Duolife');
     expect(destinationKindLabel('sale_corretora')).toBe('Corretora da venda');
     expect(destinationKindLabel('sale_partner')).toBe('Parceiro da venda');
     expect(destinationKindLabel('wallet', 'KEV')).toBe('Carteira: KEV');
