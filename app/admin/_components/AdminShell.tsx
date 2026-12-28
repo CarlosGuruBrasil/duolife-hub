@@ -39,6 +39,7 @@ import type { AuthUser } from '@/lib/auth';
 import { roleIsDev, roleIsPlatformAdmin } from '@/lib/roles';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { VoltarLink } from '@/components/common/VoltarLink';
+import { useScrollRestore } from '@/components/common/useScrollRestore';
 
 const InsideAdminShellContext = createContext(false);
 
@@ -175,6 +176,8 @@ export default function AdminShell({ children, user }: AdminShellProps) {
   }
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const conteudoRef = useRef<HTMLDivElement>(null);
+  useScrollRestore(conteudoRef);
 
   const isDev = user ? roleIsDev(user.role) : false;
   const isPlatformAdmin = user ? roleIsPlatformAdmin(user.role) : false;
@@ -410,7 +413,7 @@ export default function AdminShell({ children, user }: AdminShellProps) {
         </aside>
 
         {/* 3. Conteúdo Principal */}
-        <div className={`pt-16 flex-1 min-h-0 overflow-y-auto transition-all duration-300 ${collapsed ? 'lg:pl-[72px]' : 'lg:pl-60'}`}>
+        <div ref={conteudoRef} className={`pt-16 flex-1 min-h-0 overflow-y-auto transition-all duration-300 ${collapsed ? 'lg:pl-[72px]' : 'lg:pl-60'}`}>
           <main className="p-6 md:p-8 pb-24">
             {abas && (
               <nav aria-label="Abas" className="mb-6 flex flex-wrap gap-2">

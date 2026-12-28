@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { VoltarLink } from '@/components/common/VoltarLink';
 import CotacaoFormRC from '@/components/portal/CotacaoFormRC';
 import { User, Building2 } from 'lucide-react';
 
@@ -107,9 +108,9 @@ function AdminNovaCotacaoContent() {
     return (
       <div className="space-y-6">
         <div className="mb-6">
-          <Link href="/admin/cotacoes" className="text-sm font-medium" style={{ color: 'var(--primary)' }}>
+          <VoltarLink href="/admin/cotacoes" className="text-sm font-medium" style={{ color: 'var(--primary)' }}>
             ← Voltar para cotações
-          </Link>
+          </VoltarLink>
           <h1 className="text-2xl font-bold mt-3" style={{ color: 'var(--primary-dark)' }}>
             {cotacaoId
               ? `Continuar Cotação${productName ? ` — ${productName}` : ''}`

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { VoltarLink } from '@/components/common/VoltarLink';
 import {
   Printer,
   ZoomIn,
@@ -132,13 +133,13 @@ export default function ContratoPreviewPage() {
           <div className="flex flex-wrap items-center justify-between gap-4 max-w-7xl mx-auto">
             {/* Título e Navegação */}
             <div className="flex items-center gap-3">
-              <Link
+              <VoltarLink
                 href="/admin"
                 className="inline-flex items-center justify-center h-9 w-9 rounded-xl border border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
-                title="Voltar ao Painel"
+                title="Voltar"
               >
                 <ArrowLeft className="h-4 w-4" />
-              </Link>
+              </VoltarLink>
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-base font-bold text-gray-900">

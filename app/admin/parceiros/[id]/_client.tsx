@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { VoltarLink } from '@/components/common/VoltarLink';
 import {
   Building2,
   Palette,
@@ -531,10 +532,10 @@ export default function PartnerWhiteLabelClient({
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b border-gray-200 pb-5">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
-            <Link href="/admin/parceiros" className="hover:text-primary transition-colors flex items-center gap-1">
+            <VoltarLink href="/admin/parceiros" className="hover:text-primary transition-colors flex items-center gap-1">
               <ArrowLeft className="w-3.5 h-3.5" />
               Parceiros & Vendedores
-            </Link>
+            </VoltarLink>
             <span>/</span>
             <span className="text-gray-900 truncate max-w-xs">{partnerState.razao_social}</span>
           </div>

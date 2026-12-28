@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, use } from 'react';
 import Link from 'next/link';
+import { VoltarLink } from '@/components/common/VoltarLink';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, Plus, Trash2, CheckCircle2, Copy, Table2, Pencil, X, ChevronDown } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
@@ -263,9 +264,9 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
         <h1 className="admin-page-title">{product?.name ?? 'Produto'}</h1>
         <p className="admin-page-copy">Valores dos planos, descontos e como cada negociação é dividida entre seguradora, corretor, estipulante e ADM.</p>
       </div>
-      <Link href={`/admin/produtos/${productId}`} className="act act-secondary">
+      <VoltarLink href={`/admin/produtos/${productId}`} className="act act-secondary">
         <ArrowLeft className="h-4 w-4 text-[var(--brand-sage)]" /><span>Voltar ao Produto</span>
-      </Link>
+      </VoltarLink>
     </section>
   );
 
