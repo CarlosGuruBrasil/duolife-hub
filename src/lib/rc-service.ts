@@ -156,8 +156,8 @@ export async function generateRcContract(cotacao: Record<string, any>) {
 
   let signUrlExpirado = false;
   if (cotacao.status === 'contrato_gerado' && existingToken) {
-    const [sigDoc] = await sql<{ status: string; expires_at: string | null }[]>`
-      SELECT status, expires_at
+    const [sigDoc] = await sql<{ status: string; deadline_at: string | null }[]>`
+      SELECT status, deadline_at
       FROM signature_documents
       WHERE cotacao_id = ${cotacao.id}
         AND status NOT IN ('cancelled', 'refused', 'expired')
@@ -166,7 +166,7 @@ export async function generateRcContract(cotacao: Record<string, any>) {
     `;
     const isExpired =
       sigDoc?.status === 'expired' ||
-      (sigDoc?.expires_at && new Date(sigDoc.expires_at).getTime() < Date.now());
+      (sigDoc?.deadline_at && new Date(sigDoc.deadline_at).getTime() < Date.now());
 
     if (!isExpired && existingSignUrl) {
       return {
@@ -458,8 +458,6 @@ export async function generateRcContract(cotacao: Record<string, any>) {
     INSERT INTO signature_documents (
       cotacao_id,
       client_id,
-      partner_id,
-      product_id,
       provider,
       template_id,
       external_document_id,
@@ -471,8 +469,6 @@ export async function generateRcContract(cotacao: Record<string, any>) {
     VALUES (
       ${cotacao.id},
       ${cotacao.client_id || null},
-      ${cotacao.partner_id},
-      ${cotacao.product_id},
       'zapsign',
       ${templateId},
       ${docToken},
