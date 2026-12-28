@@ -600,7 +600,7 @@ export async function handleAsaasPaymentRefund(
 
   const cleanId = cotacaoId.trim();
 
-  return await sql.begin(async (tx) => {
+  const resultado = await sql.begin(async (tx) => {
     // 1. Estorna comissões geradas para a apólice
     await tx`
       UPDATE commissions
@@ -612,12 +612,13 @@ export async function handleAsaasPaymentRefund(
     `;
 
     // 2. Cancela a apólice emitida
-    await tx`
+    const vendasCanceladas = await tx<{ id: string }[]>`
       UPDATE sales
       SET status = 'cancelada',
           updated_at = NOW()
       WHERE cotacao_id = ${cleanId}
         AND status != 'cancelada'
+      RETURNING id
     `;
 
     // 3. Cancela a proposta/cotação
@@ -634,8 +635,18 @@ export async function handleAsaasPaymentRefund(
       'insurance-ops: estorno de comissoes e cancelamento de apolice executados com sucesso'
     );
 
-    return { success: true, updated: true };
+    return { success: true, updated: true, vendaCancelada: vendasCanceladas.length > 0 };
   });
+
+  // Aviso ao WorkSystem fora da transação, só quando esta chamada cancelou a venda (webhook repetido não reavisa).
+  if (resultado.vendaCancelada) {
+    void notifyWorkSystemEvent({
+      event: 'sale_cancelled',
+      cotacao: { id: cleanId, status: 'cancelada' },
+      motivo: 'estorno_asaas',
+    }).catch((err) => logger.warn({ err, cotacaoId: cleanId }, 'insurance-ops: aviso de estorno ao WorkSystem falhou'));
+  }
+  return { success: resultado.success, updated: resultado.updated };
 }
 
 export interface CancelDelinquencyParams {
