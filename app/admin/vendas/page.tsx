@@ -387,6 +387,13 @@ export default async function AdminVendasPage({
       <section className="admin-hero-card">
         <div>
           <h1 className="admin-page-title">Vendas</h1>
+          <p className="mt-1 text-sm font-semibold text-slate-600" data-testid="vendas-periodo">
+            Período dos totais: {periodLabel}
+            {start || end
+              ? ` (${start ? formatDate(start) : 'início'} a ${end ? formatDate(end) : 'hoje'})`
+              : ' (todas as vendas desde o início)'}
+            {' · '}os cards seguem os filtros abaixo
+          </p>
         </div>
       </section>
 
