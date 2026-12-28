@@ -2,7 +2,7 @@ export type BadgeTone = 'ok' | 'neutral' | 'warn';
 
 export function destinationKindLabel(kind: string, walletLabel?: string | null): string {
   switch (kind) {
-    case 'issuer': return 'Conta da Duolife (fica)';
+    case 'issuer': return 'Fica na conta da Duolife';
     case 'sale_corretora': return 'Corretora da venda';
     case 'sale_partner': return 'Parceiro da venda';
     case 'wallet': return walletLabel ? `Carteira: ${walletLabel}` : 'Carteira cadastrada';

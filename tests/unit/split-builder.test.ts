@@ -146,7 +146,7 @@ describe('previewSplit', () => {
     const r = await previewSplit({ priceTableId: 'tA', planCode: '300k', discountPct: 0, installments: 1, semJuros: false, billingType: 'BOLETO' });
     expect(r.decision.apply).toBe(true);
     expect(r.lines.map((l) => l.partyCode)).toEqual(['kev', 'broker', 'estipulante', 'adm']);
-    expect(r.lines.find((l) => l.partyCode === 'broker')!.destination).toContain('(da venda)');
+    expect(r.lines.find((l) => l.partyCode === 'broker')!.destination).toContain('Corretora da venda');
     expect(r.lines.reduce((s, l) => s + l.amount, 0)).toBeCloseTo(1200, 2);
   });
 });

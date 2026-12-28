@@ -342,23 +342,33 @@ function SimuladorSection() {
   return (
     <section className={card}>
       <h2 className="admin-section-title">4. Simulador</h2>
-      <div className="flex flex-wrap gap-2 items-center">
-        <select className={input} value={tableId} onChange={(e) => { setTableId(e.target.value); setF({ ...f, planCode: '' }); setRes(null); }}>
-          <option value="">Produto / tabela…</option>
-          {products.flatMap((p) => p.tables.map((t: Json) => (
-            <option key={t.priceTableId} value={t.priceTableId}>{p.productName} — v{t.version}</option>
-          )))}
-        </select>
-        <select className={input} value={f.planCode} disabled={!tableId} onChange={(e) => setF({ ...f, planCode: e.target.value })}>
-          <option value="">{tableId ? 'Plano…' : 'Escolha a tabela primeiro'}</option>
-          {plans.map((p: Json) => <option key={p.planCode} value={p.planCode}>{p.displayName} ({p.planCode})</option>)}
-        </select>
-        <input className={`${input} w-20`} placeholder="Desc. %" value={f.discountPct} onChange={(e) => setF({ ...f, discountPct: e.target.value })} />
-        <input className={`${input} w-20`} placeholder="Parcelas" value={f.installments} onChange={(e) => setF({ ...f, installments: e.target.value })} />
-        <select className={input} value={f.billingType} onChange={(e) => setF({ ...f, billingType: e.target.value })}>
-          <option value="BOLETO">Boleto</option><option value="PIX">Pix</option><option value="CREDIT_CARD">Cartão</option>
-        </select>
-        <label className="text-sm flex items-center gap-1"><input type="checkbox" checked={f.semJuros} onChange={(e) => setF({ ...f, semJuros: e.target.checked })} />Sem juros</label>
+      <div className="flex flex-wrap gap-3 items-end">
+        <label className="flex flex-col gap-1 text-xs font-medium text-gray-600">Produto / tabela
+          <select className={input} value={tableId} onChange={(e) => { setTableId(e.target.value); setF({ ...f, planCode: '' }); setRes(null); }}>
+            <option value="">Escolha…</option>
+            {products.flatMap((p) => p.tables.map((t: Json) => (
+              <option key={t.priceTableId} value={t.priceTableId}>{p.productName} — v{t.version}</option>
+            )))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-medium text-gray-600">Plano
+          <select className={input} value={f.planCode} disabled={!tableId} onChange={(e) => setF({ ...f, planCode: e.target.value })}>
+            <option value="">{tableId ? 'Escolha…' : 'Escolha a tabela primeiro'}</option>
+            {plans.map((p: Json) => <option key={p.planCode} value={p.planCode}>{p.displayName} ({p.planCode})</option>)}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-medium text-gray-600">Desconto (%)
+          <input className={`${input} w-24`} inputMode="decimal" value={f.discountPct} onChange={(e) => setF({ ...f, discountPct: e.target.value })} />
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-medium text-gray-600">Parcelas
+          <input className={`${input} w-24`} inputMode="numeric" value={f.installments} onChange={(e) => setF({ ...f, installments: e.target.value })} />
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-medium text-gray-600">Forma de pagamento
+          <select className={input} value={f.billingType} onChange={(e) => setF({ ...f, billingType: e.target.value })}>
+            <option value="BOLETO">Boleto</option><option value="PIX">Pix</option><option value="CREDIT_CARD">Cartão</option>
+          </select>
+        </label>
+        <label className="text-sm flex items-center gap-1 pb-2"><input type="checkbox" checked={f.semJuros} onChange={(e) => setF({ ...f, semJuros: e.target.checked })} />Sem juros</label>
         <button className={btnPrimary} disabled={!tableId || !f.planCode} onClick={run}>Simular</button>
       </div>
       {res && (
