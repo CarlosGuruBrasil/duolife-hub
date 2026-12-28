@@ -58,12 +58,10 @@ export function SplitAdminView({ canManage }: { canManage: boolean }) {
 
 function GeralSection({ canManage }: { canManage: boolean }) {
   const [cfg, setCfg] = useState<Json | null>(null);
-  const [fee, setFee] = useState('');
   const load = useCallback(async () => {
     try {
       const c = await api('/api/admin/split/config');
       setCfg(c);
-      setFee(JSON.stringify(c.split_fee_config, null, 2));
     } catch (e) { fail(e); }
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -84,10 +82,16 @@ function GeralSection({ canManage }: { canManage: boolean }) {
           onChange={(e) => save({ split_obrigatorio: String(e.target.checked) })} />
         Exigir carteira para vender (corretora/parceiro sem carteira não consegue vender produto com split)
       </label>
-      <div className="space-y-1">
-        <p className="text-sm text-gray-700">Taxa estimada do Asaas (provisória, em JSON — usada só para checar se a parte da Duolife cobre a taxa)</p>
-        <textarea className={`${input} w-full font-mono text-xs`} rows={5} value={fee} onChange={(e) => setFee(e.target.value)} disabled={!canManage} />
-        <button className={btn} disabled={!canManage} onClick={() => save({ split_fee_config: fee })}>Salvar taxa</button>
+      <div className="rounded-lg bg-gray-50 p-3 text-sm text-gray-700 space-y-1">
+        <p className="font-medium text-gray-900">Como o Asaas cobra a taxa</p>
+        <p>
+          A taxa de cada cobrança (boleto, Pix ou cartão) é descontada da conta da Duolife, que emitiu a cobrança.
+          Quem recebe repasse do split recebe o valor combinado inteiro, sem desconto.
+        </p>
+        <p>
+          O que sobra na conta da Duolife (parte dela, parte da KEV e o restante) já cobre a taxa. Se em algum caso não
+          cobrir, a venda vai para a Revisão para você tratar o repasse manualmente.
+        </p>
       </div>
     </section>
   );
