@@ -52,7 +52,8 @@ vi.mock('@/lib/schema', () => ({
   seedInitialData: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
-vi.mock('@/lib/pricing', () => ({
+vi.mock('@/lib/pricing', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/pricing')>()),
   calcularPrecoServidor: vi.fn(async ({ tipoDePlano }: { tipoDePlano: string }) => {
     const total = tipoDePlano === '1mi' ? 3000 : tipoDePlano === '500k' ? 2000 : 1200;
     return { valorTotal: total, valorParcela: total, qtdParcelas: 1, descontoPercentual: 0 };
@@ -314,5 +315,50 @@ describe('PATCH /api/internal/rc/quotes/{id}', () => {
       descontoManualPercent: 5, oab: '12345/SC', cidade: 'Joinville',
     });
     for (const k of SERVER_CONTROLLED_CLIENT_DATA_KEYS) expect(written[k]).not.toBe('forjado');
+  });
+});
+
+describe('PATCH: preço congelado da tabela', () => {
+  const comTabela = {
+    tipoDePlano: '100k', parcela: 1, valor: 1200, valorParcela: 1200,
+    priceTableId: 'pt1', priceTableVersion: 1, precoDescontoPercentual: 10, descontoOrigem: 'cupom',
+    cupomCodigo: 'DEZ', semJurosParcelas: [6], origemVenda: 'duolife',
+  };
+  const gravado = () =>
+    JSON.parse(quoteUpdate()!.values.find((v) => typeof v === 'string' && v.includes('tipoDePlano')) as string);
+
+  it('plano, parcela e cupom repetidos não recalculam o preço', async () => {
+    state.quote = makeQuote({ client_data: comTabela });
+    const res = await call({ ...body, tipoDePlano: '100k', parcela: 1, cupomCodigo: 'dez' });
+    expect(res.status).toBe(200);
+    expect(calcularPrecoServidor).not.toHaveBeenCalled();
+  });
+
+  it('troca de plano usa a versão e o desconto congelados', async () => {
+    state.quote = makeQuote({ client_data: comTabela });
+    await call({ ...body, tipoDePlano: '500k', parcela: 1 });
+    expect(vi.mocked(calcularPrecoServidor).mock.calls[0][0]).toMatchObject({
+      snapshot: { priceTableId: 'pt1', descontoPercentual: 10 },
+    });
+  });
+
+  it('cupom novo calcula sem o snapshot antigo', async () => {
+    state.quote = makeQuote({ client_data: comTabela });
+    await call({ ...body, cupomCodigo: 'VINTE' });
+    expect(vi.mocked(calcularPrecoServidor).mock.calls[0][0]).toMatchObject({ cupomCodigo: 'VINTE', snapshot: null });
+  });
+
+  it('clientData do chamador não forja o snapshot', async () => {
+    state.quote = makeQuote({ client_data: comTabela });
+    await call({ ...body, clientData: { priceTableId: 'falso', precoDescontoPercentual: 40 } });
+    expect(gravado()).toMatchObject({ priceTableId: 'pt1', precoDescontoPercentual: 10 });
+  });
+
+  it('regra de preço recusada responde 422 sem gravar', async () => {
+    const { PrecoRegraError } = await import('@/lib/price-discount-rules');
+    vi.mocked(calcularPrecoServidor).mockRejectedValueOnce(new PrecoRegraError('desconto_fora_das_faixas', 'fora'));
+    const res = await call({ ...body, cupomCodigo: 'CINCO' });
+    expect(res.status).toBe(422);
+    expect(quoteUpdate()).toBeUndefined();
   });
 });

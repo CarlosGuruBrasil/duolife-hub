@@ -3,7 +3,7 @@ import { canViewCommission } from '@/lib/commission-visibility';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { DESCONTOS_VALIDOS } from '@/lib/price-discount-rules';
-import { buildPriceGrid, getActivePromotion, loadPublishedPriceTable } from '@/lib/price-table-runtime';
+import { loadSaleGrid } from '@/lib/price-sale-grid';
 import { getRamoConfig, rcAdvogadosConfig } from '@/lib/product-schemas';
 import { getSystemSetting } from '@/lib/system-settings';
 
@@ -17,27 +17,7 @@ async function carregarGrade(): Promise<{ grade: Grade; parcelasPermitidas: numb
   try {
     const ligada = String(await getSystemSetting('price_table_enabled', 'false')).trim().toLowerCase() === 'true';
     if (!ligada) return null;
-    const tabela = await loadPublishedPriceTable(RC_ADVOGADOS_PRODUCT_ID);
-    if (!tabela) return null;
-    const promo = await getActivePromotion(RC_ADVOGADOS_PRODUCT_ID);
-    const normal = buildPriceGrid(tabela, { semJuros: false });
-    let grade: Grade = normal;
-    if (promo && promo.installments.length > 0) {
-      // Parcelas cobertas pela promoção vêm da grade sem juros; as demais ficam como na grade normal.
-      const semJuros = buildPriceGrid(tabela, { semJuros: true });
-      const cobertas = new Set(promo.installments.map(String));
-      grade = {};
-      for (const [plano, faixas] of Object.entries(normal)) {
-        grade[plano] = {};
-        for (const [desc, porN] of Object.entries(faixas)) {
-          grade[plano][desc] = {};
-          for (const [n, v] of Object.entries(porN)) {
-            grade[plano][desc][n] = cobertas.has(n) ? semJuros[plano]?.[desc]?.[n] ?? v : v;
-          }
-        }
-      }
-    }
-    return { grade, parcelasPermitidas: tabela.allowedInstallments, promocaoSemJuros: Boolean(promo) };
+    return await loadSaleGrid(RC_ADVOGADOS_PRODUCT_ID);
   } catch (err) {
     logger.error({ err }, 'pricing.table.unavailable');
     return null;

@@ -5,7 +5,13 @@ import { buildCadastralConflictSnapshot, registerClientFromWhatsapp, type SqlExe
 import { parseJsonbField } from '@/lib/json-safe';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
-import { calcularPrecoServidor } from '@/lib/pricing';
+import {
+  calcularPrecoServidor,
+  precoErrorResponse,
+  snapshotFields,
+  snapshotFromClientData,
+  stripSnapshotKeys,
+} from '@/lib/pricing';
 import { stripServerClientDataKeys } from '@/lib/rc-client-data';
 import { getNet4LifeRcQuoteById, getRcQuoteDetail } from '@/lib/rc-service';
 import { ensureSchema } from '@/lib/schema';
@@ -138,20 +144,34 @@ export async function PATCH(
       const fields = data.fields ?? {};
 
       // O preço sai antes de qualquer escrita, para o 422 não deixar o cadastro mestre alterado.
-      // Recalcula o preço só quando plano, parcela ou cupom foram informados.
-      const repricing = data.tipoDePlano !== undefined || data.parcela !== undefined || data.cupomCodigo !== undefined;
+      // O WhatsApp reenvia plano, parcela e cupom em todo PATCH: só recalcula o que de fato mudou.
+      const cupomAtual = String(clientData.cupomCodigo ?? '').trim();
+      const cupomNovo = data.cupomCodigo !== undefined && data.cupomCodigo.toUpperCase() !== cupomAtual.toUpperCase();
+      const planoAtual = String(clientData.tipoDePlano ?? clientData.tipo ?? '');
+      const repricing = cupomNovo
+        || (data.tipoDePlano !== undefined && data.tipoDePlano !== planoAtual)
+        || (data.parcela !== undefined && data.parcela !== Number(clientData.parcela ?? 1));
       let price: { valorTotal: number; valorParcela: number; qtdParcelas: number; descontoPercentual?: number } | undefined;
       const pricingPatch: Record<string, unknown> = {};
       if (repricing) {
-        const tipoDePlano = data.tipoDePlano ?? String(clientData.tipoDePlano ?? clientData.tipo ?? '');
-        const cupomCodigo = data.cupomCodigo ?? (clientData.cupomCodigo ? String(clientData.cupomCodigo) : null);
+        const tipoDePlano = data.tipoDePlano ?? planoAtual;
+        const cupomCodigo = (cupomNovo ? data.cupomCodigo : cupomAtual) || null;
         const descontoManualPercent = Math.min(40, Math.max(0, Number(clientData.descontoManualPercent || 0)));
-        const calculated = await calcularPrecoServidor({
-          tipoDePlano,
-          qtdParcelasSolicitada: data.parcela ?? Number(clientData.parcela ?? 1),
-          cupomCodigo: cupomCodigo || null,
-          descontoManualPercent,
-        });
+        let calculated: Awaited<ReturnType<typeof calcularPrecoServidor>>;
+        try {
+          calculated = await calcularPrecoServidor({
+            tipoDePlano,
+            qtdParcelasSolicitada: data.parcela ?? Number(clientData.parcela ?? 1),
+            cupomCodigo,
+            descontoManualPercent,
+            // Cotação com tabela mantém versão e desconto congelados; cupom novo calcula do zero.
+            snapshot: cupomNovo ? null : snapshotFromClientData(clientData),
+          });
+        } catch (err) {
+          const resposta = precoErrorResponse(err);
+          if (resposta) return resposta;
+          throw err;
+        }
         if (!calculated) {
           return Response.json({ error: 'Plano de RC não encontrado ou indisponível' }, { status: 422 });
         }
@@ -164,6 +184,7 @@ export async function PATCH(
           valor: calculated.valorTotal,
           valorParcela: calculated.valorParcela,
           parcela: calculated.qtdParcelas,
+          ...snapshotFields(calculated, 'duolife'),
         });
       }
 
@@ -242,7 +263,7 @@ export async function PATCH(
         }
       }
 
-      const mergedClientData = { ...clientData, ...stripServerClientDataKeys(data.clientData), ...pricingPatch };
+      const mergedClientData = { ...clientData, ...stripSnapshotKeys(stripServerClientDataKeys(data.clientData) ?? {}), ...pricingPatch };
       const conflictJson = newConflict ? JSON.stringify(newConflict.snapshot) : null;
 
       const updated = await tx<{ id: string }[]>`

@@ -1,3 +1,6 @@
+import { loadSaleGrid } from '@/lib/price-sale-grid';
+import { PrecoRegraError, resolverDesconto } from '@/lib/price-discount-rules';
+import { tabelaPrecosLigada } from '@/lib/pricing';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { parseJsonbField } from '@/lib/json-safe';
@@ -28,6 +31,34 @@ export type RcServiceError = {
   error: string;
   status: number;
 };
+
+const PARCELA_DA_TABELA = /^parcela(\dX)?$/i;
+
+const emReais = (v: number) => `R$ ${v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+
+// Com a tabela de preços ligada, os valores dos planos vêm da grade publicada (sem desconto) e só saem os
+// planos que a venda sabe precificar. Sem tabela ou com erro, a venda cai no cálculo antigo: os itens também.
+async function aplicarTabelaPublicada(planos: any[]): Promise<any[]> {
+  if (!(await tabelaPrecosLigada())) return planos;
+  let venda: Awaited<ReturnType<typeof loadSaleGrid>>;
+  try {
+    venda = await loadSaleGrid('prod-rc-001');
+  } catch (err) {
+    logger.error({ err }, 'pricing.table.unavailable');
+    return planos;
+  }
+  if (!venda) return planos;
+  const porPlano = new Map(Object.entries(venda.grade).map(([k, v]) => [k.trim().toLowerCase(), v['0']]));
+  return planos.flatMap((plano) => {
+    const parcelas = porPlano.get(String(plano.tipoDePlano ?? '').trim().toLowerCase());
+    if (!parcelas) return [];
+    const item = Object.fromEntries(Object.entries(plano).filter(([k]) => !PARCELA_DA_TABELA.test(k)));
+    for (const [n, v] of Object.entries(parcelas)) {
+      item[n === '1' ? 'parcela' : `parcela${n}X`] = emReais(v.parcela);
+    }
+    return [item];
+  });
+}
 
 export async function listRcPlansAndPpe() {
   const [planRows, cargoRows] = await Promise.all([
@@ -75,7 +106,7 @@ export async function listRcPlansAndPpe() {
     .filter((c) => c.id !== undefined && c.id !== 'undefined' && c.id !== '0')
     .sort((a, b) => Number(a.id) - Number(b.id));
 
-  return { planos, cargosPpe };
+  return { planos: await aplicarTabelaPublicada(planos), cargosPpe };
 }
 
 export async function validateRcCoupon(code: string) {
@@ -131,6 +162,17 @@ export async function validateRcCoupon(code: string) {
     const usados = Number(uso?.usos) || 0;
     if (usados >= limite) {
       return { ok: false as const, error: 'Cupom esgotado', status: 400 };
+    }
+  }
+
+  // Mesma regra da venda: com a tabela ligada, cupom só vale nas faixas dela.
+  const desconto = Number(cupom.desconto) || 0;
+  if (desconto > 0 && (await tabelaPrecosLigada())) {
+    try {
+      resolverDesconto({ vendedor: 0, cupom: desconto, temCupom: true });
+    } catch (err) {
+      if (err instanceof PrecoRegraError) return { ok: false as const, error: err.message, status: 400 };
+      throw err;
     }
   }
 
