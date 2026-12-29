@@ -46,6 +46,9 @@ vi.mock('@/lib/schema', () => ({
   ensureSchema: vi.fn(async () => undefined),
   seedInitialData: vi.fn(async () => undefined),
 }));
+vi.mock('@/lib/rc-partners', () => ({
+  findNet4LifePartnerByCode: vi.fn(async (code: string) => (code === 'henry' ? { id: 'partner-henry' } : null)),
+}));
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
 vi.mock('@/lib/pricing', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/pricing')>()),
@@ -309,5 +312,20 @@ describe('snapshot de conflito do cenário 4 (regressão)', () => {
       divergentFields: ['nome', 'email', 'celular'],
       detectedAt: '2026-12-18T12:00:00.000Z',
     });
+  });
+});
+
+describe('parceiro que indicou a venda (WhatsApp)', () => {
+  const partnerOfInsert = () => state.calls.find((c) => c.q.includes('INSERT INTO cotacoes'))!.values;
+
+  it('usa o parceiro do código enviado pelo robô', async () => {
+    const res = await POST(req({ ...wa, clientData: { codigoParceiro: 'henry' } }));
+    expect(res.status).toBe(201);
+    expect(partnerOfInsert()).toContain('partner-henry');
+  });
+
+  it('sem código, ou com código desconhecido, fica no parceiro padrão', async () => {
+    await POST(req({ ...wa, clientData: { codigoParceiro: 'ninguem' } }));
+    expect(partnerOfInsert()).toContain('partner1');
   });
 });

@@ -5,6 +5,7 @@ import { registerClientFromWhatsapp, upsertInsuranceClient } from '@/lib/insuran
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { calcularPrecoServidor, precoErrorResponse, snapshotFields, stripSnapshotKeys } from '@/lib/pricing';
+import { findNet4LifePartnerByCode } from '@/lib/rc-partners';
 import { listRcQuotes } from '@/lib/rc-service';
 import { parseJsonbField } from '@/lib/json-safe';
 import { ensureSchema, seedInitialData } from '@/lib/schema';
@@ -187,7 +188,11 @@ export async function POST(request: NextRequest) {
     }
     const data = parsed.data;
 
-    const targetPartnerId = await resolveTargetPartnerId(data.partnerId);
+    // WhatsApp: quem indicou a venda chega como código em clientData; sem código conhecido, vale o parceiro padrão.
+    const codigoIndicado = data.source === 'whatsapp' ? data.clientData?.codigoParceiro : undefined;
+    const indicado = typeof codigoIndicado === 'string' ? await findNet4LifePartnerByCode(codigoIndicado) : null;
+
+    const targetPartnerId = await resolveTargetPartnerId(data.partnerId || indicado?.id);
     if (!targetPartnerId) {
       return Response.json({ error: 'Nenhum parceiro ativo encontrado no DuoLife' }, { status: 422 });
     }
