@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { isInternalAuthorized } from '@/lib/internal-auth';
 import { logger } from '@/lib/logger';
 import { generateRcContract, getNet4LifeRcQuoteById } from '@/lib/rc-service';
+import { precoErrorResponse } from '@/lib/pricing';
 
 export async function POST(
   request: NextRequest,
@@ -26,6 +27,8 @@ export async function POST(
 
     return Response.json(result);
   } catch (err) {
+    const respostaPreco = precoErrorResponse(err);
+    if (respostaPreco) return respostaPreco;
     logger.error({ err, cotacaoId: id }, 'api.internal.rc.generate-contract.failed');
     return Response.json({ error: 'Erro interno ao gerar contrato no ZapSign' }, { status: 500 });
   }

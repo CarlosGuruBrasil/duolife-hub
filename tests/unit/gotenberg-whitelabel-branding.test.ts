@@ -47,7 +47,8 @@ vi.mock('@/lib/corretora-resolver', () => ({
   isNet4LifeCorretora: vi.fn().mockReturnValue(false),
 }));
 
-vi.mock('@/lib/pricing', () => ({
+vi.mock('@/lib/pricing', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/pricing')>()),
   calcularPrecoServidor: vi.fn().mockResolvedValue({
     valorTotal: 790,
     qtdParcelas: 1,

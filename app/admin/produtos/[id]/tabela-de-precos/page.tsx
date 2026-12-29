@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, use } from 'react';
 import Link from 'next/link';
+import { VoltarLink } from '@/components/common/VoltarLink';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, Plus, Trash2, CheckCircle2, Copy, Table2, Pencil, X, ChevronDown } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
@@ -23,11 +24,13 @@ const planCodes = (plans: Plan[]) => {
 };
 type Plan = { code: string; groupCode: string; name: string; coverage: number | null; deductible: number | null; listPrice: number | null; maxInstallments: number | null };
 type Tier = { discountPct: number | null; r1: Record<string, number | null>; r5: Record<string, number | null> };
+type Promo = { id: string; name: string; active: boolean; startsAt: string | null; endsAt: string | null; installments: number[] };
 type Version = { id: string; version: number; name: string; status: 'draft' | 'published' | 'archived' };
 type Edit = {
   id: string; version: number; status: Version['status']; name: string; iofPct: number | null; interestPct: number | null;
   interestParty: string | null; maxInstallments: number | null; sourceRef: string | null; hasFixedAmounts: boolean;
   parties: Party[]; plans: Plan[]; tiers: Tier[]; useAlt: boolean; altFrom: number;
+  interestFrom: number; allowed: number[];
 };
 
 const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -49,6 +52,17 @@ function Pill({ label, children }: { label: string; children: React.ReactNode })
     </div>
   );
 }
+const PROMO_STATUS: Record<'ativa' | 'inativa' | 'agendada' | 'encerrada', { t: string; c: string }> = {
+  ativa: { t: 'Ativa', c: 'selo-sucesso' }, inativa: { t: 'Inativa', c: 'selo-neutro' }, agendada: { t: 'Agendada', c: 'selo-info' }, encerrada: { t: 'Encerrada', c: 'selo-neutro' },
+};
+// Ativa/Inativa/Agendada/Encerrada a partir do liga/desliga e das datas
+function promoStatus(p: Promo, now = Date.now()): keyof typeof PROMO_STATUS {
+  if (p.endsAt && new Date(p.endsAt).getTime() <= now) return 'encerrada';
+  if (!p.active) return 'inativa';
+  if (p.startsAt && new Date(p.startsAt).getTime() > now) return 'agendada';
+  return 'ativa';
+}
+const fmtDate = (v: string | null) => (v ? new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
 const labelCls = 'block text-xs font-semibold text-gray-700 uppercase mb-1';
 
 function Num({ value, onChange, disabled, step = 0.01, min = 0, max, label, suffix }: {
@@ -81,6 +95,8 @@ function fromApi(t: any): Edit {
     id: t.id, version: t.version, status: t.status, name: t.name, iofPct: r4(t.iofRate * 100), interestPct: r4(t.interestMonth * 100),
     interestParty: t.interestParty, maxInstallments: t.maxInstallments, sourceRef: t.sourceRef, hasFixedAmounts: t.hasFixedAmounts,
     parties: t.parties, useAlt: alt, altFrom,
+    interestFrom: t.interestFromInstallments ?? 2,
+    allowed: [...(t.allowedInstallments ?? Array.from({ length: t.maxInstallments ?? 6 }, (_, i) => i + 1))].sort((a: number, b: number) => a - b),
     plans: t.plans.map((p: any) => ({ ...p, groupCode: p.groupCode ?? '' })),
     tiers: t.tiers.map((x: any) => {
       const mk = (from: number) => Object.fromEntries(partyCodes.map((c) => {
@@ -108,6 +124,40 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
   const [busy, setBusy] = useState(false);
   const [groupFilter, setGroupFilter] = useState('');
   const [sim, setSim] = useState({ plan: 0, tier: 0, n: 1, noInterest: false });
+  const [promos, setPromos] = useState<Promo[]>([]);
+  const [promoForm, setPromoForm] = useState({ name: '', startsAt: '', endsAt: '' });
+  const [promoBusy, setPromoBusy] = useState(false);
+
+  const loadPromos = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/admin/produtos/${encodeURIComponent(productId)}/promocoes`);
+      const d = await res.json();
+      if (d.notReady) { setPromos([]); return; }
+      if (!res.ok) { toast.error(d.error || 'Erro ao carregar as promoções'); return; }
+      setPromos(d.promocoes);
+    } catch { toast.error('Erro de conexão ao carregar as promoções'); }
+  }, [productId]);
+  useEffect(() => { loadPromos(); }, [loadPromos]);
+
+  async function promoCall(method: 'POST' | 'PATCH', body: object, okMsg: string): Promise<boolean> {
+    setPromoBusy(true);
+    try {
+      const res = await fetch(`/api/admin/produtos/${encodeURIComponent(productId)}/promocoes`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const d = await res.json();
+      if (!res.ok) { toast.error(d.error || 'Não foi possível concluir'); return false; }
+      toast.success(okMsg); await loadPromos(); return true;
+    } catch { toast.error('Erro de conexão'); return false; } finally { setPromoBusy(false); }
+  }
+  async function createPromo() {
+    const toIso = (v: string) => (v ? new Date(v).toISOString() : undefined);
+    const ok = await promoCall('POST', { name: promoForm.name, startsAt: toIso(promoForm.startsAt), endsAt: toIso(promoForm.endsAt) }, 'Promoção criada (inativa)');
+    if (ok) setPromoForm({ name: '', startsAt: '', endsAt: '' });
+  }
+  async function togglePromo(p: Promo) {
+    const turnOn = !p.active;
+    if (!window.confirm(turnOn ? 'Todas as vendas passam a ser cobradas no 6x sem juros enquanto a promoção estiver ativa.' : 'A promoção será desligada e as vendas voltam a ter juros no 6x.')) return;
+    await promoCall('PATCH', { id: p.id, active: turnOn }, turnOn ? 'Promoção ativada' : 'Promoção desativada');
+  }
 
   const load = useCallback(async (version?: number) => {
     setLoading(true);
@@ -149,6 +199,7 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
       const body = {
         tableId: t.id, name: t.name, iofRate: r4((t.iofPct ?? 0) / 100), interestMonth: r4((t.interestPct ?? 0) / 100),
         interestParty: t.interestParty, maxInstallments: t.maxInstallments ?? 6,
+        interestFromInstallments: t.interestFrom, allowedInstallments: t.allowed,
         parties: t.parties,
         plans: planCodes(t.plans).map((p) => ({ code: p.code, groupCode: p.groupCode.trim() || null, name: p.name.trim(), coverage: p.coverage, deductible: p.deductible, listPrice: p.listPrice, maxInstallments: p.maxInstallments })),
         tiers: t.tiers.map((x) => ({
@@ -197,7 +248,9 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
       ]);
       return computePrice({
         listPrice: plan.listPrice!, discountPct: tier.discountPct, installments: sim.n, iofRate: (t.iofPct ?? 0) / 100,
-        interestMonth: sim.noInterest ? 0 : (t.interestPct ?? 0) / 100, parties: t.parties.map((p) => ({ code: p.code, method: p.method })), rates,
+        interestMonth: sim.noInterest ? 0 : (t.interestPct ?? 0) / 100, interestFromInstallments: t.interestFrom,
+        maxInstallments: plan.maxInstallments ?? t.maxInstallments ?? undefined, allowedInstallments: t.allowed,
+        parties: t.parties.map((p) => ({ code: p.code, method: p.method })), rates,
       });
     } catch (e) { return (e as Error).message; }
   }, [t, sim, simPlans, pctParties]);
@@ -211,9 +264,9 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
         <h1 className="admin-page-title">{product?.name ?? 'Produto'}</h1>
         <p className="admin-page-copy">Valores dos planos, descontos e como cada negociação é dividida entre seguradora, corretor, estipulante e ADM.</p>
       </div>
-      <Link href={`/admin/produtos/${productId}`} className="act act-secondary">
+      <VoltarLink href={`/admin/produtos/${productId}`} className="act act-secondary">
         <ArrowLeft className="h-4 w-4 text-[var(--brand-sage)]" /><span>Voltar ao Produto</span>
-      </Link>
+      </VoltarLink>
     </section>
   );
 
@@ -247,13 +300,15 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
     if (p.maxInstallments && sh.n > p.maxInstallments) return 'max' as const;
     try {
       return computePrice({ listPrice: p.listPrice, discountPct: shTier.discountPct, installments: sh.n, iofRate: (t.iofPct ?? 0) / 100,
-        interestMonth: sh.noInterest ? 0 : (t.interestPct ?? 0) / 100, parties: t.parties.map((q) => ({ code: q.code, method: q.method })), rates: gridRates });
+        interestMonth: sh.noInterest ? 0 : (t.interestPct ?? 0) / 100, interestFromInstallments: t.interestFrom,
+        maxInstallments: p.maxInstallments ?? t.maxInstallments ?? undefined, allowedInstallments: t.allowed,
+        parties: t.parties.map((q) => ({ code: q.code, method: q.method })), rates: gridRates });
     } catch { return null; }
   };
   const cmpPlans = t.plans.filter((p) => p.listPrice && (!cmp.group || p.groupCode === cmp.group));
   const cmpIdx = cmp.plan < 0 ? Math.max(cmpPlans.findIndex((p) => (p.maxInstallments ?? 99) > 1), 0) : Math.min(cmp.plan, Math.max(cmpPlans.length - 1, 0));
   const cmpPlan = cmpPlans[cmpIdx];
-  const cmpCols = Array.from({ length: t.maxInstallments ?? 6 }, (_, i) => i + 1).filter((n) => !((t.interestPct ?? 0) > 0 && n === 5)).filter((n) => !cmpPlan?.maxInstallments || n <= cmpPlan.maxInstallments);
+  const cmpCols = t.allowed.filter((n) => !cmpPlan?.maxInstallments || n <= cmpPlan.maxInstallments);
   const cmpCell = (tier: Tier, n: number) => {
     if (!cmpPlan || tier.discountPct === null) return null;
     try {
@@ -262,7 +317,9 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
         ...(t.useAlt ? [{ party: p.code, fromInstallments: t.altFrom, rate: (tier.r5[p.code] ?? 0) / 100 }] : []),
       ]);
       return computePrice({ listPrice: cmpPlan.listPrice!, discountPct: tier.discountPct, installments: n, iofRate: (t.iofPct ?? 0) / 100,
-        interestMonth: cmp.noInterest ? 0 : (t.interestPct ?? 0) / 100, parties: t.parties.map((q) => ({ code: q.code, method: q.method })), rates });
+        interestMonth: cmp.noInterest ? 0 : (t.interestPct ?? 0) / 100, interestFromInstallments: t.interestFrom,
+        maxInstallments: cmpPlan.maxInstallments ?? t.maxInstallments ?? undefined, allowedInstallments: t.allowed,
+        parties: t.parties.map((q) => ({ code: q.code, method: q.method })), rates });
     } catch { return null; }
   };
   const showParc = sh.n > 1;
@@ -351,6 +408,48 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
       </section>
 
 
+      {/* Promoções */}
+      <section className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-xs space-y-4">
+        <div><h2 className="text-base font-extrabold text-gray-900">Promoções</h2>
+          <p className="text-xs text-gray-500 font-medium mt-0.5">Promoção “6x sem juros”: enquanto estiver ativa, vale para todas as vendas, diretas e de vendedores. Ela não altera os valores da tabela.</p></div>
+        {promos.length === 0 ? <p className="text-sm text-gray-500">Nenhuma promoção cadastrada.</p> : (
+          <div className="overflow-x-auto rounded-xl border border-slate-200/80">
+            <table className="table-cards w-full text-left border-collapse">
+              <thead><tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th className="px-4 py-3">Nome</th><th className="px-4 py-3">Situação</th><th className="px-4 py-3">Início</th><th className="px-4 py-3">Término</th><th className="px-4 py-3 text-right">Ação</th>
+              </tr></thead>
+              <tbody className="divide-y divide-gray-100 text-xs">
+                {promos.map((p) => {
+                  const st = promoStatus(p);
+                  return (
+                    <tr key={p.id}>
+                      <td data-label="Nome" className="px-4 py-3 font-semibold"><span className="card-title min-[1200px]:!text-xs min-[1200px]:!font-semibold">{p.name}</span></td>
+                      <td data-label="Situação" className="px-4 py-3"><span className={`selo ${PROMO_STATUS[st].c}`}>{PROMO_STATUS[st].t}</span></td>
+                      <td data-label="Início" className="px-4 py-3 tabular-nums">{fmtDate(p.startsAt)}</td>
+                      <td data-label="Término" className="px-4 py-3 tabular-nums">{fmtDate(p.endsAt)}</td>
+                      <td className="px-4 py-3 text-right">
+                        <button className={`act ${p.active ? 'act-secondary' : 'act-primary'} act-sm`} disabled={promoBusy} onClick={() => togglePromo(p)}>{p.active ? 'Desativar' : 'Ativar'}</button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div className="rounded-xl border border-gray-200/80 bg-gray-50/60 p-4 space-y-3">
+          <h3 className="text-sm font-semibold text-gray-900">Nova promoção (6x sem juros)</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label className={labelCls} htmlFor="promo-nome">Nome</label><input id="promo-nome" className={inputCls} maxLength={120} value={promoForm.name} onChange={(e) => setPromoForm({ ...promoForm, name: e.target.value })} /></div>
+            <div><label className={labelCls} htmlFor="promo-inicio">Início (opcional)</label><input id="promo-inicio" type="datetime-local" className={inputCls} value={promoForm.startsAt} onChange={(e) => setPromoForm({ ...promoForm, startsAt: e.target.value })} /></div>
+            <div><label className={labelCls} htmlFor="promo-fim">Término (opcional)</label><input id="promo-fim" type="datetime-local" className={inputCls} value={promoForm.endsAt} onChange={(e) => setPromoForm({ ...promoForm, endsAt: e.target.value })} /></div>
+          </div>
+          <button className="act act-secondary act-sm" disabled={promoBusy || !promoForm.name.trim()} onClick={createPromo}><Plus className="h-3.5 w-3.5" />Criar promoção</button>
+          <p className="text-xs text-gray-500 font-medium">A promoção nasce inativa. Use “Ativar” para ligá-la.</p>
+        </div>
+      </section>
+
+
       {/* Abas */}
       <div className="grid grid-cols-3 gap-2" role="tablist">
         {([['grade', 'Tabela', 'Preço e distribuição por plano'], ['comb', 'Combinações', 'Desconto × parcelas'], ['config', 'Configuração', 'Beneficiários, faixas e parâmetros']] as const).map(([k, a, b]) => (
@@ -370,7 +469,7 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
             </div>
             <div className="flex items-center gap-2 flex-wrap lg:justify-end">
             <Pill label="Desconto"><select aria-label="Desconto (faixa)" className={pillSel} value={sh.tier} onChange={(e) => setSh({ ...sh, tier: Number(e.target.value) })}>{t.tiers.map((x, i) => <option key={i} value={i}>{x.discountPct ?? '?'}%{x.discountPct === 0 ? ' (tabela comercial)' : ''}</option>)}</select></Pill>
-            <Pill label="Parcelas"><select aria-label="Parcelas" className={pillSel} value={sh.n} onChange={(e) => setSh({ ...sh, n: Number(e.target.value) })}>{Array.from({ length: t.maxInstallments ?? 6 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n === 1 ? 'À vista' : `${n}x`}</option>)}</select></Pill>
+            <Pill label="Parcelas"><select aria-label="Parcelas" className={pillSel} value={sh.n} onChange={(e) => setSh({ ...sh, n: Number(e.target.value) })}>{t.allowed.map((n) => <option key={n} value={n}>{n === 1 ? 'À vista' : `${n}x`}</option>)}</select></Pill>
             {(t.interestPct ?? 0) > 0 && <Pill label="Juros"><select aria-label="Juros" className={pillSel} value={sh.noInterest ? '0' : '1'} onChange={(e) => setSh({ ...sh, noInterest: e.target.value === '0' })}><option value="1">Da tabela ({String(t.interestPct).replace('.', ',')}% a.m.)</option><option value="0">Sem juros (promoção)</option></select></Pill>}
             {groups.length > 0 && <Pill label="Grupo"><select aria-label="Grupo" className={pillSel} value={sh.group} onChange={(e) => setSh({ ...sh, group: e.target.value })}><option value="">Todos</option>{groups.map((g) => <option key={g} value={g}>{g}</option>)}</select></Pill>}
             </div>
@@ -487,8 +586,21 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="sm:col-span-2"><label className={labelCls}>Nome da tabela</label><input className={inputCls} disabled={!editable} value={t.name} onChange={(e) => upd({ name: e.target.value })} /></div>
           <div><label className={labelCls}>IOF (%)</label><Num suffix="%" label="IOF" value={t.iofPct} max={100} disabled={!editable} onChange={(v) => upd({ iofPct: v })} /></div>
-          <div><label className={labelCls}>Máx. de parcelas</label><Num label="Máximo de parcelas" step={1} min={1} max={12} value={t.maxInstallments} disabled={!editable} onChange={(v) => upd({ maxInstallments: v })} /></div>
+          <div><label className={labelCls}>Máx. de parcelas</label><Num label="Máximo de parcelas" step={1} min={1} max={12} value={t.maxInstallments} disabled={!editable} onChange={(v) => upd({ maxInstallments: v, allowed: v === null ? t.allowed : t.allowed.filter((n) => n <= v) })} /></div>
+          <div className="sm:col-span-2">
+            <label className={labelCls}>Parcelamentos oferecidos</label>
+            <div className="flex flex-wrap gap-2 px-1 py-1.5">
+              {Array.from({ length: t.maxInstallments ?? 6 }, (_, i) => i + 1).map((n) => (
+                <label key={n} className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-900">
+                  <input type="checkbox" className="h-4 w-4" disabled={!editable} checked={t.allowed.includes(n)}
+                    onChange={(e) => upd({ allowed: (e.target.checked ? [...t.allowed, n] : t.allowed.filter((x) => x !== n)).sort((a, b) => a - b) })} />
+                  {n === 1 ? 'À vista' : `${n}x`}
+                </label>
+              ))}
+            </div>
+          </div>
           <div><label className={labelCls}>Juros ao mês (%)</label><Num suffix="%" label="Juros ao mês" max={20} value={t.interestPct} disabled={!editable} onChange={(v) => upd({ interestPct: v })} /></div>
+          <div><label className={labelCls}>Juros a partir de (parcelas)</label><Num label="Juros a partir de quantas parcelas" step={1} min={2} max={12} value={t.interestFrom} disabled={!editable || !(t.interestPct && t.interestPct > 0)} onChange={(v) => upd({ interestFrom: v ?? 2, ...(t.useAlt ? { altFrom: v ?? 2 } : {}) })} /></div>
           <div>
             <label className={labelCls}>Quem recebe o juros</label>
             <select className={selectCls} disabled={!editable || !(t.interestPct && t.interestPct > 0)} value={t.interestParty ?? ''} onChange={(e) => upd({ interestParty: e.target.value || null })}>
@@ -536,7 +648,7 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
           Usar percentuais diferentes para parcelamentos longos (ex.: com juros)
         </label>
         {t.useAlt && (<>
-          <div className="max-w-[220px]"><label className={labelCls}>A partir de quantas parcelas</label><Num label="A partir de quantas parcelas" step={1} min={2} max={12} value={t.altFrom} disabled={!editable} onChange={(v) => upd({ altFrom: v ?? 5 })} /></div>
+          <div className="max-w-[220px]"><label className={labelCls}>A partir de quantas parcelas</label><Num label="A partir de quantas parcelas" step={1} min={2} max={12} value={t.altFrom} disabled={!editable} onChange={(v) => upd({ altFrom: v ?? 5, ...(t.interestPct && t.interestPct > 0 ? { interestFrom: v ?? 5 } : {}) })} /></div>
           {rateTable('r5', `${t.altFrom}x em diante`, 'Percentuais próprios para estas parcelas.')}
         </>)}
       </section>
@@ -582,7 +694,7 @@ export default function TabelaDePrecosPage({ params }: { params: Promise<{ id: s
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div><label className={labelCls}>Plano</label><select className={selectCls} value={sim.plan} onChange={(e) => setSim({ ...sim, plan: Number(e.target.value) })}>{simPlans.map((p, i) => <option key={i} value={i}>{p.groupCode ? `${p.groupCode} · ` : ''}{p.name || p.code} — {brl(p.listPrice!)}</option>)}</select></div>
             <div><label className={labelCls}>Desconto</label><select className={selectCls} value={sim.tier} onChange={(e) => setSim({ ...sim, tier: Number(e.target.value) })}>{t.tiers.map((x, i) => <option key={i} value={i}>{x.discountPct ?? '?'}%</option>)}</select></div>
-            <div><label className={labelCls}>Parcelas</label><select className={selectCls} value={sim.n} onChange={(e) => setSim({ ...sim, n: Number(e.target.value) })}>{Array.from({ length: t.maxInstallments ?? 6 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n === 1 ? 'À vista' : `${n}x`}</option>)}</select></div>
+            <div><label className={labelCls}>Parcelas</label><select className={selectCls} value={sim.n} onChange={(e) => setSim({ ...sim, n: Number(e.target.value) })}>{t.allowed.map((n) => <option key={n} value={n}>{n === 1 ? 'À vista' : `${n}x`}</option>)}</select></div>
             {(t.interestPct ?? 0) > 0 && <div><label className={labelCls}>Juros</label><select className={selectCls} value={sim.noInterest ? '0' : '1'} onChange={(e) => setSim({ ...sim, noInterest: e.target.value === '0' })}><option value="1">Da tabela ({t.interestPct}% a.m.)</option><option value="0">Sem juros (promoção)</option></select></div>}
           </div>
           {typeof simResult === 'string' ? <p className="text-sm text-red-600" role="alert">{simResult}</p> : simResult && (

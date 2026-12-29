@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { VoltarLink } from '@/components/common/VoltarLink';
 import {
   Building2,
   Palette,
@@ -25,6 +26,8 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import type { WhiteLabelConfig } from '@/lib/white-label';
+import { walletStatusBadge } from '@/lib/split/ui-helpers';
+import { SplitStatusBadge } from '@/components/split/SplitStatusBadge';
 import { formatDateTime } from '@/lib/format';
 import { maskCpfCnpj, maskPhone, maskCep, cleanDigits, BRAZILIAN_UFS } from '@/components/modals/masks';
 
@@ -63,6 +66,8 @@ type PartnerRow = {
   address: Record<string, any>;
   status: string;
   corretora_id: string | null;
+  asaas_wallet_id?: string | null;
+  asaas_wallet_status?: string | null;
   corretora_nome: string | null;
   created_at: string;
   updated_at?: string;
@@ -174,6 +179,7 @@ export default function PartnerWhiteLabelClient({
     phone: maskPhone(partner.phone),
     status: partner.status || 'active',
     corretora_id: partner.corretora_id || 'corretora_net4life_001',
+    asaas_wallet_id: partner.asaas_wallet_id || '',
     cep: maskCep(partner.address?.cep || partner.address?.zip || ''),
     logradouro: partner.address?.logradouro || partner.address?.street || '',
     numero: partner.address?.numero || partner.address?.number || '',
@@ -271,6 +277,7 @@ export default function PartnerWhiteLabelClient({
           phone: cadastroForm.phone || null,
           status: cadastroForm.status,
           corretora_id: cadastroForm.corretora_id || null,
+          asaas_wallet_id: cadastroForm.asaas_wallet_id.trim(),
           address: {
             cep: cleanDigits(cadastroForm.cep),
             logradouro: cadastroForm.logradouro,
@@ -315,7 +322,10 @@ export default function PartnerWhiteLabelClient({
       }
 
       setCadastroForm((prev) => ({ ...prev, password: '' }));
-      setCadastroFeedback({ tipo: 'ok', texto: 'Dados cadastrais e acesso ao portal atualizados com sucesso!' });
+      setCadastroFeedback({
+        tipo: 'ok',
+        texto: `Dados cadastrais e acesso ao portal atualizados com sucesso!${data.warning ? ` Atenção: ${data.warning}` : ''}`,
+      });
     } catch {
       setCadastroFeedback({ tipo: 'erro', texto: 'Erro de comunicação ao salvar parceiro.' });
     } finally {
@@ -523,10 +533,10 @@ export default function PartnerWhiteLabelClient({
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b border-gray-200 pb-5">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
-            <Link href="/admin/parceiros" className="hover:text-primary transition-colors flex items-center gap-1">
+            <VoltarLink href="/admin/parceiros" className="hover:text-primary transition-colors flex items-center gap-1">
               <ArrowLeft className="w-3.5 h-3.5" />
               Parceiros & Vendedores
-            </Link>
+            </VoltarLink>
             <span>/</span>
             <span className="text-gray-900 truncate max-w-xs">{partnerState.razao_social}</span>
           </div>
@@ -770,6 +780,20 @@ export default function PartnerWhiteLabelClient({
                       </option>
                     ))}
                   </select>
+                </label>
+
+                <label className="block">
+                  <span className="field-label flex items-center gap-2">Carteira Asaas (walletId) — split <SplitStatusBadge hasWallet={Boolean(partnerState.asaas_wallet_id)} /></span>
+                  <input
+                    className="form-input font-mono"
+                    value={cadastroForm.asaas_wallet_id}
+                    disabled={!canManageConfig}
+                    onChange={(e) => setCadastroField('asaas_wallet_id', e.target.value)}
+                    placeholder="UUID da carteira no Asaas"
+                  />
+                  <span className="text-[11px] text-gray-500">
+                    {walletStatusBadge(partnerState.asaas_wallet_status).text}. Validada ao salvar; vazio remove.
+                  </span>
                 </label>
               </div>
             </div>

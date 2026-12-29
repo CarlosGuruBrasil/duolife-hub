@@ -6,6 +6,10 @@ import { parseJsonbField } from '@/lib/json-safe';
 import { updateAsaasPayment } from '@/lib/asaas-charges';
 import { generateAsaasPaymentForQuote } from '@/lib/asaas-service';
 import { logger } from '@/lib/logger';
+import { snapshotFromClientData } from '@/lib/pricing';
+import { buildSplitForCharge } from '@/lib/split/builder';
+import { getAppliedSplitForPayment } from '@/lib/split/guards';
+import { recordSplitLog } from '@/lib/split/log';
 
 export const dynamic = 'force-dynamic';
 
@@ -137,11 +141,19 @@ function toIsoDateString(val: unknown): string {
 
     // Se o usuário já confirmou a substituição forçada (após impedimento do Asaas)
     if (body.forceRecreate) {
+      // Cotação com preço congelado (snapshot) sem valor explícito do admin: não repassa o total da cobrança atual
+      // (dividido pelas novas parcelas ele ignora os juros da tabela); a geração reprecifica pelo snapshot. O modal
+      // sempre envia valorTotal pré-preenchido com o total atual: até 0,01 de diferença dele não conta como explícito.
+      const [cot] = await sql<Array<{ client_data: unknown }>>`SELECT client_data FROM cotacoes WHERE id = ${id} LIMIT 1`;
+      const temSnapshot = Boolean(cot && snapshotFromClientData(parseJsonbField<Record<string, any>>(cot.client_data)));
+      const valorInformado = body.valorTotal !== undefined && Number(body.valorTotal) > 0 ? Number(body.valorTotal) : null;
+      const valorExplicito = valorInformado !== null && Math.abs(valorInformado - currentTotal) > 0.01 + 1e-9;
+      const reprecificarPeloSnapshot = temSnapshot && !valorExplicito;
       const recResult = await generateAsaasPaymentForQuote(id, {
         isManualAdmin: true,
         forceRecreate: true,
         customValues: {
-          valorTotal: newTotal,
+          ...(reprecificarPeloSnapshot ? {} : { valorTotal: newTotal }),
           qtdParcelas: newParcelas,
           dueDate: newDue,
           billingType: newBillingType,
@@ -225,13 +237,42 @@ function toIsoDateString(val: unknown): string {
       });
     }
 
-    const updatesToAsaas: { dueDate?: string; value?: number; description?: string } = {};
+    const updatesToAsaas: { dueDate?: string; value?: number; description?: string; split?: Array<{ walletId: string; fixedValue: number }> } = {};
     if (dueChanged) updatesToAsaas.dueDate = newDue;
     if (totalChanged && currentParcelas === 1) updatesToAsaas.value = newTotal;
     if (descChanged) updatesToAsaas.description = newDesc;
 
     if (Object.keys(updatesToAsaas).length === 0) {
       return Response.json({ ok: true, message: 'Nenhuma alteração detectada' });
+    }
+
+    // Split: se a cobrança já tem split aplicado e o valor mudou, o repasse é recalculado e enviado junto do novo valor.
+    // Se o split não se aplica mais ao novo valor, não mexemos no Asaas: o caminho é recriar a cobrança.
+    let splitRecalculado = false;
+    if (updatesToAsaas.value !== undefined && (await getAppliedSplitForPayment(order.external_payment_id))) {
+      const [cotSplit] = await sql<Array<{ product_id: string; corretora_id: string | null; partner_id: string | null; client_data: unknown }>>`
+        SELECT product_id, corretora_id, partner_id, client_data FROM cotacoes WHERE id = ${id} LIMIT 1
+      `;
+      const cd = parseJsonbField<Record<string, any>>(cotSplit?.client_data);
+      const decision = cotSplit
+        ? await buildSplitForCharge({
+            cotacao: { id, product_id: cotSplit.product_id, corretora_id: cotSplit.corretora_id, partner_id: cotSplit.partner_id },
+            clientData: cd,
+            planCode: cd.tipo || cd.tipoDePlano || cd.nomePlano || cd.plano || null,
+            installments: 1,
+            chargeAmount: newTotal,
+            billingType: currentBillingType,
+          })
+        : ({ apply: false, reason: 'sem_cotacao' } as const);
+      if (!decision.apply) {
+        return Response.json({
+          ok: false,
+          requiresRecreate: true,
+          reason: `Com o novo valor o split desta cobrança não pode ser recalculado (${decision.reason}). Cancele e gere a cobrança novamente.`,
+        });
+      }
+      updatesToAsaas.split = decision.split;
+      splitRecalculado = true;
     }
 
     const asaasRes = await updateAsaasPayment(order.external_payment_id, updatesToAsaas);
@@ -246,6 +287,17 @@ function toIsoDateString(val: unknown): string {
         ok: false,
         requiresRecreate: true,
         reason: asaasRes.error || 'O Asaas não permitiu alterar esta cobrança diretamente.',
+      });
+    }
+
+    if (splitRecalculado && updatesToAsaas.split) {
+      await recordSplitLog({
+        cotacaoId: id,
+        asaasPaymentId: order.external_payment_id,
+        billingRole: 'single',
+        status: 'aplicado',
+        reason: 'valor_editado',
+        split: updatesToAsaas.split,
       });
     }
 

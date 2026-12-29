@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { isPlatformAdmin, verifyAdminAuth, unauthorized } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
+import { getSystemSetting } from '@/lib/system-settings';
 import { PREMIO_NET_POR_TIPO } from '@/lib/vendas-csv';
 import { GRUPOS_TARIFARIOS_SAUDE, PLANOS_SAUDE_POR_GRUPO } from '@/lib/product-schemas/definitions/rc-medicos';
 
@@ -196,6 +197,16 @@ export async function PUT(req: NextRequest) {
   if (input.id.startsWith('rc-med-')) {
     logger.info({ adminId: admin.userId, planId: input.id }, 'admin.health_plan.updated');
     return Response.json({ success: true });
+  }
+
+  // Com a tabela de preços ligada, os valores do RC Advogados (itens "Planos" do Wix) só mudam em Tabela de preços.
+  // Leitura direta a cada chamada (sem cache); erro de leitura conta como desligada, igual a src/lib/pricing.ts.
+  let tabelaLigada = false;
+  try {
+    tabelaLigada = String(await getSystemSetting('price_table_enabled', 'false')).trim().toLowerCase() === 'true';
+  } catch { /* desligada */ }
+  if (tabelaLigada) {
+    return Response.json({ error: 'Os valores do RC Advogados agora são alterados em Tabela de preços.' }, { status: 409 });
   }
 
   try {

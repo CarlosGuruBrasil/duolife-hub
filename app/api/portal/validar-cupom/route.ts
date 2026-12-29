@@ -2,6 +2,8 @@ import { NextRequest } from 'next/server';
 import { verifyAuth, unauthorized } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
+import { PrecoRegraError, resolverDesconto } from '@/lib/price-discount-rules';
+import { tabelaPrecosLigada } from '@/lib/pricing';
 import { rateLimit, rateLimitResponse } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
@@ -29,7 +31,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { code } = await req.json();
+    const { code, descontoVendedor } = await req.json();
     if (!code || typeof code !== 'string') {
       return Response.json({ ok: false, error: 'Código do cupom é obrigatório' }, { status: 400 });
     }
@@ -97,9 +99,23 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // Com a tabela de preços ligada: cupom só nas faixas 10/20/30/40 e nunca junto com desconto do vendedor.
+    // Desligada, nada muda (cupons de 5% do Wix seguem valendo até a virada; o modo paralelo registra a divergência).
+    const descontoCupom = Number(cupom.desconto) || 0;
+    if (await tabelaPrecosLigada()) {
+      try {
+        resolverDesconto({ vendedor: descontoVendedor, cupom: descontoCupom, temCupom: descontoCupom > 0 });
+      } catch (e) {
+        if (e instanceof PrecoRegraError) {
+          return Response.json({ ok: false, error: e.message }, { status: 400 });
+        }
+        throw e;
+      }
+    }
+
     return Response.json({
       ok: true,
-      desconto: Number(cupom.desconto) || 0,
+      desconto: descontoCupom,
       codigo: cupomCodigo,
       nome: cupom.nome || cupomCodigo
     });

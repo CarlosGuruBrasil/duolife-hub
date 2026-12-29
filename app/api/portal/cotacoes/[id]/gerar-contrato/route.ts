@@ -9,7 +9,7 @@ import {
   montarVariaveisTemplateZapSign,
   formatarDataBr,
 } from '@/lib/zapsign-template-service';
-import { calcularPrecoServidor } from '@/lib/pricing';
+import { calcularPrecoServidor, precoEmissaoParams, precoErrorResponse } from '@/lib/pricing';
 import { ESTADOS_TERMINAIS } from '@/lib/cotacao-status';
 import { getZapSignConfig, sanitizeApiToken } from '@/lib/system-settings';
 import { rateLimit, rateLimitResponse } from '@/lib/rate-limit';
@@ -118,16 +118,25 @@ export async function POST(
       productId === 'prod-rc-med-001';
 
     // Preço recalculado no servidor a partir da tabela real de planos/cupom — nunca aceito de
-    // clientData.valor/valorParcela, que vêm do cliente e são forjáveis.
-    const preco = await calcularPrecoServidor({
-      tipoDePlano: clientData.tipo || clientData.tipoDePlano || null,
-      qtdParcelasSolicitada: Number(clientData.parcela) || 1,
-      cupomCodigo: clientData.cupomCodigo || null,
-      descontoManualPercent: Number(clientData.descontoManualPercent ?? clientData.descontoPercentual) || 0,
-      flowKey,
-      productId,
-      grupoTarifario: (clientData.grupoTarifario as string) || (clientData.grupo as string) || null,
-    });
+    // clientData.valor/valorParcela, que vêm do cliente e são forjáveis. Com snapshot, vale a versão da tabela e o
+    // desconto gravados na cotação (sem revalidar cupom); sem snapshot, o cálculo antigo.
+    let preco: Awaited<ReturnType<typeof calcularPrecoServidor>>;
+    try {
+      preco = await calcularPrecoServidor({
+        tipoDePlano: clientData.tipo || clientData.tipoDePlano || null,
+        qtdParcelasSolicitada: Number(clientData.parcela) || 1,
+        cupomCodigo: clientData.cupomCodigo || null,
+        descontoManualPercent: Number(clientData.descontoManualPercent ?? clientData.descontoPercentual) || 0,
+        flowKey,
+        productId,
+        grupoTarifario: (clientData.grupoTarifario as string) || (clientData.grupo as string) || null,
+        ...precoEmissaoParams(clientData),
+      });
+    } catch (err) {
+      const resposta = precoErrorResponse(err);
+      if (resposta) return resposta;
+      throw err;
+    }
 
     const valorTotal = preco?.valorTotal ?? Number(cotacao.premio_final || cotacao.premio_calculado || 0);
     const qtdParcelasContrato = preco?.qtdParcelas ?? 1;

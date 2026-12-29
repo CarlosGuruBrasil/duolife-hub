@@ -30,6 +30,7 @@ vi.mock('@/lib/pg', () => {
       state.storedQuote = row;
       return [row];
     }
+    if (q.includes('FROM partners WHERE id')) return [{ id: 'partner1', corretora_id: 'corr1' }];
     if (q.includes('external_ref')) return state.storedQuote ? [state.storedQuote] : [];
     if (q.includes('INSERT INTO insurance_clients')) {
       return [{ id: 'cli-new', full_name: values[2], email: values[3], phone: values[4] }];
@@ -46,7 +47,8 @@ vi.mock('@/lib/schema', () => ({
   seedInitialData: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
-vi.mock('@/lib/pricing', () => ({
+vi.mock('@/lib/pricing', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/pricing')>()),
   calcularPrecoServidor: vi.fn(async () => ({
     valorTotal: 1200,
     valorParcela: 1200,

@@ -1,6 +1,6 @@
 import { sql } from './pg';
 import { parseJsonbField } from './json-safe';
-import { calcularPrecoServidor } from './pricing';
+import { calcularPrecoServidor, precoEmissaoParams } from './pricing';
 import { getCorretoraParaContrato, CorretoraContratoInfo } from './corretora-resolver';
 import { logger } from './logger';
 import {
@@ -449,7 +449,8 @@ export async function buildContractDataForQuote(cotacaoId: string): Promise<{
   const productId = clientData.productId || cotacao.product_id || null;
   const grupoTarifario = String(clientData.grupoTarifario || clientData.grupo || '') || null;
 
-  // Recalcula o preço no servidor
+  // Recalcula o preço no servidor (com snapshot: versão e desconto gravados; sem: cálculo antigo).
+  // Erros de preço sobem: gerarContratoPdfGotenberg cai no pdf-lib, que recalcula e lança o mesmo erro.
   const preco = await calcularPrecoServidor({
     tipoDePlano: clientData.tipo || clientData.tipoDePlano || null,
     qtdParcelasSolicitada: Number(clientData.parcela) || 1,
@@ -458,6 +459,7 @@ export async function buildContractDataForQuote(cotacaoId: string): Promise<{
     flowKey,
     productId,
     grupoTarifario,
+    ...precoEmissaoParams(clientData),
   });
 
   const valorTotal = preco?.valorTotal ?? Number(cotacao.premio_final || cotacao.premio_calculado || 0);

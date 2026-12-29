@@ -73,6 +73,8 @@ export default async function PartnerDetailPage({ params }: { params: Promise<{ 
       p.address,
       p.status,
       p.corretora_id,
+      p.asaas_wallet_id,
+      p.asaas_wallet_status,
       c.nome_fantasia AS corretora_nome,
       p.metadata,
       p.created_at,

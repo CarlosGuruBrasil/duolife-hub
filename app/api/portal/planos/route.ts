@@ -2,7 +2,47 @@ import { verifyAuth, unauthorized, isInternalUser, roleIsCorretora } from '@/lib
 import { canViewCommission } from '@/lib/commission-visibility';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
+import { DESCONTOS_VALIDOS } from '@/lib/price-discount-rules';
+import { buildPriceGrid, getActivePromotion, loadPublishedPriceTable } from '@/lib/price-table-runtime';
 import { getRamoConfig, rcAdvogadosConfig } from '@/lib/product-schemas';
+import { getSystemSetting } from '@/lib/system-settings';
+
+const RC_ADVOGADOS_PRODUCT_ID = 'prod-rc-001';
+const normPlano = (v: unknown) => String(v ?? '').trim().toLowerCase();
+
+type Grade = Record<string, Record<string, Record<string, { parcela: number; total: number }>>>;
+
+// Grade da tabela publicada (só RC Advogados, só com a chave ligada). Qualquer falha devolve null (cai no legado).
+async function carregarGrade(): Promise<{ grade: Grade; parcelasPermitidas: number[]; promocaoSemJuros: boolean } | null> {
+  try {
+    const ligada = String(await getSystemSetting('price_table_enabled', 'false')).trim().toLowerCase() === 'true';
+    if (!ligada) return null;
+    const tabela = await loadPublishedPriceTable(RC_ADVOGADOS_PRODUCT_ID);
+    if (!tabela) return null;
+    const promo = await getActivePromotion(RC_ADVOGADOS_PRODUCT_ID);
+    const normal = buildPriceGrid(tabela, { semJuros: false });
+    let grade: Grade = normal;
+    if (promo && promo.installments.length > 0) {
+      // Parcelas cobertas pela promoção vêm da grade sem juros; as demais ficam como na grade normal.
+      const semJuros = buildPriceGrid(tabela, { semJuros: true });
+      const cobertas = new Set(promo.installments.map(String));
+      grade = {};
+      for (const [plano, faixas] of Object.entries(normal)) {
+        grade[plano] = {};
+        for (const [desc, porN] of Object.entries(faixas)) {
+          grade[plano][desc] = {};
+          for (const [n, v] of Object.entries(porN)) {
+            grade[plano][desc][n] = cobertas.has(n) ? semJuros[plano]?.[desc]?.[n] ?? v : v;
+          }
+        }
+      }
+    }
+    return { grade, parcelasPermitidas: tabela.allowedInstallments, promocaoSemJuros: Boolean(promo) };
+  } catch (err) {
+    logger.error({ err }, 'pricing.table.unavailable');
+    return null;
+  }
+}
 
 export async function GET(req: Request) {
   const publicToken = req.headers.get('x-public-token');
@@ -170,6 +210,24 @@ export async function GET(req: Request) {
       }
     }
 
+    let fontePreco: 'tabela' | 'legado' = 'legado';
+    let parcelasPermitidas: number[] | undefined;
+    let promocaoSemJuros = false;
+    if (isRcAdvogados) {
+      const g = await carregarGrade();
+      if (g) {
+        fontePreco = 'tabela';
+        parcelasPermitidas = g.parcelasPermitidas;
+        promocaoSemJuros = g.promocaoSemJuros;
+        const porCodigo = new Map(Object.entries(g.grade).map(([k, v]) => [normPlano(k), v]));
+        // Plano fora da tabela (ex.: 200k) não ganha precos.
+        planos = planos.map((p) => {
+          const precos = porCodigo.get(normPlano(p.tipoDePlano));
+          return precos ? { ...p, precos } : p;
+        });
+      }
+    }
+
     // Obtém taxa de comissão do parceiro (ou base do produto)
     let commissionRate = baseCommission;
     try {
@@ -215,6 +273,10 @@ export async function GET(req: Request) {
       productId: effectiveProductId,
       discountPercent: publicDiscountPercent,
       isPublicClient: Boolean(publicToken),
+      fontePreco,
+      descontosDisponiveis: [...DESCONTOS_VALIDOS],
+      promocaoSemJuros,
+      ...(parcelasPermitidas ? { parcelasPermitidas } : {}),
     });
   } catch (err) {
     logger.error({ err, partnerId: targetPartnerId }, 'api.portal.planos.failed');

@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { z } from 'zod';
 import { authenticateWixRequest, resolvePartnerForWix } from '@/lib/wix-integration-auth';
 import { upsertInsuranceClient } from '@/lib/insurance-ops';
-import { calcularPrecoServidor } from '@/lib/pricing';
+import { calcularPrecoServidor, snapshotFields, stripSnapshotKeys } from '@/lib/pricing';
 import { rcAdvogadosConfig } from '@/lib/product-schemas';
 import { parseCurrencyToNumber } from '@/lib/format';
 import { sql } from '@/lib/pg';
@@ -204,13 +204,15 @@ export async function POST(req: NextRequest) {
       logger.warn({ err }, 'wix.cotacao.resolve_product_warn');
     }
 
-    // 3. Cálculo de Preço Canônico Oficial no Servidor
+    // 3. Cálculo de Preço Canônico Oficial no Servidor — venda do site Wix segue no cálculo antigo
+    // (o cliente viu os preços do Wix). A cotação guarda origemVenda 'wix' e priceTableId null.
     const preco = await calcularPrecoServidor({
       tipoDePlano: data.plano,
       qtdParcelasSolicitada: data.parcelas,
       cupomCodigo: data.cupomCodigo,
       flowKey: 'rc-advogados',
       productId,
+      origem: 'wix',
     });
 
     if (!preco) {
@@ -284,7 +286,8 @@ export async function POST(req: NextRequest) {
 
     // 6. Preparação dos dados adicionais armazenados na Cotação
     const clientData = {
-      ...data,
+      ...stripSnapshotKeys(data),
+      ...(data.cupomCodigo ? { cupomCodigo: data.cupomCodigo } : {}),
       ppeCargos: resolveSimNao(data.ppeCargos, data.ppe),
       ppeRepresenta: resolveSimNao(data.ppeRepresenta, data.ppeRelacionado),
       propostaRecusada: resolveSimNao(data.propostaRecusada, questionarioRisco.propostaRecusada),
@@ -310,6 +313,7 @@ export async function POST(req: NextRequest) {
       corretoraNome: partner.corretoraNome,
       origem: 'wix_s2s',
       polo: 'net4life_wix',
+      ...snapshotFields(preco, 'wix'),
     };
 
     const sourceToken = `wix_${crypto.randomUUID().slice(0, 10)}`;

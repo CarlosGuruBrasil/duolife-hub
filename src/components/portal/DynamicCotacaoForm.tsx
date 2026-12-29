@@ -71,6 +71,12 @@ import {
   findMatchingPlanoInLists,
   reconciliarPlanoComCatalogo,
   calcularOpcoesParcelamentoForm,
+  opcoesDaGrade,
+  descontoParaGrade,
+  estadoDescontoCupom,
+  descontoDaGrade,
+  planoDisponivelNaGrade,
+  AVISO_PLANO_INDISPONIVEL,
   resolverSelecaoParcela,
   buildFallbackPlanoFromClientData,
   type Plano,
@@ -411,6 +417,11 @@ export default function DynamicCotacaoForm({
     });
   }, []);
   const [planos, setPlanos] = useState<Plano[]>([]);
+  // Fonte de preço informada pelo servidor: 'tabela' = grade publicada (só exibimos); 'legado' = cálculo antigo
+  const [fontePreco, setFontePreco] = useState<'tabela' | 'legado'>('legado');
+  const [parcelasPermitidas, setParcelasPermitidas] = useState<number[]>([]);
+  const [descontosDisponiveis, setDescontosDisponiveis] = useState<number[]>([0, 10, 20, 30, 40]);
+  const [promocaoSemJuros, setPromocaoSemJuros] = useState(false);
   const [cargosPpe, setCargosPpe] = useState<CargoPPE[]>(CARGOS_PPE_PADRAO);
   const [planoSel, setPlanoSel] = useState<Plano | null>(null);
   const [parcelaSel, setParcelaSel] = useState<{ qtd: number; valor: number } | null>(null);
@@ -570,6 +581,11 @@ export default function DynamicCotacaoForm({
   const [statusAssinatura, setStatusAssinatura] = useState<string | null>(null);
   const [modalParcialAberto, setModalParcialAberto] = useState(false);
   const [modoPreferenciaPagamento, setModoPreferenciaPagamento] = useState(false);
+  // Etapa de pagamento de cotação com preço congelado: opções da tabela gravada na cotação (o que será cobrado),
+  // nunca a tabela/promoção de hoje. null = cotação sem snapshot (segue a grade normal).
+  const [opcoesPagamentoCongeladas, setOpcoesPagamentoCongeladas] = useState<
+    { qtd: number; valor: number; total: number; semJuros: boolean }[] | null
+  >(null);
   const [salvandoPreferencia, setSalvandoPreferencia] = useState(false);
   const [preferenciaSalvaComSucesso, setPreferenciaSalvaComSucesso] = useState(false);
   const [formaPagamentoPreferida, setFormaPagamentoPreferida] = useState<string | null>(null);
@@ -627,8 +643,19 @@ export default function DynamicCotacaoForm({
           setCommissionRate(Number(data.commissionRate) || 20);
         }
 
+        const fonte: 'tabela' | 'legado' = data.fontePreco === 'tabela' ? 'tabela' : 'legado';
+        const faixas: number[] = Array.isArray(data.descontosDisponiveis) && data.descontosDisponiveis.length > 0
+          ? data.descontosDisponiveis.map(Number)
+          : [0, 10, 20, 30, 40];
+        setFontePreco(fonte);
+        setParcelasPermitidas(Array.isArray(data.parcelasPermitidas) ? data.parcelasPermitidas.map(Number) : []);
+        setDescontosDisponiveis(faixas);
+        setPromocaoSemJuros(Boolean(data.promocaoSemJuros));
+
         if (data.discountPercent != null && publicToken) {
-          setDescontoPercentual(Math.min(40, Math.max(0, Number(data.discountPercent) || 0)));
+          const dLink = Math.min(40, Math.max(0, Number(data.discountPercent) || 0));
+          // Na tabela, desconto do link fora das faixas (0/10/20/30/40) vale 0
+          setDescontoPercentual(fonte === 'tabela' ? descontoParaGrade(dLink, faixas) : dLink);
         }
 
         if (Array.isArray(data.planos) && data.planos.length > 0) {
@@ -1269,8 +1296,44 @@ export default function DynamicCotacaoForm({
     setCupomError('');
   }
 
+  const modoTabela = fontePreco === 'tabela';
+  const { descontoTravado, cupomDesabilitado: cupomBloqueadoPorDesconto } = estadoDescontoCupom(
+    descontoPercentual,
+    cupomAplicado
+  );
+  // Desconto exibido/consultado na grade: o do cupom (se aplicado) ou o do vendedor
+  const descontoGrade = descontoDaGrade(descontoPercentual, cupomDesconto, descontosDisponiveis);
+
+  const etapaPagamento = modoPreferenciaPagamento || contratoAssinado;
+
+  // Ao chegar na etapa de pagamento, busca as opções congeladas da cotação (mesma leitura autorizada da cotação)
+  useEffect(() => {
+    if (!cotacaoId || !etapaPagamento) return;
+    let cancelado = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/cotacoes/${cotacaoId}?gradePagamento=1`, { headers: getHeaders() });
+        const data = await res.json().catch(() => ({}));
+        if (!cancelado) setOpcoesPagamentoCongeladas(Array.isArray(data?.gradePagamento) ? data.gradePagamento : null);
+      } catch {
+        if (!cancelado) setOpcoesPagamentoCongeladas(null);
+      }
+    })();
+    return () => {
+      cancelado = true;
+    };
+  }, [cotacaoId, etapaPagamento, getHeaders]);
+
   const getOpcoesParcelamento = useCallback(
-    (plano: Plano) => {
+    (plano: Plano): { qtd: number; valor: number; semJuros?: boolean }[] => {
+      // Etapa de pagamento de cotação com snapshot: só as opções congeladas (exibido = cobrado).
+      if (etapaPagamento && opcoesPagamentoCongeladas) {
+        return opcoesPagamentoCongeladas.map((o) => ({ qtd: o.qtd, valor: o.valor, semJuros: o.semJuros }));
+      }
+      // Tabela: o servidor é a fonte do preço. Plano sem grade fica indisponível (nunca é precificado na tela).
+      if (modoTabela) {
+        return opcoesDaGrade(plano.precos, descontoGrade, parcelasPermitidas);
+      }
       return calcularOpcoesParcelamentoForm(
         plano,
         descontoPercentual,
@@ -1278,8 +1341,16 @@ export default function DynamicCotacaoForm({
         resolvedRamoConfig.ramoId
       );
     },
-    [descontoPercentual, cupomDesconto, resolvedRamoConfig.ramoId]
+    [etapaPagamento, opcoesPagamentoCongeladas, modoTabela, descontoGrade, parcelasPermitidas, descontoPercentual, cupomDesconto, resolvedRamoConfig.ramoId]
   );
+
+  // Na tabela, plano escolhido que deixou de ter grade (ex.: mudou a faixa de desconto) é desmarcado
+  useEffect(() => {
+    if (modoTabela && planoSel && !planoDisponivelNaGrade(planoSel, fontePreco, descontoGrade)) {
+      setPlanoSel(null);
+      setParcelaSel(null);
+    }
+  }, [modoTabela, fontePreco, planoSel, descontoGrade]);
 
   // ------------------------------------------------------------------
   // Auto-seleciona à vista por padrão quando só houver 1 opção (ex: Plano 100k)
@@ -1502,8 +1573,13 @@ export default function DynamicCotacaoForm({
 
     try {
       const maiorDesconto = Math.max(descontoPercentual, cupomDesconto);
-      const valorTotal = Math.round(parseMoneyToFloat(planoSel.parcela) * (1 - maiorDesconto / 100) * 100) / 100;
-      const valorParcela = parcelaSel.qtd === 1 
+      const celulaGrade = modoTabela ? planoSel.precos?.[String(descontoGrade)]?.[String(parcelaSel.qtd)] : undefined;
+      const valorTotal = celulaGrade
+        ? celulaGrade.total
+        : Math.round(parseMoneyToFloat(planoSel.parcela) * (1 - maiorDesconto / 100) * 100) / 100;
+      const valorParcela = celulaGrade
+        ? celulaGrade.parcela
+        : parcelaSel.qtd === 1 
         ? valorTotal 
         : (parcelaSel.valor > 0 ? parcelaSel.valor : Math.round((valorTotal / parcelaSel.qtd) * 100) / 100);
 
@@ -2174,17 +2250,30 @@ export default function DynamicCotacaoForm({
               {planos.map((plano) => {
                 const isSelected = planoSel?.tipoDePlano === plano.tipoDePlano;
                 const vOriginal = parseMoneyToFloat(plano.parcela);
-                const vDescontado = Math.round(vOriginal * (1 - descontoPercentual / 100) * 100) / 100;
+                const indisponivel = !planoDisponivelNaGrade(plano, fontePreco, descontoGrade);
+                const vDescontado = modoTabela
+                  ? plano.precos?.[String(descontoGrade)]?.['1']?.total ?? 0
+                  : Math.round(vOriginal * (1 - descontoPercentual / 100) * 100) / 100;
+                const vCheioTabela = modoTabela ? plano.precos?.['0']?.['1']?.total ?? 0 : vOriginal;
+                const maiorQtdGrade = modoTabela
+                  ? Math.max(1, ...parcelasPermitidas.filter((n) => plano.precos?.[String(descontoGrade)]?.[String(n)]))
+                  : 6;
                 const vDescontadoFormatado = formatCurrencyBRL(vDescontado);
 
                 return (
                   <div
                     key={plano.tipoDePlano}
+                    aria-disabled={indisponivel}
                     onClick={() => {
+                      if (indisponivel) return;
                       setPlanoSel(plano);
                       setParcelaSel(null);
                     }}
-                    className={`border-2 rounded-xl p-5 cursor-pointer transition-all hover:-translate-y-1 hover:shadow-md flex flex-col justify-between ${
+                    className={`border-2 rounded-xl p-5 transition-all flex flex-col justify-between ${
+                      indisponivel
+                        ? 'border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed'
+                        : 'cursor-pointer hover:-translate-y-1 hover:shadow-md'
+                    } ${
                       isSelected
                         ? 'border-emerald-500 bg-emerald-50/40 shadow-sm ring-2 ring-emerald-500/20'
                         : 'border-gray-200 bg-white hover:border-gray-300'
@@ -2210,27 +2299,39 @@ export default function DynamicCotacaoForm({
                         <span className="text-gray-500 text-xs font-medium">Franquia</span>
                         <span className="font-semibold text-gray-900">{plano.franquia}</span>
                       </div>
+                      {indisponivel ? (
+                        <p className="text-xs font-semibold text-amber-800">{AVISO_PLANO_INDISPONIVEL}</p>
+                      ) : (<>
                       <div className="flex justify-between items-center">
                         <span className="text-gray-500 text-xs font-medium">Valor à vista</span>
-                        {descontoPercentual > 0 ? (
+                        {descontoGrade > 0 ? (
                           <div className="text-right flex items-baseline justify-end">
                             <span className="line-through text-gray-400 text-xs font-medium mr-2">
-                              {plano.parcela}
+                              {modoTabela ? formatCurrencyBRL(vCheioTabela) : plano.parcela}
                             </span>
                             <span className="font-black text-emerald-600 text-base">
                               {vDescontadoFormatado}
                             </span>
                           </div>
                         ) : (
-                          <span className="font-bold text-emerald-600">{plano.parcela}</span>
+                          <span className="font-bold text-emerald-600">{modoTabela ? vDescontadoFormatado : plano.parcela}</span>
                         )}
                       </div>
 
-                      {String(plano.tipoDePlano || '').toLowerCase() !== '100k' && (
-                        <div className="text-xs text-gray-500 text-right font-medium">
-                          ou até 6x de aprox. {formatCurrencyBRL(vDescontado / 6)}
-                        </div>
+                      {modoTabela ? (
+                        maiorQtdGrade > 1 && (
+                          <div className="text-xs text-gray-500 text-right font-medium">
+                            ou até {maiorQtdGrade}x de {formatCurrencyBRL(plano.precos?.[String(descontoGrade)]?.[String(maiorQtdGrade)]?.parcela ?? 0)}
+                          </div>
+                        )
+                      ) : (
+                        String(plano.tipoDePlano || '').toLowerCase() !== '100k' && (
+                          <div className="text-xs text-gray-500 text-right font-medium">
+                            ou até 6x de aprox. {formatCurrencyBRL(vDescontado / 6)}
+                          </div>
+                        )
                       )}
+                      </>)}
                     </div>
                   </div>
                 );
@@ -3563,7 +3664,7 @@ export default function DynamicCotacaoForm({
                     >
                       <div className="font-bold text-sm text-gray-900">
                         {op.qtd}x de {valorExibe}{' '}
-                        {op.qtd === 6 && resolvedRamoConfig.ramoId !== 'rc-medicos' && (
+                        {op.qtd === 6 && resolvedRamoConfig.ramoId !== 'rc-medicos' && (op.semJuros !== undefined ? !op.semJuros : !(modoTabela && promocaoSemJuros)) && (
                           <span className="text-xs text-amber-600 font-normal">(Juros de 2% a.m.)</span>
                         )}
                       </div>
@@ -3657,7 +3758,7 @@ export default function DynamicCotacaoForm({
                     value={cupomCode}
                     onChange={(e) => setCupomCode(e.target.value.toUpperCase())}
                     placeholder="Código do cupom"
-                    disabled={cupomAplicado}
+                    disabled={cupomAplicado || (modoTabela && cupomBloqueadoPorDesconto)}
                     className="form-input text-xs py-1.5 px-3 max-w-[160px] uppercase"
                   />
                   {cupomAplicado ? (
@@ -3673,7 +3774,7 @@ export default function DynamicCotacaoForm({
                     <button
                       type="button"
                       onClick={handleValidarCupom}
-                      disabled={cupomAplicado || !cupomCode.trim()}
+                      disabled={cupomAplicado || !cupomCode.trim() || (modoTabela && cupomBloqueadoPorDesconto)}
                       className="btn btn-secondary text-xs py-1.5 px-3 cursor-pointer"
                     >
                       Validar
@@ -3681,6 +3782,9 @@ export default function DynamicCotacaoForm({
                   )}
                 </div>
               </div>
+              {modoTabela && cupomBloqueadoPorDesconto && (
+                <p className="text-xs text-gray-500">Não é possível usar cupom junto com desconto do vendedor.</p>
+              )}
               {cupomError && <p className="text-xs text-rose-600">{cupomError}</p>}
               {cupomAplicado && (
                 <p className="text-xs text-emerald-700 font-semibold">
@@ -3869,7 +3973,7 @@ export default function DynamicCotacaoForm({
                             >
                               <div className="font-bold text-sm text-gray-900">
                                 {op.qtd}x de {valorExibe}{' '}
-                                {op.qtd === 6 && resolvedRamoConfig.ramoId !== 'rc-medicos' && (
+                                {op.qtd === 6 && resolvedRamoConfig.ramoId !== 'rc-medicos' && (op.semJuros !== undefined ? !op.semJuros : !(modoTabela && promocaoSemJuros)) && (
                                   <span className="text-xs text-amber-600 font-normal">(Juros de 2% a.m.)</span>
                                 )}
                               </div>
@@ -4389,6 +4493,11 @@ export default function DynamicCotacaoForm({
             setParcelaSel(null);
           }}
           commissionRate={commissionRate}
+          fontePreco={fontePreco}
+          descontosDisponiveis={descontosDisponiveis}
+          parcelasPermitidas={parcelasPermitidas}
+          descontoTravado={modoTabela && descontoTravado}
+          cupomDesconto={cupomDesconto}
         />
       )}
 

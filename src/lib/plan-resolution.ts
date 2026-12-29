@@ -1,5 +1,7 @@
 import { formatCurrency, parseCurrencyToNumber } from './format';
 
+export type GradePrecos = Record<string, Record<string, { parcela: number; total: number }>>;
+
 export interface Plano {
   tipoDePlano: string;
   nomeExibido: string;
@@ -15,6 +17,8 @@ export interface Plano {
   valorPagoKovr?: number;
   planoFranquia?: string;
   maxParcelas?: number;
+  /** Grade da tabela publicada: precos[desconto][parcelas] (só quando fontePreco === 'tabela'). */
+  precos?: GradePrecos;
 }
 
 /**
@@ -195,5 +199,112 @@ export function buildFallbackPlanoFromClientData(
     parcela6X: cd.parcela6X || (maxP >= 6 ? formatCurrency(Math.round((valorTotalNum / 6) * 100) / 100) : undefined),
     valorPagoKovr: 0,
     maxParcelas: maxP,
+  };
+}
+
+/**
+ * Opções de parcelamento vindas da grade do servidor (fontePreco === 'tabela').
+ * Só exibe: nunca calcula preço. Mantém apenas quantidades permitidas e presentes na grade.
+ */
+export function opcoesDaGrade(
+  precos: GradePrecos | undefined,
+  desconto: number,
+  permitidas: number[]
+): { qtd: number; valor: number }[] {
+  const faixa = precos?.[String(desconto)];
+  if (!faixa) return [];
+  return [...permitidas]
+    .sort((a, b) => a - b)
+    .filter((n) => faixa[String(n)] != null)
+    .map((n) => ({ qtd: n, valor: faixa[String(n)].parcela }));
+}
+
+/** Desconto efetivo para consultar a grade: faixa fora das disponíveis vira 0. */
+export function descontoParaGrade(desconto: number, disponiveis: number[]): number {
+  return disponiveis.includes(desconto) ? desconto : 0;
+}
+
+/** Exclusividade cupom x desconto do vendedor (modo tabela). */
+export function estadoDescontoCupom(
+  descontoVendedor: number,
+  cupomAplicado: boolean
+): { descontoTravado: boolean; cupomDesabilitado: boolean } {
+  return { descontoTravado: cupomAplicado, cupomDesabilitado: !cupomAplicado && descontoVendedor > 0 };
+}
+
+export const AVISO_PLANO_INDISPONIVEL = 'Plano indisponível na tabela de preços.';
+
+export const AVISO_DESCONTO_CUPOM = 'Desconto aplicado por cupom.';
+
+/** Maior faixa disponível igual ou abaixo do desconto (nunca aumenta o desconto); 0 se nenhuma. */
+export function faixaAbaixo(desconto: number, disponiveis: number[]): number {
+  const abaixo = disponiveis.filter((f) => f <= desconto);
+  return abaixo.length > 0 ? Math.max(...abaixo) : 0;
+}
+
+/**
+ * Desconto inicial do modal de edição de proposta. Com snapshot do preço (priceTableId + precoDescontoPercentual),
+ * vem dele: cupom → desconto do vendedor 0 e o percentual do cupom à parte (travado); vendedor/nenhum → o
+ * percentual gravado. Sem snapshot (cotação antiga), o desconto gravado limitado a 0–40 e `congelado` false
+ * (a tela pode seguir inferindo pelo prêmio, como antes).
+ */
+export function descontoInicialProposta(
+  cd: Record<string, any>,
+  disponiveis: number[]
+): { descontoVendedor: number; descontoCupom: number | null; congelado: boolean } {
+  const temSnapshot =
+    cd?.priceTableId != null &&
+    String(cd.priceTableId).trim() !== '' &&
+    cd.precoDescontoPercentual != null &&
+    String(cd.precoDescontoPercentual).trim() !== '' &&
+    Number.isFinite(Number(cd.precoDescontoPercentual));
+  if (temSnapshot) {
+    const pct = faixaAbaixo(Number(cd.precoDescontoPercentual), disponiveis);
+    if (cd.descontoOrigem === 'cupom') return { descontoVendedor: 0, descontoCupom: pct, congelado: true };
+    return { descontoVendedor: pct, descontoCupom: null, congelado: true };
+  }
+  const gravado = Number(cd?.descontoManualPercent ?? cd?.descontoPercentual ?? 0) || 0;
+  return { descontoVendedor: Math.min(40, Math.max(0, gravado)), descontoCupom: null, congelado: false };
+}
+
+/** Desconto efetivo da grade: o maior entre vendedor e cupom, reduzido a uma faixa disponível. */
+export function descontoDaGrade(descontoVendedor: number, cupomDesconto: number, disponiveis: number[]): number {
+  return descontoParaGrade(Math.max(descontoVendedor || 0, cupomDesconto || 0), disponiveis);
+}
+
+/** Total da opção (qtd parcelas) na grade para o desconto; undefined se não existir. */
+export function totalDaOpcao(precos: GradePrecos | undefined, desconto: number, qtd: number): number | undefined {
+  return precos?.[String(desconto)]?.[String(qtd)]?.total;
+}
+
+/**
+ * Plano pode ser escolhido? No legado sempre; na tabela só com entrada na grade para a faixa
+ * (o preço nunca é calculado na tela para plano sem grade).
+ */
+export function planoDisponivelNaGrade(
+  plano: { precos?: GradePrecos } | null | undefined,
+  fontePreco: 'tabela' | 'legado' | undefined,
+  desconto: number
+): boolean {
+  if (fontePreco !== 'tabela') return true;
+  return Boolean(plano?.precos?.[String(desconto)]?.['1']);
+}
+
+/**
+ * Campos de prêmio enviados ao salvar proposta. Em modo tabela nada é enviado: o servidor precifica
+ * a partir de plano/parcelas/desconto. No legado, igual ao comportamento anterior.
+ */
+export function camposPremioParaEnvio(
+  modoTabela: boolean,
+  premio: number,
+  qtdParcelas: number
+): { premio_final?: number; premioFinal?: number; valor?: number; valorParcela?: number } {
+  if (modoTabela || !(premio > 0)) return {};
+  const n = qtdParcelas > 0 ? qtdParcelas : 1;
+  return {
+    premio_final: premio,
+    premioFinal: premio,
+    valor: premio,
+    valorParcela: Math.round((premio / n) * 100) / 100,
   };
 }

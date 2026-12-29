@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { parseVigenciaDate, ensureSaleForPaidQuote } from '@/lib/insurance-ops';
 import { sql } from '@/lib/pg';
 
+vi.mock('@/lib/split/guards', () => ({ isCommissionViaSplit: vi.fn().mockResolvedValue(false) }));
 vi.mock('@/lib/pg', () => {
   const mockBegin = vi.fn(async (cb: (tx: any) => Promise<any>) => {
     return cb(mockTx);

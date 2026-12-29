@@ -3,6 +3,7 @@ import { verifyAuth, isInternalUser, unauthorized } from '@/lib/auth';
 import { sql } from '@/lib/pg';
 import { logger } from '@/lib/logger';
 import { parseJsonbField } from '@/lib/json-safe';
+import { hasOpenAppliedSplit, MSG_TRANSFERENCIA_COM_SPLIT } from '@/lib/split/guards';
 
 export async function POST(
   req: NextRequest,
@@ -67,6 +68,11 @@ export async function POST(
 
     if (!newPartner) {
       return Response.json({ error: 'Novo parceiro não encontrado.' }, { status: 404 });
+    }
+
+    // Split: cobranças em aberto repassam para a corretora/parceiro atual; transferir exige reemitir a cobrança.
+    if (cotacao.partner_id !== newPartner.id && (await hasOpenAppliedSplit(cotacao.id))) {
+      return Response.json({ error: MSG_TRANSFERENCIA_COM_SPLIT }, { status: 409 });
     }
 
     // 3. Valida o novo usuário do parceiro se fornecido

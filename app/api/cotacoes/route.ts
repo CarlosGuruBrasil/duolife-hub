@@ -6,9 +6,10 @@ import { sql } from '@/lib/pg';
 import { ensureSchema, seedInitialData } from '@/lib/schema';
 import { upsertInsuranceClient, handleClientRegistrationIntegrity } from '@/lib/insurance-ops';
 import { notificarVendedorConflitoCadastral } from '@/lib/cadastral-alerts';
-import { calcularPrecoServidor } from '@/lib/pricing';
+import { calcularPrecoServidor, isWixQuote, precoErrorResponse, snapshotFields, stripSnapshotKeys } from '@/lib/pricing';
 import { getRamoConfig, buildRamoZodSchema } from '@/lib/product-schemas';
 import { somenteDigitos } from '@/lib/documento';
+import { assertVendaApta } from '@/lib/split/gate';
 
 const cotacaoSchema = z.object({
   id: z.string().trim().optional().nullable(),
@@ -486,15 +487,88 @@ export async function POST(req: NextRequest) {
       : (isDiscountAuthorized ? rawManualDiscount : 0);
     const effectiveCupomCodigo = publicToken ? null : (clientDataInput.cupomCodigo as string | null | undefined);
 
-    const preco = await calcularPrecoServidor({
-      tipoDePlano: (clientDataInput.tipo as string) || (clientDataInput.tipoDePlano as string) || null,
-      qtdParcelasSolicitada: Number(clientDataInput.parcela) || 1,
-      cupomCodigo: effectiveCupomCodigo,
-      descontoManualPercent: effectiveDescontoPercent,
-      flowKey: product.flow_key || (clientDataInput.flowKey as string) || null,
-      productId: product.id,
-      grupoTarifario: (clientDataInput.grupoTarifario as string) || (clientDataInput.grupo as string) || null,
-    });
+    const [partnerCorretora] = targetPartnerId ? await sql<{ corretora_id: string | null }[]>`
+      SELECT corretora_id FROM partners WHERE id = ${targetPartnerId} LIMIT 1
+    ` : [];
+    const targetCorretoraId = user?.corretoraId || access?.corretoraId || partnerCorretora?.corretora_id || null;
+
+    // Se for continuidade de uma cotação existente, valida posse e estado antes do cálculo: a origem da venda
+    // (rascunho vindo do site Wix segue no cálculo antigo) depende dela.
+    const existingId = data.cotacaoId || data.id;
+    type CotacaoExistente = { id: string; status: string; flow_type?: unknown; client_data?: unknown };
+    let existingQuote = null as CotacaoExistente | null;
+    if (existingId) {
+      // Valida posse e permissão da cotação (blindagem contra IDOR)
+      const linhas = publicToken
+        ? await sql`
+            SELECT id, status, flow_type, client_data FROM cotacoes
+            WHERE id = ${existingId}
+              AND source_token = ${publicToken}
+              AND partner_id = ${targetPartnerId}
+            LIMIT 1
+          `
+        : isInternal
+          ? await sql`
+              SELECT id, status, flow_type, client_data FROM cotacoes
+              WHERE id = ${existingId}
+              LIMIT 1
+            `
+          : access?.isCorretoraUser
+            ? await sql`
+                SELECT id, status, flow_type, client_data FROM cotacoes
+                WHERE id = ${existingId}
+                  AND (partner_id = ${targetPartnerId} OR corretora_id = ${targetCorretoraId})
+                LIMIT 1
+              `
+            : access?.visibleUserIds?.length
+              ? await sql`
+                  SELECT id, status, flow_type, client_data FROM cotacoes
+                  WHERE id = ${existingId}
+                    AND partner_id = ${targetPartnerId}
+                    AND partner_user_id IN ${sql(access.visibleUserIds)}
+                  LIMIT 1
+                `
+              : await sql`
+                  SELECT id, status, flow_type, client_data FROM cotacoes
+                  WHERE id = ${existingId}
+                    AND partner_id = ${targetPartnerId}
+                  LIMIT 1
+                `;
+      existingQuote = (linhas[0] as unknown as CotacaoExistente | undefined) ?? null;
+
+      if (!existingQuote) {
+        return Response.json({ error: 'Cotação não encontrada ou acesso negado' }, { status: 404 });
+      }
+
+      if (!['rascunho', 'enviada'].includes(existingQuote.status)) {
+        return Response.json(
+          { error: `Esta cotação já está no estado '${existingQuote.status}' e não pode mais ser alterada` },
+          { status: 422 }
+        );
+      }
+    }
+
+    // Rascunho vindo do site Wix segue no cálculo antigo (mesma regra da edição); o resto é venda DuoLife.
+    const origemVenda: 'duolife' | 'wix' = existingQuote && isWixQuote(existingQuote) ? 'wix' : 'duolife';
+
+    // Cotação nova: calcula sem snapshot (a chave decide a fonte) e grava o snapshot do resultado no client_data.
+    let preco: Awaited<ReturnType<typeof calcularPrecoServidor>>;
+    try {
+      preco = await calcularPrecoServidor({
+        tipoDePlano: (clientDataInput.tipo as string) || (clientDataInput.tipoDePlano as string) || null,
+        qtdParcelasSolicitada: Number(clientDataInput.parcela) || 1,
+        cupomCodigo: effectiveCupomCodigo,
+        descontoManualPercent: effectiveDescontoPercent,
+        flowKey: product.flow_key || (clientDataInput.flowKey as string) || null,
+        productId: product.id,
+        grupoTarifario: (clientDataInput.grupoTarifario as string) || (clientDataInput.grupo as string) || null,
+        origem: origemVenda,
+      });
+    } catch (err) {
+      const resposta = precoErrorResponse(err);
+      if (resposta) return resposta;
+      throw err;
+    }
 
     if (!preco) {
       return Response.json({ error: 'Não foi possível calcular o preço do plano selecionado' }, { status: 422 });
@@ -509,8 +583,11 @@ export async function POST(req: NextRequest) {
       return 'Não';
     };
 
+    // Chaves do snapshot vindas do cliente nunca são gravadas; o servidor grava as suas por último.
+    // O cupom fica gravado só se entrou no cálculo (a emissão de cotação legada revalida por ele).
     const clientDataFinal = {
-      ...clientDataInput,
+      ...stripSnapshotKeys(clientDataInput),
+      ...(effectiveCupomCodigo ? { cupomCodigo: effectiveCupomCodigo } : {}),
       propostaRecusada: normalizeSimNao(clientDataInput.propostaRecusada),
       reclamacaoProfissional: normalizeSimNao(clientDataInput.reclamacaoProfissional),
       investigacaoAutoridade: normalizeSimNao(clientDataInput.investigacaoAutoridade),
@@ -525,13 +602,9 @@ export async function POST(req: NextRequest) {
       parcela: preco.qtdParcelas,
       linkToken: publicToken || null,
       linkDescontoPreAplicado: publicToken ? publicLinkDiscountPercent : undefined,
+      ...snapshotFields(preco, origemVenda),
     };
     const premioCalculado = preco.valorTotal;
-
-    const [partnerCorretora] = targetPartnerId ? await sql<{ corretora_id: string | null }[]>`
-      SELECT corretora_id FROM partners WHERE id = ${targetPartnerId} LIMIT 1
-    ` : [];
-    const targetCorretoraId = user?.corretoraId || access?.corretoraId || partnerCorretora?.corretora_id || null;
 
     // Renovação como conceito de primeira classe (não só uma flag solta em client_data.renovacao).
     // Tenta linkar com a cotação aprovada/emitida mais recente do mesmo cliente, quando existir.
@@ -551,57 +624,8 @@ export async function POST(req: NextRequest) {
       renewedFromCotacaoId = previous?.id || null;
     }
     
-    // Se for continuidade de uma cotação existente, atualiza os dados em vez de criar duplicada
-    const existingId = data.cotacaoId || data.id;
-    if (existingId) {
-      // Valida posse e permissão da cotação (blindagem contra IDOR)
-      const [existingQuote] = publicToken
-        ? await sql`
-            SELECT id, status FROM cotacoes
-            WHERE id = ${existingId}
-              AND source_token = ${publicToken}
-              AND partner_id = ${targetPartnerId}
-            LIMIT 1
-          `
-        : isInternal
-          ? await sql`
-              SELECT id, status FROM cotacoes
-              WHERE id = ${existingId}
-              LIMIT 1
-            `
-          : access?.isCorretoraUser
-            ? await sql`
-                SELECT id, status FROM cotacoes
-                WHERE id = ${existingId}
-                  AND (partner_id = ${targetPartnerId} OR corretora_id = ${targetCorretoraId})
-                LIMIT 1
-              `
-            : access?.visibleUserIds?.length
-              ? await sql`
-                  SELECT id, status FROM cotacoes
-                  WHERE id = ${existingId}
-                    AND partner_id = ${targetPartnerId}
-                    AND partner_user_id IN ${sql(access.visibleUserIds)}
-                  LIMIT 1
-                `
-              : await sql`
-                  SELECT id, status FROM cotacoes
-                  WHERE id = ${existingId}
-                    AND partner_id = ${targetPartnerId}
-                  LIMIT 1
-                `;
-
-      if (!existingQuote) {
-        return Response.json({ error: 'Cotação não encontrada ou acesso negado' }, { status: 404 });
-      }
-
-      if (!['rascunho', 'enviada'].includes(existingQuote.status)) {
-        return Response.json(
-          { error: `Esta cotação já está no estado '${existingQuote.status}' e não pode mais ser alterada` },
-          { status: 422 }
-        );
-      }
-
+    // Continuidade de uma cotação existente (posse e estado já validados antes do cálculo): atualiza em vez de criar.
+    if (existingQuote) {
       const [updatedCotacao] = await sql`
         UPDATE cotacoes
         SET
@@ -617,7 +641,7 @@ export async function POST(req: NextRequest) {
           is_renewal = ${isRenewal},
           renewed_from_cotacao_id = ${renewedFromCotacaoId},
           updated_at = NOW()
-        WHERE id = ${existingId}
+        WHERE id = ${existingQuote.id}
         RETURNING id, status, created_at
       `;
 
@@ -629,6 +653,10 @@ export async function POST(req: NextRequest) {
     if (publicLinkExhausted) {
       return Response.json({ error: 'Este link de contratação já atingiu o limite de utilizações permitidas' }, { status: 404 });
     }
+
+    // Porta de venda do split: sem carteira Asaas cadastrada, corretora/parceiro não cria cotação de produto com split.
+    const vendaApta = await assertVendaApta({ productId: product.id, corretoraId: targetCorretoraId, partnerId: targetPartnerId });
+    if (!vendaApta.ok) return Response.json({ error: vendaApta.error }, { status: 409 });
 
     const [cotacao] = await sql`
       INSERT INTO cotacoes (

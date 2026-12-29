@@ -3,6 +3,8 @@ import { logger } from './logger';
 import { getAsaasConfig } from './system-settings';
 import { calcularVencimentosRestantes, ParcelaProjetada } from './vencimento-sequencial';
 import crypto from 'node:crypto';
+import { buildSplitForCharge } from './split/builder';
+import { createPaymentWithSplit, isSilentSplitReason } from './split/create-with-split';
 
 export interface CanceladoIndevidoItem {
   cotacaoId: string;
@@ -549,23 +551,54 @@ export async function reativarCobrancaFaltante(
           };
         }
 
-        const payRes = await fetch(`${baseUrl}/payments`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            access_token: apiKey,
+        // Split de pagamento: desligado (ou cotação sem snapshot/tabela sem split) mantém o fetch original, sem mudar nada.
+        // `installments` é o total ORIGINAL do contrato (a distribuição da tabela depende dele); o repasse é proporcional
+        // ao valor desta cobrança.
+        const splitDecision = await buildSplitForCharge({
+          cotacao: {
+            id: cleanId,
+            product_id: cotacao.product_id,
+            corretora_id: cotacao.corretora_id ?? null,
+            partner_id: cotacao.partner_id ?? null,
           },
-          body: JSON.stringify(paymentPayload),
+          clientData,
+          planCode: clientData.tipo || clientData.tipoDePlano || clientData.nomePlano || clientData.plano || null,
+          installments: totalParcelasContratadas,
+          chargeAmount: qtdParcelasRestantes > 1 ? valorParcela : saldoFaltante,
+          billingType: 'UNDEFINED',
         });
 
-        if (payRes.ok) {
-          const payJson = await payRes.json();
+        let payOk: boolean;
+        let payJson: Record<string, any> = {};
+        let errBody = '';
+        if (splitDecision.apply || !isSilentSplitReason(splitDecision.reason)) {
+          const created = await createPaymentWithSplit(paymentPayload, splitDecision, {
+            cotacaoId: cleanId,
+            billingRole: 'installment',
+          });
+          payOk = created.kind === 'created';
+          if (created.kind === 'created') payJson = created.body;
+          else errBody = created.error;
+        } else {
+          const payRes = await fetch(`${baseUrl}/payments`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              access_token: apiKey,
+            },
+            body: JSON.stringify(paymentPayload),
+          });
+          payOk = payRes.ok;
+          if (payRes.ok) payJson = await payRes.json();
+          else errBody = await payRes.text();
+        }
+
+        if (payOk) {
           checkoutId = payJson.id;
           linkBoleto = payJson.invoiceUrl || payJson.bankSlipUrl || '';
           netValue = Number(payJson.netValue) || 0;
           externalInstallmentId = payJson.installment || null;
         } else {
-          const errBody = await payRes.text();
           logger.error({ errBody, cleanId }, 'reativarCobranca: falha ao emitir faturas no Asaas');
         }
       }

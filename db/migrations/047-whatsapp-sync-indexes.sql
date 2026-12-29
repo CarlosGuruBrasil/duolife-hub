@@ -1,4 +1,4 @@
--- Migração 040: unicidade das cotações criadas pelo WhatsApp
+-- Migração 047: unicidade das cotações criadas pelo WhatsApp
 --
 -- A rota POST /api/internal/rc/quotes (source 'whatsapp') é idempotente por external_ref
 -- ('whatsapp:' + chave). A checagem antes do INSERT não impede duas requisições simultâneas

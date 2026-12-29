@@ -88,8 +88,8 @@ describe('PUT /api/internal/rc/leads', () => {
   });
 });
 
-describe('migração 040', () => {
-  const sqlText = readFileSync(join(process.cwd(), 'db/migrations/040-whatsapp-sync-indexes.sql'), 'utf8');
+describe('migração 047', () => {
+  const sqlText = readFileSync(join(process.cwd(), 'db/migrations/047-whatsapp-sync-indexes.sql'), 'utf8');
   it('contém os dois índices e é aditiva', () => {
     expect(sqlText).toContain('cotacoes_whatsapp_external_ref');
     expect(sqlText).toContain('leads_whatsapp_external');

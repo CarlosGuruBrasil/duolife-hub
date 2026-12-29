@@ -44,6 +44,7 @@ interface VendaRow {
   days_overdue?: number | null;
   is_fully_paid?: boolean | null;
   payment_order_status?: string | null;
+  split_status?: 'aplicado' | 'revisao' | null;
 }
 
 const statusLabel: Record<string, string> = {
@@ -357,7 +358,16 @@ export default async function AdminVendasPage({
         WHERE po.cotacao_id = s.cotacao_id
         ORDER BY po.created_at DESC
         LIMIT 1
-      ) AS payment_order_status
+      ) AS payment_order_status,
+      (
+        SELECT CASE
+          WHEN bool_or(l.status = 'aplicado') THEN 'aplicado'
+          WHEN bool_or(l.status = 'pendente_revisao' AND l.resolved_at IS NULL) THEN 'revisao'
+          ELSE NULL
+        END
+        FROM asaas_split_log l
+        WHERE l.cotacao_id = s.cotacao_id
+      ) AS split_status
     FROM sales s
     JOIN products pr ON pr.id = s.product_id
     JOIN cotacoes c ON c.id = s.cotacao_id
@@ -377,6 +387,13 @@ export default async function AdminVendasPage({
       <section className="admin-hero-card">
         <div>
           <h1 className="admin-page-title">Vendas</h1>
+          <p className="mt-1 text-sm font-semibold text-slate-600" data-testid="vendas-periodo">
+            Período dos totais: {periodLabel}
+            {start || end
+              ? ` (${start ? formatDate(start) : 'início'} a ${end ? formatDate(end) : 'hoje'})`
+              : ' (todas as vendas desde o início)'}
+            {' · '}os cards seguem os filtros abaixo
+          </p>
         </div>
       </section>
 
@@ -493,6 +510,13 @@ export default async function AdminVendasPage({
                       ))}
                       <td data-label="Prêmio" className="border-b border-[var(--border)] px-2.5 py-3 align-middle whitespace-nowrap text-right tabular-nums">
                         <span className="block font-medium">{formatCurrency(venda.premio_total)}</span>
+                        {venda.split_status === 'aplicado' ? (
+                          <span className="selo selo-sucesso mt-1" title="A cobrança foi emitida com divisão (split) no Asaas">Com split</span>
+                        ) : venda.split_status === 'revisao' ? (
+                          <span className="selo selo-atencao mt-1" title="O split não saiu como planejado: acerte o repasse manualmente (Sistema › Split › Revisão)">Split em revisão</span>
+                        ) : (
+                          <span className="selo selo-neutro mt-1" title="Cobrança emitida sem split">Sem split</span>
+                        )}
                       </td>
                       <td data-label="Ações" className="border-b border-[var(--border)] px-2.5 py-3 align-middle text-right">
                         <div className="acoes-registro">

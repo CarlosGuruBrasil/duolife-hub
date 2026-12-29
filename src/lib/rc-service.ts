@@ -1,7 +1,7 @@
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { parseJsonbField } from '@/lib/json-safe';
-import { calcularPrecoServidor } from '@/lib/pricing';
+import { calcularPrecoServidor, precoEmissaoParams } from '@/lib/pricing';
 import { ESTADOS_TERMINAIS } from '@/lib/cotacao-status';
 import { getZapSignConfig } from '@/lib/system-settings';
 import {
@@ -19,6 +19,9 @@ import {
 } from '@/lib/asaas-client';
 import { emitWhatsappEventById } from '@/lib/whatsapp-events';
 import { NET4LIFE_CORRETORA_ID, NET4LIFE_PARTNER_IDS, notifyWorkSystemEvent } from '@/lib/worksystem-sync';
+import { buildSplitForCharge } from '@/lib/split/builder';
+import { assertVendaApta } from '@/lib/split/gate';
+import { createPaymentWithSplit, isSilentSplitReason } from '@/lib/split/create-with-split';
 
 export type RcServiceError = {
   ok: false;
@@ -160,8 +163,8 @@ export async function generateRcContract(cotacao: Record<string, any>) {
 
   let signUrlExpirado = false;
   if (cotacao.status === 'contrato_gerado' && existingToken) {
-    const [sigDoc] = await sql<{ status: string; expires_at: string | null }[]>`
-      SELECT status, expires_at
+    const [sigDoc] = await sql<{ status: string; deadline_at: string | null }[]>`
+      SELECT status, deadline_at
       FROM signature_documents
       WHERE cotacao_id = ${cotacao.id}
         AND status NOT IN ('cancelled', 'refused', 'expired')
@@ -170,7 +173,7 @@ export async function generateRcContract(cotacao: Record<string, any>) {
     `;
     const isExpired =
       sigDoc?.status === 'expired' ||
-      (sigDoc?.expires_at && new Date(sigDoc.expires_at).getTime() < Date.now());
+      (sigDoc?.deadline_at && new Date(sigDoc.deadline_at).getTime() < Date.now());
 
     if (!isExpired && existingSignUrl) {
       return {
@@ -209,6 +212,7 @@ export async function generateRcContract(cotacao: Record<string, any>) {
       qtdParcelasSolicitada,
       cupomCodigo,
       descontoManualPercent,
+      ...precoEmissaoParams(clientData),
     });
     if (preco) {
       valorTotal = preco.valorTotal;
@@ -463,8 +467,6 @@ export async function generateRcContract(cotacao: Record<string, any>) {
     INSERT INTO signature_documents (
       cotacao_id,
       client_id,
-      partner_id,
-      product_id,
       provider,
       template_id,
       external_document_id,
@@ -476,8 +478,6 @@ export async function generateRcContract(cotacao: Record<string, any>) {
     VALUES (
       ${cotacao.id},
       ${cotacao.client_id || null},
-      ${cotacao.partner_id},
-      ${cotacao.product_id},
       'zapsign',
       ${templateId},
       ${docToken},
@@ -630,6 +630,14 @@ export async function generateRcPayment(cotacao: Record<string, any>) {
     };
   }
 
+  // Porta de venda do split: corretora/parceiro sem carteira não vendem produto com split (só com "exigir carteira" ligado).
+  const vendaApta = await assertVendaApta({
+    productId: cotacao.product_id,
+    corretoraId: cotacao.corretora_id ?? null,
+    partnerId: cotacao.partner_id ?? null,
+  });
+  if (!vendaApta.ok) return { ok: false as const, error: vendaApta.error, status: 409 };
+
   try {
     const cleanCpfCnpj = String(cotacao.client_cpf_cnpj).replace(/\D/g, '');
     const cleanPhone = String(cotacao.client_phone || '').replace(/\D/g, '');
@@ -672,6 +680,7 @@ export async function generateRcPayment(cotacao: Record<string, any>) {
         qtdParcelasSolicitada,
         cupomCodigo,
         descontoManualPercent,
+        ...precoEmissaoParams(clientData),
       });
       if (preco) {
         valorTotal = preco.valorTotal;
@@ -722,7 +731,37 @@ export async function generateRcPayment(cotacao: Record<string, any>) {
       chargePayload.value = valorTotal;
     }
 
-    const paymentJson = await createPayment(chargePayload);
+    // Split: chave geral desligada (ou cotação sem snapshot de tabela) mantém a chamada original, sem mudança.
+    const splitDecision = await buildSplitForCharge({
+      cotacao: {
+        id: cotacao.id,
+        product_id: cotacao.product_id,
+        corretora_id: cotacao.corretora_id ?? null,
+        partner_id: cotacao.partner_id ?? null,
+      },
+      clientData,
+      planCode: tipoDePlano || null,
+      installments: qtdParcelas,
+      chargeAmount: qtdParcelas > 1 ? valorParcela : valorTotal,
+      billingType: 'BOLETO',
+    });
+    let paymentJson: AsaasPayment;
+    if (splitDecision.apply || !isSilentSplitReason(splitDecision.reason)) {
+      const created = await createPaymentWithSplit(chargePayload, splitDecision, {
+        cotacaoId: cotacao.id,
+        billingRole: 'single',
+      });
+      if (created.kind !== 'created') {
+        throw new AsaasApiError(
+          created.error,
+          created.status,
+          JSON.stringify(created.kind === 'rejected' ? created.body ?? {} : {}),
+        );
+      }
+      paymentJson = created.body as AsaasPayment;
+    } else {
+      paymentJson = await createPayment(chargePayload);
+    }
     const checkoutId = paymentJson.id || '';
     const linkBoleto = paymentJson.invoiceUrl || paymentJson.bankSlipUrl || '';
     const externalInstallmentId = paymentJson.installment || null;

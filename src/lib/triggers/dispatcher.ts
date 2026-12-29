@@ -484,6 +484,44 @@ export async function ensureDefaultTriggers(): Promise<void> {
       },
     },
     {
+      code: 'trigger_split_em_revisao',
+      name: 'Fluxo Padrão — Split em Revisão',
+      description: 'Avisa a equipe quando um repasse do split de pagamentos cai em Revisão (editável: troque os destinatários aqui)',
+      event_type: 'SPLIT_EM_REVISAO',
+      tree_definition: {
+        nos: [
+          {
+            id: 'root-split-revisao',
+            tipo: 'GATILHO',
+            titulo: 'Split em Revisão',
+            subtitulo: 'Evento: SPLIT_EM_REVISAO',
+            parentId: null,
+            ativo: true,
+            posicaoX: 500,
+            posicaoY: 60,
+            configuracao: { gatilho_codigo: 'SPLIT_EM_REVISAO' },
+          },
+          {
+            id: 'action-email-split-revisao',
+            tipo: 'ACAO_EMAIL',
+            titulo: 'Avisar a equipe',
+            subtitulo: 'Dispara template split_em_revisao',
+            parentId: 'root-split-revisao',
+            ativo: true,
+            posicaoX: 500,
+            posicaoY: 220,
+            configuracao: {
+              template_id: 'split_em_revisao',
+              destinatarios: [
+                { destinatario_tipo: 'PERSONALIZADO', destinatario_email: 'supervisor@worknetseguros.com.br', destinatario_nome: 'Supervisão Worknet' },
+                { destinatario_tipo: 'PERSONALIZADO', destinatario_email: 'marketing@net4life.com.br', destinatario_nome: 'Net4Life' },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
       code: 'trigger_contrato_assinado',
       name: 'Fluxo Padrão — Contrato Assinado ZapSign',
       description: 'Dispara confirmação de assinatura para o cliente e notificação para o vendedor/parceiro',

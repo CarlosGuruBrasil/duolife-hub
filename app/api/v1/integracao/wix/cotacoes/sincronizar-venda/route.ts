@@ -5,6 +5,7 @@ import { upsertInsuranceClient, ensureSaleForPaidQuote } from '@/lib/insurance-o
 import { rcAdvogadosConfig } from '@/lib/product-schemas';
 import { parseCurrencyToNumber } from '@/lib/format';
 import { parseJsonbField } from '@/lib/json-safe';
+import { snapshotFromClientData, stripSnapshotKeys } from '@/lib/pricing';
 import { sql } from '@/lib/pg';
 import { logger } from '@/lib/logger';
 
@@ -207,9 +208,15 @@ export async function POST(req: NextRequest) {
       cotacaoStatus = 'contrato_gerado';
     }
 
+    const existingClientData = existingQuote ? parseJsonbField<Record<string, any>>(existingQuote.client_data) : {};
     const mergedClientData = {
-      ...(existingQuote ? parseJsonbField<Record<string, any>>(existingQuote.client_data) : {}),
-      ...rawBody,
+      ...existingClientData,
+      // Chaves do snapshot do preço só o servidor grava: o corpo do Wix nunca as define (as já gravadas ficam).
+      // O cupom do Wix só é aceito quando a cotação não tem snapshot (faz parte do que ele congela).
+      ...stripSnapshotKeys(rawBody),
+      ...(rawBody.cupomCodigo !== undefined && !snapshotFromClientData(existingClientData)
+        ? { cupomCodigo: rawBody.cupomCodigo }
+        : {}),
       nome,
       cpfCnpj,
       email,

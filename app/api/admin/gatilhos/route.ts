@@ -53,6 +53,11 @@ export const EVENTOS_DISPONIVEIS: Array<{ codigo: EventoDominio; nome: string; d
     descricao: 'Disparado quando a cobrança Pix, Boleto ou Cartão é compensada e aprovada.',
   },
   {
+    codigo: 'SPLIT_EM_REVISAO',
+    nome: 'Split em Revisão (Asaas)',
+    descricao: 'Disparado quando um repasse do split de pagamentos precisa de tratamento manual (carteira recusada, etc.).',
+  },
+  {
     codigo: 'FATURA_VENCIDA',
     nome: 'Fatura Vencida / Inadimplência',
     descricao: 'Disparado quando uma cobrança atinge a data de vencimento sem confirmação financeira.',

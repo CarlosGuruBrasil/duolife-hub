@@ -3,6 +3,7 @@
 import { DateInput } from '@/components/common/DateInput';
 import { FormEvent, useEffect, useState, use } from 'react';
 import Link from 'next/link';
+import { VoltarLink } from '@/components/common/VoltarLink';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -399,12 +400,12 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
       <div className="p-8 max-w-4xl mx-auto text-center space-y-4">
         <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
         <h1 className="text-xl font-extrabold text-gray-900">Produto Não Encontrado</h1>
-        <Link
+        <VoltarLink
           href="/admin/produtos"
           className="act act-primary"
         >
           <ArrowLeft className="h-4 w-4" /> Voltar aos Produtos
-        </Link>
+        </VoltarLink>
       </div>
     );
   }
@@ -430,13 +431,13 @@ export default function ProdutoDetalhePage({ params }: { params: Promise<{ id: s
             <Sliders className="h-4 w-4" />
             <span>Tabela de preços</span>
           </Link>
-          <Link
+          <VoltarLink
             href="/admin/produtos"
             className="act act-secondary"
           >
             <ArrowLeft className="h-4 w-4 text-[var(--brand-sage)]" />
             <span>Voltar aos Produtos</span>
-          </Link>
+          </VoltarLink>
         </div>
       </section>
 

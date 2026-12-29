@@ -25,7 +25,8 @@ export type EventoDominio =
   | 'LEAD_CRIADO'
   | 'RECUPERAR_SENHA'
   | 'CONVITE_ACESSO'
-  | 'CONFLITO_CADASTRAL_DETECTADO';
+  | 'CONFLITO_CADASTRAL_DETECTADO'
+  | 'SPLIT_EM_REVISAO';
 
 export interface DestinatarioConfig {
   destinatario_tipo: 'CLIENTE' | 'PARCEIRO' | 'VENDEDOR' | 'ADMIN' | 'PERSONALIZADO';

@@ -3,7 +3,7 @@ import { getSideEffectsSuppression } from '@/lib/side-effects-guard';
 import { logger } from './logger';
 import { emitWhatsappEventById } from './whatsapp-events';
 import { parseJsonbField } from './json-safe';
-import { calcularPrecoServidor } from './pricing';
+import { calcularPrecoServidor, precoEmissaoParams } from './pricing';
 import { ESTADOS_TERMINAIS } from './cotacao-status';
 import { getAsaasConfig } from './system-settings';
 import { dispatchDomainEvent } from './triggers/dispatcher';
@@ -31,6 +31,9 @@ import {
   resolveV2Route,
 } from './billing-v2/rules';
 import { createBoletoEntryForQuote } from './billing-v2/entry-balance';
+import { buildSplitForCharge } from './split/builder';
+import { assertVendaApta } from './split/gate';
+import { createPaymentWithSplit, isSilentSplitReason } from './split/create-with-split';
 
 export type BillingTypeOption = 'BOLETO' | 'PIX' | 'CREDIT_CARD' | 'UNDEFINED' | string;
 
@@ -110,6 +113,61 @@ export async function generateAsaasPaymentForQuote(
   return await executionPromise;
 }
 
+const MSG_SEM_VALOR = 'Cotação sem valor de prêmio calculado — não é possível gerar cobrança';
+
+interface PrecoCobranca {
+  tipoDePlano: string | null;
+  valorTotal: number;
+  qtdParcelas: number;
+  valorParcela: number;
+}
+
+// Valores e parcelamento da cobrança — recalculados no servidor ou obtidos de customValues.valorTotal.
+// Erro de preço sobe (o catch geral devolve ok: false com a mensagem); nunca vira valor zero/fallback.
+async function precificarCobranca(
+  cotacao: any,
+  clientData: Record<string, any>,
+  options?: GeneratePaymentOptions
+): Promise<PrecoCobranca> {
+  const tipoDePlano = clientData.tipo || clientData.tipoDePlano || clientData.nomePlano || clientData.plano || null;
+  let valorTotal = 0;
+  let qtdParcelas = 1;
+  let valorParcela = 0;
+
+  if (options?.customValues?.valorTotal !== undefined && options.customValues.valorTotal > 0) {
+    valorTotal = Math.round(options.customValues.valorTotal * 100) / 100;
+    qtdParcelas = Math.max(1, Math.floor(Number(options.customValues.qtdParcelas || 1)));
+    valorParcela = qtdParcelas > 1 ? Math.round((valorTotal / qtdParcelas) * 100) / 100 : valorTotal;
+  } else {
+    const preco = await calcularPrecoServidor({
+      tipoDePlano,
+      qtdParcelasSolicitada: Number(options?.customValues?.qtdParcelas || clientData.parcelasPreferidas || clientData.parcela) || 1,
+      cupomCodigo: clientData.cupomCodigo || null,
+      descontoManualPercent: Number(clientData.descontoManualPercent) || 0,
+      flowKey: String(clientData.flowKey || cotacao.flow_key || '') || null,
+      productId: cotacao.product_id || null,
+      grupoTarifario: isHealthQuote(cotacao, clientData)
+        ? (String(clientData.grupoTarifario || clientData.grupo || '') || null)
+        : null,
+      // Com snapshot: versão e desconto gravados. Sem: cálculo antigo.
+      ...precoEmissaoParams(clientData),
+    });
+
+    valorTotal = preco ? Math.round(preco.valorTotal * 100) / 100 : 0;
+    qtdParcelas = preco ? preco.qtdParcelas : (Number(options?.customValues?.qtdParcelas || clientData.parcelasPreferidas || clientData.parcela) || 1);
+    valorParcela = preco ? Math.round(preco.valorParcela * 100) / 100 : 0;
+
+    // Fallback de segurança para cotações com contrato já assinado no banco:
+    if ((!valorTotal || valorTotal <= 0) && (cotacao.premio_final || cotacao.premio_calculado)) {
+      valorTotal = Number(cotacao.premio_final || cotacao.premio_calculado);
+      qtdParcelas = Number(options?.customValues?.qtdParcelas || clientData.parcelasPreferidas || clientData.parcela) || 1;
+      valorParcela = qtdParcelas > 1 ? Math.round((valorTotal / qtdParcelas) * 100) / 100 : valorTotal;
+    }
+  }
+
+  return { tipoDePlano, valorTotal, qtdParcelas, valorParcela };
+}
+
 async function executeGenerateAsaasPayment(
   cotacaoId: string,
   options?: GeneratePaymentOptions
@@ -154,7 +212,26 @@ async function executeGenerateAsaasPayment(
       };
     }
 
+    // Porta de venda do split: corretora/parceiro sem carteira não vendem produto com split (só com "exigir carteira" ligado).
+    const vendaApta = await assertVendaApta({
+      productId: cotacao.product_id,
+      corretoraId: cotacao.corretora_id ?? null,
+      partnerId: cotacao.partner_id ?? null,
+    });
+    if (!vendaApta.ok) return { ok: false, error: vendaApta.error };
+
     const clientData = parseJsonbField<Record<string, any>>(cotacao.client_data);
+
+    // Recriação forçada: precifica ANTES de cancelar a cobrança existente. Erro de preço (tabela indisponível,
+    // regra de parcelamento) ou valor inválido nunca deixa a cotação sem cobrança.
+    let precoCobranca: PrecoCobranca | null = null;
+    if (options?.forceRecreate) {
+      precoCobranca = await precificarCobranca(cotacao, clientData, options);
+      if (!precoCobranca.valorTotal || precoCobranca.valorTotal <= 0) {
+        logger.error({ cotacaoId: cotacao.id, tipoDePlano: precoCobranca.tipoDePlano }, 'asaas.payment.valor_invalido');
+        return { ok: false, error: MSG_SEM_VALOR };
+      }
+    }
 
     // 2. Tratamento de recriação forçada (cancelando cobrança anterior no Asaas e banco)
     if (options?.forceRecreate) {
@@ -387,45 +464,15 @@ async function executeGenerateAsaasPayment(
       }
     }
 
-    // 5. Prepara os valores e parcelamento — recalculado no servidor ou obtido de customValues
-    const tipoDePlano = clientData.tipo || clientData.tipoDePlano || clientData.nomePlano || clientData.plano || null;
-    let valorTotal = 0;
-    let qtdParcelas = 1;
-    let valorParcela = 0;
-
-    if (options?.customValues?.valorTotal !== undefined && options.customValues.valorTotal > 0) {
-      valorTotal = Math.round(options.customValues.valorTotal * 100) / 100;
-      qtdParcelas = Math.max(1, Math.floor(Number(options.customValues.qtdParcelas || 1)));
-      valorParcela = qtdParcelas > 1 ? Math.round((valorTotal / qtdParcelas) * 100) / 100 : valorTotal;
-    } else {
-      const preco = await calcularPrecoServidor({
-        tipoDePlano,
-        qtdParcelasSolicitada: Number(options?.customValues?.qtdParcelas || clientData.parcelasPreferidas || clientData.parcela) || 1,
-        cupomCodigo: clientData.cupomCodigo || null,
-        descontoManualPercent: Number(clientData.descontoManualPercent) || 0,
-        flowKey: String(clientData.flowKey || (cotacao as any).flow_key || '') || null,
-        productId: cotacao.product_id || null,
-        grupoTarifario: isHealthQuote(cotacao, clientData)
-          ? (String(clientData.grupoTarifario || clientData.grupo || '') || null)
-          : null,
-      });
-
-      valorTotal = preco ? Math.round(preco.valorTotal * 100) / 100 : 0;
-      qtdParcelas = preco ? preco.qtdParcelas : (Number(options?.customValues?.qtdParcelas || clientData.parcelasPreferidas || clientData.parcela) || 1);
-      valorParcela = preco ? Math.round(preco.valorParcela * 100) / 100 : 0;
-
-      // Fallback de segurança para cotações com contrato já assinado no banco:
-      if ((!valorTotal || valorTotal <= 0) && (cotacao.premio_final || cotacao.premio_calculado)) {
-        valorTotal = Number(cotacao.premio_final || cotacao.premio_calculado);
-        qtdParcelas = Number(options?.customValues?.qtdParcelas || clientData.parcelasPreferidas || clientData.parcela) || 1;
-        valorParcela = qtdParcelas > 1 ? Math.round((valorTotal / qtdParcelas) * 100) / 100 : valorTotal;
+    // 5. Valores e parcelamento (na recriação forçada já calculados antes de cancelar a cobrança anterior)
+    if (!precoCobranca) {
+      precoCobranca = await precificarCobranca(cotacao, clientData, options);
+      if (!precoCobranca.valorTotal || precoCobranca.valorTotal <= 0) {
+        logger.error({ cotacaoId: cotacao.id, tipoDePlano: precoCobranca.tipoDePlano }, 'asaas.payment.valor_invalido');
+        return { ok: false, error: MSG_SEM_VALOR };
       }
     }
-
-    if (!valorTotal || valorTotal <= 0) {
-      logger.error({ cotacaoId: cotacao.id, tipoDePlano }, 'asaas.payment.valor_invalido');
-      return { ok: false, error: 'Cotação sem valor de prêmio calculado — não é possível gerar cobrança' };
-    }
+    const { tipoDePlano, valorTotal, qtdParcelas, valorParcela } = precoCobranca;
 
     // Regra de Data de Vencimento e Permissão:
     let dueDateStr: string;
@@ -643,8 +690,10 @@ async function executeGenerateAsaasPayment(
           client_id: cotacao.client_id || null,
           partner_id: cotacao.partner_id,
           product_id: cotacao.product_id,
+          corretora_id: cotacao.corretora_id ?? null,
         },
         clientData,
+        splitContext: { planCode: tipoDePlano, installments: qtdParcelas },
         customerId: clienteId,
         terms,
         entryDueDate: dueDateStr,
@@ -698,20 +747,53 @@ async function executeGenerateAsaasPayment(
       paymentPayload.daysAfterDueDateToRegistrationCancellation = ENTRY_REGISTRATION_CANCELLATION_DAYS;
     }
 
-    const paymentRes = await fetch(`${baseUrl}/payments`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'access_token': apiKey,
+    // Split de pagamento: com a chave geral desligada (ou cotação sem split) segue o caminho original, sem nenhuma
+    // mudança no que é enviado ao Asaas. Parcelamento: fixedValue por parcela (chargeAmount = valor da parcela).
+    const splitDecision = await buildSplitForCharge({
+      cotacao: {
+        id: cotacao.id,
+        product_id: cotacao.product_id,
+        corretora_id: cotacao.corretora_id ?? null,
+        partner_id: cotacao.partner_id ?? null,
       },
-      body: JSON.stringify(paymentPayload),
+      clientData,
+      planCode: tipoDePlano,
+      installments: qtdParcelas,
+      chargeAmount: qtdParcelas > 1 ? valorParcela : valorTotal,
+      billingType,
+      manualValue: Boolean(options?.customValues?.valorTotal),
     });
 
-    const paymentResText = await paymentRes.text();
+    let paymentOk: boolean;
+    let paymentStatus: number;
+    let paymentResText: string;
+    if (splitDecision.apply || !isSilentSplitReason(splitDecision.reason)) {
+      const created = await createPaymentWithSplit(paymentPayload, splitDecision, {
+        cotacaoId: cotacao.id,
+        billingRole: 'single',
+      });
+      paymentOk = created.kind === 'created';
+      paymentStatus = created.status;
+      paymentResText = JSON.stringify(
+        created.kind === 'unknown' ? { message: created.error } : created.body
+      );
+    } else {
+      const paymentRes = await fetch(`${baseUrl}/payments`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'access_token': apiKey,
+        },
+        body: JSON.stringify(paymentPayload),
+      });
+      paymentOk = paymentRes.ok;
+      paymentStatus = paymentRes.status;
+      paymentResText = await paymentRes.text();
+    }
 
-    if (!paymentRes.ok) {
-      logger.error({ status: paymentRes.status, body: paymentResText }, 'asaas.payment.payment_failed');
-      let errorMsg = `Falha ao gerar cobrança no Asaas (HTTP ${paymentRes.status})`;
+    if (!paymentOk) {
+      logger.error({ status: paymentStatus, body: paymentResText }, 'asaas.payment.payment_failed');
+      let errorMsg = `Falha ao gerar cobrança no Asaas (HTTP ${paymentStatus})`;
       try {
         const errJson = JSON.parse(paymentResText);
         if (Array.isArray(errJson.errors) && errJson.errors.length > 0) {

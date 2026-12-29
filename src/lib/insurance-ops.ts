@@ -6,6 +6,8 @@ import { generateClientSessionToken } from './client-draft-storage';
 import { decideDelinquencyOutcome } from './billing-v2/rules';
 import { getAsaasPayment } from './asaas-charges';
 import { recordFinancialOccurrence } from './billing-v2/support';
+import { isCommissionViaSplit } from './split/guards';
+import { notifyWorkSystemEvent } from './worksystem-sync';
 import { decideRegistrationUpdate, type IdentityDecision, type IdentityReason } from './whatsapp-identity';
 
 /** Executor SQL: o `sql` global ou a transação de `sql.begin`. */
@@ -676,6 +678,8 @@ export async function ensureSaleForPaidQuote(input: {
 
     // 5. Insere comissão se houver valor
     if (commissionAmount > 0) {
+      // Split: se o repasse da corretora/parceiro sai direto pelo Asaas, a comissão não é paga manualmente.
+      const viaSplit = await isCommissionViaSplit({ cotacaoId: input.cotacaoId, corretoraId, partnerId: input.partnerId });
       await tx`
         INSERT INTO commissions (
           sale_id,
@@ -684,7 +688,8 @@ export async function ensureSaleForPaidQuote(input: {
           amount,
           rate,
           status,
-          reference_month
+          reference_month,
+          split_status
         )
         VALUES (
           ${sale.id},
@@ -693,7 +698,8 @@ export async function ensureSaleForPaidQuote(input: {
           ${commissionAmount},
           ${commissionRate},
           'pendente',
-          to_char(CURRENT_DATE, 'YYYY-MM')
+          to_char(CURRENT_DATE, 'YYYY-MM'),
+          ${viaSplit ? 'via_split' : 'nenhum'}
         )
       `;
     }
@@ -751,7 +757,7 @@ export async function handleAsaasPaymentRefund(
 
   const cleanId = cotacaoId.trim();
 
-  return await sql.begin(async (tx) => {
+  const resultado = await sql.begin(async (tx) => {
     // 1. Estorna comissões geradas para a apólice
     await tx`
       UPDATE commissions
@@ -763,12 +769,13 @@ export async function handleAsaasPaymentRefund(
     `;
 
     // 2. Cancela a apólice emitida
-    await tx`
+    const vendasCanceladas = await tx<{ id: string }[]>`
       UPDATE sales
       SET status = 'cancelada',
           updated_at = NOW()
       WHERE cotacao_id = ${cleanId}
         AND status != 'cancelada'
+      RETURNING id
     `;
 
     // 3. Cancela a proposta/cotação
@@ -785,8 +792,18 @@ export async function handleAsaasPaymentRefund(
       'insurance-ops: estorno de comissoes e cancelamento de apolice executados com sucesso'
     );
 
-    return { success: true, updated: true };
+    return { success: true, updated: true, vendaCancelada: vendasCanceladas.length > 0 };
   });
+
+  // Aviso ao WorkSystem fora da transação, só quando esta chamada cancelou a venda (webhook repetido não reavisa).
+  if (resultado.vendaCancelada) {
+    void notifyWorkSystemEvent({
+      event: 'sale_cancelled',
+      cotacao: { id: cleanId, status: 'cancelada' },
+      motivo: 'estorno_asaas',
+    }).catch((err) => logger.warn({ err, cotacaoId: cleanId }, 'insurance-ops: aviso de estorno ao WorkSystem falhou'));
+  }
+  return { success: resultado.success, updated: resultado.updated };
 }
 
 export interface CancelDelinquencyParams {
@@ -962,7 +979,7 @@ export async function cancelSaleAndQuoteForDelinquency(
     // Contrato cancelado AUTOMATICAMENTE na DuoLife (BR-031). Nada é removido: parcelas vencidas
     // mantêm seu estado real (histórico e valores em atraso no relatório); parcelas ainda não vencidas
     // são encerradas administrativamente. Nenhuma cobrança é excluída no Asaas.
-    return await sql.begin(async (tx) => {
+    const resultado = await sql.begin(async (tx) => {
       await tx`
         UPDATE payment_installments
         SET admin_cancelled_at = NOW(),
@@ -994,6 +1011,7 @@ export async function cancelSaleAndQuoteForDelinquency(
               updated_at = NOW()
           WHERE sale_id IN (SELECT id FROM sales WHERE cotacao_id = ${cleanId})
             AND status != 'estornada'
+            AND split_status <> 'via_split'
         `;
         await tx`
           UPDATE sales
@@ -1067,6 +1085,16 @@ export async function cancelSaleAndQuoteForDelinquency(
 
       return { success: true, canceled: true };
     });
+
+    // Aviso ao WorkSystem fora da transação: falha ou lentidão de lá nunca desfaz o cancelamento.
+    if (resultado.canceled) {
+      void notifyWorkSystemEvent({
+        event: 'sale_cancelled',
+        cotacao: { id: cleanId, status: 'cancelada' },
+        motivo: 'inadimplencia_br031',
+      }).catch((err) => logger.warn({ err, cotacaoId: cleanId }, 'insurance-ops: aviso de cancelamento ao WorkSystem falhou'));
+    }
+    return resultado;
   } catch (err: any) {
     const errorMsg = err?.message || String(err);
     logger.error({ err, cotacaoId: cleanId }, 'insurance-ops: falha ao cancelar cobranca por inadimplencia');
