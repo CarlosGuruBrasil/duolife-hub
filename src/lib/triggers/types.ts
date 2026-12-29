@@ -26,7 +26,8 @@ export type EventoDominio =
   | 'RECUPERAR_SENHA'
   | 'CONVITE_ACESSO'
   | 'CONFLITO_CADASTRAL_DETECTADO'
-  | 'SPLIT_EM_REVISAO';
+  | 'SPLIT_EM_REVISAO'
+  | 'WHATSAPP_AVISO_FALHOU';
 
 export interface DestinatarioConfig {
   destinatario_tipo: 'CLIENTE' | 'PARCEIRO' | 'VENDEDOR' | 'ADMIN' | 'PERSONALIZADO';
