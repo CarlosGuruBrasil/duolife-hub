@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { recordActionAudit } from '@/lib/action-audit';
 import { verifyPartnerAuth, getPartnerAccessContext, unauthorized } from '@/lib/auth';
 import { ensureSchema } from '@/lib/schema';
 import { sql } from '@/lib/pg';
@@ -178,28 +179,21 @@ export async function POST(
           WHERE id = ${cotacao.id}
         `;
       }
+    });
 
-      await tx`
-        INSERT INTO action_audit_logs (
-          action,
-          entity_type,
-          entity_id,
-          actor_id,
-          metadata
-        )
-        VALUES (
-          'RESOLVER_DUPLICIDADE_CADASTRAL',
-          'cotacao',
-          ${cotacao.id},
-          ${user.userId},
-          ${JSON.stringify({
-            choice,
-            partnerId: user.partnerId,
-            clientId: cotacao.client_id,
-            divergentFields: conflict.divergentFields,
-          })}::jsonb
-        )
-      `;
+    // Fora da transação: falha na auditoria nunca desfaz a resolução.
+    await recordActionAudit({
+      req,
+      userId: user.userId,
+      userName: user.name,
+      userEmail: user.email,
+      userRole: user.role,
+      action: 'RESOLVER_DUPLICIDADE_CADASTRAL',
+      module: 'cotacoes',
+      targetType: 'cotacao',
+      targetId: cotacao.id,
+      description: `Conflito cadastral resolvido (${choice})`,
+      metadata: { choice, partnerId: user.partnerId, clientId: cotacao.client_id, divergentFields: conflict.divergentFields },
     });
 
     // Fire and forget: nunca altera a resposta nem bloqueia.
