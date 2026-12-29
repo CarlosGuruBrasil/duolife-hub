@@ -4,10 +4,11 @@ import { verifyWebhookToken } from '@/lib/webhook-auth';
 import { getSystemSetting } from '@/lib/system-settings';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
+import { drainWhatsappEvents } from '@/lib/whatsapp-events';
 import { drainWorkSystemEvents } from '@/lib/worksystem-sync';
 
 /**
- * Reenvia ao WorkSystem os eventos que falharam e devolve o resumo do registro.
+ * Reenvia ao WorkSystem (e ao WhatsApp) os eventos que falharam e devolve o resumo do registro.
  *
  * Acesso: `Authorization: Bearer <CRON_SECRET>` (ou `x-cron-secret`) para o agendador,
  * ou sessão de administrador. Sem credencial: 401 (esta rota não é pública).
@@ -31,6 +32,8 @@ async function tratar(req: NextRequest) {
     const reenvio = req.nextUrl.searchParams.get('somenteResumo') === '1'
       ? null
       : await drainWorkSystemEvents(50);
+    // O mesmo agendamento reenvia os avisos ao WhatsApp (contrato, boleto).
+    const whatsapp = req.nextUrl.searchParams.get('somenteResumo') === '1' ? null : await drainWhatsappEvents(50);
     const porStatus = await sql<{ status: string; total: string }[]>`
       SELECT status, COUNT(*)::text AS total FROM worksystem_events GROUP BY status
     `;
@@ -44,6 +47,7 @@ async function tratar(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       reenvio,
+      whatsapp,
       registro: Object.fromEntries(porStatus.map((l) => [l.status, Number(l.total)])),
       problemas,
     });

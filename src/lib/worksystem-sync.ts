@@ -1,6 +1,7 @@
 import { logger } from '@/lib/logger';
 import { parseJsonbField } from '@/lib/json-safe';
 import { sql } from '@/lib/pg';
+import { notifyWhatsappEvent } from '@/lib/whatsapp-events';
 
 export const NET4LIFE_CORRETORA_ID = 'corretora_net4life_001';
 
@@ -198,6 +199,8 @@ export async function notifyWorkSystemEvent(params: {
   motivo?: string | null;
 }) {
   const { event } = params;
+  // WhatsApp independe da integração WorkSystem: dispara antes dos guards (fire and forget, nunca lança).
+  void notifyWhatsappEvent({ event, cotacao: params.cotacao });
   const cfg = configuracao();
   if (!cfg) return;
   if (event === 'sale_cancelled' && !eventosEstendidosLigados()) return;

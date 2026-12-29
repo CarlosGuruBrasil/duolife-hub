@@ -522,6 +522,44 @@ export async function ensureDefaultTriggers(): Promise<void> {
       },
     },
     {
+      code: 'trigger_whatsapp_aviso_falhou',
+      name: 'Fluxo Padrão — Aviso pelo WhatsApp não entregue',
+      description: 'Avisa a equipe quando contrato ou boleto não chega ao atendimento por WhatsApp (editável: troque os destinatários aqui)',
+      event_type: 'WHATSAPP_AVISO_FALHOU',
+      tree_definition: {
+        nos: [
+          {
+            id: 'root-whatsapp-aviso',
+            tipo: 'GATILHO',
+            titulo: 'Aviso não entregue',
+            subtitulo: 'Evento: WHATSAPP_AVISO_FALHOU',
+            parentId: null,
+            ativo: true,
+            posicaoX: 500,
+            posicaoY: 60,
+            configuracao: { gatilho_codigo: 'WHATSAPP_AVISO_FALHOU' },
+          },
+          {
+            id: 'action-email-whatsapp-aviso',
+            tipo: 'ACAO_EMAIL',
+            titulo: 'Avisar a equipe',
+            subtitulo: 'Dispara template whatsapp_aviso_falhou',
+            parentId: 'root-whatsapp-aviso',
+            ativo: true,
+            posicaoX: 500,
+            posicaoY: 220,
+            configuracao: {
+              template_id: 'whatsapp_aviso_falhou',
+              destinatarios: [
+                { destinatario_tipo: 'PERSONALIZADO', destinatario_email: 'supervisor@worknetseguros.com.br', destinatario_nome: 'Supervisão Worknet' },
+                { destinatario_tipo: 'PERSONALIZADO', destinatario_email: 'marketing@net4life.com.br', destinatario_nome: 'Net4Life' },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
       code: 'trigger_contrato_assinado',
       name: 'Fluxo Padrão — Contrato Assinado ZapSign',
       description: 'Dispara confirmação de assinatura para o cliente e notificação para o vendedor/parceiro',

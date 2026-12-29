@@ -58,6 +58,11 @@ export const EVENTOS_DISPONIVEIS: Array<{ codigo: EventoDominio; nome: string; d
     descricao: 'Disparado quando um repasse do split de pagamentos precisa de tratamento manual (carteira recusada, etc.).',
   },
   {
+    codigo: 'WHATSAPP_AVISO_FALHOU',
+    nome: 'Aviso pelo WhatsApp não entregue',
+    descricao: 'Disparado quando contrato, boleto ou outro aviso não chega ao atendimento por WhatsApp após as tentativas.',
+  },
+  {
     codigo: 'FATURA_VENCIDA',
     nome: 'Fatura Vencida / Inadimplência',
     descricao: 'Disparado quando uma cobrança atinge a data de vencimento sem confirmação financeira.',

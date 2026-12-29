@@ -1188,6 +1188,24 @@ export const DEFAULT_TEMPLATES = [
 </html>`,
       variables: ['split_referencia', 'split_cobranca_id', 'split_motivo', 'split_detalhe', 'split_link'],
     },
+    {
+      code: 'whatsapp_aviso_falhou',
+      name: 'WhatsApp — Aviso não entregue',
+      subject: 'Aviso pelo WhatsApp não entregue — cotação {{cotacao_id}}',
+      body_html: `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="font-family: 'Segoe UI', Arial, sans-serif; background:#f7faf9; color:#1e293b; padding:24px;">
+  <div style="max-width:600px; margin:0 auto; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:28px 24px; line-height:1.6;">
+    <h2 style="margin-top:0;">O cliente pode não ter recebido o aviso</h2>
+    <p>O evento <strong>{{aviso_evento}}</strong> não chegou ao atendimento por WhatsApp após {{aviso_tentativas}} tentativa(s).</p>
+    <p>Envie o contrato ou o boleto ao cliente manualmente.</p>
+    <p style="margin-top:24px;"><a href="{{aviso_link}}" style="background:#0e4a5a; color:#ffffff; padding:12px 24px; border-radius:8px; text-decoration:none; font-weight:bold;">Abrir a cotação</a></p>
+  </div>
+</body>
+</html>`,
+      variables: ['cotacao_id', 'aviso_evento', 'aviso_tentativas', 'aviso_link'],
+    },
   ];
 
 export async function ensureDefaultEmailTemplates(): Promise<void> {

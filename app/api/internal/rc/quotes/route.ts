@@ -1,10 +1,11 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { isInternalAuthorized } from '@/lib/internal-auth';
-import { upsertInsuranceClient } from '@/lib/insurance-ops';
+import { registerClientFromWhatsapp, upsertInsuranceClient } from '@/lib/insurance-ops';
 import { logger } from '@/lib/logger';
 import { sql } from '@/lib/pg';
 import { calcularPrecoServidor, precoErrorResponse, snapshotFields, stripSnapshotKeys } from '@/lib/pricing';
+import { findNet4LifePartnerByCode } from '@/lib/rc-partners';
 import { listRcQuotes } from '@/lib/rc-service';
 import { parseJsonbField } from '@/lib/json-safe';
 import { ensureSchema, seedInitialData } from '@/lib/schema';
@@ -56,7 +57,13 @@ const requestSchema = z.object({
     customerId: z.string().trim().optional(),
   }).optional(),
   clientData: z.record(z.string(), z.unknown()).optional(),
-});
+  source: z.enum(['worksystem', 'whatsapp']).default('worksystem'),
+  whatsappPhone: z.string().trim().optional(),
+  leadId: z.string().trim().min(1).optional(),
+}).refine(
+  (d) => d.source !== 'whatsapp' || Boolean(d.whatsappPhone && d.idempotencyKey),
+  { message: 'whatsappPhone e idempotencyKey são obrigatórios com source whatsapp' },
+);
 
 async function resolveTargetPartnerId(explicitPartnerId?: string): Promise<string | null> {
   const configured = explicitPartnerId || process.env.WORKSYSTEM_PARTNER_ID?.trim();
@@ -69,6 +76,52 @@ async function resolveTargetPartnerId(explicitPartnerId?: string): Promise<strin
     LIMIT 1
   `;
   return partner?.id ?? null;
+}
+
+type StoredQuote = {
+  id: string;
+  status: string;
+  created_at: Date;
+  premio_calculado: number | string | null;
+  client_data: Record<string, unknown> | null;
+  metadata: Record<string, unknown> | null;
+  cadastral_conflict: { hasConflict?: boolean; divergentFields?: string[]; reason?: string } | null;
+  renewed_from_cotacao_id: string | null;
+};
+
+/** Reenvio idempotente: devolve (200) a cotação já criada para a chave, se existir. */
+async function replayWhatsappQuote(externalRef: string, corretoraId: string): Promise<Response | null> {
+  const [existingQuote] = await sql<StoredQuote[]>`
+    SELECT id, status, created_at, premio_calculado, client_data, metadata, cadastral_conflict, renewed_from_cotacao_id
+    FROM cotacoes
+    WHERE external_ref = ${externalRef}
+      AND corretora_id = ${corretoraId}
+      AND product_id = 'prod-rc-001'
+    LIMIT 1
+  `;
+  if (!existingQuote) return null;
+  const stored = existingQuote.cadastral_conflict;
+  return Response.json({
+    ok: true,
+    cotacao: {
+      id: existingQuote.id,
+      status: existingQuote.status,
+      valorTotal: Number(existingQuote.premio_calculado),
+      valorParcela: existingQuote.client_data?.valorParcela ?? null,
+      qtdParcelas: existingQuote.client_data?.parcela ?? null,
+      renewedFromCotacaoId: existingQuote.renewed_from_cotacao_id,
+      createdAt: existingQuote.created_at,
+      dataVersion: Number(existingQuote.metadata?.whatsappDataVersion ?? 0),
+    },
+    conflict: stored?.hasConflict
+      ? { fields: stored.divergentFields ?? [], reason: stored.reason }
+      : null,
+  }, { status: 200 });
+}
+
+function pgErrorCode(err: unknown): { code?: string; constraint?: string } {
+  const e = err as { code?: string; constraint_name?: string; constraint?: string } | null;
+  return { code: e?.code, constraint: e?.constraint_name ?? e?.constraint };
 }
 
 type CotacaoExistente = {
@@ -135,7 +188,11 @@ export async function POST(request: NextRequest) {
     }
     const data = parsed.data;
 
-    const targetPartnerId = await resolveTargetPartnerId(data.partnerId);
+    // WhatsApp: quem indicou a venda chega como código em clientData; sem código conhecido, vale o parceiro padrão.
+    const codigoIndicado = data.source === 'whatsapp' ? data.clientData?.codigoParceiro : undefined;
+    const indicado = typeof codigoIndicado === 'string' ? await findNet4LifePartnerByCode(codigoIndicado) : null;
+
+    const targetPartnerId = await resolveTargetPartnerId(data.partnerId || indicado?.id);
     if (!targetPartnerId) {
       return Response.json({ error: 'Nenhum parceiro ativo encontrado no DuoLife' }, { status: 422 });
     }
@@ -148,7 +205,14 @@ export async function POST(request: NextRequest) {
       return Response.json({ error: 'Parceiro não pertence à Net4Life.' }, { status: 403 });
     }
 
-    if (data.idempotencyKey) {
+    const targetCorretoraId = process.env.WORKSYSTEM_CORRETORA_ID?.trim() || 'corretora_net4life_001';
+    const isWhatsapp = data.source === 'whatsapp';
+    const externalRef = isWhatsapp ? `whatsapp:${data.idempotencyKey}` : null;
+
+    if (externalRef) {
+      const replay = await replayWhatsappQuote(externalRef, targetCorretoraId);
+      if (replay) return replay;
+    } else if (data.idempotencyKey) {
       const jaCriada = await buscarPorChave(data.idempotencyKey);
       if (jaCriada) return respostaIdempotente(jaCriada, data.clientCpfCnpj);
     }
@@ -189,19 +253,40 @@ export async function POST(request: NextRequest) {
       return Response.json({ error: 'Plano de RC não encontrado ou indisponível' }, { status: 422 });
     }
 
-    const client = await upsertInsuranceClient({
-      documentNumber: data.clientCpfCnpj,
-      fullName: data.clientName,
-      email: data.clientEmail || null,
-      phone: data.clientPhone || null,
-      birthDate: typeof data.clientData?.dataNascto === 'string' ? data.clientData.dataNascto : null,
-      metadata: {
-        source: 'worksystem',
+    const birthDate = typeof data.clientData?.dataNascto === 'string' ? data.clientData.dataNascto : null;
+    let conflict: Awaited<ReturnType<typeof registerClientFromWhatsapp>>['conflict'];
+    let client: { id: string; full_name: string; email: string | null; phone: string | null };
+    if (isWhatsapp) {
+      const registered = await registerClientFromWhatsapp({
+        documentNumber: data.clientCpfCnpj,
+        fullName: data.clientName,
+        email: data.clientEmail || null,
+        phone: data.clientPhone || null,
+        birthDate,
+        whatsappPhone: data.whatsappPhone as string,
+        corretoraId: targetCorretoraId,
         partnerId: targetPartnerId,
-      },
-    });
+      });
+      client = registered.client;
+      conflict = registered.conflict;
+    } else {
+      client = (await upsertInsuranceClient({
+        documentNumber: data.clientCpfCnpj,
+        fullName: data.clientName,
+        email: data.clientEmail || null,
+        phone: data.clientPhone || null,
+        birthDate,
+        metadata: {
+          source: 'worksystem',
+          partnerId: targetPartnerId,
+        },
+      })) as typeof client;
+    }
 
-    const targetCorretoraId = process.env.WORKSYSTEM_CORRETORA_ID?.trim() || 'corretora_net4life_001';
+    // Em conflito a cotação guarda os dados do cadastro mestre, não os enviados.
+    const quoteName = conflict ? client.full_name : data.clientName;
+    const quoteEmail = conflict ? client.email : data.clientEmail || null;
+    const quotePhone = conflict ? client.phone : data.clientPhone || null;
     const isRenewal = Boolean(data.isRenewal || data.clientData?.renovacao === true || data.clientData?.renovacao === 'true');
     let renewedFromCotacaoId: string | null = null;
     if (isRenewal && data.renewedFromCotacaoId) {
@@ -250,54 +335,74 @@ export async function POST(request: NextRequest) {
       ...snapshotFields(preco, 'duolife'),
     };
 
-    const [cotacao] = await sql<{ id: string; status: string; created_at: Date }[]>`
-      INSERT INTO cotacoes (
-        client_id,
-        partner_id,
-        partner_user_id,
-        product_id,
-        client_name,
-        client_cpf_cnpj,
-        client_email,
-        client_phone,
-        client_data,
-        importancia_segurada,
-        premio_calculado,
-        status,
-        notes,
-        flow_type,
-        source_token,
-        is_renewal,
-        renewed_from_cotacao_id,
-        corretora_id,
-        idempotency_key
-      )
-      VALUES (
-        ${client.id},
-        ${targetPartnerId},
-        ${partnerUserId},
-        'prod-rc-001',
-        ${data.clientName},
-        ${data.clientCpfCnpj},
-        ${data.clientEmail || null},
-        ${data.clientPhone || null},
-        ${JSON.stringify(clientDataFinal)}::text::jsonb,
-        ${data.importanciaSegurada ?? null},
-        ${preco.valorTotal},
-        'rascunho',
-        ${data.notes || null},
-        'worksystem',
-        NULL,
-        ${isRenewal},
-        ${renewedFromCotacaoId},
-        ${process.env.WORKSYSTEM_CORRETORA_ID?.trim() || 'corretora_net4life_001'},
-        ${data.idempotencyKey ?? null}
-      )
-      ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
-      RETURNING id, status, created_at
-    `;
+    let cotacao: { id: string; status: string; created_at: Date };
+    try {
+      [cotacao] = await sql<{ id: string; status: string; created_at: Date }[]>`
+        INSERT INTO cotacoes (
+          client_id,
+          partner_id,
+          partner_user_id,
+          product_id,
+          client_name,
+          client_cpf_cnpj,
+          client_email,
+          client_phone,
+          client_data,
+          importancia_segurada,
+          premio_calculado,
+          status,
+          notes,
+          flow_type,
+          source_token,
+          is_renewal,
+          renewed_from_cotacao_id,
+          corretora_id,
+          external_ref,
+          lead_id,
+          cadastral_conflict,
+          idempotency_key
+        )
+        VALUES (
+          ${client.id},
+          ${targetPartnerId},
+          ${partnerUserId},
+          'prod-rc-001',
+          ${quoteName},
+          ${data.clientCpfCnpj},
+          ${quoteEmail},
+          ${quotePhone},
+          ${JSON.stringify(clientDataFinal)}::text::jsonb,
+          ${data.importanciaSegurada ?? null},
+          ${preco.valorTotal},
+          'rascunho',
+          ${data.notes || null},
+          'worksystem',
+          NULL,
+          ${isRenewal},
+          ${renewedFromCotacaoId},
+          ${targetCorretoraId},
+          ${externalRef},
+          ${isWhatsapp ? data.leadId ?? null : null},
+          ${conflict ? JSON.stringify(conflict) : null}::text::jsonb,
+          ${isWhatsapp ? null : data.idempotencyKey ?? null}
+        )
+        ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
+        RETURNING id, status, created_at
+      `;
+    } catch (insertErr) {
+      const { code, constraint } = pgErrorCode(insertErr);
+      if (code === '23505' && externalRef) {
+        // Requisição simultânea com a mesma chave criou a cotação primeiro.
+        const replay = await replayWhatsappQuote(externalRef, targetCorretoraId);
+        if (replay) return replay;
+      }
+      if (code === '23503' && isWhatsapp && data.leadId && (constraint ?? '').includes('lead')) {
+        return Response.json({ error: 'leadId não encontrado no DuoLife' }, { status: 422 });
+      }
+      throw insertErr;
+    }
 
-    if (!cotacao && data.idempotencyKey) {
+    if (!cotacao && !isWhatsapp && data.idempotencyKey) {
       // Outra chamada com a mesma chave ganhou a corrida: devolve a cotação dela.
       const vencedora = await buscarPorChave(data.idempotencyKey);
       if (vencedora) return respostaIdempotente(vencedora, data.clientCpfCnpj);
@@ -313,7 +418,11 @@ export async function POST(request: NextRequest) {
         qtdParcelas: preco.qtdParcelas,
         renewedFromCotacaoId,
         createdAt: cotacao.created_at,
+        ...(isWhatsapp ? { dataVersion: 0 } : {}),
       },
+      ...(isWhatsapp
+        ? { conflict: conflict ? { fields: conflict.divergentFields, reason: conflict.reason } : null }
+        : {}),
     }, { status: 201 });
   } catch (err) {
     logger.error({ err }, 'api.internal.rc.quotes.failed');
