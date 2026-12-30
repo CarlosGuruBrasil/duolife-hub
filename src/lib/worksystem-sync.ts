@@ -74,6 +74,41 @@ async function buscarVenda(cotacaoId: string): Promise<DadosVenda | null> {
   }
 }
 
+// Dados pessoais e profissionais do segurado que o WorkSystem guarda no cadastro.
+// Questionário de risco, preço, links e tokens não são dado cadastral e ficam de fora.
+const CAMPOS_PERFIL = [
+  'sexo', 'estadoCivil', 'dataAtividade',
+  'oab', 'oabUf', 'ufOab', 'crm', 'crmUf', 'cro', 'croUf', 'creaCau', 'creaCauUf', 'crc', 'crcUf', 'rqe',
+  'registroProfissionalNumero', 'registroProfissionalUf',
+  'especialidades', 'atuacao', 'titularidade', 'titularidadeTipo', 'titularidadeOutro',
+  'associadoEscritorio', 'nomeEscritorio', 'escritorioAssociado',
+  'faturamentoAntes', 'faturamentoDepois', 'faturamentoAnual',
+  'razaoSocialTomadora', 'cnpjTomadora', 'ativoTotal',
+  'ppeCargos', 'ppeRepresenta', 'ppeCargoSelect',
+];
+
+function perfilDoCliente(cd: Record<string, any>): Record<string, unknown> {
+  return Object.fromEntries(
+    CAMPOS_PERFIL.map((campo) => [campo, cd[campo]] as const).filter(([, valor]) =>
+      Array.isArray(valor) ? valor.length > 0 : valor !== undefined && valor !== null && valor !== '',
+    ),
+  );
+}
+
+/** Cadastro do segurado, para completar o que a cotação não tem. Falha na consulta não impede o envio. */
+async function buscarCliente(clienteId: unknown): Promise<Record<string, any>> {
+  if (!clienteId) return {};
+  try {
+    const [c] = await sql<Record<string, any>[]>`
+      SELECT email, phone, birth_date FROM insurance_clients WHERE id = ${String(clienteId)} LIMIT 1
+    `;
+    return c ?? {};
+  } catch (err) {
+    logger.warn({ err, clienteId }, 'worksystem-sync.cliente-indisponivel');
+    return {};
+  }
+}
+
 const MINUTO = 60_000;
 // Espera depois da 1ª, 2ª... 7ª falha. Na 8ª falha o evento é dado como esgotado.
 const ATRASOS_MS = [1, 5, 15, 60, 180, 720, 1440].map((m) => m * MINUTO);
@@ -214,6 +249,9 @@ export async function notifyWorkSystemEvent(params: {
     const cd = parseJsonbField<Record<string, any>>(cotacao.client_data);
     const comVenda = event === 'payment_confirmed' || event === 'sale_cancelled';
     const sale = comVenda ? await buscarVenda(String(cotacao.id)) : undefined;
+    const cliente = await buscarCliente(cotacao.client_id);
+    const email = cotacao.client_email || cliente.email;
+    const telefone = cotacao.client_phone || cliente.phone || cd.celular || cd.telefone;
 
     const payload = {
       event,
@@ -221,8 +259,9 @@ export async function notifyWorkSystemEvent(params: {
       partnerId: String(cotacao.partner_id),
       clientName: String(cotacao.client_name || ''),
       clientCpfCnpj: String(cotacao.client_cpf_cnpj || ''),
-      clientEmail: cotacao.client_email ? String(cotacao.client_email) : null,
-      clientPhone: cotacao.client_phone ? String(cotacao.client_phone) : null,
+      clientEmail: email ? String(email) : null,
+      clientPhone: telefone ? String(telefone) : null,
+      clientProfile: perfilDoCliente(cd),
       clientAddress: {
         cep: cd.cep || '',
         logradouro: cd.logradouro || '',
@@ -231,7 +270,7 @@ export async function notifyWorkSystemEvent(params: {
         bairro: cd.bairro || '',
         cidade: cd.cidade || '',
         uf: cd.uf || '',
-        dataNascimento: cd.dataNascto || '',
+        dataNascimento: cd.dataNascto || diaISO(cliente.birth_date) || '',
         oab: cd.oab || '',
         source: 'duolife_net4life',
       },
