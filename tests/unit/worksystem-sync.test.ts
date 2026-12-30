@@ -6,11 +6,13 @@ let linhaCotacao: Record<string, unknown>[] = [];
 let falharInsert = false;
 let linhasReivindicadas: Record<string, unknown>[] = [];
 let linhaVenda: Record<string, unknown>[] = [];
+let linhaCliente: Record<string, unknown>[] = [];
 
 const sqlMock = vi.fn((strings: TemplateStringsArray, ...valores: unknown[]) => {
   const texto = strings.join('?');
   chamadas.push({ texto, valores });
   if (/SELECT \* FROM cotacoes/.test(texto)) return Promise.resolve(linhaCotacao);
+  if (/FROM insurance_clients/.test(texto)) return Promise.resolve(linhaCliente);
   if (/FROM sales/.test(texto)) return Promise.resolve(linhaVenda);
   if (/INSERT INTO worksystem_events/.test(texto)) {
     return falharInsert ? Promise.reject(new Error('tabela inexistente')) : Promise.resolve([{ id: 'ev-1' }]);
@@ -306,5 +308,35 @@ describe('eventos com dados da venda', () => {
       cancelReason: 'inadimplencia_br031',
       sale: { policyNumber: 'DL-RC-ABC12345', status: 'cancelada' },
     });
+  });
+});
+
+describe('dados completos do cliente no evento', () => {
+  beforeEach(() => {
+    process.env.WORKSYSTEM_API_URL = 'http://worksystem.test';
+    process.env.WORKSYSTEM_API_TOKEN = 't';
+    fetchMock.mockReset().mockResolvedValue({ ok: true, status: 200 });
+    vi.stubGlobal('fetch', fetchMock);
+    linhaCliente = [];
+  });
+
+  const enviado = () => JSON.parse(fetchMock.mock.calls[0][1].body);
+
+  it('usa o cadastro do segurado quando a cotação não tem telefone, e-mail ou nascimento', async () => {
+    linhaCotacao = [{ ...row, client_id: 'cli-1', client_phone: null, client_email: null }];
+    linhaCliente = [{ phone: '41999990000', email: 'c@x.com', birth_date: new Date('1980-05-10T00:00:00Z') }];
+    await notifyWorkSystemEvent({ event: 'contract_signed', cotacao: partial });
+    expect(enviado()).toMatchObject({
+      clientPhone: '41999990000', clientEmail: 'c@x.com', clientAddress: { dataNascimento: '1980-05-10' },
+    });
+  });
+
+  it('leva o perfil profissional preenchido e deixa de fora questionário de risco, preço e tokens', async () => {
+    linhaCotacao = [{ ...row, client_data: JSON.stringify({
+      oab: '123', oabUf: 'PR', especialidades: ['Civil'], rqe: '', ppeCargoSelect: [],
+      reclamacaoDetalhe: 'x', valor: 10, contratoToken: 'tok',
+    }) }];
+    await notifyWorkSystemEvent({ event: 'contract_signed', cotacao: partial });
+    expect(enviado().clientProfile).toEqual({ oab: '123', oabUf: 'PR', especialidades: ['Civil'] });
   });
 });
